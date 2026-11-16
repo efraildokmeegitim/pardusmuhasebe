@@ -2288,6 +2288,15 @@ class Repository:
                 ),
             )
             self.conn.commit()
+            try:
+                from zirvepardus.pos_sync import PosSyncService
+                sync = PosSyncService(self.db_path, firma_id)
+                sync.urun_degisikligi_bildir("FIYAT_GUNCELLE", stok_id, {
+                    "id": stok_id, "kod": kod, "ad": ad, "barkod": barkod.strip(),
+                    "satis_fiyati": float(satis_fiyati), "kdv_orani": float(kdv_orani), "birim": birim
+                })
+            except Exception:
+                pass
             return stok_id
 
         cur = self.conn.execute(
@@ -2325,7 +2334,17 @@ class Repository:
             ),
         )
         self.conn.commit()
-        return int(cur.lastrowid)
+        yeni_id = int(cur.lastrowid)
+        try:
+            from zirvepardus.pos_sync import PosSyncService
+            sync = PosSyncService(self.db_path, firma_id)
+            sync.urun_degisikligi_bildir("URUN_GUNCELLE", yeni_id, {
+                "id": yeni_id, "kod": kod, "ad": ad, "barkod": barkod.strip(),
+                "satis_fiyati": float(satis_fiyati), "kdv_orani": float(kdv_orani), "birim": birim
+            })
+        except Exception:
+            pass
+        return yeni_id
 
     def get_stok_hareket_sayisi(self, stok_id: int) -> int:
         """Belirtilen stoğun hareket görüp görmediğini döndürür."""

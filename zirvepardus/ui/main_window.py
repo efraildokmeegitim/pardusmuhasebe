@@ -1666,9 +1666,10 @@ class MainWindow(QtWidgets.QMainWindow):
             ({"key": "editor", "title": "Editör - Dilekçeler", "badge": "EDT"}, 1, 6),
             ({"key": "ayarlar", "title": "Ticari Ayarları", "badge": "AYR"}, 2, 6),
 
-            # Grup 3: e-Dönüşüm, Müstahsil Makbuzu, Finansal Servisler, MevzuatTR ve Zirve Drive (col 8, 9, 10)
+            # Grup 3: e-Dönüşüm, Müstahsil Makbuzu, Finansal Servisler, Hızlı Satış ve Zirve Drive (col 8, 9, 10)
             ({"key": "mustahsil", "title": "Müstahsil Makbuzu\n[VUK 235]", "badge": "MST"}, 0, 8),
             ({"key": "finansal", "title": "Finansal Servisler", "badge": "FNS"}, 1, 8),
+            ({"key": "hizli_satis", "title": "Hızlı Satış (POS)\n[TurkuazPOS]", "badge": "POS"}, 2, 8),
 
             ({"key": "entegrasyon", "title": "Entegrasyon İşlemleri", "badge": "ENT"}, 0, 9),
             ({"key": "mevzuat", "title": "Online Mevzuat Bilgi\nSistemi", "badge": "MVZ"}, 1, 9),
@@ -2284,6 +2285,10 @@ class MainWindow(QtWidgets.QMainWindow):
                 f"Modül: {module_key.upper()}\n"
                 "Lütfen sistem yöneticiniz (SERVER) ile iletişime geçiniz.",
             )
+        if module_key in ("hizli_satis", "pos", "turkuazpos"):
+            from zirvepardus.ui.pos_entegrasyon_dialog import PosEntegrasyonDialog
+            dlg = PosEntegrasyonDialog(self.repo, self.firma_id, parent=self)
+            dlg.exec_()
             return self.dashboard_page
 
         if module_key == "mizan_mali":

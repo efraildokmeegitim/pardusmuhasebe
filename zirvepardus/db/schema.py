@@ -1839,6 +1839,63 @@ def init_schema(conn: sqlite3.Connection) -> None:
     );
     """)
 
+    # --- HIZLI SATIŞ (POS) ENTEGRASYON TABLOLARI ---
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS pos_entegrasyon_ayarlari (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        firma_id INTEGER NOT NULL REFERENCES firmalar(id) ON DELETE CASCADE,
+        aktif INTEGER NOT NULL DEFAULT 0, -- 1: Entegrasyon Etkin, 0: Devre Dışı
+        pos_uygulama_yolu TEXT DEFAULT '/home/efrail/Projeler/pardushizlisatis',
+        sunucu_port INTEGER NOT NULL DEFAULT 5858,
+        api_anahtari TEXT DEFAULT 'pardus-pos-secret-token',
+        otomatik_fatura_kesilsin INTEGER NOT NULL DEFAULT 1,
+        varsayilan_kasa_kodu TEXT DEFAULT '100.01',
+        varsayilan_pos_banka_kodu TEXT DEFAULT '108.01',
+        varsayilan_pesin_cari_kod TEXT DEFAULT '120.PERAKENDE',
+        otomatik_stok_dusulsun INTEGER NOT NULL DEFAULT 1,
+        son_senkronizasyon_zamani TEXT DEFAULT '',
+        UNIQUE(firma_id)
+    );
+    """)
+
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS pos_sync_kuyrugu (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        firma_id INTEGER NOT NULL REFERENCES firmalar(id) ON DELETE CASCADE,
+        olay_tipi TEXT NOT NULL, -- URUN_GUNCELLE, FIYAT_GUNCELLE, STOK_GUNCELLE, SILINDI
+        tablo_adi TEXT NOT NULL, -- stok_kartlari vb.
+        kayit_id INTEGER NOT NULL,
+        veri_json TEXT NOT NULL,
+        durum TEXT NOT NULL DEFAULT 'BEKLIYOR', -- BEKLIYOR, ILETILDI, HATA
+        hata_mesaji TEXT DEFAULT '',
+        olusturma_zamani TEXT DEFAULT CURRENT_TIMESTAMP,
+        gonderim_zamani TEXT DEFAULT ''
+    );
+    """)
+
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS pos_gelen_fisler (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        firma_id INTEGER NOT NULL REFERENCES firmalar(id) ON DELETE CASCADE,
+        pos_fis_id TEXT NOT NULL, -- POS tarafındaki yerel fiş ID/UUID
+        pos_kasa_kodu TEXT DEFAULT 'KASA-1',
+        fis_no TEXT NOT NULL,
+        tarih TEXT NOT NULL,
+        odeme_turu TEXT NOT NULL, -- NAKIT, KREDI_KARTI, VERESIYE, PARCALI
+        toplam_tutar REAL NOT NULL DEFAULT 0.0,
+        nakit_tutar REAL NOT NULL DEFAULT 0.0,
+        kart_tutar REAL NOT NULL DEFAULT 0.0,
+        veresiye_tutar REAL NOT NULL DEFAULT 0.0,
+        musteri_adi TEXT DEFAULT '',
+        kalemler_json TEXT NOT NULL,
+        fatura_id INTEGER DEFAULT NULL REFERENCES faturalar(id) ON DELETE SET NULL,
+        muhasebelesti INTEGER NOT NULL DEFAULT 0,
+        islem_zamani TEXT DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(firma_id, pos_fis_id)
+    );
+    """)
+
     conn.commit()
+
 
 

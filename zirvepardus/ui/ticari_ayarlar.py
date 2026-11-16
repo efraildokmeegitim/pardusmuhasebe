@@ -943,6 +943,21 @@ class TicariAyarlarWidget(QtWidgets.QWidget):
         )
         grid.addWidget(card_serino, 1, 1)
 
+        # 5. Kart: Pardus Hızlı Satış (TurkuazPOS) Entegrasyonu
+        def _open_pos_entegrasyon():
+            from zirvepardus.ui.pos_entegrasyon_dialog import PosEntegrasyonDialog
+            PosEntegrasyonDialog(self.repo, self.firma_id, parent=self).exec_()
+
+        card_pos = self._build_action_card(
+            "🛒 Pardus Hızlı Satış (TurkuazPOS) Entegrasyonu",
+            "Market/Mağaza POS kasasıyla çift yönlü canlı senkronizasyon,\n"
+            "çevrimdışı satış desteği, otomatik perakende faturalandırma.",
+            "Hızlı Satış Entegrasyonunu Yönet",
+            _open_pos_entegrasyon,
+            header_color="#0F766E",
+        )
+        grid.addWidget(card_pos, 2, 0, 1, 2)
+
         vbox.addLayout(grid)
         vbox.addStretch(1)
 
