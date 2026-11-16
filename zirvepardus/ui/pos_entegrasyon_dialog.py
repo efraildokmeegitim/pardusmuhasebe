@@ -274,14 +274,15 @@ class PosEntegrasyonDialog(QtWidgets.QDialog):
 
     def _load_fis_gecmisi(self) -> None:
         with self.repo.connect() as conn:
-            conn.row_factory = QtWidgets.QTableWidgetItem
             cursor = conn.cursor()
             rows = cursor.execute(
                 """
-                SELECT fis_no, tarih, musteri_adi, odeme_turu, toplam_tutar, muhasebelesti
-                FROM pos_gelen_fisler
-                WHERE firma_id = ?
-                ORDER BY id DESC LIMIT 50
+                SELECT p.fis_no, p.tarih, p.musteri_adi, p.odeme_turu, p.toplam_tutar,
+                       p.muhasebe_fis_id, p.isletme_kayit_id, f.defter_turu
+                FROM pos_gelen_fisler p
+                LEFT JOIN firmalar f ON f.id = p.firma_id
+                WHERE p.firma_id = ?
+                ORDER BY p.id DESC LIMIT 50
                 """,
                 (self.firma_id,),
             ).fetchall()
@@ -294,5 +295,12 @@ class PosEntegrasyonDialog(QtWidgets.QDialog):
             self.tbl_fisler.setItem(r_idx, 2, QtWidgets.QTableWidgetItem(str(row[2])))
             self.tbl_fisler.setItem(r_idx, 3, QtWidgets.QTableWidgetItem(str(row[3])))
             self.tbl_fisler.setItem(r_idx, 4, QtWidgets.QTableWidgetItem(f"{float(row[4]):,.2f} TL"))
-            durum_str = "✅ Muhasebeleşti" if row[5] else "⏳ Beklemede"
+            
+            defter_turu = str(row[7] or "BILANCO").upper()
+            if row[6]: # isletme_kayit_id
+                durum_str = f"✅ İşletme Defteri (Gelir No: {row[6]})"
+            elif row[5]: # muhasebe_fis_id
+                durum_str = f"✅ Genel Muhasebe (Fiş No: {row[5]})"
+            else:
+                durum_str = "⏳ İşleniyor"
             self.tbl_fisler.setItem(r_idx, 5, QtWidgets.QTableWidgetItem(durum_str))

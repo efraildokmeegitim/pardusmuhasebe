@@ -202,22 +202,40 @@ class PosSyncService:
             # 3. İsteğe Bağlı: Otomatik Perakende Satış Faturası Oluştur
             fatura_id = None
             if ayarlar.get("otomatik_fatura_kesilsin"):
+                # Perakende cari kartı var mı kontrol et / oluştur
+                cari_row = cursor.execute(
+                    "SELECT id FROM cari_kartlar WHERE firma_id = ? AND kod = '120.PERAKENDE'",
+                    (self.firma_id,),
+                ).fetchone()
+                if not cari_row:
+                    cursor.execute(
+                        """
+                        INSERT INTO cari_kartlar (
+                            firma_id, kod, unvan, cari_tipi, mukellef_turu, muhasebe_kodu
+                        ) VALUES (?, '120.PERAKENDE', 'Perakende Müşteriler (POS)', 'ALICI', 'SAHIS', '120.01')
+                        """,
+                        (self.firma_id,),
+                    )
+                    cari_id = cursor.lastrowid
+                else:
+                    cari_id = cari_row[0]
+
                 cursor.execute(
                     """
                     INSERT INTO faturalar (
-                        firma_id, fatura_turu, seri_no, fatura_no, tarih,
-                        vade_tarihi, cari_unvan, brut_toplam, kdv_toplam,
-                        genel_toplam, aciklama
-                    ) VALUES (?, 'SATIS', 'POS', ?, ?, ?, ?, ?, ?, ?, ?)
+                        firma_id, fatura_no, fatura_turu, senaryo, tarih,
+                        vade_tarihi, cari_id, odeme_tipi, ara_toplam,
+                        kdv_toplam, genel_toplam, aciklama
+                    ) VALUES (?, ?, 'SATIS', 'EARSIV', ?, ?, ?, 'KASA', ?, ?, ?, ?)
                     """,
                     (
                         self.firma_id,
                         fis_no,
                         tarih,
                         tarih,
-                        musteri_adi,
-                        toplam_tutar,
-                        round(toplam_tutar * 0.1666, 2),  # Ortalama KDV payı
+                        cari_id,
+                        round(toplam_tutar / 1.20, 2),
+                        round(toplam_tutar - (toplam_tutar / 1.20), 2),
                         toplam_tutar,
                         f"Pardus Hızlı Satış Fişi No: {fis_no}",
                     ),
@@ -228,44 +246,308 @@ class PosSyncService:
                     (fatura_id, gelen_fis_id),
                 )
 
-            # 4. İsteğe Bağlı: Stok miktarlarını düş
+            # 4. İsteğe Bağlı: Stok hareketini kaydet (Çıkış)
             if ayarlar.get("otomatik_stok_dusulsun"):
                 for k in kalemler:
                     barkod = k.get("barkod")
                     miktar = float(k.get("miktar") or 1.0)
+                    birim_fiyat = float(k.get("birim_fiyat") or 0.0)
                     if barkod:
-                        cursor.execute(
-                            """
-                            UPDATE stok_kartlari
-                            SET bakiye = bakiye - ?
-                            WHERE firma_id = ? AND barkod = ?
-                            """,
-                            (miktar, self.firma_id, barkod),
-                        )
+                        stk_row = cursor.execute(
+                            "SELECT id FROM stok_kartlari WHERE firma_id = ? AND barkod = ?",
+                            (self.firma_id, barkod),
+                        ).fetchone()
+                        if stk_row:
+                            stk_id = stk_row[0]
+                            cursor.execute(
+                                """
+                                INSERT INTO stok_hareketleri (
+                                    firma_id, stok_id, depo_kodu, tarih, evrak_no,
+                                    islem_turu, aciklama, giris_miktar, cikis_miktar,
+                                    birim_fiyat, toplam_tutar, kaynak_modul, kaynak_id
+                                ) VALUES (
+                                    ?, ?, 'MERKEZ', ?, ?,
+                                    'CIKIS', 'Pardus Hızlı Satış Çıkışı', 0.0, ?,
+                                    ?, ?, 'POS', ?
+                                )
+                                """,
+                                (
+                                    self.firma_id,
+                                    stk_id,
+                                    tarih,
+                                    fis_no,
+                                    miktar,
+                                    birim_fiyat,
+                                    miktar * birim_fiyat,
+                                    gelen_fis_id,
+                                ),
+                            )
 
-            # 5. Kasa / Banka Tahsilat Kaydı
+            # 5. Kasa Tahsilat Kaydı
             if nakit_tutar > 0:
+                kasa_row = cursor.execute(
+                    "SELECT id FROM kasa_kartlari WHERE firma_id = ? AND kod = '100.01'",
+                    (self.firma_id,),
+                ).fetchone()
+                if not kasa_row:
+                    cursor.execute(
+                        """
+                        INSERT INTO kasa_kartlari (firma_id, kod, ad, muhasebe_kodu)
+                        VALUES (?, '100.01', 'MERKEZ NAKİT KASA', '100.01')
+                        """,
+                        (self.firma_id,),
+                    )
+                    kasa_id = cursor.lastrowid
+                else:
+                    kasa_id = kasa_row[0]
+
                 cursor.execute(
                     """
                     INSERT INTO kasa_hareketleri (
-                        firma_id, tarih, hareket_tipi, tutar, aciklama
-                    ) VALUES (?, ?, 'GIRIS', ?, ?)
+                        firma_id, kasa_id, tarih, makbuz_no, islem_yonu,
+                        karsi_tip, aciklama, giris, cikis, kaynak_modul, kaynak_id
+                    ) VALUES (
+                        ?, ?, ?, ?, 'GIRIS',
+                        'DIGER', ?, ?, 0.0, 'POS', ?
+                    )
                     """,
                     (
                         self.firma_id,
+                        kasa_id,
                         tarih,
-                        nakit_tutar,
+                        fis_no,
                         f"POS Nakit Satış Tahsilatı (Fiş: {fis_no})",
+                        nakit_tutar,
+                        gelen_fis_id,
                     ),
+                )
+
+            # ----------------------------------------------------------
+            # 6. RESMİ DEFTER MEVZUATI: 2. SINIF (İŞLETME) vs 1. SINIF (BİLANÇO/TDHP)
+            # ----------------------------------------------------------
+            firma_row = cursor.execute(
+                "SELECT defter_turu, unvan FROM firmalar WHERE id = ?",
+                (self.firma_id,),
+            ).fetchone()
+            defter_turu = (firma_row[0] if firma_row else "BILANCO").upper()
+
+            # Kalemlerdeki KDV oranlarına göre matrah ve KDV ayrıştırması
+            kdv_gruplari: Dict[float, Dict[str, float]] = {}
+            if kalemler:
+                for klm in kalemler:
+                    oran = float(klm.get("kdv_orani") or 20.0)
+                    miktar = float(klm.get("miktar") or 1.0)
+                    birim_fiyat = float(klm.get("birim_fiyat") or 0.0)
+                    satir_brut = miktar * birim_fiyat
+                    if satir_brut <= 0 and toplam_tutar > 0:
+                        satir_brut = toplam_tutar
+
+                    matrah = round(satir_brut / (1.0 + (oran / 100.0)), 2)
+                    kdv = round(satir_brut - matrah, 2)
+
+                    if oran not in kdv_gruplari:
+                        kdv_gruplari[oran] = {"matrah": 0.0, "kdv": 0.0, "toplam": 0.0}
+                    kdv_gruplari[oran]["matrah"] += matrah
+                    kdv_gruplari[oran]["kdv"] += kdv
+                    kdv_gruplari[oran]["toplam"] += satir_brut
+            else:
+                # Kalem detayı yoksa standart %20 KDV ile ayrıştır
+                matrah = round(toplam_tutar / 1.20, 2)
+                kdv = round(toplam_tutar - matrah, 2)
+                kdv_gruplari[20.0] = {"matrah": matrah, "kdv": kdv, "toplam": toplam_tutar}
+
+            muhasebe_fis_id = None
+            isletme_kayit_id = None
+
+            if defter_turu in ("ISLETME", "SERBEST"):
+                # ======================================================
+                # 2. SINIF TACİR: İŞLETME DEFTERİ GELİR SAYFASINA KAYIT (VUK 194 / DBS)
+                # ======================================================
+                max_sira_row = cursor.execute(
+                    "SELECT COALESCE(MAX(sira_no), 0) FROM isletme_kayitlari WHERE firma_id = ? AND sayfa_turu = 'GELIR'",
+                    (self.firma_id,),
+                ).fetchone()
+                sira_no = int(max_sira_row[0]) + 1
+
+                for kdv_orani, tutarlar in kdv_gruplari.items():
+                    cursor.execute(
+                        """
+                        INSERT INTO isletme_kayitlari (
+                            firma_id, sayfa_turu, sira_no, kayit_tarihi, belge_tarihi,
+                            belge_no, belge_turu, islem_kodu, alt_tur, cari_unvan,
+                            aciklama, kdv_orani, matrah_tutar, kdv_tutar, toplam_tutar,
+                            kaynak_modul, kaynak_id
+                        ) VALUES (
+                            ?, 'GELIR', ?, ?, ?,
+                            ?, 'ÖKC', '01.01', 'HASILAT', ?,
+                            ?, ?, ?, ?, ?,
+                            'POS', ?
+                        )
+                        """,
+                        (
+                            self.firma_id,
+                            sira_no,
+                            tarih,
+                            tarih,
+                            fis_no,
+                            musteri_adi,
+                            f"TurkuazPOS Satış Hasılatı (Fiş: {fis_no})",
+                            kdv_orani,
+                            tutarlar["matrah"],
+                            tutarlar["kdv"],
+                            tutarlar["toplam"],
+                            gelen_fis_id,
+                        ),
+                    )
+                    isletme_kayit_id = cursor.lastrowid
+                    sira_no += 1
+
+                cursor.execute(
+                    "UPDATE pos_gelen_fisler SET isletme_kayit_id = ? WHERE id = ?",
+                    (isletme_kayit_id, gelen_fis_id),
+                )
+
+            else:
+                # ======================================================
+                # 1. SINIF TACİR: GENEL MUHASEBE / BİLANÇO ESASI (TDHP / VUK 182)
+                # Çift taraflı kayıt: Borç (100/108/120) = Alacak (600/391)
+                # ======================================================
+                max_fis_row = cursor.execute(
+                    "SELECT COALESCE(MAX(fis_no), 0) FROM muhasebe_fisleri WHERE firma_id = ?",
+                    (self.firma_id,),
+                ).fetchone()
+                yeni_fis_no = int(max_fis_row[0]) + 1
+
+                fis_turu = "TAHSIL" if (kart_tutar == 0 and veresiye_tutar == 0) else "MAHSUP"
+
+                cursor.execute(
+                    """
+                    INSERT INTO muhasebe_fisleri (
+                        firma_id, fis_no, fis_turu, tarih, aciklama,
+                        kaynak_modul, kaynak_id, toplam_borc, toplam_alacak
+                    ) VALUES (?, ?, ?, ?, ?, 'POS', ?, ?, ?)
+                    """,
+                    (
+                        self.firma_id,
+                        yeni_fis_no,
+                        fis_turu,
+                        tarih,
+                        f"Pardus Hızlı Satış Fişi No: {fis_no} ({odeme_turu})",
+                        gelen_fis_id,
+                        toplam_tutar,
+                        toplam_tutar,
+                    ),
+                )
+                muhasebe_fis_id = cursor.lastrowid
+
+                # Hesap Planı Kontrolü & Oluşturma Yardımcısı
+                def _get_or_create_hesap(kod: str, ad: str, tip: str) -> None:
+                    var_mi = cursor.execute(
+                        "SELECT id FROM hesap_plani WHERE firma_id = ? AND kod = ?",
+                        (self.firma_id, kod),
+                    ).fetchone()
+                    if not var_mi:
+                        cursor.execute(
+                            """
+                            INSERT INTO hesap_plani (firma_id, kod, ad, tip, detay)
+                            VALUES (?, ?, ?, ?, 1)
+                            """,
+                            (self.firma_id, kod, ad, tip),
+                        )
+
+                satir_sira = 1
+
+                # 1. BORÇ SATIRLARI (Nakit, Kart veya Veresiye)
+                if nakit_tutar > 0:
+                    kasa_kodu = ayarlar.get("varsayilan_kasa_kodu") or "100.01"
+                    _get_or_create_hesap(kasa_kodu, "MERKEZ NAKİT KASA", "AKTIF")
+                    cursor.execute(
+                        """
+                        INSERT INTO muhasebe_fis_satirlari (
+                            fis_id, sira_no, hesap_kodu, hesap_adi, evrak_tarihi,
+                            evrak_no, belge_turu, aciklama, borc, alacak, kdv_orani
+                        ) VALUES (?, ?, ?, 'MERKEZ NAKİT KASA', ?, ?, 'ÖKC', 'POS Nakit Tahsilat', ?, 0.0, 0.0)
+                        """,
+                        (muhasebe_fis_id, satir_sira, kasa_kodu, tarih, fis_no, nakit_tutar),
+                    )
+                    satir_sira += 1
+
+                if kart_tutar > 0:
+                    pos_kodu = ayarlar.get("varsayilan_pos_banka_kodu") or "108.01"
+                    _get_or_create_hesap(pos_kodu, "KREDİ KARTI / POS SLİPLERİ", "AKTIF")
+                    cursor.execute(
+                        """
+                        INSERT INTO muhasebe_fis_satirlari (
+                            fis_id, sira_no, hesap_kodu, hesap_adi, evrak_tarihi,
+                            evrak_no, belge_turu, aciklama, borc, alacak, kdv_orani
+                        ) VALUES (?, ?, ?, 'KREDİ KARTI / POS SLİPLERİ', ?, ?, 'ÖKC', 'POS Kredi Kartı Tahsilat', ?, 0.0, 0.0)
+                        """,
+                        (muhasebe_fis_id, satir_sira, pos_kodu, tarih, fis_no, kart_tutar),
+                    )
+                    satir_sira += 1
+
+                if veresiye_tutar > 0:
+                    musteri_kodu = ayarlar.get("varsayilan_pesin_cari_kod") or "120.PERAKENDE"
+                    _get_or_create_hesap(musteri_kodu, "ALICILAR / PERAKENDE MÜŞTERİ", "AKTIF")
+                    cursor.execute(
+                        """
+                        INSERT INTO muhasebe_fis_satirlari (
+                            fis_id, sira_no, hesap_kodu, hesap_adi, evrak_tarihi,
+                            evrak_no, belge_turu, aciklama, borc, alacak, kdv_orani
+                        ) VALUES (?, ?, ?, 'ALICILAR / PERAKENDE', ?, ?, 'ÖKC', 'POS Veresiye Açık Hesap', ?, 0.0, 0.0)
+                        """,
+                        (muhasebe_fis_id, satir_sira, musteri_kodu, tarih, fis_no, veresiye_tutar),
+                    )
+                    satir_sira += 1
+
+                # 2. ALACAK SATIRLARI (600 Yurtiçi Satışlar & 391 Hesaplanan KDV)
+                for kdv_orani, tutarlar in kdv_gruplari.items():
+                    satis_kodu = f"600.{int(kdv_orani):02d}"
+                    kdv_kodu = f"391.{int(kdv_orani):02d}"
+
+                    _get_or_create_hesap(satis_kodu, f"YURTİÇİ SATIŞLAR (%{int(kdv_orani)})", "GELIR")
+                    _get_or_create_hesap(kdv_kodu, f"HESAPLANAN KDV (%{int(kdv_orani)})", "PASIF")
+
+                    # 600 Satış Matrahı
+                    cursor.execute(
+                        """
+                        INSERT INTO muhasebe_fis_satirlari (
+                            fis_id, sira_no, hesap_kodu, hesap_adi, evrak_tarihi,
+                            evrak_no, belge_turu, aciklama, borc, alacak, kdv_orani
+                        ) VALUES (?, ?, ?, ?, ?, ?, 'ÖKC', 'POS Perakende Satış Matrahı', 0.0, ?, ?)
+                        """,
+                        (muhasebe_fis_id, satir_sira, satis_kodu, f"YURTİÇİ SATIŞLAR (%{int(kdv_orani)})", tarih, fis_no, tutarlar["matrah"], kdv_orani),
+                    )
+                    satir_sira += 1
+
+                    # 391 KDV Tutarı
+                    if tutarlar["kdv"] > 0:
+                        cursor.execute(
+                            """
+                            INSERT INTO muhasebe_fis_satirlari (
+                                fis_id, sira_no, hesap_kodu, hesap_adi, evrak_tarihi,
+                                evrak_no, belge_turu, aciklama, borc, alacak, kdv_orani
+                            ) VALUES (?, ?, ?, ?, ?, ?, 'ÖKC', 'POS Hesaplanan KDV', 0.0, ?, ?)
+                            """,
+                            (muhasebe_fis_id, satir_sira, kdv_kodu, f"HESAPLANAN KDV (%{int(kdv_orani)})", tarih, fis_no, tutarlar["kdv"], kdv_orani),
+                        )
+                        satir_sira += 1
+
+                cursor.execute(
+                    "UPDATE pos_gelen_fisler SET muhasebe_fis_id = ? WHERE id = ?",
+                    (muhasebe_fis_id, gelen_fis_id),
                 )
 
             conn.commit()
 
             return {
                 "durum": "OK",
-                "mesaj": "Fiş başarıyla muhasebeleşti",
+                "mesaj": f"Fiş başarıyla işlendi ({defter_turu})",
                 "gelen_fis_id": gelen_fis_id,
                 "fatura_id": fatura_id,
+                "defter_turu": defter_turu,
+                "muhasebe_fis_id": muhasebe_fis_id,
+                "isletme_kayit_id": isletme_kayit_id,
             }
 
     # ------------------------------------------------------------------

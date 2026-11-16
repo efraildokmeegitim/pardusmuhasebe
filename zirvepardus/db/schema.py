@@ -1889,6 +1889,8 @@ def init_schema(conn: sqlite3.Connection) -> None:
         musteri_adi TEXT DEFAULT '',
         kalemler_json TEXT NOT NULL,
         fatura_id INTEGER DEFAULT NULL REFERENCES faturalar(id) ON DELETE SET NULL,
+        muhasebe_fis_id INTEGER DEFAULT NULL REFERENCES muhasebe_fisleri(id) ON DELETE SET NULL,
+        isletme_kayit_id INTEGER DEFAULT NULL REFERENCES isletme_kayitlari(id) ON DELETE SET NULL,
         muhasebelesti INTEGER NOT NULL DEFAULT 0,
         islem_zamani TEXT DEFAULT CURRENT_TIMESTAMP,
         UNIQUE(firma_id, pos_fis_id)
