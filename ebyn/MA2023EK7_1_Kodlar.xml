@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="iso-8859-9"?>
+<kodlar>
+	<artirimOranlari>
+		<data><yil>2018</yil><oran>35</oran></data>
+		<data><yil>2019</yil><oran>30</oran></data>
+		<data><yil>2020</yil><oran>25</oran></data>
+		<data><yil>2021</yil><oran>20</oran></data>
+		<data><yil>2022</yil><oran>25</oran></data>
+	</artirimOranlari>
+	<asgariMatrahlar>
+		<data><yil>2018</yil><asgariMatrah>100000.00</asgariMatrah></data>
+		<data><yil>2019</yil><asgariMatrah>107500.00</asgariMatrah></data>
+		<data><yil>2020</yil><asgariMatrah>115000.00</asgariMatrah></data>
+		<data><yil>2021</yil><asgariMatrah>130000.00</asgariMatrah></data>
+		<data><yil>2022</yil><asgariMatrah>250000.00</asgariMatrah></data>
+	</asgariMatrahlar>
+</kodlar>

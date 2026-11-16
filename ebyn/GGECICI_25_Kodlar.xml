@@ -1,0 +1,2855 @@
+<?xml version="1.0" encoding="iso-8859-9"?>
+<kodlar>
+    <!--
+        Ref: IND indirimler/indirim/kod
+    -->
+    <indirimler>
+        <indirim>
+            <kod>103</kod>
+            <grup>GVK Madde 89/1</grup>
+            <aciklama>Şahıs Sigorta Primi</aciklama>
+        </indirim>
+        <indirim>
+            <kod>104</kod>
+            <grup>GVK Madde 89/2</grup>
+            <aciklama>Eğitim ve Sağlık Harcamaları</aciklama>
+        </indirim>
+        <indirim>
+            <kod>102</kod>
+            <grup>GVK Madde 89/4</grup>
+            <aciklama>Bağış ve Yardımlar</aciklama>
+        </indirim>
+        <indirim>
+            <kod>107</kod>
+            <grup>GVK Madde 89/5</grup>
+            <aciklama>Eğitim ve Sağlık Tesisleri ile Dini Tesislere İlişkin Bağış ve Yardımlar</aciklama>
+        </indirim>
+        <indirim>
+            <kod>108</kod>
+            <grup>GVK Madde 89/6</grup>
+            <aciklama>Gıda Bankacılığı Kapsamındaki Bağış ve Yardımlar</aciklama>
+        </indirim>
+        <indirim>
+            <kod>109</kod>
+            <grup>GVK Madde 89/7</grup>
+            <aciklama>Kültür ve Turizm Amaçlı Bağış ve Yardımlar</aciklama>
+        </indirim>
+        <indirim>
+            <kod>110</kod>
+            <grup>GVK Madde 89/8</grup>
+            <aciklama>Sponsorluk Harcamaları</aciklama>
+        </indirim>
+        <indirim>
+            <kod>111</kod>
+            <grup>GVK Madde 89/10</grup>
+            <aciklama>Cumhurbaşkanınca Yapılan Yardım Kampanyalarına Yapılan Bağış ve Yardımlar </aciklama>
+        </indirim>
+        <indirim>
+            <kod>112</kod>
+            <grup>GVK Madde 89/11</grup>
+            <aciklama>Türkiye Kızılay Derneği ile Türkiye Yeşilay Cemiyetine Yapılan Nakdi Bağış ve Yardımlar</aciklama>
+        </indirim>
+        <indirim>
+            <kod>113</kod>
+            <grup>GVK Geçici Madde 82</grup>
+            <aciklama>Bireysel Katılım Yatırımcısı İndirimi</aciklama>
+        </indirim>
+
+        <indirim>
+            <kod>114</kod>
+            <grup>GVK Madde 89/9</grup>
+            <aciklama>AR-GE İndirimi (GVK 89/9'a göre)</aciklama>
+        </indirim>
+        <indirim>
+            <kod>115</kod>
+            <grup>5746 Sayılı Kanunu Madde 3</grup>
+            <aciklama>AR-GE İndirimi (5746 sayılı Kanuna Mad.3)</aciklama>
+        </indirim>
+        <indirim>
+            <kod>118</kod>
+            <grup>GVK Madde 89/14</grup>
+            <aciklama>Korumalı İşyeri İndirimi (GVK 89/14)</aciklama>
+        </indirim>
+        <indirim>
+            <kod>119</kod>
+            <grup>5746 Sayılı Kanunu Madde 3/5</grup>
+            <aciklama>Teknogirişim Sermayesi Desteği İndirimi (5746 sayılı Kanun Md. 3/5)</aciklama>
+        </indirim>
+        <indirim>
+            <kod>120</kod>
+            <grup>GVK Madde 89/13</grup>
+            <aciklama>Türkiye'den Yurtdışı Mukim Kişi ve/veya Kurumlara Verilen Sağlık Hizmetlerinden Sağlanan Kazanç İndirimi (GVK 89/13)</aciklama>
+        </indirim>
+        <indirim>
+            <kod>121</kod>
+            <grup>GVK Madde 89/13</grup>
+            <aciklama>Türkiye'den Yurtdışı Mukim Kişi ve/veya Kurumlara Verilen Eğitim Hizmetlerinden Sağlanan Kazanç İndirimi (GVK 89/13)</aciklama>
+        </indirim>
+        <indirim>
+            <kod>122</kod>
+            <grup>GVK Madde 89/13</grup>
+            <aciklama>Türkiye'den Yurtdışı Mukim Kişi ve/veya Kurumlara Verilen Diğer Hizmetlere İlişkin İndirim (GVK 89/13)</aciklama>
+        </indirim>
+        <indirim>
+            <kod>123</kod>
+            <grup>Diğer Bağış ve Yardımlar</grup>
+            <aciklama>7174 sayılı Kapadokya Alanı Hakkında Kanuna Göre Yapılan Bağış ve Yardımlar ile Sponsorluk Harcamaları</aciklama>
+        </indirim>
+        <indirim>
+            <kod>124</kod>
+            <grup>GVK Madde 89/16</grup>
+            <aciklama>Elektronik Ticaret Gümrük Beyannamesiyle Mal İhracatı Kapsamında Elde Edilen Kazanç İndirimi (GVK 89/16)</aciklama>
+        </indirim>
+        <indirim><kod>125</kod>
+            <grup>5746 Sayılı Kanunu Madde 3/A</grup>
+            <aciklama>AR-GE İndirimi (5746 sayılı Kanuna Mad.3/A)</aciklama></indirim>
+        <indirim><kod>126</kod>
+            <grup>5746 Sayılı Kanunu Madde 3</grup>
+            <aciklama>Tasarım İndirimi (5746 sayılı Kanun Madde:3)</aciklama></indirim>
+        <indirim>
+            <kod>127</kod>
+            <grup>Diğer Bağış ve Yardımlar</grup>
+            <aciklama>222 sayılı İlköğretim ve Eğitim Kanununa Göre Yapılan Bağışlar</aciklama>
+        </indirim>
+        <indirim>
+            <kod>128</kod>
+            <grup>Diğer Bağış ve Yardımlar</grup>
+            <aciklama>278 sayılı Türkiye Bilimsel ve Teknik Araştırma Kurumu Kurulması Hakkında Kanuna Göre Yapılan Bağışlar</aciklama>
+        </indirim>
+        <indirim>
+            <kod>129</kod>
+            <grup>Diğer Bağış ve Yardımlar</grup>
+            <aciklama>2547 sayılı Yükseköğretim Kanununa Göre Yapılan Bağışlar</aciklama>
+        </indirim>
+        <indirim>
+            <kod>130</kod>
+            <grup>Diğer Bağış ve Yardımlar</grup>
+            <aciklama>2828 sayılı Sosyal Hizmetler Kanununa Göre Yapılan Bağışlar</aciklama>
+        </indirim>
+        <indirim>
+            <kod>131</kod>
+            <grup>Diğer Bağış ve Yardımlar</grup>
+            <aciklama>2876 sayılı Atatürk Kültür, Dil ve Tarih Yüksek Kurumu Kanununa Göre Yapılan Bağış ve Yardımlar</aciklama>
+        </indirim>
+        <indirim>
+            <kod>132</kod>
+            <grup>Diğer Bağış ve Yardımlar</grup>
+            <aciklama>3294 sayılı Sosyal Yardımlaşma ve Dayanışmayı Teşvik Kanununa Göre Yapılan Bağış ve Yardımlar</aciklama>
+        </indirim>
+        <indirim>
+            <kod>133</kod>
+            <grup>Diğer Bağış ve Yardımlar</grup>
+            <aciklama>3388 sayılı Türk Silahlı Kuvvetlerini Güçlendirme Vakfı Kanununa Göre Yapılan Bağış ve Yardımlar</aciklama>
+        </indirim>
+        <indirim>
+            <kod>134</kod>
+            <grup>Diğer Bağış ve Yardımlar</grup>
+            <aciklama>3713 sayılı Terörle Mücadele Kanununa Göre Yapılan Bağışlar</aciklama>
+        </indirim>
+        <indirim>
+            <kod>135</kod>
+            <grup>Diğer Bağış ve Yardımlar</grup>
+            <aciklama>4122 sayılı Milli Ağaçlandırma ve Erozyon Kontrolü Seferberlik Kanununa Göre Kurulan Ormanlarda, Ağaçlandırma, Bakım ve Koruma Masrafları</aciklama>
+        </indirim>
+        <indirim>
+            <kod>136</kod>
+            <grup>Diğer Bağış ve Yardımlar</grup>
+            <aciklama>5434 sayılı Türkiye Cumhuriyeti Emekli Sandığı Kanununa Göre Yapılan Bağış ve Yardımlar</aciklama>
+        </indirim>
+        <indirim>
+            <kod>137</kod>
+            <grup>Diğer Bağış ve Yardımlar</grup>
+            <aciklama>6546 sayılı Çanakkale Savaşları Gelibolu Tarihi Alan Başkanlığı Kurulması Hakkında Kanuna Göre Yapılan Bağış ve Yardımlar ile Sponsorluk Harcamaları</aciklama>
+        </indirim>
+        <indirim>
+            <kod>138</kod>
+            <grup>Diğer Bağış ve Yardımlar</grup>
+            <aciklama>6569 sayılı Türkiye Sağlık Enstitüleri Başkanlığı Kurulması ile Bazı Kanun ve Kanun Hükmünde Kararnamelerde Değişiklik Yapılmasına Dair Kanuna Göre Yapılan Bağış ve Yardımlar</aciklama>
+        </indirim>
+        <indirim>
+            <kod>139</kod>
+            <grup>Diğer Bağış ve Yardımlar</grup>
+            <aciklama>7269 sayılı Umumi Hayata Müessir Afetler Dolayısıyla Alınacak Tedbirlerle Yapılacak Yardımlara Dair Kanuna Göre Yapılan Bağış ve Yardımlar</aciklama>
+        </indirim>
+        <indirim>
+            <kod>140</kod>
+            <grup>Diğer Bağış ve Yardımlar</grup>
+            <aciklama>7432 sayılı Uludağ Alanı Hakkında Kanuna Göre Yapılan Bağış ve Yardımlar ile Sponsorluk Harcamaları</aciklama>
+        </indirim>
+        <indirim>
+            <kod>141</kod>
+            <grup>Diğer Bağış ve Yardımlar</grup>
+            <aciklama>7439 sayılı Türk Arkeoloji ve Kültürel Miras Vakfı Kanununa Göre Yapılan Bağış ve Yardımlar</aciklama>
+        </indirim>
+        <indirim>
+            <kod>142</kod>
+            <grup>Diğer Bağış ve Yardımlar</grup>
+            <aciklama>7441 sayılı Afet Yeniden İmar Fonunun Kurulması Hakkında Kanuna Göre Yapılan Nakdi Bağış ve Yardımlar</aciklama>
+        </indirim>
+        <indirim>
+            <kod>143</kod>
+            <grup>Diğer Bağış ve Yardımlar</grup>
+            <aciklama>7474 sayılı Aile ve Gençlik Fonu Kurulması Hakkında Kanuna Göre Yapılan Nakdi Bağış ve Yardımlar</aciklama>
+        </indirim>
+		  <indirim>
+            <kod>144</kod>
+            <grup>Diğer Bağış ve Yardımlar</grup>
+            <aciklama>7034 sayılı Türk-Japon Bilim ve Teknoloji Üniversitesinin Kuruluşu Hakkında Kanuna göre yapılan bağış ve yardımlar</aciklama>
+        </indirim>
+		  <indirim>
+            <kod>145</kod>
+            <grup>Diğer Bağış ve Yardımlar</grup>
+            <aciklama>7430 sayılı Antalya Diplomasi Forumu Vakfı Kanununa göre yapılan bağış ve yardımlar</aciklama>
+        </indirim>
+		<indirim>
+            <kod>146</kod>
+            <grup>Diğer Bağış ve Yardımlar</grup>
+            <aciklama>7512 sayılı Dışişleri Teşkilatını Güçlendirme Vakfı Kanununa göre yapılan bağış ve yardımlar</aciklama>
+        </indirim>
+		<indirim>
+            <kod>147</kod>
+            <grup>Diğer Bağış ve Yardımlar</grup>
+            <aciklama>2690 sayılı Türkiye Enerji, Nükleer ve Maden Araştırma Kurumu ile İlgili Bazı Düzenlemeler Yapılması Hakkında Kanuna göre yapılan nakdî bağış ve yardımlar</aciklama>
+        </indirim>
+        <indirim>
+            <kod>150</kod>
+            <grup>Diğer İndirimler</grup>
+            <aciklama>Diğer İndirimler</aciklama>
+        </indirim>
+
+    </indirimler>
+
+
+    <ayrintiliBilancoAktif>
+        <data>
+            <sign>+</sign>
+            <kod>1001</kod>
+            <aciklama>I. Dönen Varlıklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1002</kod>
+            <aciklama>  A. Hazır Değerler</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1003</kod>
+            <aciklama>    1. Kasa</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1004</kod>
+            <aciklama>    2. Alınan Çekler</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1005</kod>
+            <aciklama>    3. Bankalar</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>1006</kod>
+            <aciklama>    4. Verilen Çekler ve Ödeme Emirleri (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1007</kod>
+            <aciklama>    5. Diğer Hazır Değerler</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1008</kod>
+            <aciklama>  B. Menkul Kıymetler</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1009</kod>
+            <aciklama>    1. Hisse Senetleri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1010</kod>
+            <aciklama>    2. Özel Kesim Tahvil, Senet ve Bonoları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1011</kod>
+            <aciklama>    3. Kamu Kesimi Tahvil, Senet ve Bonoları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1012</kod>
+            <aciklama>    4. Diğer Menkul Kıymetler</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>1013</kod>
+            <aciklama>    5. Menkul Kıymetler Değer Düşüklüğü Karşılığı (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1014</kod>
+            <aciklama>  C. Ticari Alacaklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1015</kod>
+            <aciklama>    1. Alıcılar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1016</kod>
+            <aciklama>    2. Alacak Senetleri</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>1017</kod>
+            <aciklama>    3. Alacak Senetleri Reeskontu (-)</aciklama>
+        </data>
+		 <data>
+            <sign>-</sign>
+            <kod>1019</kod>
+            <aciklama>    4. Kazanılmamış Finansal Kiralama Faiz Gelirleri (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1018</kod>
+            <aciklama>    5. Verilen Depozito ve Teminatlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1020</kod>
+            <aciklama>    6. Diğer Ticari Alacaklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1021</kod>
+            <aciklama>    7. Şüpheli Ticari Alacaklar</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>1022</kod>
+            <aciklama>    8. Şüpheli Ticari Alacaklar Karşılığı (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1023</kod>
+            <aciklama>  D. Diğer Alacaklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1024</kod>
+            <aciklama>    1. Ortaklardan Alacaklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1025</kod>
+            <aciklama>    2. İştiraklerden Alacaklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1026</kod>
+            <aciklama>    3. Bağlı Ortaklılardan Alacaklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1027</kod>
+            <aciklama>    4. Personelden Alacaklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1028</kod>
+            <aciklama>    5. Diğer Çeşitli Alacaklar</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>1029</kod>
+            <aciklama>    6. Diğer Alacak Senetleri Reeskontu (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1030</kod>
+            <aciklama>    7. Şüpheli Diğer Alacaklar</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>1031</kod>
+            <aciklama>    8. Şüpheli Diğer Alacaklar Karşılığı (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1032</kod>
+            <aciklama>  E. Stoklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1033</kod>
+            <aciklama>    1. İlk Madde ve Malzeme</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1034</kod>
+            <aciklama>    2. Yarı Mamuller - Üretim</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1035</kod>
+            <aciklama>    3. Mamuller</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1036</kod>
+            <aciklama>    4. Ticari Mallar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1037</kod>
+            <aciklama>    5. Diğer Stoklar</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>1038</kod>
+            <aciklama>    6. Stok Değer Düşüklüğü Karşılığı (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1039</kod>
+            <aciklama>    7. Verilen Sipariş Avansları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1040</kod>
+            <aciklama>  F. Yıllara Yaygın İnşaat ve Onarım Maliyetleri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1041</kod>
+            <aciklama>    1. Yıllara Yaygın İnşaat ve Onarım Maliyetleri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1042</kod>
+            <aciklama>    2. Yıllara Yaygın İnşaat Enflasyon Düzeltme Hesabı</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1043</kod>
+            <aciklama>    3. Taşeronlara Verilen Avanslar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1044</kod>
+            <aciklama>  G. Gelecek Aylara Ait Giderler ve Gelir Tahakkukları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1045</kod>
+            <aciklama>    1. Gelecek Aylara Ait Giderler</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1046</kod>
+            <aciklama>    2. Gelir Tahakkukları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1047</kod>
+            <aciklama>  H. Diğer Dönen Varlıklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1048</kod>
+            <aciklama>    1. Devreden KDV</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1049</kod>
+            <aciklama>    2. İndirilecek KDV</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1050</kod>
+            <aciklama>    3. Diger KDV</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1051</kod>
+            <aciklama>    4. Peşin Ödenen Vergiler ve Fonlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1052</kod>
+            <aciklama>    5. İş Avansları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1053</kod>
+            <aciklama>    6. Personel Avansları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1054</kod>
+            <aciklama>    7. Sayım ve Tesellüm Noksanları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1055</kod>
+            <aciklama>    8. Diğer Çeşitli Dönen Varlıklar</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>1056</kod>
+            <aciklama>    9. Diğer Çeşitli Dönen Varlıklar Karşılığı (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1057</kod>
+            <aciklama>II. DURAN VARLIKLAR</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1058</kod>
+            <aciklama>  A. Ticari Alacaklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1059</kod>
+            <aciklama>    1. Alıcılar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1060</kod>
+            <aciklama>    2. Alacak Senetleri</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>1061</kod>
+            <aciklama>    3. Alacak Senetleri Reeskontu (-)</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>1062</kod>
+            <aciklama>    4. Kazanılmamış Finansal Kiralama Faiz Gelirleri (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1063</kod>
+            <aciklama>    5. Verilen Depozito ve Teminatlar</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>1064</kod>
+            <aciklama>    6. Şüpheli Alacaklar Karşılığı (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1065</kod>
+            <aciklama>  B. Diğer Alacaklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1066</kod>
+            <aciklama>    1. Ortaklardan Alacaklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1067</kod>
+            <aciklama>    2. İştiraklerden Alacaklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1068</kod>
+            <aciklama>    3. Bağlı Ortaklılardan Alacaklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1069</kod>
+            <aciklama>    4. Personelden Alacaklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1070</kod>
+            <aciklama>    5. Diğer Çeşitli Alacaklar</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>1071</kod>
+            <aciklama>    6. Diğer Alacak Senetleri Reeskontu (-)</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>1072</kod>
+            <aciklama>    7. Şüpheli Diğer Alacaklar Karşılığı (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1073</kod>
+            <aciklama>  C. Mali Duran Varlıklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1074</kod>
+            <aciklama>    1. Bağlı Menkul Kıymetler</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>1075</kod>
+            <aciklama>    2. Bağlı Menkul Kıymetler Değer Düşüklüğü Karşılığı (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1076</kod>
+            <aciklama>    3. İştirakler</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>1077</kod>
+            <aciklama>    4. İştiraklere Sermaye Taahhütleri (-)</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>1078</kod>
+            <aciklama>    5. İştirakler Sermaye Payları Değer Düşüklüğü Karşılığı (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1079</kod>
+            <aciklama>    6. Bağlı Ortaklıklar</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>1080</kod>
+            <aciklama>    7. Bağlı Ortaklıklar Sermaye Taahütleri (-)</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>1081</kod>
+            <aciklama>    8. Bağlı Ortaklıklar Sermaye Payları Değer Düşüklüğü Karşılığı (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1082</kod>
+            <aciklama>    9. Diğer Mali Duran Varlıklar</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>1083</kod>
+            <aciklama>    10. Diğer Mali Duran Varlıklar Karşılığı (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1084</kod>
+            <aciklama>  D. Maddi Duran Varlıklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1085</kod>
+            <aciklama>    1. Arazi ve Arsalar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1086</kod>
+            <aciklama>    2. Yer Altı ve Yer Üstü Düzenleri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1087</kod>
+            <aciklama>    3. Binalar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1088</kod>
+            <aciklama>    4. Tesis, Makina ve Cihazlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1089</kod>
+            <aciklama>    5. Taşıtlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1090</kod>
+            <aciklama>    6. Demirbaşlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1091</kod>
+            <aciklama>    7. Diğer Maddi Duran Varlıklar</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>1092</kod>
+            <aciklama>    8. Birikmiş Amortismanlar (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1093</kod>
+            <aciklama>    9. Yapılmakta Olan Yatırımlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1094</kod>
+            <aciklama>    10. Verilen Avanslar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1095</kod>
+            <aciklama>  E. Maddi Olmayan Duran Varlıklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1096</kod>
+            <aciklama>    1. Haklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1097</kod>
+            <aciklama>    2. Şerefiye</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1098</kod>
+            <aciklama>    3. Kuruluş ve Örgütlenme Giderleri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1099</kod>
+            <aciklama>    4. Araştırma ve Geliştirme Giderleri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1100</kod>
+            <aciklama>    5. Özel Maliyetler</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1101</kod>
+            <aciklama>    6. Diğer Maddi Olmayan Duran Varlıklar</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>1102</kod>
+            <aciklama>    7. Birikmiş Amortismanlar (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1103</kod>
+            <aciklama>    8. Verilen Avanslar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1104</kod>
+            <aciklama>  F. Özel Tükenmeye Tabi Varlıklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1105</kod>
+            <aciklama>    1. Arama Giderleri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1106</kod>
+            <aciklama>    2. Hazırlık ve Geliştirme Giderleri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1107</kod>
+            <aciklama>    3. Diğer Özel Tükenmeye Tabi Varlıklar</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>1108</kod>
+            <aciklama>    4. Birikmiş Tükenme Payları (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1109</kod>
+            <aciklama>    5. Verilen Avanslar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1110</kod>
+            <aciklama>  G. Gelecek Yıllara Ait Giderler ve Gelir Tahakkukları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1111</kod>
+            <aciklama>    1. Gelecek Yıllara Ait Giderler</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1112</kod>
+            <aciklama>    2. Gelir Tahakkukları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1113</kod>
+            <aciklama>  H. Diğer Duran Varlıklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1114</kod>
+            <aciklama>    1. Gelecek Yıllarda İndirilecek KDV</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1115</kod>
+            <aciklama>    2. Diğer KDV</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1116</kod>
+            <aciklama>    3. Gelecek Yıllar İhtiyacı Stoklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1117</kod>
+            <aciklama>    4. Elden Çıkarılacak Stoklar ve Maddi Duran Varlıklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1118</kod>
+            <aciklama>    5. Peşin Ödenen Vergiler ve Fonlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1119</kod>
+            <aciklama>    6. Diğer Çeşitli Duran Varlıklar</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>1120</kod>
+            <aciklama>    7. Stok Değer Düşüklüğü Karşılığı (-)</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>1121</kod>
+            <aciklama>    8. Birikmiş Amortismanlar (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>1122</kod>
+            <aciklama>AKTİF TOPLAMI</aciklama>
+        </data>
+    </ayrintiliBilancoAktif>
+    <ayrintiliBilancoPasif>
+        <data>
+            <sign>+</sign>
+            <kod>3001</kod>
+            <aciklama>III. Kısa Vadeli Yabancı Kaynaklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3002</kod>
+            <aciklama>  A. Mali Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3003</kod>
+            <aciklama>    1. Banka Kredileri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3004</kod>
+            <aciklama>    2. Finansal Kiralama İşlemlerinden Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>3005</kod>
+            <aciklama>    3. Ertelenmiş Finansal Kiralama Borçlanma Maliyetleri (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3006</kod>
+            <aciklama>    4. Uzun Vadeli Kredilerin Anapara Taksitleri ve Faizleri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3007</kod>
+            <aciklama>    5. Tahvil, Anapara, Borç, Taksit ve Faizleri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3008</kod>
+            <aciklama>    6. Çıkarılmış Bonolar ve Senetler</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3009</kod>
+            <aciklama>    7. Çıkarılmış Diğer Menkul Kıymetler</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>3010</kod>
+            <aciklama>    8. Menkul Kıymetler İhraç Farkı (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3011</kod>
+            <aciklama>    9. Diğer Mali Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3012</kod>
+            <aciklama>  B. Ticari Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3013</kod>
+            <aciklama>    1. Satıcılar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3014</kod>
+            <aciklama>    2. Borç Senetleri</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>3015</kod>
+            <aciklama>    3. Borç Senetleri Reeskontu (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3016</kod>
+            <aciklama>    4. Alınan Depozito ve Teminatlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3017</kod>
+            <aciklama>    5. Diğer Ticari Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3018</kod>
+            <aciklama>  C. Diğer Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3019</kod>
+            <aciklama>    1. Ortaklara Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3020</kod>
+            <aciklama>    2. İştiraklere Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3021</kod>
+            <aciklama>    3. Bağlı Ortaklıklara Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3022</kod>
+            <aciklama>    4. Personele Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3023</kod>
+            <aciklama>    5. Diğer Çeşitli Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>3024</kod>
+            <aciklama>    6. Diğer Borç Senetleri Reeskontu (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3025</kod>
+            <aciklama>  D. Alınan Avanslar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3026</kod>
+            <aciklama>    1. Alınan Sipariş Avansları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3027</kod>
+            <aciklama>    2. Alınan Diğer Avanslar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3028</kod>
+            <aciklama>  E.Yıllara Yaygın İnşaat ve Onarım Hakedişleri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3029</kod>
+            <aciklama>    1. Yıllara Yaygın İnşaat ve Onarım Hakediş Bedelleri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3030</kod>
+            <aciklama>    2. Yıllara Yaygın İnşaat Enflasyon Düzeltme Hesabı</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3031</kod>
+            <aciklama>  F.Ödenecek Vergi ve Diğer Yükümlülükler</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3032</kod>
+            <aciklama>    1. Ödenecek Vergi ve Fonlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3033</kod>
+            <aciklama>    2. Ödenecek Sosyal Güvenlik Kesintileri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3034</kod>
+            <aciklama>    3. Vadesi Geçmiş Ertelenmiş veya Taksitlendirilmiş Vergi ve Diğer Yükümlülükler</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3035</kod>
+            <aciklama>    4. Ödenecek Diğer Yükümlülükler</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3036</kod>
+            <aciklama>  G. Borç ve Gider Karşılıkları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3037</kod>
+            <aciklama>    1. Dönem Karı Vergi ve Diğer Yasal Yükümlülük Karşılıkları</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>3038</kod>
+            <aciklama>    2. Dönem Karının Peşin Ödenen Vergi ve Diğer Yükümlülükleri (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3039</kod>
+            <aciklama>    3. Kıdem Tazmninatı Karşılığı</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3040</kod>
+            <aciklama>    4. Maliyet Giderleri Karşılığı</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3041</kod>
+            <aciklama>    5. Diğer Borç ve Gider Karşılıkları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3042</kod>
+            <aciklama>  H. Gelecek Aylara Ait Gelirler ve Gider Tahakkukları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3043</kod>
+            <aciklama>    1. Gelecek Aylara Ait Gelirler</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3044</kod>
+            <aciklama>    2. Gider Tahakkukları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3045</kod>
+            <aciklama>  I. Diğer Kısa Vadeli Yabancı Kaynaklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3046</kod>
+            <aciklama>    1. Hesaplanan KDV</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3047</kod>
+            <aciklama>    2. Diğer KDV</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3048</kod>
+            <aciklama>    3. Merkez ve Şubeler Cari Hesabı</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3049</kod>
+            <aciklama>    4. Sayım ve Tesellüm Fazlaları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3050</kod>
+            <aciklama>    5. Diğer Çeşitli Yabancı Kaynaklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3051</kod>
+            <aciklama>IV. Uzun Vadeli Yabancı Kaynaklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3052</kod>
+            <aciklama>  A. Mali Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3053</kod>
+            <aciklama>    1. Banka Kredileri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3054</kod>
+            <aciklama>    2. Finansal Kiralama İşlemlerinden Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>3055</kod>
+            <aciklama>    3. Ertelenmiş Finansal Kiralama Borçlanma Maliyetleri (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3056</kod>
+            <aciklama>    4. Çıkarılmış Tahviller</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3057</kod>
+            <aciklama>    5. Çıkarılmış Diğer Menkul Kıymetler</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>3058</kod>
+            <aciklama>    6. Menkul Kıymetler İhraç Farkı (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3059</kod>
+            <aciklama>    7. Diğer Mali Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3060</kod>
+            <aciklama>  B. Ticari Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3061</kod>
+            <aciklama>    1. Satıcılar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3062</kod>
+            <aciklama>    2. Borç Senetleri</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>3063</kod>
+            <aciklama>    3. Borç Senetleri Reeskontu (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3064</kod>
+            <aciklama>    4. Alınan Depozito ve Teminatlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3065</kod>
+            <aciklama>    5. Diğer Ticari Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3066</kod>
+            <aciklama>  C. Diğer Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3067</kod>
+            <aciklama>    1. Ortaklara Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3068</kod>
+            <aciklama>    2. İştiraklere Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3069</kod>
+            <aciklama>    3. Bağlı Ortaklıklara Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3070</kod>
+            <aciklama>    4. Diğer Çeşitli Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>3071</kod>
+            <aciklama>    5. Diğer Borç Senetleri Reeskontu (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3072</kod>
+            <aciklama>    6. Kamuya Olan Ertelenmiş veya Taksitlendirilmiş Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3073</kod>
+            <aciklama>  D. Alınan Avanslar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3074</kod>
+            <aciklama>    1. Alınan Sipariş Avansları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3075</kod>
+            <aciklama>    2. Alınan Diğer Avanslar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3076</kod>
+            <aciklama>  E. Borç ve Gider Karşılıkları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3077</kod>
+            <aciklama>    1. Kıdem Tazminatı Karşılıkları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3078</kod>
+            <aciklama>    2. Diğer Borç ve Gider Karşılıkları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3079</kod>
+            <aciklama>  F. Gelecek Yıllara Ait Gelirler ve Gider Tahakkukları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3080</kod>
+            <aciklama>    1. Gelecek Yıllara Ait Gelirler</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3081</kod>
+            <aciklama>    2. Gider Tahakkukları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3082</kod>
+            <aciklama>  G. Diğer Uzun Vadeli Yabancı Kaynaklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3083</kod>
+            <aciklama>    1. Gelecek Yıllara Ertlenen veya Terkin Edilen KDV</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3084</kod>
+            <aciklama>    2. Tesise Katılma Payları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3085</kod>
+            <aciklama>    3. Diğer Çeşitli Uzun Vadeli Yabancı Kaynaklar Toplamı</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3086</kod>
+            <aciklama>V. Öz Kaynaklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3087</kod>
+            <aciklama>  A. Ödenmiş Sermaye</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3088</kod>
+            <aciklama>    1. Sermaye</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>3089</kod>
+            <aciklama>    2. Ödenmemiş Sermaye (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3090</kod>
+            <aciklama>    3. Sermaye Düzeltmesi Olumlu Farkları </aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>3091</kod>
+            <aciklama>    4. Sermaye Düzeltmesi Olumsuz Farkları(-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3092</kod>
+            <aciklama>  B. Sermaye Yedekleri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3093</kod>
+            <aciklama>    1. Hisse Senedi İhraç Primleri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3094</kod>
+            <aciklama>    2. Hisse Senedi İptal Karları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3095</kod>
+            <aciklama>    3. Maddi Duran Varlık Yeniden Değerleme Artışları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3096</kod>
+            <aciklama>    4. İştirakler Yeniden Değerleme Artışları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3097</kod>
+            <aciklama>    5. Diğer Sermaye Yedekleri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3112</kod>
+            <aciklama>    6. Kayda Alınan Emtia Özel Karşılık Hesabı</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3113</kod>
+            <aciklama>    7. Demirbaş Makine ve Teçhizat Özel Karşılık Hesabı</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3098</kod>
+            <aciklama>  C. Kar Yedekleri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3099</kod>
+            <aciklama>    1. Yasal YEdekler</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3100</kod>
+            <aciklama>    2. Statü Yedekleri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3101</kod>
+            <aciklama>    3. Olağanüstü Yedekler</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3102</kod>
+            <aciklama>    4. Diğer Kar Yedekleri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3103</kod>
+            <aciklama>    5. Özel Fonlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3104</kod>
+            <aciklama>  D. Geçmiş Yıl Karları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3105</kod>
+            <aciklama>    1. Geçmiş Yıl Karları</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>3106</kod>
+            <aciklama>  E. Geçmiş Yıllar Zararları (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3107</kod>
+            <aciklama>    1. Geçmiş Yıllar Zararları (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3108</kod>
+            <aciklama>  F. Dönem Net Karı (zararı)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3109</kod>
+            <aciklama>    1. Dönem Net Karı</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>3110</kod>
+            <aciklama>    2. Dönem Net Zararı (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3111</kod>
+            <aciklama>PASİF TOPLAMI</aciklama>
+        </data>
+    </ayrintiliBilancoPasif>
+
+    <ayrintiliBilancoDipnotlari>
+        <data>
+            <kod>4001</kod>
+            <aciklama>1. Kayıtlı sermaye sistemini kabul etmiş bulunan ortaklıklarda kayıtlı sermaye tavanı</aciklama>
+        </data>
+        <data>
+            <kod>4002</kod>
+            <aciklama>2. a) Yönetim Kurulu Başkan ve üyeleri ile genel müdür, genel koordinatör, genel müdür yardımcıları ve genel sekreter gibi üst yöneticilere cari dönemde verilen her çeşit avans ve borcun toplam tutarı</aciklama>
+        </data>
+        <data>
+            <kod>4003</kod>
+            <aciklama>2. b) Yönetim Kurulu Başkan ve üyeleri ile genel müdür, genel koordinatör, genel müdür yardımcıları ve genel sekreter gibi üst yöneticilere cari dönem sonundaki avans veya borcun bakiyesi</aciklama>
+        </data>
+        <data>
+            <kod>4004</kod>
+            <aciklama>3. Aktif değerlerin toplam sigorta tutarı</aciklama>
+        </data>
+        <data>
+            <kod>4005</kod>
+            <aciklama>4. Alacaklar için alınmış ipotek ve diğer teminatların toplam tutarı</aciklama>
+        </data>
+        <data>
+            <kod>4006</kod>
+            <aciklama>5. Yabancı kaynaklar için verilmiş ipotek ve diğer teminatların toplam tutarı</aciklama>
+        </data>
+        <data>
+            <kod>4007</kod>
+            <aciklama>6. Pasifte yer almayan taahhütlerin toplam tutarı </aciklama>
+        </data>
+        <data>
+            <kod>4008</kod>
+            <aciklama>10. Tedavüldeki tahvil ve finansman bonolarından banka garantili olanların tutarı</aciklama>
+        </data>
+        <data>
+            <kod>4009</kod>
+            <aciklama>11. Cari ve gelecek dönemlerde yararlanılacak yatırım indiriminin toplam tutarı</aciklama>
+        </data>
+        <data>
+            <kod>4010</kod>
+            <aciklama>12. Tedavüldeki tahvillerden hisse senedine dönüştürülebilir niteliktekilerin tutarı</aciklama>
+        </data>
+        <data>
+            <kod>4011</kod>
+            <aciklama>14. Cari dönemde ihraç edilmiş hisse senedi tutarı</aciklama>
+        </data>
+        <data>
+            <kod>4012</kod>
+            <aciklama>17. a) Cari dönemde uygulanan stok değerleme yöntemi</aciklama>
+        </data>
+        <data>
+            <kod>4013</kod>
+            <aciklama>17. b) Önceki dönemde uygulanan stok değerleme yöntemi</aciklama>
+        </data>
+        <data>
+            <kod>4014</kod>
+            <aciklama>17. c) Varsa, cari dönemdeki yöntem değişikliğinin stoklarda meydana getirdiği artış (+) veya azalış (-) tutarı</aciklama>
+        </data>
+        <data>
+            <kod>4015</kod>
+            <aciklama>18. a) Satın alınan, imal veya inşa edilen maddi duran varlıkların maliyeti</aciklama>
+        </data>
+        <data>
+            <kod>4016</kod>
+            <aciklama>18. b) Elden çıkarılan veya hurdaya ayrılan maddi duran varlıkların maliyeti</aciklama>
+        </data>
+        <data>
+            <kod>4017</kod>
+            <aciklama>18. c) Cari dönemde ortaya çıkan yeniden değerleme artışları</aciklama>
+        </data>
+        <data>
+            <kod>4018</kod>
+            <aciklama>18. c) 1. Cari dönemde ortaya çıkan varlık maliyetlerindeki yeniden değerleme artışları (+)</aciklama>
+        </data>
+        <data>
+            <kod>4019</kod>
+            <aciklama>18. c) 2. Cari dönemde ortaya çıkan birikmiş amortismanlardaki yeniden değerleme artışları (-)</aciklama>
+        </data>
+        <data>
+            <kod>4020</kod>
+            <aciklama>19.1 Ana kuruluş ticari alacak</aciklama>
+        </data>
+        <data>
+            <kod>4021</kod>
+            <aciklama>19.2 Bağlı ortaklık ticari alacak</aciklama>
+        </data>
+        <data>
+            <kod>4022</kod>
+            <aciklama>19.3 İştirakler ticari alacak</aciklama>
+        </data>
+        <data>
+            <kod>4023</kod>
+            <aciklama>19.4 Ana kuruluş ticari borç</aciklama>
+        </data>
+        <data>
+            <kod>4024</kod>
+            <aciklama>19.5 Bağlı ortaklık ticari borç</aciklama>
+        </data>
+        <data>
+            <kod>4025</kod>
+            <aciklama>19.6 İştirakler ticari borç</aciklama>
+        </data>
+        <data>
+            <kod>4026</kod>
+            <aciklama>20. Cari dönemdeki ortalama toplam personel sayısı</aciklama>
+        </data>
+        <data>
+            <kod>4027</kod>
+            <aciklama>21. Bilanço tarihinden sonra ortaya çıkan ve açıklamayı gerektiren hususlara ilişkin bilgi</aciklama>
+        </data>
+        <data>
+            <kod>4028</kod>
+            <aciklama>22. Belli bir öneme sahip olan, ancak tutarları tahmin edilemeyen şarta bağlı zararlar ile her türlü şarta bağlı kazançlara ilişkin bilgi, (İşletmeyi borç altına sokacak ve dönem sonucunu etkileyebilecek hukuki ihtilafların mahiyetleri bu bölümde açıklanır.)</aciklama>
+        </data>
+        <data>
+            <kod>4029</kod>
+            <aciklama>23. İşletmenin gayri safi kâr oranları üzerinde önemli ölçüde etkide bulunan muhasebe tahminlerinde değişikliklere ilişkin bilgi ve bunların parasal etkileri</aciklama>
+        </data>
+        <data>
+            <kod>4030</kod>
+            <aciklama>24. Bankalardaki mevduatın bloke olanına ilişkin tutarlar</aciklama>
+        </data>
+        <data>
+            <kod>4031</kod>
+            <aciklama>25. Menkul kıymetler ve bağlı menkul kıymetler grubu içinde yer alıp işletmenin ortakları, iştirakleri ve bağlı ortaklıklar tarafından çıkarılmış bulunan menkul kıymet tutarları ve bunları çıkaran ortaklıklar</aciklama>
+        </data>
+        <data>
+            <kod>4032</kod>
+            <aciklama>26. İştirakler ve bağlı ortaklıklarda içsel kaynaklardan yapılan sermaye artırımı nedeniyle elde edilen bedelsiz hisse senedi tutarları</aciklama>
+        </data>
+        <data>
+            <kod>4033</kod>
+            <aciklama>27. Kısa ve uzun vadeli kredilerle ilgili olarak alınan kredilerin ve çıkarılmış menkul kıymetlerin (katılma intifa senedi dahil) kredi ve menkul kıymet türleri itibariyle tahakkuk etmemiş gelecek döneme ilişkin faiz borçları tutarları</aciklama>
+        </data>
+        <data>
+            <kod>4034</kod>
+            <aciklama>28. Ortaklar, iştirakler ve bağlı ortaklıklar lehine verilen garanti, taahhüt, kefalet, aval, ciro gibi yükümlülüklerin tutarı</aciklama>
+        </data>
+        <data>
+            <kod>4035</kod>
+            <aciklama>29. Mali tabloları önemli ölçüde etkileyen ya da mali tabloların açık, yorumlanabilir ve anlaşılabilir olması açısından açıklanması gerekli olan diğer hususlar</aciklama>
+        </data>
+        <data>
+            <kod>4036</kod>
+            <aciklama>30. Bilançonun onaylanarak kesinleştiği tarih</aciklama>
+        </data>
+    </ayrintiliBilancoDipnotlari>
+    <dipNotTip2Bilgileri>
+        <dipNotTip2Bilgisi>
+            <kod>401</kod>
+            <aciklama>7. Kasa ve bankalardaki döviz mevcutları</aciklama>
+        </dipNotTip2Bilgisi>
+        <dipNotTip2Bilgisi>
+            <kod>402</kod>
+            <aciklama>8. Yurtdışından alacaklar (avanslar dahil)</aciklama>
+        </dipNotTip2Bilgisi>
+        <dipNotTip2Bilgisi>
+            <kod>403</kod>
+            <aciklama>9. Yurtdışına borçlar (avanslar dahil)</aciklama>
+        </dipNotTip2Bilgisi>
+    </dipNotTip2Bilgileri>
+
+
+
+    <tdhpGelirTablosu>
+        <data><sign>+</sign><kod>5001</kod><aciklama>A. Brüt Satışlar</aciklama></data>
+        <data><sign>+</sign><kod>5002</kod><aciklama>. 1. Yurtiçi Satışlar</aciklama></data>
+        <data><sign>+</sign><kod>5003</kod><aciklama>. 2. Yurtdışı Satışlar</aciklama></data>
+        <data><sign>+</sign><kod>5004</kod><aciklama>. 3. Diğer Gelirler</aciklama></data>
+        <data><sign>-</sign><kod>5005</kod><aciklama>B. Satış İndirimleri (-)</aciklama></data>
+        <data><sign>+</sign><kod>5006</kod><aciklama>. 1. Satıştan İadeler (-)</aciklama></data>
+        <data><sign>+</sign><kod>5007</kod><aciklama>. 2. Satış İskontoları (-)</aciklama></data>
+        <data><sign>+</sign><kod>5008</kod><aciklama>. 3. Diğer İndirimler (-)</aciklama></data>
+        <data><sign>+</sign><kod>5009</kod><aciklama>C.Net Satışlar</aciklama></data>
+        <data><sign>-</sign><kod>5010</kod><aciklama>D. Satışların Maliyeti (-)</aciklama></data>
+        <data><sign>+</sign><kod>5011</kod><aciklama>. 1. Satılan Mamuller Maliyeti (-)</aciklama></data>
+        <data><sign>+</sign><kod>5012</kod><aciklama>. 2. Satılan Ticari Mallar Maliyeti (-)</aciklama></data>
+        <data><sign>+</sign><kod>5013</kod><aciklama>. 3. Satılan Hizmet Maliyeti (-)</aciklama></data>
+        <data><sign>+</sign><kod>5014</kod><aciklama>. 4. Diğer Satışların Maliyeti (-)</aciklama></data>
+        <data><sign>+</sign><kod>5015</kod><aciklama>Brüt Satış Karı veya Zararı</aciklama></data>
+        <data><sign>-</sign><kod>5016</kod><aciklama>E. Faaliyet Giderleri (-)</aciklama></data>
+        <data><sign>+</sign><kod>5017</kod><aciklama>. 1. Araştırma ve Geliştirme Giderleri (-)</aciklama></data>
+        <data><sign>+</sign><kod>5018</kod><aciklama>. 2. Pazarlama, Satış ve Dağıtım Giderleri (-)</aciklama></data>
+        <data><sign>+</sign><kod>5019</kod><aciklama>. 3. Genel Yönetim Giderleri (-)</aciklama></data>
+        <data><sign>+</sign><kod>5020</kod><aciklama>Faaliyet Karı veya Zararı</aciklama></data>
+        <data><sign>+</sign><kod>5021</kod><aciklama>F. Diğer Faaliyetlerden Olağan Gelir ve Karlar</aciklama></data>
+        <data><sign>+</sign><kod>5022</kod><aciklama>. 1. İştiraklerden Temettü Gelirleri</aciklama></data>
+        <data><sign>+</sign><kod>5023</kod><aciklama>. 2. Bağlı Ortaklıklardan Temettü Gelirleri</aciklama></data>
+        <data><sign>+</sign><kod>5024</kod><aciklama>. 3. Faiz Gelirleri</aciklama></data>
+        <data><sign>+</sign><kod>5025</kod><aciklama>. 4. Komisyon Gelirleri</aciklama></data>
+        <data><sign>+</sign><kod>5026</kod><aciklama>. 5. Konusu Kalmayan Karşılıklar</aciklama></data>
+        <data><sign>+</sign><kod>5027</kod><aciklama>. 6. Menkul Kıymet Satış Karları</aciklama></data>
+        <data><sign>+</sign><kod>5028</kod><aciklama>. 7. Kambiyo Karları</aciklama></data>
+        <data><sign>+</sign><kod>5029</kod><aciklama>. 8. Reeskont Faiz Gelirleri</aciklama></data>
+        <data><sign>+</sign><kod>5030</kod><aciklama>. 9. Enflasyon Düzeltmesi Karları</aciklama></data>
+        <data><sign>+</sign><kod>5053</kod><aciklama>. 10. Diğer Olağan Gelir ve Karlar</aciklama></data>
+        <data><sign>-</sign><kod>5031</kod><aciklama>G. Diğer Faaliyetlerden Olağan Gider ve Zararlar (-)</aciklama></data>
+        <data><sign>+</sign><kod>5032</kod><aciklama>. 1. Komisyon Giderleri (-)</aciklama></data>
+        <data><sign>+</sign><kod>5033</kod><aciklama>. 2. Karşılık Giderleri (-)</aciklama></data>
+        <data><sign>+</sign><kod>5034</kod><aciklama>. 3. Menkul Kıymet Satış Zararları (-)</aciklama></data>
+        <data><sign>+</sign><kod>5035</kod><aciklama>. 4. Kambiyo Zararları (-)</aciklama></data>
+        <data><sign>+</sign><kod>5036</kod><aciklama>. 5. Reeskont Faiz Giderleri (-)</aciklama></data>
+        <data><sign>+</sign><kod>5037</kod><aciklama>. 6. Enflasyon Düzeltmesi Zararları (-)</aciklama></data>
+        <data><sign>+</sign><kod>5038</kod><aciklama>. 7. Diğer Olağan Gider ve Zararlar (-)</aciklama></data>
+        <data><sign>-</sign><kod>5039</kod><aciklama>H. Finansman Giderleri (-)</aciklama></data>
+        <data><sign>+</sign><kod>5040</kod><aciklama>. 1. Kısa Vadeli Borçlanma Giderleri (-)</aciklama></data>
+        <data><sign>+</sign><kod>5041</kod><aciklama>. 2. Uzun Vadeli Borçlanma Giderleri (-)</aciklama></data>
+        <data><sign>+</sign><kod>5042</kod><aciklama>Olağan Kar veya Zarar</aciklama></data>
+        <data><sign>+</sign><kod>5043</kod><aciklama>I. Olağan Dışı Gelir ve Karlar</aciklama></data>
+        <data><sign>+</sign><kod>5044</kod><aciklama>. 1. Önceki Dönem Gelir ve Karları</aciklama></data>
+        <data><sign>+</sign><kod>5045</kod><aciklama>. 2. Diğer Olağandışı Gelir ve Karlar</aciklama></data>
+        <data><sign>-</sign><kod>5046</kod><aciklama>J. Olağandışı Gider ve Zararlar (-)</aciklama></data>
+        <data><sign>+</sign><kod>5047</kod><aciklama>. 1. Çalışmayan Kısım Gider ve Zararları (-)</aciklama></data>
+        <data><sign>+</sign><kod>5048</kod><aciklama>. 2. Önceki Dönem Gider ve Zararları (-)</aciklama></data>
+        <data><sign>+</sign><kod>5049</kod><aciklama>. 3. Diğer Olağandışı Gider ve Zararlar (-)</aciklama></data>
+        <data><sign>+</sign><kod>5050</kod><aciklama>Dönem Karı veya Zararı</aciklama></data>
+        <data><sign>-</sign><kod>5051</kod><aciklama>K. Dönem Karı, Vergi ve Diğer Yasal Yükümlülük Karşılıkları (-)</aciklama></data>
+        <data><sign>+</sign><kod>5052</kod><aciklama>Dönem Net Karı veya Zararı</aciklama></data>
+    </tdhpGelirTablosu>
+    <istisnalar>
+        <istisna>
+            <kod>201</kod>
+            <aciklama>Eğitim ve Öğretim İşletmelerinde Kazanç İstisnası</aciklama>
+        </istisna>
+        <istisna>
+            <kod>202</kod>
+            <aciklama>Serbest Bölgelerden Elde Edilen Kazanç İstisnası</aciklama>
+        </istisna>
+        <istisna>
+            <kod>203</kod>
+            <aciklama>(4691 S.K.) Teknoloji Geliştirme Bölgelerinde Elde Edilen Kazançlar İstisnası</aciklama>
+        </istisna>
+        <istisna>
+            <kod>204</kod>
+            <aciklama>Türk Ulusl. Gemi Sic. Kay. Gemi İşl. ve Devr. Sağlanan Kazançlar İstisnası</aciklama>
+        </istisna>
+        <istisna>
+            <kod>205</kod>
+            <aciklama>Sınai mülkiyet haklarında istisna (K.V.K. Mad. 5/B)</aciklama>
+        </istisna>
+        <istisna>
+            <kod>206</kod>
+            <aciklama>Genç Girişimcilerde Kazanç İstisnası</aciklama>
+        </istisna>
+
+        <istisna><kod>208</kod><aciklama>KVK Geçici Mad. 14/1-a kapsamında değerlemeden doğan kazanç istisnası</aciklama></istisna>
+        <istisna><kod>209</kod><aciklama>KVK Geçici Mad. 14/1-b kapsamında kur farkı kazanç istisnası</aciklama></istisna>
+        <istisna><kod>210</kod><aciklama>KVK Geçici Mad. 14/1-b kapsamında dönem sonu değerlemesinden doğan kar payı ve faiz istisnası</aciklama></istisna>
+        <istisna><kod>211</kod><aciklama>KVK Geçici Mad. 14/1-b kapsamında vade sonunda oluşan kar payı ve faiz istisnası</aciklama></istisna>
+        <istisna><kod>212</kod><aciklama>KVK Geçici Mad. 14/1-b kapsamında vade sonunda doğan diğer kazançlardan istisna</aciklama></istisna>
+        <istisna><kod>213</kod><aciklama>KVK Geçici Mad. 14/2 kapsamında kur farkı kazanç istisnası</aciklama></istisna>
+        <istisna><kod>214</kod><aciklama>KVK Geçici Mad. 14/2 kapsamında dönem sonu değerlemesinden doğan kar payı ve faiz istisnası</aciklama></istisna>
+        <istisna><kod>215</kod><aciklama>KVK Geçici Mad. 14/2 kapsamında vade sonunda oluşan kar payı ve faiz istisnası</aciklama></istisna>
+        <istisna><kod>216</kod><aciklama>KVK Geçici Mad. 14/2 kapsamında vade sonunda doğan diğer kazançlardan istisna</aciklama></istisna>
+        <istisna><kod>217</kod><aciklama>KVK Geçici Mad. 14/3 kapsamında altın hesaplarının dönüştürülmesinden doğan kazanç istisnası</aciklama></istisna>
+        <istisna><kod>218</kod><aciklama>KVK Geçici Mad. 14/3 kapsamında dönem sonu değerlemesinden doğan kar payı ve faiz istisnası</aciklama></istisna>
+        <istisna><kod>219</kod><aciklama>KVK Geçici Mad. 14/3 kapsamında vade sonunda oluşan kar payı ve faiz istisnası</aciklama></istisna>
+        <istisna><kod>220</kod><aciklama>KVK Geçici Mad. 14/3 kapsamında vade sonunda doğan diğer kazanç istisnası</aciklama></istisna>
+        <istisna><kod>221</kod><aciklama>KVK Geçici Mad. 14/4 kapsamında dönem sonu değerlemesinden doğan kar payı ve faiz istisnası</aciklama></istisna>
+        <istisna><kod>222</kod><aciklama>KVK Geçici Mad. 14/4 kapsamında vade sonunda oluşan kar payı ve faiz istisnası</aciklama></istisna>
+        <istisna><kod>223</kod><aciklama>KVK Geçici Mad. 14/4 kapsamında vade sonunda doğan diğer kazançlardan istisnası</aciklama></istisna>
+        <istisna><kod>224</kod><aciklama>GVK Geçici Madde 76 Kapsamında Kazanç İstisnası</aciklama></istisna>
+        <istisna><kod>225</kod><aciklama>Geçici Madde 94 (Ticari Plaka Satışından Doğan Kazanç İstisnası)</aciklama></istisna>
+        <istisna>
+            <kod>290</kod>
+            <aciklama>Diğer İstisnalar</aciklama>
+        </istisna>
+    </istisnalar>
+    <tutulanDefterTuru>
+        <defterTuru>
+            <kod>1</kod>
+            <aciklama>İşletme Hesabı Esası</aciklama>
+        </defterTuru>
+        <defterTuru>
+            <kod>2</kod>
+            <aciklama>Bilanço Esası</aciklama>
+        </defterTuru>
+        <defterTuru>
+            <kod>3</kod>
+            <aciklama>Serbest Meslek</aciklama>
+        </defterTuru>
+        <defterTuru>
+            <kod>4</kod>
+            <aciklama>İşletme Hesabı Esası (Hasılat Esaslı Kazanç)</aciklama>
+        </defterTuru>
+        <defterTuru>
+            <kod>5</kod>
+            <aciklama>Bilanço Esası (Hasılat Esaslı Kazanç)</aciklama>
+        </defterTuru>
+    </tutulanDefterTuru>
+    <calismaDevamDurumlar>
+        <calismaDevamDurum>
+            <kod>1</kod>
+            <aciklama>Evet</aciklama>
+        </calismaDevamDurum>
+        <calismaDevamDurum>
+            <kod>0</kod>
+            <aciklama>Hayır</aciklama>
+        </calismaDevamDurum>
+    </calismaDevamDurumlar>
+    <egitimIsletmeTurleri>
+        <egitimIsletmeTuru>
+            <kod>101</kod>
+            <aciklama>Özel Okul</aciklama>
+        </egitimIsletmeTuru>
+        <egitimIsletmeTuru>
+            <kod>102</kod>
+            <aciklama>Üniversite</aciklama>
+        </egitimIsletmeTuru>
+        <egitimIsletmeTuru>
+            <kod>103</kod>
+            <aciklama>Dershane</aciklama>
+        </egitimIsletmeTuru>
+        <egitimIsletmeTuru>
+            <kod>104</kod>
+            <aciklama>Diğer</aciklama>
+        </egitimIsletmeTuru>
+    </egitimIsletmeTurleri>
+    <saglikIsletmeTurleri>
+        <saglikIsletmeTuru>
+            <kod>101</kod>
+            <aciklama>Özel hastaneler</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>102</kod>
+            <aciklama>Tıp merkezleri</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>103</kod>
+            <aciklama>Poliklinikler</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>104</kod>
+            <aciklama>Üremeye yardımcı tedavi merkezleri</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>105</kod>
+            <aciklama>Oksijen tedavi merkezleri</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>106</kod>
+            <aciklama>Özel tüp bebek merkezleri</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>107</kod>
+            <aciklama>Genetik hastalıkları tanı merkezleri</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>108</kod>
+            <aciklama>Hemoglobinopati merkezleri</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>109</kod>
+            <aciklama>Hiperbarik oksijen tedavisi uygulanan özel sağlık kuruluşları</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>110</kod>
+            <aciklama>Kanser erken teşhis ve tarama merkezleri</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>111</kod>
+            <aciklama>Madde bağımlılığı tedavi merkezleri</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>112</kod>
+            <aciklama>Ambulans hizmetleri</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>113</kod>
+            <aciklama>Ağız ve diş sağlığı hizmeti sunan özel sağlık kuruluşları</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>114</kod>
+            <aciklama>Radyoloji merkezleri</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>115</kod>
+            <aciklama>Fizik tedavi işletmeleri</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>116</kod>
+            <aciklama>Diyaliz merkezleri</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>117</kod>
+            <aciklama>Termal işletmeler</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>118</kod>
+            <aciklama>Diğer İşletmeler</aciklama>
+        </saglikIsletmeTuru>
+    </saglikIsletmeTurleri>
+    <saglikKlinikTurleri>
+        <saglikKlinikTuru>
+            <kod>101</kod>
+            <aciklama>Acil Servis ve Ambulans Hizmetleri</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>102</kod>
+            <aciklama>Ağız ve Diş Sağlığı</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>103</kod>
+            <aciklama>Anestezi</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>104</kod>
+            <aciklama>Beslenme ve Diyet</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>105</kod>
+            <aciklama>Çocuk Cerrahisi</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>106</kod>
+            <aciklama>Çocuk Psikiyatrisi</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>107</kod>
+            <aciklama>Çocuk Sağlığı ve Hastalıkları</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>108</kod>
+            <aciklama>Dermatoloji</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>109</kod>
+            <aciklama>Enfeksiyon Hastalıkları ve Mikrobiyoloji</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>110</kod>
+            <aciklama>Fizik Tedavi ve Rehabilitasyon</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>111</kod>
+            <aciklama>Genel Cerrahi</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>112</kod>
+            <aciklama>Göğüs Cerrahisi</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>113</kod>
+            <aciklama>Göğüs Hastalıkları</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>114</kod>
+            <aciklama>Göz Hastalıkları</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>115</kod>
+            <aciklama>İç Hastalıkları</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>116</kod>
+            <aciklama>Kadın Hastalıkları ve Doğum</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>117</kod>
+            <aciklama>Kalp ve Damar Cerrahisi</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>118</kod>
+            <aciklama>Kardiyoloji</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>119</kod>
+            <aciklama>Kulak, Burun ve Boğaz Hastalıkları</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>120</kod>
+            <aciklama>Nöroloji</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>121</kod>
+            <aciklama>Nöroşirurji</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>122</kod>
+            <aciklama>Nükleer Tıp</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>123</kod>
+            <aciklama>Ortopedi ve Travmatoloji</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>124</kod>
+            <aciklama>Patoloji</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>125</kod>
+            <aciklama>Plastik, Estetik ve Rekonstruktif Cerrahi</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>126</kod>
+            <aciklama>Psikiyatri</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>127</kod>
+            <aciklama>Psikoloji</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>128</kod>
+            <aciklama>Radyasyon Onkolojisi</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>129</kod>
+            <aciklama>Radyoloji</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>130</kod>
+            <aciklama>Robotik Cerrahi Merkezi</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>131</kod>
+            <aciklama>Spor Hekimliği</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>132</kod>
+            <aciklama>Sporcu Sağlığı Merkezi</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>133</kod>
+            <aciklama>Üroloji</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>134</kod>
+            <aciklama>Yoğun Bakımlar</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>135</kod>
+            <aciklama>Diğer</aciklama>
+        </saglikKlinikTuru>
+    </saglikKlinikTurleri>
+    <patentModelBelgeler>
+        <patentModelBelge>
+            <kod>1</kod>
+            <aciklama>Patent</aciklama>
+        </patentModelBelge>
+        <patentModelBelge>
+            <kod>2</kod>
+            <aciklama>Faydalı Model Belgesi</aciklama>
+        </patentModelBelge>
+    </patentModelBelgeler>
+    <istisnadanYararlanmaCesitleri>
+        <istisnadanYararlanmaCesidi>
+            <kod>1</kod>
+            <aciklama>Ön Değerleme Raporuna İstinaden</aciklama>
+        </istisnadanYararlanmaCesidi>
+        <istisnadanYararlanmaCesidi>
+            <kod>2</kod>
+            <aciklama>Değerleme Raporuna İstinaden</aciklama>
+        </istisnadanYararlanmaCesidi>
+    </istisnadanYararlanmaCesitleri>
+    <istisnadanYararlanmakIsteyenler>
+        <istisnadanYararlanmakIsteyen>
+            <kod>4</kod>
+            <aciklama> </aciklama>
+        </istisnadanYararlanmakIsteyen>
+        <istisnadanYararlanmakIsteyen>
+            <kod>1</kod>
+            <aciklama>Patentin sahibi (Asıl)</aciklama>
+        </istisnadanYararlanmakIsteyen>
+        <istisnadanYararlanmakIsteyen>
+            <kod>2</kod>
+            <aciklama>Patentin sahibi (Devir veya satın alan)</aciklama>
+        </istisnadanYararlanmakIsteyen>
+        <istisnadanYararlanmakIsteyen>
+            <kod>3</kod>
+            <aciklama>İnhisari lisans sahibi</aciklama>
+        </istisnadanYararlanmakIsteyen>
+    </istisnadanYararlanmakIsteyenler>
+    <sinaiIstisnaKazancTurleri>
+        <sinaiIstisnaKazancTur>
+            <kod>1</kod>
+            <aciklama>Kiralama</aciklama>
+        </sinaiIstisnaKazancTur>
+        <sinaiIstisnaKazancTur>
+            <kod>2</kod>
+            <aciklama>Devir veya satış</aciklama>
+        </sinaiIstisnaKazancTur>
+        <sinaiIstisnaKazancTur>
+            <kod>3</kod>
+            <aciklama>Seri üretim</aciklama>
+        </sinaiIstisnaKazancTur>
+        <sinaiIstisnaKazancTur>
+            <kod>4</kod>
+            <aciklama>Üretim sürecinde kullanma</aciklama>
+        </sinaiIstisnaKazancTur>
+    </sinaiIstisnaKazancTurleri>
+    <egitimHarcamaTurleri>
+        <egitimHarcamaTur>
+            <kod>1</kod>
+            <aciklama>Eğitim</aciklama>
+        </egitimHarcamaTur>
+        <egitimHarcamaTur>
+            <kod>2</kod>
+            <aciklama>Sağlık</aciklama>
+        </egitimHarcamaTur>
+    </egitimHarcamaTurleri>
+    <belgeTurleri>
+        <belgeTur>
+            <kod>1</kod>
+            <aciklama>Fatura</aciklama>
+        </belgeTur>
+        <belgeTur>
+            <kod>2</kod>
+            <aciklama>e-Fatura</aciklama>
+        </belgeTur>
+        <belgeTur>
+            <kod>4</kod>
+            <aciklama>e-Arşiv</aciklama>
+        </belgeTur>
+        <belgeTur>
+            <kod>3</kod>
+            <aciklama>Diğer</aciklama>
+        </belgeTur>
+        <belgeTur>
+            <kod>5</kod>
+            <aciklama>e-SMMM</aciklama>
+        </belgeTur>
+    </belgeTurleri>
+
+    <ayrintiliBilancoPasif>
+        <data>
+            <sign>+</sign>
+            <kod>3001</kod>
+            <aciklama>III. Kısa Vadeli Yabancı Kaynaklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3002</kod>
+            <aciklama>  A. Mali Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3003</kod>
+            <aciklama>    1. Banka Kredileri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3004</kod>
+            <aciklama>    2. Finansal Kiralama İşlemlerinden Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>3005</kod>
+            <aciklama>    3. Ertelenmiş Finansal Kiralama Borçlanma Maliyetleri (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3006</kod>
+            <aciklama>    4. Uzun Vadeli Kredilerin Anapara Taksitleri ve Faizleri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3007</kod>
+            <aciklama>    5. Tahvil, Anapara, Borç, Taksit ve Faizleri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3008</kod>
+            <aciklama>    6. Çıkarılmış Bonolar ve Senetler</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3009</kod>
+            <aciklama>    7. Çıkarılmış Diğer Menkul Kıymetler</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>3010</kod>
+            <aciklama>    8. Menkul Kıymetler İhraç Farkı (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3011</kod>
+            <aciklama>    9. Diğer Mali Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3012</kod>
+            <aciklama>  B. Ticari Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3013</kod>
+            <aciklama>    1. Satıcılar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3014</kod>
+            <aciklama>    2. Borç Senetleri</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>3015</kod>
+            <aciklama>    3. Borç Senetleri Reeskontu (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3016</kod>
+            <aciklama>    4. Alınan Depozito ve Teminatlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3017</kod>
+            <aciklama>    5. Diğer Ticari Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3018</kod>
+            <aciklama>  C. Diğer Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3019</kod>
+            <aciklama>    1. Ortaklara Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3020</kod>
+            <aciklama>    2. İştiraklere Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3021</kod>
+            <aciklama>    3. Bağlı Ortaklıklara Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3022</kod>
+            <aciklama>    4. Personele Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3023</kod>
+            <aciklama>    5. Diğer Çeşitli Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>3024</kod>
+            <aciklama>    6. Diğer Borç Senetleri Reeskontu (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3025</kod>
+            <aciklama>  D. Alınan Avanslar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3026</kod>
+            <aciklama>    1. Alınan Sipariş Avansları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3027</kod>
+            <aciklama>    2. Alınan Diğer Avanslar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3028</kod>
+            <aciklama>  E.Yıllara Yaygın İnşaat ve Onarım Hakedişleri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3029</kod>
+            <aciklama>    1. Yıllara Yaygın İnşaat ve Onarım Hakediş Bedelleri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3030</kod>
+            <aciklama>    2. Yıllara Yaygın İnşaat Enflasyon Düzeltme Hesabı</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3031</kod>
+            <aciklama>  F.Ödenecek Vergi ve Diğer Yükümlülükler</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3032</kod>
+            <aciklama>    1. Ödenecek Vergi ve Fonlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3033</kod>
+            <aciklama>    2. Ödenecek Sosyal Güvenlik Kesintileri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3034</kod>
+            <aciklama>    3. Vadesi Geçmiş Ertelenmiş veya Taksitlendirilmiş Vergi ve Diğer Yükümlülükler</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3035</kod>
+            <aciklama>    4. Ödenecek Diğer Yükümlülükler</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3036</kod>
+            <aciklama>  G. Borç ve Gider Karşılıkları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3037</kod>
+            <aciklama>    1. Dönem Karı Vergi ve Diğer Yasal Yükümlülük Karşılıkları</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>3038</kod>
+            <aciklama>    2. Dönem Karının Peşin Ödenen Vergi ve Diğer Yükümlülükleri (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3039</kod>
+            <aciklama>    3. Kıdem Tazmninatı Karşılığı</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3040</kod>
+            <aciklama>    4. Maliyet Giderleri Karşılığı</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3041</kod>
+            <aciklama>    5. Diğer Borç ve Gider Karşılıkları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3042</kod>
+            <aciklama>  H. Gelecek Aylara Ait Gelirler ve Gider Tahakkukları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3043</kod>
+            <aciklama>    1. Gelecek Aylara Ait Gelirler</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3044</kod>
+            <aciklama>    2. Gider Tahakkukları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3045</kod>
+            <aciklama>  I. Diğer Kısa Vadeli Yabancı Kaynaklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3046</kod>
+            <aciklama>    1. Hesaplanan KDV</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3047</kod>
+            <aciklama>    2. Diğer KDV</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3048</kod>
+            <aciklama>    3. Merkez ve Şubeler Cari Hesabı</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3049</kod>
+            <aciklama>    4. Sayım ve Tesellüm Fazlaları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3050</kod>
+            <aciklama>    5. Diğer Çeşitli Yabancı Kaynaklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3051</kod>
+            <aciklama>IV. Uzun Vadeli Yabancı Kaynaklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3052</kod>
+            <aciklama>  A. Mali Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3053</kod>
+            <aciklama>    1. Banka Kredileri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3054</kod>
+            <aciklama>    2. Finansal Kiralama İşlemlerinden Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>3055</kod>
+            <aciklama>    3. Ertelenmiş Finansal Kiralama Borçlanma Maliyetleri (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3056</kod>
+            <aciklama>    4. Çıkarılmış Tahviller</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3057</kod>
+            <aciklama>    5. Çıkarılmış Diğer Menkul Kıymetler</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>3058</kod>
+            <aciklama>    6. Menkul Kıymetler İhraç Farkı (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3059</kod>
+            <aciklama>    7. Diğer Mali Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3060</kod>
+            <aciklama>  B. Ticari Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3061</kod>
+            <aciklama>    1. Satıcılar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3062</kod>
+            <aciklama>    2. Borç Senetleri</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>3063</kod>
+            <aciklama>    3. Borç Senetleri Reeskontu (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3064</kod>
+            <aciklama>    4. Alınan Depozito ve Teminatlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3065</kod>
+            <aciklama>    5. Diğer Ticari Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3066</kod>
+            <aciklama>  C. Diğer Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3067</kod>
+            <aciklama>    1. Ortaklara Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3068</kod>
+            <aciklama>    2. İştiraklere Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3069</kod>
+            <aciklama>    3. Bağlı Ortaklıklara Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3070</kod>
+            <aciklama>    4. Diğer Çeşitli Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>3071</kod>
+            <aciklama>    5. Diğer Borç Senetleri Reeskontu (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3072</kod>
+            <aciklama>    6. Kamuya Olan Ertelenmiş veya Taksitlendirilmiş Borçlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3073</kod>
+            <aciklama>  D. Alınan Avanslar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3074</kod>
+            <aciklama>    1. Alınan Sipariş Avansları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3075</kod>
+            <aciklama>    2. Alınan Diğer Avanslar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3076</kod>
+            <aciklama>  E. Borç ve Gider Karşılıkları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3077</kod>
+            <aciklama>    1. Kıdem Tazminatı Karşılıkları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3078</kod>
+            <aciklama>    2. Diğer Borç ve Gider Karşılıkları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3079</kod>
+            <aciklama>  F. Gelecek Yıllara Ait Gelirler ve Gider Tahakkukları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3080</kod>
+            <aciklama>    1. Gelecek Yıllara Ait Gelirler</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3081</kod>
+            <aciklama>    2. Gider Tahakkukları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3082</kod>
+            <aciklama>  G. Diğer Uzun Vadeli Yabancı Kaynaklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3083</kod>
+            <aciklama>    1. Gelecek Yıllara Ertlenen veya Terkin Edilen KDV</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3084</kod>
+            <aciklama>    2. Tesise Katılma Payları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3085</kod>
+            <aciklama>    3. Diğer Çeşitli Uzun Vadeli Yabancı Kaynaklar Toplamı</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3086</kod>
+            <aciklama>V. Öz Kaynaklar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3087</kod>
+            <aciklama>  A. Ödenmiş Sermaye</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3088</kod>
+            <aciklama>    1. Sermaye</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>3089</kod>
+            <aciklama>    2. Ödenmemiş Sermaye (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3090</kod>
+            <aciklama>    3. Sermaye Düzeltmesi Olumlu Farkları </aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>3091</kod>
+            <aciklama>    4. Sermaye Düzeltmesi Olumsuz Farkları(-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3092</kod>
+            <aciklama>  B. Sermaye Yedekleri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3093</kod>
+            <aciklama>    1. Hisse Senedi İhraç Primleri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3094</kod>
+            <aciklama>    2. Hisse Senedi İptal Karları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3095</kod>
+            <aciklama>    3. Maddi Duran Varlık Yeniden Değerleme Artışları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3096</kod>
+            <aciklama>    4. İştirakler Yeniden Değerleme Artışları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3097</kod>
+            <aciklama>    5. Diğer Sermaye Yedekleri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3112</kod>
+            <aciklama>    6. Kayda Alınan Emtia Özel Karşılık Hesabı</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3113</kod>
+            <aciklama>    7. Demirbaş Makine ve Teçhizat Özel Karşılık Hesabı</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3098</kod>
+            <aciklama>  C. Kar Yedekleri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3099</kod>
+            <aciklama>    1. Yasal YEdekler</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3100</kod>
+            <aciklama>    2. Statü Yedekleri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3101</kod>
+            <aciklama>    3. Olağanüstü Yedekler</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3102</kod>
+            <aciklama>    4. Diğer Kar Yedekleri</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3103</kod>
+            <aciklama>    5. Özel Fonlar</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3104</kod>
+            <aciklama>  D. Geçmiş Yıl Karları</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3105</kod>
+            <aciklama>    1. Geçmiş Yıl Karları</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>3106</kod>
+            <aciklama>  E. Geçmiş Yıllar Zararları (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3107</kod>
+            <aciklama>    1. Geçmiş Yıllar Zararları (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3108</kod>
+            <aciklama>  F. Dönem Net Karı (zararı)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3109</kod>
+            <aciklama>    1. Dönem Net Karı</aciklama>
+        </data>
+        <data>
+            <sign>-</sign>
+            <kod>3110</kod>
+            <aciklama>    2. Dönem Net Zararı (-)</aciklama>
+        </data>
+        <data>
+            <sign>+</sign>
+            <kod>3111</kod>
+            <aciklama>PASİF TOPLAMI</aciklama>
+        </data>
+    </ayrintiliBilancoPasif>
+    <ayrintiliBilancoDipnotlari>
+        <data>
+            <kod>4001</kod>
+            <aciklama>1. Kayıtlı sermaye sistemini kabul etmiş bulunan ortaklıklarda kayıtlı sermaye tavanı</aciklama>
+        </data>
+        <data>
+            <kod>4002</kod>
+            <aciklama>2. a) Yönetim Kurulu Başkan ve üyeleri ile genel müdür, genel koordinatör, genel müdür yardımcıları ve genel sekreter gibi üst yöneticilere cari dönemde verilen her çeşit avans ve borcun toplam tutarı</aciklama>
+        </data>
+        <data>
+            <kod>4003</kod>
+            <aciklama>2. b) Yönetim Kurulu Başkan ve üyeleri ile genel müdür, genel koordinatör, genel müdür yardımcıları ve genel sekreter gibi üst yöneticilere cari dönem sonundaki avans veya borcun bakiyesi</aciklama>
+        </data>
+        <data>
+            <kod>4004</kod>
+            <aciklama>3. Aktif değerlerin toplam sigorta tutarı</aciklama>
+        </data>
+        <data>
+            <kod>4005</kod>
+            <aciklama>4. Alacaklar için alınmış ipotek ve diğer teminatların toplam tutarı</aciklama>
+        </data>
+        <data>
+            <kod>4006</kod>
+            <aciklama>5. Yabancı kaynaklar için verilmiş ipotek ve diğer teminatların toplam tutarı</aciklama>
+        </data>
+        <data>
+            <kod>4007</kod>
+            <aciklama>6. Pasifte yer almayan taahhütlerin toplam tutarı </aciklama>
+        </data>
+        <data>
+            <kod>4008</kod>
+            <aciklama>10. Tedavüldeki tahvil ve finansman bonolarından banka garantili olanların tutarı</aciklama>
+        </data>
+        <data>
+            <kod>4009</kod>
+            <aciklama>11. Cari ve gelecek dönemlerde yararlanılacak yatırım indiriminin toplam tutarı</aciklama>
+        </data>
+        <data>
+            <kod>4010</kod>
+            <aciklama>12. Tedavüldeki tahvillerden hisse senedine dönüştürülebilir niteliktekilerin tutarı</aciklama>
+        </data>
+        <data>
+            <kod>4011</kod>
+            <aciklama>14. Cari dönemde ihraç edilmiş hisse senedi tutarı</aciklama>
+        </data>
+        <data>
+            <kod>4012</kod>
+            <aciklama>17. a) Cari dönemde uygulanan stok değerleme yöntemi</aciklama>
+        </data>
+        <data>
+            <kod>4013</kod>
+            <aciklama>17. b) Önceki dönemde uygulanan stok değerleme yöntemi</aciklama>
+        </data>
+        <data>
+            <kod>4014</kod>
+            <aciklama>17. c) Varsa, cari dönemdeki yöntem değişikliğinin stoklarda meydana getirdiği artış (+) veya azalış (-) tutarı</aciklama>
+        </data>
+        <data>
+            <kod>4015</kod>
+            <aciklama>18. a) Satın alınan, imal veya inşa edilen maddi duran varlıkların maliyeti</aciklama>
+        </data>
+        <data>
+            <kod>4016</kod>
+            <aciklama>18. b) Elden çıkarılan veya hurdaya ayrılan maddi duran varlıkların maliyeti</aciklama>
+        </data>
+        <data>
+            <kod>4017</kod>
+            <aciklama>18. c) Cari dönemde ortaya çıkan yeniden değerleme artışları</aciklama>
+        </data>
+        <data>
+            <kod>4018</kod>
+            <aciklama>18. c) 1. Cari dönemde ortaya çıkan varlık maliyetlerindeki yeniden değerleme artışları (+)</aciklama>
+        </data>
+        <data>
+            <kod>4019</kod>
+            <aciklama>18. c) 2. Cari dönemde ortaya çıkan birikmiş amortismanlardaki yeniden değerleme artışları (-)</aciklama>
+        </data>
+        <data>
+            <kod>4020</kod>
+            <aciklama>19.1 Ana kuruluş ticari alacak</aciklama>
+        </data>
+        <data>
+            <kod>4021</kod>
+            <aciklama>19.2 Bağlı ortaklık ticari alacak</aciklama>
+        </data>
+        <data>
+            <kod>4022</kod>
+            <aciklama>19.3 İştirakler ticari alacak</aciklama>
+        </data>
+        <data>
+            <kod>4023</kod>
+            <aciklama>19.4 Ana kuruluş ticari borç</aciklama>
+        </data>
+        <data>
+            <kod>4024</kod>
+            <aciklama>19.5 Bağlı ortaklık ticari borç</aciklama>
+        </data>
+        <data>
+            <kod>4025</kod>
+            <aciklama>19.6 İştirakler ticari borç</aciklama>
+        </data>
+        <data>
+            <kod>4026</kod>
+            <aciklama>20. Cari dönemdeki ortalama toplam personel sayısı</aciklama>
+        </data>
+        <data>
+            <kod>4027</kod>
+            <aciklama>21. Bilanço tarihinden sonra ortaya çıkan ve açıklamayı gerektiren hususlara ilişkin bilgi</aciklama>
+        </data>
+        <data>
+            <kod>4028</kod>
+            <aciklama>22. Belli bir öneme sahip olan, ancak tutarları tahmin edilemeyen şarta bağlı zararlar ile her türlü şarta bağlı kazançlara ilişkin bilgi, (İşletmeyi borç altına sokacak ve dönem sonucunu etkileyebilecek hukuki ihtilafların mahiyetleri bu bölümde açıklanır.)</aciklama>
+        </data>
+        <data>
+            <kod>4029</kod>
+            <aciklama>23. İşletmenin gayri safi kâr oranları üzerinde önemli ölçüde etkide bulunan muhasebe tahminlerinde değişikliklere ilişkin bilgi ve bunların parasal etkileri</aciklama>
+        </data>
+        <data>
+            <kod>4030</kod>
+            <aciklama>24. Bankalardaki mevduatın bloke olanına ilişkin tutarlar</aciklama>
+        </data>
+        <data>
+            <kod>4031</kod>
+            <aciklama>25. Menkul kıymetler ve bağlı menkul kıymetler grubu içinde yer alıp işletmenin ortakları, iştirakleri ve bağlı ortaklıklar tarafından çıkarılmış bulunan menkul kıymet tutarları ve bunları çıkaran ortaklıklar</aciklama>
+        </data>
+        <data>
+            <kod>4032</kod>
+            <aciklama>26. İştirakler ve bağlı ortaklıklarda içsel kaynaklardan yapılan sermaye artırımı nedeniyle elde edilen bedelsiz hisse senedi tutarları</aciklama>
+        </data>
+        <data>
+            <kod>4033</kod>
+            <aciklama>27. Kısa ve uzun vadeli kredilerle ilgili olarak alınan kredilerin ve çıkarılmış menkul kıymetlerin (katılma intifa senedi dahil) kredi ve menkul kıymet türleri itibariyle tahakkuk etmemiş gelecek döneme ilişkin faiz borçları tutarları</aciklama>
+        </data>
+        <data>
+            <kod>4034</kod>
+            <aciklama>28. Ortaklar, iştirakler ve bağlı ortaklıklar lehine verilen garanti, taahhüt, kefalet, aval, ciro gibi yükümlülüklerin tutarı</aciklama>
+        </data>
+        <data>
+            <kod>4035</kod>
+            <aciklama>29. Mali tabloları önemli ölçüde etkileyen ya da mali tabloların açık, yorumlanabilir ve anlaşılabilir olması açısından açıklanması gerekli olan diğer hususlar</aciklama>
+        </data>
+        <data>
+            <kod>4036</kod>
+            <aciklama>30. Bilançonun onaylanarak kesinleştiği tarih</aciklama>
+        </data>
+    </ayrintiliBilancoDipnotlari>
+
+    <adinaKisiTurleri>
+        <kisiTur>
+            <kod>1</kod>
+            <aciklama>Kendisi</aciklama>
+		</kisiTur>
+        <kisiTur>
+            <kod>2</kod>
+            <aciklama>Eşi</aciklama>
+		</kisiTur>
+		 <kisiTur>
+            <kod>3</kod>
+            <aciklama>Çocuğu</aciklama>
+		</kisiTur>
+    </adinaKisiTurleri>
+    <faturaTurleri>
+        <faturaTur>
+            <kod>1</kod>
+            <aciklama>e-Fatura</aciklama>
+        </faturaTur>
+        <faturaTur>
+            <kod>2</kod>
+            <aciklama>e-Arşiv Fatura</aciklama>
+        </faturaTur>
+        <faturaTur>
+            <kod>3</kod>
+            <aciklama>Kağıt Fatura</aciklama>
+        </faturaTur>
+        <faturaTur>
+            <kod>5</kod>
+            <aciklama>e-SMMM</aciklama>
+        </faturaTur>
+    </faturaTurleri>
+	
+	<ayrintiliGelirTablosuDipnotlari>
+        <data>
+            <kod>7001</kod>
+            <aciklama>1. Dönemin tüm amortisman giderleri ile itfa ve tükenme payları</aciklama>
+        </data>
+        <data>
+            <kod>7002</kod>
+            <aciklama>1. a) Amortisman giderleri</aciklama>
+        </data>
+        <data>
+            <kod>7003</kod>
+            <aciklama>1. aa) Normal amortisman giderleri</aciklama>
+        </data>
+        <data>
+            <kod>7004</kod>
+            <aciklama>1. bb) Yeniden değerlemeden doğan amortisman giderleri</aciklama>
+        </data>
+        <data>
+            <kod>7005</kod>
+            <aciklama>1. b) İtfa ve tükenme payları</aciklama>
+        </data>
+        <data>
+            <kod>7006</kod>
+            <aciklama>2. Dönemin karşılık giderleri</aciklama>
+        </data>
+        <data>
+            <kod>7007</kod>
+            <aciklama>3. Dönemin tüm finansman giderleri</aciklama>
+        </data>
+        <data>
+            <kod>7008</kod>
+            <aciklama>3. a) Üretim maliyetine verilenler</aciklama>
+        </data>
+        <data>
+            <kod>7009</kod>
+            <aciklama>3. b) Sabit varlıkların maliyetine verilenler</aciklama>
+        </data>
+        <data>
+            <kod>7010</kod>
+            <aciklama>3. c) Doğrudan gider yazılanlar</aciklama>
+        </data>
+        <data>
+            <kod>7011</kod>
+            <aciklama>4. Dönemin finansman giderlerinden ana kuruluş, ana ortaklık, müessese, bağlı ortaklık ve iştiraklerle ilgili kısmın tutarı (Toplam tutar içindeki payları % 20'yi aşanlar ayrıca gösterilecektir.)</aciklama>
+        </data>
+        <data>
+            <kod>7012</kod>
+            <aciklama>5. Ana kuruluş, ana ortaklık, müessese, bağlı ortaklık ve iştiraklerle yapılan satışlar. (Toplam tutar içindeki payları % 20'yi aşanlar ayrıca, gösterilecektir.)</aciklama>
+        </data>
+        <data>
+            <kod>7013</kod>
+            <aciklama>6. Ana kuruluş, ana ortaklık, müessese, bağlı ortaklık ve iştiraklerden alınan ve bunlara ödenen faiz, kira ve benzerleri (Toplam tutar içindeki payları % 20'yi aşanlar ayrıca gösterilecektir.)</aciklama>
+        </data>
+        <data>
+            <kod>7014</kod>
+            <aciklama>7. Yönetim kurulu başkan ve üyeleriyle genel müdür, genel koordinatör, genel müdür yardımcıları gibi üst yöneticilere cari dönemde sağlanan ücret ve benzeri menfaatlerin toplam tutarı</aciklama>
+        </data>
+        <data>
+            <kod>7015</kod>
+            <aciklama>8. Amortisman hesaplama yöntemleri ile bu yöntemlerde yapılan değişikliklerin dönemin amortisman giderlerinde meydana getirdiği artış (+) veya azalış (-)</aciklama>
+        </data>
+        <data>
+            <kod>7016</kod>
+            <aciklama>9. Stok maliyeti hesaplama sistemleri (safha veya sipariş maliyeti gibi) ve yöntemleri (ağırlıklı ortalama maliyet, ilk giren ilk çıkar, hareketli ortalama maliyet gibi.)(1)</aciklama>
+        </data>
+        <data>
+            <kod>7017</kod>
+            <aciklama>10. Varsa, tamamen veya kısmen fiili stok sayımı yapılamamasının gerekçeleri</aciklama>
+        </data>
+        <data>
+            <kod>7018</kod>
+            <aciklama>11. Yurtiçi ve yurtdışı satışlar hesap kalemi içinde yeralan yan ürün, hurda, döküntü gibi maddelerin satışları ile hizmet satışlarının ayrı ayrı toplamlarının brüt satışların yüzde yirmisini aşması halinde bu madde ve hizmetlere ilişkin tutarları</aciklama>
+        </data>
+        <data>
+            <kod>7019</kod>
+            <aciklama>12. Önceki döneme ilişkin gelir ve giderler ile önceki döneme ait gider ve zararların tutarlarını ve kaynakları gösteren açıklayıcı not</aciklama>
+        </data>
+        <data>
+            <kod>7020</kod>
+            <aciklama>13. Adi ve imtiyazlı hisse senetleri için ayrı ayrı gösterilmek koşuluyla, hisse başına kâr ve kâr payı oranları</aciklama>
+        </data>
+    </ayrintiliGelirTablosuDipnotlari>
+
+</kodlar>

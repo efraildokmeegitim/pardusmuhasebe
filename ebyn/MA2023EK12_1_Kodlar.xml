@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="iso-8859-9"?>
+<kodlar>
+	<vergiOranlari>
+		<vergiOrani><yil>2018</yil><oran>1</oran></vergiOrani>
+		<vergiOrani><yil>2019</yil><oran>1</oran></vergiOrani>
+		<vergiOrani><yil>2020</yil><oran>1</oran></vergiOrani>
+		<vergiOrani><yil>2021</yil><oran>1</oran></vergiOrani>
+		<vergiOrani><yil>2022</yil><oran>1</oran></vergiOrani>
+	</vergiOranlari>
+	<yillikGayriSafiTutarlar>
+		<yillikGayriSafiTutar><yil>2018</yil><gayriSafiTutar>94000.00</gayriSafiTutar><oran>3</oran></yillikGayriSafiTutar>
+		<yillikGayriSafiTutar><yil>2019</yil><gayriSafiTutar>99600.00</gayriSafiTutar><oran>3</oran></yillikGayriSafiTutar>
+		<yillikGayriSafiTutar><yil>2020</yil><gayriSafiTutar>105800.00</gayriSafiTutar><oran>3</oran></yillikGayriSafiTutar>
+		<yillikGayriSafiTutar><yil>2021</yil><gayriSafiTutar>112400.00</gayriSafiTutar><oran>3</oran></yillikGayriSafiTutar>
+		<yillikGayriSafiTutar><yil>2022</yil><gayriSafiTutar>200000.00</gayriSafiTutar><oran>3</oran></yillikGayriSafiTutar>
+	</yillikGayriSafiTutarlar>
+</kodlar>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="iso-8859-9"?>
+<kodlar>
+<!--
+	Ref : TUIAB_O	oranlar/oran
+-->
+	<oranlar>		
+		<oran>
+			<value>10</value>	
+			<text>10</text>
+		</oran>        
+		<oran>
+			<value>20</value>	
+			<text>20</text>
+		</oran>
+		<oran>
+			<value>0</value>	
+			<text>istisna</text>
+		</oran>
+	</oranlar>
+</kodlar>

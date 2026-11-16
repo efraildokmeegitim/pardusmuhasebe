@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ebeyanname:Beyanname xmlns:ebeyanname="http://www.gelirler.gov.tr/ebeyanname" kod="KONAKLAMA" versiyon="2.0">
+  <GenelBilgiler>
+    <VergiDairesi>CUMHURİYET</VergiDairesi>
+    <Donem yil="2026" ay="01" tip="AYLIK"/>
+    <Mukellef vergiKimlikNo="9876543210" unvan="YILDIZ BİLİŞİM VE OFİS SİSTEMLERİ TİC. LTD. ŞTİ."/>
+  </GenelBilgiler>
+  <KonaklamaVergisiBildirimi>
+    <TesisHizmetMatrahi>120000.00</TesisHizmetMatrahi>
+    <Oran>2.00</Oran>
+    <HesaplananKonaklamaVergisi>2400.00</HesaplananKonaklamaVergisi>
+  </KonaklamaVergisiBildirimi>
+</ebeyanname:Beyanname>

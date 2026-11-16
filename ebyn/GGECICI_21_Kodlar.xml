@@ -1,0 +1,551 @@
+<?xml version="1.0" encoding="iso-8859-9"?>
+<kodlar>
+<!--
+	Ref: IND indirimler/indirim/kod
+-->
+<indirimler>
+	<indirim>
+		<kod>103</kod>
+		<aciklama>Şahıs Sigorta Primi</aciklama>
+	</indirim>
+	<indirim>
+		<kod>104</kod>
+		<aciklama>Eğitim ve Sağlık Harcamaları</aciklama>
+	</indirim>
+	<indirim>
+		<kod>102</kod>
+		<aciklama>Bağış ve Yardımlar</aciklama>
+	</indirim>
+	<indirim>
+		<kod>107</kod>
+		<aciklama>Eğitim ve Sağlık Tesisleri ile Dini Tesislere İlişkin Bağış ve Yardımlar</aciklama>
+	</indirim>	
+	<indirim>
+		<kod>108</kod>
+		<aciklama>Gıda Bankacılığı Kapsamındaki Bağış ve Yardımlar</aciklama>
+	</indirim>
+	<indirim>
+		<kod>109</kod>
+		<aciklama>Kültür ve Turizm Amaçlı Bağış ve Yardımlar</aciklama>
+	</indirim>
+	<indirim>
+		<kod>110</kod>
+		<aciklama>Sponsorluk Harcamaları</aciklama>
+	</indirim>
+	<indirim>
+		<kod>111</kod>
+		<aciklama>Cumhurbaşkanınca Yapılan Yardım Kampanyalarına Yapılan Bağış ve Yardımlar </aciklama>
+	</indirim>
+	<indirim>
+		<kod>112</kod>
+		<aciklama>Türkiye Kızılay Derneği ile Türkiye Yeşilay Cemiyetine Yapılan Nakdi Bağış ve Yardımlar</aciklama>
+	</indirim>	
+	<indirim>
+		<kod>113</kod>
+		<aciklama>Bireysel Katılım Yatırımcısı İndirimi</aciklama>
+	</indirim>
+	<indirim>
+		<kod>150</kod>
+		<aciklama>Diğer İndirimler</aciklama>
+	</indirim>
+	<indirim>
+		<kod>114</kod>
+		<aciklama>AR-GE İndirimi (GVK 89/9'a göre)</aciklama>
+	</indirim>
+	<indirim>
+		<kod>115</kod>
+		<aciklama>AR-GE İndirimi (5746 sayılı Kanuna Mad.3)</aciklama>
+	</indirim>
+	<indirim>
+		<kod>116</kod>
+		<aciklama>Girişim Sermayesi Fonu İndirimi</aciklama>
+	</indirim>	
+	<indirim>
+		<kod>118</kod>
+		<aciklama>Korumalı İşyeri İndirimi (GVK 89/14)</aciklama>
+	</indirim>
+	<indirim>
+		<kod>119</kod> 
+		<aciklama>Teknogirişim Sermayesi Desteği İndirimi (5746 sayılı Kanun Md. 3/5)</aciklama>
+	</indirim>
+		<indirim>
+		<kod>120</kod>
+		<aciklama>Türkiye'den Yurtdışı Mukim Kişi ve/veya Kurumlara Verilen Sağlık Hizmetlerinden Sağlanan Kazanç İndirimi (GVK 89/13)</aciklama>
+	</indirim>
+		<indirim>
+		<kod>121</kod>
+		<aciklama>Türkiye'den Yurtdışı Mukim Kişi ve/veya Kurumlara Verilen Eğitim Hizmetlerinden Sağlanan Kazanç İndirimi (GVK 89/13)</aciklama>
+	</indirim>
+		<indirim>
+		<kod>122</kod>
+		<aciklama>Diğer Hizmetlere İlişkin İndirim (GVK 89/13)</aciklama>
+	</indirim>	
+	<indirim>
+		<kod>123</kod>
+		<aciklama>Kapadokya Alanı Başkanlığı'na yapılan Bağış ve Yardımlar İle Sponsorluk Harcamaları </aciklama>
+	</indirim>
+	<indirim>
+		<kod>124</kod>
+		<aciklama>Elektronik Ticaret Gümrük Beyannamesiyle Mal İhracatı Kapsamında Elde Edilen Kazanç İndirimi (GVK 89/16)</aciklama>
+	</indirim>
+    <indirim><kod>125</kod><aciklama>AR-GE İndirimi (5746 sayılı Kanuna Mad.3/A)</aciklama></indirim>
+    <indirim><kod>126</kod><aciklama>Tasarım İndirimi (5746 sayılı Kanun Madde:3)</aciklama></indirim>	
+
+	
+</indirimler>
+
+
+	<tdhpGelirTablosu>
+		<data><sign>+</sign><kod>5001</kod><aciklama>A. Brüt Satışlar</aciklama></data>
+		<data><sign>+</sign><kod>5002</kod><aciklama>. 1. Yurtiçi Satışlar</aciklama></data>
+		<data><sign>+</sign><kod>5003</kod><aciklama>. 2. Yurtdışı Satışlar</aciklama></data>
+		<data><sign>+</sign><kod>5004</kod><aciklama>. 3. Diğer Gelirler</aciklama></data>
+		<data><sign>-</sign><kod>5005</kod><aciklama>B. Satış İndirimleri (-)</aciklama></data>
+		<data><sign>+</sign><kod>5006</kod><aciklama>. 1. Satıştan İadeler (-)</aciklama></data>
+		<data><sign>+</sign><kod>5007</kod><aciklama>. 2. Satış İskontoları (-)</aciklama></data>
+		<data><sign>+</sign><kod>5008</kod><aciklama>. 3. Diğer İndirimler (-)</aciklama></data>
+		<data><sign>+</sign><kod>5009</kod><aciklama>C.Net Satışlar</aciklama></data>
+		<data><sign>-</sign><kod>5010</kod><aciklama>D. Satışların Maliyeti (-)</aciklama></data>
+		<data><sign>+</sign><kod>5011</kod><aciklama>. 1. Satılan Mamuller Maliyeti (-)</aciklama></data>
+		<data><sign>+</sign><kod>5012</kod><aciklama>. 2. Satılan Ticari Mallar Maliyeti (-)</aciklama></data>
+		<data><sign>+</sign><kod>5013</kod><aciklama>. 3. Satılan Hizmet Maliyeti (-)</aciklama></data>
+		<data><sign>+</sign><kod>5014</kod><aciklama>. 4. Diğer Satışların Maliyeti (-)</aciklama></data>
+		<data><sign>+</sign><kod>5015</kod><aciklama>Brüt Satış Karı veya Zararı</aciklama></data>
+		<data><sign>-</sign><kod>5016</kod><aciklama>E. Faaliyet Giderleri (-)</aciklama></data>
+		<data><sign>+</sign><kod>5017</kod><aciklama>. 1. Araştırma ve Geliştirme Giderleri (-)</aciklama></data>
+		<data><sign>+</sign><kod>5018</kod><aciklama>. 2. Pazarlama, Satış ve Dağıtım Giderleri (-)</aciklama></data>
+		<data><sign>+</sign><kod>5019</kod><aciklama>. 3. Genel Yönetim Giderleri (-)</aciklama></data>
+		<data><sign>+</sign><kod>5020</kod><aciklama>Faaliyet Karı veya Zararı</aciklama></data>
+		<data><sign>+</sign><kod>5021</kod><aciklama>F. Diğer Faaliyetlerden Olağan Gelir ve Karlar</aciklama></data>
+		<data><sign>+</sign><kod>5022</kod><aciklama>. 1. İştiraklerden Temettü Gelirleri</aciklama></data>
+		<data><sign>+</sign><kod>5023</kod><aciklama>. 2. Bağlı Ortaklıklardan Temettü Gelirleri</aciklama></data>
+		<data><sign>+</sign><kod>5024</kod><aciklama>. 3. Faiz Gelirleri</aciklama></data>
+		<data><sign>+</sign><kod>5025</kod><aciklama>. 4. Komisyon Gelirleri</aciklama></data>
+		<data><sign>+</sign><kod>5026</kod><aciklama>. 5. Konusu Kalmayan Karşılıklar</aciklama></data>
+		<data><sign>+</sign><kod>5027</kod><aciklama>. 6. Menkul Kıymet Satış Karları</aciklama></data>
+		<data><sign>+</sign><kod>5028</kod><aciklama>. 7. Kambiyo Karları</aciklama></data>
+		<data><sign>+</sign><kod>5029</kod><aciklama>. 8. Reeskont Faiz Gelirleri</aciklama></data>
+		<data><sign>+</sign><kod>5030</kod><aciklama>. 9. Enflasyon Düzeltmesi Karları</aciklama></data>
+		<data><sign>+</sign><kod>5053</kod><aciklama>. 10. Diğer Olağan Gelir ve Karlar</aciklama></data>
+		<data><sign>-</sign><kod>5031</kod><aciklama>G. Diğer Faaliyetlerden Olağan Gider ve Zararlar (-)</aciklama></data>
+		<data><sign>+</sign><kod>5032</kod><aciklama>. 1. Komisyon Giderleri (-)</aciklama></data>
+		<data><sign>+</sign><kod>5033</kod><aciklama>. 2. Karşılık Giderleri (-)</aciklama></data>
+		<data><sign>+</sign><kod>5034</kod><aciklama>. 3. Menkul Kıymet Satış Zararları (-)</aciklama></data>
+		<data><sign>+</sign><kod>5035</kod><aciklama>. 4. Kambiyo Zararları (-)</aciklama></data>
+		<data><sign>+</sign><kod>5036</kod><aciklama>. 5. Reeskont Faiz Giderleri (-)</aciklama></data>
+		<data><sign>+</sign><kod>5037</kod><aciklama>. 6. Enflasyon Düzeltmesi Zararları (-)</aciklama></data>
+		<data><sign>+</sign><kod>5038</kod><aciklama>. 7. Diğer Olağan Gider ve Zararlar (-)</aciklama></data>
+		<data><sign>-</sign><kod>5039</kod><aciklama>H. Finansman Giderleri (-)</aciklama></data>
+		<data><sign>+</sign><kod>5040</kod><aciklama>. 1. Kısa Vadeli Borçlanma Giderleri (-)</aciklama></data>
+		<data><sign>+</sign><kod>5041</kod><aciklama>. 2. Uzun Vadeli Borçlanma Giderleri (-)</aciklama></data>
+		<data><sign>+</sign><kod>5042</kod><aciklama>Olağan Kar veya Zarar</aciklama></data>
+		<data><sign>+</sign><kod>5043</kod><aciklama>I. Olağan Dışı Gelir ve Karlar</aciklama></data>
+		<data><sign>+</sign><kod>5044</kod><aciklama>. 1. Önceki Dönem Gelir ve Karları</aciklama></data>
+		<data><sign>+</sign><kod>5045</kod><aciklama>. 2. Diğer Olağandışı Gelir ve Karlar</aciklama></data>
+		<data><sign>-</sign><kod>5046</kod><aciklama>J. Olağandışı Gider ve Zararlar (-)</aciklama></data>
+		<data><sign>+</sign><kod>5047</kod><aciklama>. 1. Çalışmayan Kısım Gider ve Zararları (-)</aciklama></data>
+		<data><sign>+</sign><kod>5048</kod><aciklama>. 2. Önceki Dönem Gider ve Zararları (-)</aciklama></data>
+		<data><sign>+</sign><kod>5049</kod><aciklama>. 3. Diğer Olağandışı Gider ve Zararlar (-)</aciklama></data>
+		<data><sign>+</sign><kod>5050</kod><aciklama>Dönem Karı veya Zararı</aciklama></data>
+		<data><sign>-</sign><kod>5051</kod><aciklama>K. Dönem Karı, Vergi ve Diğer Yasal Yükümlülük Karşılıkları (-)</aciklama></data>
+		<data><sign>+</sign><kod>5052</kod><aciklama>Dönem Net Karı veya Zararı</aciklama></data>
+	</tdhpGelirTablosu>
+	<istisnalar>
+		<istisna>
+			<kod>201</kod>
+			<aciklama>Eğitim ve Öğretim İşletmelerinde Kazanç İstisnası</aciklama>
+		</istisna>
+		<istisna>
+			<kod>202</kod>
+			<aciklama>Serbest Bölgelerden Elde Edilen Kazanç İstisnası</aciklama>
+		</istisna>
+		<istisna>
+			<kod>203</kod>
+			<aciklama>(4691 S.K.) Teknoloji Geliştirme Bölgelerinde Elde Edilen Kazançlar İstisnası</aciklama>
+		</istisna>
+		<istisna>
+			<kod>204</kod>
+			<aciklama>Türk Ulusl. Gemi Sic. Kay. Gemi İşl. ve Devr. Sağlanan Kazançlar İstisnası</aciklama>
+		</istisna>
+		<istisna>
+			<kod>205</kod>
+			<aciklama>Sınai mülkiyet haklarında istisna (K.V.K. Mad. 5/B)</aciklama>
+		</istisna>
+		<istisna>
+			<kod>206</kod>
+			<aciklama>Genç Girişimcilerde Kazanç İstisnası</aciklama>
+		</istisna>
+		
+		<istisna><kod>208</kod><aciklama>KVK Geçici Mad. 14/1-a kapsamında değerlemeden doğan kazanç istisnası</aciklama></istisna>
+		<istisna><kod>209</kod><aciklama>KVK Geçici Mad. 14/1-b kapsamında kur farkı kazanç istisnası</aciklama></istisna>
+		<istisna><kod>210</kod><aciklama>KVK Geçici Mad. 14/1-b kapsamında dönem sonu değerlemesinden doğan kar payı ve faiz istisnası</aciklama></istisna>
+		<istisna><kod>211</kod><aciklama>KVK Geçici Mad. 14/1-b kapsamında vade sonunda oluşan kar payı ve faiz istisnası</aciklama></istisna>
+		<istisna><kod>212</kod><aciklama>KVK Geçici Mad. 14/1-b kapsamında vade sonunda doğan diğer kazançlardan istisna</aciklama></istisna>
+		<istisna><kod>213</kod><aciklama>KVK Geçici Mad. 14/2 kapsamında kur farkı kazanç istisnası</aciklama></istisna>
+		<istisna><kod>214</kod><aciklama>KVK Geçici Mad. 14/2 kapsamında dönem sonu değerlemesinden doğan kar payı ve faiz istisnası</aciklama></istisna>
+		<istisna><kod>215</kod><aciklama>KVK Geçici Mad. 14/2 kapsamında vade sonunda oluşan kar payı ve faiz istisnası</aciklama></istisna>
+		<istisna><kod>216</kod><aciklama>KVK Geçici Mad. 14/2 kapsamında vade sonunda doğan diğer kazançlardan istisna</aciklama></istisna>
+		<istisna><kod>217</kod><aciklama>KVK Geçici Mad. 14/3 kapsamında altın hesaplarının dönüştürülmesinden doğan kazanç istisnası</aciklama></istisna>
+		<istisna><kod>218</kod><aciklama>KVK Geçici Mad. 14/3 kapsamında dönem sonu değerlemesinden doğan kar payı ve faiz istisnası</aciklama></istisna>
+		<istisna><kod>219</kod><aciklama>KVK Geçici Mad. 14/3 kapsamında vade sonunda oluşan kar payı ve faiz istisnası</aciklama></istisna>
+		<istisna><kod>220</kod><aciklama>KVK Geçici Mad. 14/3 kapsamında vade sonunda doğan diğer kazanç istisnası</aciklama></istisna>
+		<istisna><kod>221</kod><aciklama>KVK Geçici Mad. 14/4 kapsamında dönem sonu değerlemesinden doğan kar payı ve faiz istisnası</aciklama></istisna>
+		<istisna><kod>222</kod><aciklama>KVK Geçici Mad. 14/4 kapsamında vade sonunda oluşan kar payı ve faiz istisnası</aciklama></istisna>
+		<istisna><kod>223</kod><aciklama>KVK Geçici Mad. 14/4 kapsamında vade sonunda doğan diğer kazançlardan istisnası</aciklama></istisna>
+		
+		<istisna>
+			<kod>290</kod>
+			<aciklama>Diğer İstisnalar</aciklama>
+		</istisna>
+	</istisnalar>
+	<tutulanDefterTuru>
+		<defterTuru>
+			<kod>1</kod>
+			<aciklama>İşletme Hesabı Esası</aciklama>
+		</defterTuru>
+		<defterTuru>
+			<kod>2</kod>
+			<aciklama>Bilanço Esası</aciklama>
+		</defterTuru>
+		<defterTuru>
+			<kod>3</kod>
+			<aciklama>Serbest Meslek</aciklama>
+		</defterTuru>
+		<defterTuru>
+			<kod>4</kod>
+			<aciklama>İşletme Hesabı Esası (Hasılat Esaslı Kazanç)</aciklama>
+		</defterTuru>
+		<defterTuru>
+			<kod>5</kod>
+			<aciklama>Bilanço Esası (Hasılat Esaslı Kazanç)</aciklama>
+		</defterTuru>
+	</tutulanDefterTuru>
+	<calismaDevamDurumlar>
+		<calismaDevamDurum>
+			<kod>1</kod>
+			<aciklama>Evet</aciklama>
+		</calismaDevamDurum>
+		<calismaDevamDurum>
+			<kod>0</kod>
+			<aciklama>Hayır</aciklama>
+		</calismaDevamDurum>
+	</calismaDevamDurumlar>
+	<egitimIsletmeTurleri>
+		<egitimIsletmeTuru>
+			<kod>101</kod>
+			<aciklama>Özel Okul</aciklama>		
+		</egitimIsletmeTuru>
+		<egitimIsletmeTuru>
+			<kod>102</kod>
+			<aciklama>Üniversite</aciklama>		
+		</egitimIsletmeTuru>
+		<egitimIsletmeTuru>
+			<kod>103</kod>
+			<aciklama>Dershane</aciklama>		
+		</egitimIsletmeTuru>
+		<egitimIsletmeTuru>
+			<kod>104</kod>
+			<aciklama>Diğer</aciklama>		
+		</egitimIsletmeTuru>
+	</egitimIsletmeTurleri>	
+	<saglikIsletmeTurleri>
+		<saglikIsletmeTuru>
+			<kod>101</kod>
+			<aciklama>Özel hastaneler</aciklama>		
+		</saglikIsletmeTuru>
+		<saglikIsletmeTuru>
+			<kod>102</kod>
+			<aciklama>Tıp merkezleri</aciklama>		
+		</saglikIsletmeTuru>
+		<saglikIsletmeTuru>
+			<kod>103</kod>
+			<aciklama>Poliklinikler</aciklama>		
+		</saglikIsletmeTuru>
+		<saglikIsletmeTuru>
+			<kod>104</kod>
+			<aciklama>Üremeye yardımcı tedavi merkezleri</aciklama>		
+		</saglikIsletmeTuru>
+		<saglikIsletmeTuru>
+			<kod>105</kod>
+			<aciklama>Oksijen tedavi merkezleri</aciklama>		
+		</saglikIsletmeTuru>
+		<saglikIsletmeTuru>
+			<kod>106</kod>
+			<aciklama>Özel tüp bebek merkezleri</aciklama>		
+		</saglikIsletmeTuru>
+		<saglikIsletmeTuru>
+			<kod>107</kod>
+			<aciklama>Genetik hastalıkları tanı merkezleri</aciklama>		
+		</saglikIsletmeTuru>
+		<saglikIsletmeTuru>
+			<kod>108</kod>
+			<aciklama>Hemoglobinopati merkezleri</aciklama>		
+		</saglikIsletmeTuru>
+		<saglikIsletmeTuru>
+			<kod>109</kod>
+			<aciklama>Hiperbarik oksijen tedavisi uygulanan özel sağlık kuruluşları</aciklama>		
+		</saglikIsletmeTuru>
+		<saglikIsletmeTuru>
+			<kod>110</kod>
+			<aciklama>Kanser erken teşhis ve tarama merkezleri</aciklama>		
+		</saglikIsletmeTuru>	
+		<saglikIsletmeTuru>
+			<kod>111</kod>
+			<aciklama>Madde bağımlılığı tedavi merkezleri</aciklama>		
+		</saglikIsletmeTuru>
+		<saglikIsletmeTuru>
+			<kod>112</kod>
+			<aciklama>Ambulans hizmetleri</aciklama>		
+		</saglikIsletmeTuru>
+		<saglikIsletmeTuru>
+			<kod>113</kod>
+			<aciklama>Ağız ve diş sağlığı hizmeti sunan özel sağlık kuruluşları</aciklama>		
+		</saglikIsletmeTuru>
+		<saglikIsletmeTuru>
+			<kod>114</kod>
+			<aciklama>Radyoloji merkezleri</aciklama>		
+		</saglikIsletmeTuru>
+		<saglikIsletmeTuru>
+			<kod>115</kod>
+			<aciklama>Fizik tedavi işletmeleri</aciklama>		
+		</saglikIsletmeTuru>
+		<saglikIsletmeTuru>
+			<kod>116</kod>
+			<aciklama>Diyaliz merkezleri</aciklama>		
+		</saglikIsletmeTuru>
+		<saglikIsletmeTuru>
+			<kod>117</kod>
+			<aciklama>Termal işletmeler</aciklama>		
+		</saglikIsletmeTuru>
+		<saglikIsletmeTuru>
+			<kod>118</kod>
+			<aciklama>Diğer İşletmeler</aciklama>		
+		</saglikIsletmeTuru>
+	</saglikIsletmeTurleri>
+	<saglikKlinikTurleri>
+		<saglikKlinikTuru>
+			<kod>101</kod>
+			<aciklama>Acil Servis ve Ambulans Hizmetleri</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>102</kod>
+			<aciklama>Ağız ve Diş Sağlığı</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>103</kod>
+			<aciklama>Anestezi</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>104</kod>
+			<aciklama>Beslenme ve Diyet</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>105</kod>
+			<aciklama>Çocuk Cerrahisi</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>106</kod>
+			<aciklama>Çocuk Psikiyatrisi</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>107</kod>
+			<aciklama>Çocuk Sağlığı ve Hastalıkları</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>108</kod>
+			<aciklama>Dermatoloji</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>109</kod>
+			<aciklama>Enfeksiyon Hastalıkları ve Mikrobiyoloji</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>110</kod>
+			<aciklama>Fizik Tedavi ve Rehabilitasyon</aciklama>		
+		</saglikKlinikTuru>	
+		<saglikKlinikTuru>
+			<kod>111</kod>
+			<aciklama>Genel Cerrahi</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>112</kod>
+			<aciklama>Göğüs Cerrahisi</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>113</kod>
+			<aciklama>Göğüs Hastalıkları</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>114</kod>
+			<aciklama>Göz Hastalıkları</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>115</kod>
+			<aciklama>İç Hastalıkları</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>116</kod>
+			<aciklama>Kadın Hastalıkları ve Doğum</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>117</kod>
+			<aciklama>Kalp ve Damar Cerrahisi</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>118</kod>
+			<aciklama>Kardiyoloji</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>119</kod>
+			<aciklama>Kulak, Burun ve Boğaz Hastalıkları</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>120</kod>
+			<aciklama>Nöroloji</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>121</kod>
+			<aciklama>Nöroşirurji</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>122</kod>
+			<aciklama>Nükleer Tıp</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>123</kod>
+			<aciklama>Ortopedi ve Travmatoloji</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>124</kod>
+			<aciklama>Patoloji</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>125</kod>
+			<aciklama>Plastik, Estetik ve Rekonstruktif Cerrahi</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>126</kod>
+			<aciklama>Psikiyatri</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>127</kod>
+			<aciklama>Psikoloji</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>128</kod>
+			<aciklama>Radyasyon Onkolojisi</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>129</kod>
+			<aciklama>Radyoloji</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>130</kod>
+			<aciklama>Robotik Cerrahi Merkezi</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>131</kod>
+			<aciklama>Spor Hekimliği</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>132</kod>
+			<aciklama>Sporcu Sağlığı Merkezi</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>133</kod>
+			<aciklama>Üroloji</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>134</kod>
+			<aciklama>Yoğun Bakımlar</aciklama>		
+		</saglikKlinikTuru>
+		<saglikKlinikTuru>
+			<kod>135</kod>
+			<aciklama>Diğer</aciklama>		
+		</saglikKlinikTuru>		
+	</saglikKlinikTurleri>	
+	<patentModelBelgeler>
+		<patentModelBelge>
+			<kod>1</kod>
+			<aciklama>Patent</aciklama>
+		</patentModelBelge>
+		<patentModelBelge>
+			<kod>2</kod>
+			<aciklama>Faydalı Model Belgesi</aciklama>
+		</patentModelBelge>
+	</patentModelBelgeler>
+	<istisnadanYararlanmaCesitleri>
+		<istisnadanYararlanmaCesidi>
+			<kod>1</kod>
+			<aciklama>Ön Değerleme Raporuna İstinaden</aciklama>
+		</istisnadanYararlanmaCesidi>
+		<istisnadanYararlanmaCesidi>
+			<kod>2</kod>
+			<aciklama>Değerleme Raporuna İstinaden</aciklama>
+		</istisnadanYararlanmaCesidi>
+	</istisnadanYararlanmaCesitleri>
+	<istisnadanYararlanmakIsteyenler>
+		<istisnadanYararlanmakIsteyen>
+			<kod>4</kod>
+			<aciklama> </aciklama>
+		</istisnadanYararlanmakIsteyen>
+		<istisnadanYararlanmakIsteyen>
+			<kod>1</kod>
+			<aciklama>Patentin sahibi (Asıl)</aciklama>
+		</istisnadanYararlanmakIsteyen>
+		<istisnadanYararlanmakIsteyen>
+			<kod>2</kod>
+			<aciklama>Patentin sahibi (Devir veya satın alan)</aciklama>
+		</istisnadanYararlanmakIsteyen>
+		<istisnadanYararlanmakIsteyen>
+			<kod>3</kod>
+			<aciklama>İnhisari lisans sahibi</aciklama>
+		</istisnadanYararlanmakIsteyen>
+	</istisnadanYararlanmakIsteyenler>
+	<sinaiIstisnaKazancTurleri>
+		<sinaiIstisnaKazancTur>
+	     		<kod>1</kod>
+	         	<aciklama>Kiralama</aciklama>
+		</sinaiIstisnaKazancTur>
+		<sinaiIstisnaKazancTur>
+	     		<kod>2</kod>
+	         	<aciklama>Devir veya satış</aciklama>
+		</sinaiIstisnaKazancTur>
+		<sinaiIstisnaKazancTur>
+	     		<kod>3</kod>
+	         	<aciklama>Seri üretim</aciklama>
+		</sinaiIstisnaKazancTur>
+		<sinaiIstisnaKazancTur>
+	     		<kod>4</kod>
+	         	<aciklama>Üretim sürecinde kullanma</aciklama>
+		</sinaiIstisnaKazancTur>
+	</sinaiIstisnaKazancTurleri>
+	<egitimHarcamaTurleri>
+		<egitimHarcamaTur>
+			<kod>1</kod>
+			<aciklama>Eğitim</aciklama>
+		</egitimHarcamaTur>
+		<egitimHarcamaTur>
+			<kod>2</kod>
+			<aciklama>Sağlık</aciklama>
+		</egitimHarcamaTur>
+	</egitimHarcamaTurleri>
+	<belgeTurleri>
+		<belgeTur>
+			<kod>1</kod>
+			<aciklama>Fatura</aciklama>
+		</belgeTur>
+		<belgeTur>
+			<kod>2</kod>
+			<aciklama>e-Fatura</aciklama>
+		</belgeTur>
+		<belgeTur>
+			<kod>4</kod>
+			<aciklama>e-Arşiv</aciklama>
+		</belgeTur>
+		<belgeTur>
+			<kod>3</kod>
+			<aciklama>Diğer</aciklama>
+		</belgeTur>
+	</belgeTurleri>
+</kodlar>

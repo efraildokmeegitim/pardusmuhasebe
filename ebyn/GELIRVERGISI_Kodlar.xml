@@ -1,0 +1,2168 @@
+<?xml version="1.0" encoding="ISO-8859-9"?>
+<kodlar>
+
+	<ucretDisiGelirVergisiBilgileri>
+		<!-- // 2004 yili icinde elde edilen gelirlere ait vergi dilimleri, YTL cinsinden. -->
+		<ucretDisiGelirVergisi yil="2004">
+			<dilim alt=     "0" 	ust=  "6000" 	oran="0.20" />
+			<dilim alt=  "6000" 	ust= "14000" 	oran="0.25" />
+			<dilim alt= "14000" 	ust= "28000" 	oran="0.30" />
+			<dilim alt= "28000" 	ust= "70000" 	oran="0.35" />
+			<dilim alt= "70000" 	ust="140000" 	oran="0.40" />
+			<dilim alt="140000" 	ust="0" 		oran="0.45" />
+		</ucretDisiGelirVergisi>
+
+		<!-- // 2005 yili icinde elde edilen gelirlere ait vergi dilimleri, YTL cinsinden. -->
+		<ucretDisiGelirVergisi yil="2005">
+			<dilim alt=    "0" 	ust= "6600" 	oran="0.20" />
+			<dilim alt= "6600" 	ust="15000" 	oran="0.25" />
+			<dilim alt="15000" 	ust="30000" 	oran="0.30" />
+			<dilim alt="30000" 	ust="78000" 	oran="0.35" />
+			<dilim alt="78000" 	ust="0" 		oran="0.40" />
+		</ucretDisiGelirVergisi>
+
+		<!-- // 2006 yili icinde elde edilen gelirlere ait vergi dilimleri, YTL cinsinden. -->
+		<ucretDisiGelirVergisi yil="2006">
+			<dilim alt=    "0" 	ust= "7000" 	oran="0.15" />
+			<dilim alt= "7000" 	ust="18000" 	oran="0.20" />
+			<dilim alt="18000" 	ust="40000" 	oran="0.27" />
+			<dilim alt="40000" 	ust="0" 	oran="0.35" />
+		</ucretDisiGelirVergisi>
+
+		<!-- // 2007 yili icinde elde edilen gelirlere ait vergi dilimleri, YTL cinsinden. -->
+		<ucretDisiGelirVergisi yil="2007">
+			<dilim alt=    "0" 	ust= "7500" 	oran="0.15" />
+			<dilim alt= "7500" 	ust="19000" 	oran="0.20" />
+			<dilim alt="19000" 	ust="43000" 	oran="0.27" />
+			<dilim alt="43000" 	ust="0" 	oran="0.35" />
+		</ucretDisiGelirVergisi>
+		<!-- // 2008 yili icinde elde edilen gelirlere ait vergi dilimleri, YTL cinsinden. -->
+		<ucretDisiGelirVergisi yil="2008">
+			<dilim alt=    "0" 	ust= "7800" 	oran="0.15" />
+			<dilim alt= "7800" 	ust="19800" 	oran="0.20" />
+			<dilim alt="19800" 	ust="44700" 	oran="0.27" />
+			<dilim alt="44700" 	ust="0" 	oran="0.35" />
+		</ucretDisiGelirVergisi>
+		<ucretDisiGelirVergisi yil="2009">
+			<dilim alt=    "0" 	ust= "8700" 	oran="0.15" />
+			<dilim alt= "8700" 	ust="22000" 	oran="0.20" />
+			<dilim alt="22000" 	ust="50000" 	oran="0.27" />
+			<dilim alt="50000" 	ust="0" 	oran="0.35" />
+		</ucretDisiGelirVergisi>
+		<ucretDisiGelirVergisi yil="2010">
+			<dilim alt=    "0" 	ust= "8800" 	oran="0.15" />
+			<dilim alt= "8800" 	ust="22000" 	oran="0.20" />
+			<dilim alt="22000" 	ust="50000" 	oran="0.27" />
+			<dilim alt="50000" 	ust="0" 	oran="0.35" />
+		</ucretDisiGelirVergisi>
+		<ucretDisiGelirVergisi yil="2011">
+			<dilim alt=    "0" 	ust= "9400" 	oran="0.15" />
+			<dilim alt= "9400" 	ust="23000" 	oran="0.20" />
+			<dilim alt="23000" 	ust="53000" 	oran="0.27" />
+			<dilim alt="53000" 	ust="0" 	oran="0.35" />
+		</ucretDisiGelirVergisi>
+		<ucretDisiGelirVergisi yil="2012">
+			<dilim alt=    "0" 	ust= "10000" 	oran="0.15" />
+			<dilim alt= "10000" 	ust="25000" 	oran="0.20" />
+			<dilim alt="25000" 	ust="58000" 	oran="0.27" />
+			<dilim alt="58000" 	ust="0" 	oran="0.35" />
+		</ucretDisiGelirVergisi>
+		<ucretDisiGelirVergisi yil="2013">
+			<dilim alt=    "0" 	ust= "10700" 	oran="0.15" />
+			<dilim alt= "10700" 	ust="26000" 	oran="0.20" />
+			<dilim alt="26000" 	ust="60000" 	oran="0.27" />
+			<dilim alt="60000" 	ust="0" 	oran="0.35" />
+		</ucretDisiGelirVergisi>
+		<ucretDisiGelirVergisi yil="2014">
+			<dilim alt=    "0" 	ust= "11000" 	oran="0.15" />
+			<dilim alt= "11000" 	ust="27000" 	oran="0.20" />
+			<dilim alt="27000" 	ust="60000" 	oran="0.27" />
+			<dilim alt="60000" 	ust="0" 	oran="0.35" />
+		</ucretDisiGelirVergisi>
+		<ucretDisiGelirVergisi yil="2015">
+			<dilim alt="0"	ust= "12000"	oran="0.15" />
+			<dilim alt="12000"	ust="29000"	oran="0.20" />
+			<dilim alt="29000"	ust="66000"	oran="0.27" />
+			<dilim alt="66000"	ust="0"	oran="0.35" />
+		</ucretDisiGelirVergisi>
+		<ucretDisiGelirVergisi yil="2016">			
+			<dilim alt=    "0" 	ust= "12600" 	oran="0.15" />
+			<dilim alt= "12600" 	ust="30000" 	oran="0.20" />
+			<dilim alt="30000" 	ust="69000" 	oran="0.27" />
+			<dilim alt="69000" 	ust="0" 	oran="0.35" />
+		</ucretDisiGelirVergisi>				
+		<ucretDisiGelirVergisi yil="2017">			
+			<dilim alt=    "0" 	ust= "13000" 	oran="0.15" />
+			<dilim alt= "13000" 	ust="30000" 	oran="0.20" />
+			<dilim alt="30000" 	ust="70000" 	oran="0.27" />
+			<dilim alt="70000" 	ust="0" 	oran="0.35" />
+		</ucretDisiGelirVergisi>	
+		<ucretDisiGelirVergisi yil="2018">			
+			<dilim alt=    "0" 	ust= "14800" 	oran="0.15" />
+			<dilim alt= "14800" 	ust="34000" 	oran="0.20" />
+			<dilim alt="34000" 	ust="80000" 	oran="0.27" />
+			<dilim alt="80000" 	ust="0" 	oran="0.35" />
+		</ucretDisiGelirVergisi>
+		<ucretDisiGelirVergisi yil="2019">			
+			<dilim alt=    "0" 	ust= "18000" 	oran="0.15" />
+			<dilim alt= "18000" 	ust="40000" 	oran="0.20" />
+			<dilim alt="40000" 	ust="98000" 	oran="0.27" />
+			<dilim alt="98000" 	ust="500000" 	oran="0.35" />
+			<dilim alt="500000" 	ust="0" 	oran="0.40" />
+		</ucretDisiGelirVergisi>
+		<ucretDisiGelirVergisi yil="2020">			
+			<dilim alt=    "0" 	ust="22000" 	oran="0.15" />
+			<dilim alt= "22000" 	ust="49000" 	oran="0.20" />
+			<dilim alt="49000" 	ust="120000" 	oran="0.27" />
+			<dilim alt="120000" 	ust="600000" 	oran="0.35" />
+			<dilim alt="600000" 	ust="0" 	oran="0.40" />
+		</ucretDisiGelirVergisi>
+		<ucretDisiGelirVergisi yil="2021">
+			<dilim alt=    "0" 	ust="24000" 	oran="0.15" />
+			<dilim alt= "24000" 	ust="53000" 	oran="0.20" />
+			<dilim alt="53000" 	ust="130000" 	oran="0.27" />
+			<dilim alt="130000" 	ust="650000" 	oran="0.35" />
+			<dilim alt="650000" 	ust="0" 	oran="0.40" />
+		</ucretDisiGelirVergisi>
+
+		<ucretDisiGelirVergisi yil="2022">
+			<dilim alt=    "0" 	ust="32000" 	oran="0.15" />
+			<dilim alt= "32000" 	ust="70000" 	oran="0.20" />
+			<dilim alt="70000" 	ust="170000" 	oran="0.27" />
+			<dilim alt="170000" 	ust="880000" 	oran="0.35" />
+			<dilim alt="880000" 	ust="0" 	oran="0.40" />
+		</ucretDisiGelirVergisi>
+		<ucretDisiGelirVergisi yil="2023">
+			<dilim alt=    "0" 	ust="70000" 	oran="0.15" />
+			<dilim alt= "70000" 	ust="150000" 	oran="0.20" />
+			<dilim alt="150000" 	ust="370000" 	oran="0.27" />
+			<dilim alt="370000" 	ust="1900000" 	oran="0.35" />
+			<dilim alt="1900000" 	ust="0" 	oran="0.40" />
+		</ucretDisiGelirVergisi>
+		<ucretDisiGelirVergisi yil="2024">
+            <dilim alt=    "0" 	ust="110000" 	oran="0.15" />
+            <dilim alt= "110000" 	ust="230000" 	oran="0.20" />
+            <dilim alt="230000" 	ust="580000" 	oran="0.27" />
+            <dilim alt="580000" 	ust="3000000" 	oran="0.35" />
+            <dilim alt="3000000" 	ust="0" 	oran="0.40" />
+        </ucretDisiGelirVergisi>
+       <ucretDisiGelirVergisi yil="2025">			
+	        <dilim alt=    "0" 	ust="158000" 	oran="0.15" />
+	        <dilim alt= "158000" 	ust="330000" 	oran="0.20" />
+	        <dilim alt="330000" 	ust="800000" 	oran="0.27" />
+	        <dilim alt="800000" 	ust="4300000" 	oran="0.35" />
+	        <dilim alt="4300000" 	ust="0" 	oran="0.40" />
+        </ucretDisiGelirVergisi>
+		<ucretDisiGelirVergisi yil="2026">			
+	        <dilim alt=    "0" 	ust="190000" 	oran="0.15" />
+	        <dilim alt= "190000" 	ust="400000" 	oran="0.20" />
+	        <dilim alt="400000" 	ust="1000000" 	oran="0.27" />
+	        <dilim alt="1000000" 	ust="5300000" 	oran="0.35" />
+	        <dilim alt="5300000" 	ust="0" 	oran="0.40" />
+        </ucretDisiGelirVergisi>
+		
+		<ucretDisiGelirVergisi yil="2027">			
+	        <dilim alt=    "0" 	ust="190000" 	oran="0.15" />
+	        <dilim alt= "190000" 	ust="400000" 	oran="0.20" />
+	        <dilim alt="400000" 	ust="1000000" 	oran="0.27" />
+	        <dilim alt="1000000" 	ust="5300000" 	oran="0.35" />
+	        <dilim alt="5300000" 	ust="0" 	oran="0.40" />
+        </ucretDisiGelirVergisi>			
+	</ucretDisiGelirVergisiBilgileri>
+
+	<ucretliGelirVergisiBilgileri>
+		<!-- // 2004 yili icinde elde edilen gelirlere ait vergi dilimleri, YTL cinsinden. -->
+		<ucretliGelirVergisi yil="2004">
+			<dilim alt=     "0" 	ust=  "6000"	oran="0.15" />
+			<dilim alt=  "6000" 	ust= "14000" 	oran="0.20" />
+			<dilim alt= "14000" 	ust= "28000" 	oran="0.25" />
+			<dilim alt= "28000" 	ust= "70000" 	oran="0.30" />
+			<dilim alt= "70000" 	ust="140000" 	oran="0.35" />
+			<dilim alt="140000" 	ust="0" 		oran="0.40" />
+		</ucretliGelirVergisi>
+
+		<!-- // 2005 yili icinde elde edilen gelirlere ait vergi dilimleri, YTL cinsinden. -->
+		<ucretliGelirVergisi yil="2005">
+			<dilim alt=    "0" 	ust= "6600" 	oran="0.15" />
+			<dilim alt= "6600" 	ust="15000" 	oran="0.20" />
+			<dilim alt="15000" 	ust="30000" 	oran="0.25" />
+			<dilim alt="30000" 	ust="78000" 	oran="0.30" />
+			<dilim alt="78000" 	ust="0" 		oran="0.35" />
+		</ucretliGelirVergisi>
+
+		<!-- // 2006 yili icinde elde edilen gelirlere ait vergi dilimleri, YTL cinsinden. -->
+		<ucretliGelirVergisi yil="2006">
+			<dilim alt=    "0" 	ust= "7000" 	oran="0.15" />
+			<dilim alt= "7000" 	ust="18000" 	oran="0.20" />
+			<dilim alt="18000" 	ust="40000" 	oran="0.27" />
+			<dilim alt="40000" 	ust="0" 	oran="0.35" />
+		</ucretliGelirVergisi>
+
+		<!-- // 2007 yili icinde elde edilen gelirlere ait vergi dilimleri, YTL cinsinden. -->
+		<ucretliGelirVergisi yil="2007">
+			<dilim alt=    "0" 	ust= "7500" 	oran="0.15" />
+			<dilim alt= "7500" 	ust="19000" 	oran="0.20" />
+			<dilim alt="19000" 	ust="43000" 	oran="0.27" />
+			<dilim alt="43000" 	ust="0" 	oran="0.35" />
+		</ucretliGelirVergisi>
+		
+		<!-- // 2008 yili icinde elde edilen gelirlere ait vergi dilimleri, YTL cinsinden. -->
+		<ucretliGelirVergisi yil="2008">
+			<dilim alt=    "0" 	ust= "7800" 	oran="0.15" />
+			<dilim alt= "7800" 	ust="19800" 	oran="0.20" />
+			<dilim alt="19800" 	ust="44700" 	oran="0.27" />
+			<dilim alt="44700" 	ust="0" 	oran="0.35" />
+		</ucretliGelirVergisi>
+
+		<!-- // 2009 yili icinde elde edilen gelirlere ait vergi dilimleri, YTL cinsinden. -->
+		<ucretliGelirVergisi yil="2009">
+			<dilim alt=    "0" 	ust= "7800" 	oran="0.15" />
+			<dilim alt= "7800" 	ust="19800" 	oran="0.20" />
+			<dilim alt="19800" 	ust="44700" 	oran="0.27" />
+			<dilim alt="44700" 	ust="0" 	oran="0.35" />
+		</ucretliGelirVergisi>
+
+		<!-- // 2010 yili icinde elde edilen gelirlere ait vergi dilimleri, YTL cinsinden. -->
+		<ucretliGelirVergisi yil="2010">
+			<dilim alt=    "0" 	ust= "7800" 	oran="0.15" />
+			<dilim alt= "7800" 	ust="19800" 	oran="0.20" />
+			<dilim alt="19800" 	ust="44700" 	oran="0.27" />
+			<dilim alt="44700" 	ust="0" 	oran="0.35" />
+		</ucretliGelirVergisi>
+
+		<!-- // 2011 yili icinde elde edilen gelirlere ait vergi dilimleri, YTL cinsinden. -->
+		<ucretliGelirVergisi yil="2011">
+			<dilim alt=    "0" 	ust= "7800" 	oran="0.15" />
+			<dilim alt= "7800" 	ust="19800" 	oran="0.20" />
+			<dilim alt="19800" 	ust="44700" 	oran="0.27" />
+			<dilim alt="44700" 	ust="0" 	oran="0.35" />
+		</ucretliGelirVergisi>
+		
+		<!-- // 2012 yili icinde elde edilen gelirlere ait vergi dilimleri, YTL cinsinden. -->
+		<ucretliGelirVergisi yil="2012">
+			<dilim alt=    "0" 	ust= "10000" 	oran="0.15" />
+			<dilim alt= "10000" 	ust="25000" 	oran="0.20" />
+			<dilim alt="25000" 	ust="88000" 	oran="0.27" />
+			<dilim alt="88000" 	ust="0" 	oran="0.35" />
+		</ucretliGelirVergisi>
+		
+		<!-- // 2013 yili icinde elde edilen gelirlere ait vergi dilimleri, YTL cinsinden. -->
+		<ucretliGelirVergisi yil="2013">
+			<dilim alt=    "0" 	ust= "10700" 	oran="0.15" />
+			<dilim alt= "10700" 	ust="26000" 	oran="0.20" />
+			<dilim alt="26000" 	ust="94000" 	oran="0.27" />
+			<dilim alt="94000" 	ust="0" 	oran="0.35" />
+		</ucretliGelirVergisi>
+		<ucretliGelirVergisi yil="2014">
+			<dilim alt=    "0" 	ust= "11000" 	oran="0.15" />
+			<dilim alt= "11000" 	ust="27000" 	oran="0.20" />
+			<dilim alt="27000" 	ust="97000" 	oran="0.27" />
+			<dilim alt="97000" 	ust="0" 	oran="0.35" />
+		</ucretliGelirVergisi>
+		<ucretliGelirVergisi yil="2015">
+			<dilim alt="0"	ust="12000"	oran="0.15" />
+			<dilim alt="12000"	ust="29000"	oran="0.20" />
+			<dilim alt="29000"	ust="106000"	oran="0.27" />
+			<dilim alt="106000"	ust="0"	oran="0.35" />
+		</ucretliGelirVergisi>
+		<ucretliGelirVergisi yil="2016">			
+			<dilim alt=    "0" 	ust= "12600" 	oran="0.15" />
+			<dilim alt= "12600" 	ust="30000" 	oran="0.20" />
+			<dilim alt="30000" 	ust="110000" 	oran="0.27" />
+			<dilim alt="110000" 	ust="0" 	oran="0.35" />
+		</ucretliGelirVergisi>	
+		<ucretliGelirVergisi yil="2017">			
+			<dilim alt=    "0" 	ust= "13000" 	oran="0.15" />
+			<dilim alt= "13000" 	ust="30000" 	oran="0.20" />
+			<dilim alt="30000" 	ust="110000" 	oran="0.27" />
+			<dilim alt="110000" 	ust="0" 	oran="0.35" />
+		</ucretliGelirVergisi>
+		<ucretliGelirVergisi yil="2018">			
+			<dilim alt=    "0" 	ust= "14800" 	oran="0.15" />
+			<dilim alt= "14800" 	ust="34000" 	oran="0.20" />
+			<dilim alt="34000" 	ust="120000" 	oran="0.27" />
+			<dilim alt="120000" 	ust="0" 	oran="0.35" />
+		</ucretliGelirVergisi>	
+		<ucretliGelirVergisi yil="2019">			
+			<dilim alt=    "0" 	ust="18000" 	oran="0.15" />
+			<dilim alt= "18000" 	ust="40000" 	oran="0.20" />
+			<dilim alt="40000" 	ust="148000" 	oran="0.27" />
+			<dilim alt="148000" 	ust="0" 	oran="0.35" />
+		</ucretliGelirVergisi>
+		<ucretliGelirVergisi yil="2020">			
+			<dilim alt=    "0" 	ust="22000" 	oran="0.15" />
+			<dilim alt= "22000" 	ust="49000" 	oran="0.20" />
+			<dilim alt="49000" 	ust="180000" 	oran="0.27" />
+			<dilim alt="180000" 	ust="600000" 	oran="0.35" />
+			<dilim alt="600000" 	ust="0" 	oran="0.40" />
+		</ucretliGelirVergisi>
+		<ucretliGelirVergisi yil="2021">			
+			<dilim alt=    "0" 	ust="24000" 	oran="0.15" />
+			<dilim alt= "24000" 	ust="53000" 	oran="0.20" />
+			<dilim alt="53000" 	ust="190000" 	oran="0.27" />
+			<dilim alt="190000" 	ust="650000" 	oran="0.35" />
+			<dilim alt="650000" 	ust="0" 	oran="0.40" />
+		</ucretliGelirVergisi>
+		<ucretliGelirVergisi yil="2022">
+			<dilim alt=    "0" 	ust="32000" 	oran="0.15" />
+			<dilim alt= "32000" 	ust="70000" 	oran="0.20" />
+			<dilim alt="70000" 	ust="250000" 	oran="0.27" />
+			<dilim alt="250000" 	ust="880000" 	oran="0.35" />
+			<dilim alt="880000" 	ust="0" 	oran="0.40" />
+		</ucretliGelirVergisi>
+		<ucretliGelirVergisi yil="2023">
+			<dilim alt=    "0" 	ust="70000" 	oran="0.15" />
+			<dilim alt= "70000" 	ust="150000" 	oran="0.20" />
+			<dilim alt="150000" 	ust="550000" 	oran="0.27" />
+			<dilim alt="550000" 	ust="1900000" 	oran="0.35" />
+			<dilim alt="1900000" 	ust="0" 	oran="0.40" />
+		</ucretliGelirVergisi>
+		<ucretliGelirVergisi yil="2024">			
+	        <dilim alt=    "0" 	ust="110000" 	oran="0.15" />
+	        <dilim alt= "110000" 	ust="230000" 	oran="0.20" />
+	        <dilim alt="230000" 	ust="870000" 	oran="0.27" />
+	        <dilim alt="870000" 	ust="3000000" 	oran="0.35" />
+	        <dilim alt="3000000" 	ust="0" 	oran="0.40" />
+        </ucretliGelirVergisi>	
+		 <ucretliGelirVergisi yil="2025">			
+	        <dilim alt=    "0" 	ust="158000" 	oran="0.15" />
+	        <dilim alt= "158000" 	ust="330000" 	oran="0.20" />
+	        <dilim alt="330000" 	ust="1200000" 	oran="0.27" />
+	        <dilim alt="1200000" 	ust="4300000" 	oran="0.35" />
+	        <dilim alt="4300000" 	ust="0" 	oran="0.40" />
+         </ucretliGelirVergisi>	
+		  <ucretliGelirVergisi yil="2026">			
+	        <dilim alt=    "0" 	ust="190000" 	oran="0.15" />
+	        <dilim alt= "190000" 	ust="400000" 	oran="0.20" />
+	        <dilim alt="400000" 	ust="1500000" 	oran="0.27" />
+	        <dilim alt="1500000" 	ust="5300000" 	oran="0.35" />
+	        <dilim alt="5300000" 	ust="0" 	oran="0.40" />
+         </ucretliGelirVergisi>	
+		 
+		 <ucretliGelirVergisi yil="2027">			
+	        <dilim alt=    "0" 	ust="190000" 	oran="0.15" />
+	        <dilim alt= "190000" 	ust="400000" 	oran="0.20" />
+	        <dilim alt="400000" 	ust="1500000" 	oran="0.27" />
+	        <dilim alt="1500000" 	ust="5300000" 	oran="0.35" />
+	        <dilim alt="5300000" 	ust="0" 	oran="0.40" />
+         </ucretliGelirVergisi>		
+	</ucretliGelirVergisiBilgileri>
+	
+	<degerliKonutVergiOranlari>
+		<degerliKonutVergiOran yil="2020">
+			<dilim alt=    "0" 		ust="4999999" 	oran="0.0000" />
+			<dilim alt= "5000000" 	ust="7500000" 	oran="0.0030" />
+			<dilim alt= "7500001" 	ust="10000000" 	oran="0.0060" />
+			<dilim alt= "10000001" 	ust="0" 		oran="0.0100" />
+		</degerliKonutVergiOran>
+	</degerliKonutVergiOranlari>
+
+	<damgaVergisiBilgileri>
+		<!-- // 2005 yili icinde verilen beyannamelere ait damga vergisi tutarlari, YTL cinsinden. -->
+		<damgaVergisi yil="2005" kod="GMSI" 		degeri="18" />
+		<damgaVergisi yil="2005" kod="BASIT" 		degeri="18" />
+		<damgaVergisi yil="2005" kod="BASIT_IHO" 		degeri="7" />
+
+		<damgaVergisi yil="2005" kod="GELIR" 		degeri="18" />
+		<damgaVergisi yil="2005" kod="GELIR_BIL" 		degeri="14" />
+		<damgaVergisi yil="2005" kod="GELIR_AGT" 		degeri="7" />
+		<damgaVergisi yil="2005" kod="GELIR_IHO" 		degeri="7" />
+		<damgaVergisi yil="2005" kod="GELIR_SM" 		degeri="7" />
+
+		<damgaVergisi yil="2005" kod="KURUMLAR" 		degeri="24" />
+		<damgaVergisi yil="2005" kod="KURUMLAR_EK_IHO" 	degeri="7" />
+		<damgaVergisi yil="2005" kod="KURUMLAR_EK_BIL" 	degeri="14" />
+		<damgaVergisi yil="2005" kod="KURUMLAR_EK_AGT" 	degeri="7" />
+
+		<damgaVergisi yil="2005" kod="GGECICI" 		degeri="12" />
+		<damgaVergisi yil="2005" kod="GGECICI_EK_IHO" 	degeri="7" />
+		<damgaVergisi yil="2005" kod="GGECICI_EK_SM" 	degeri="7" />
+		<damgaVergisi yil="2005" kod="GGECICI_EK_GT" 	degeri="7" />
+
+		<damgaVergisi yil="2005" kod="KGECICI" 		degeri="12" />
+		<damgaVergisi yil="2005" kod="KGECICI_EK_IHO" 	degeri="7" />
+		<damgaVergisi yil="2005" kod="KGECICI_EK_GT" 	degeri="7" />
+		<damgaVergisi yil="2005" kod="KGECICI_EK_DMUK" 	degeri="7" />
+
+		<!-- // 2006 yili icinde verilen beyannamelere ait damga vergisi tutarlari, YTL cinsinden. -->
+		<damgaVergisi yil="2006" kod="GMSI" 		degeri="19.7" />
+		<damgaVergisi yil="2006" kod="BASIT" 		degeri="19.7" />
+		<damgaVergisi yil="2006" kod="BASIT_IHO" 		degeri="7.6" />
+
+		<damgaVergisi yil="2006" kod="GELIR" 		degeri="19.7" />
+		<damgaVergisi yil="2006" kod="GELIR_BIL" 		degeri="15.3" />
+		<damgaVergisi yil="2006" kod="GELIR_AGT" 		degeri="7.6" />
+		<damgaVergisi yil="2006" kod="GELIR_IHO" 		degeri="7.6" />
+		<damgaVergisi yil="2006" kod="GELIR_SM" 		degeri="7.6" />
+
+		<damgaVergisi yil="2006" kod="KURUMLAR" 		degeri="26.3" />
+		<damgaVergisi yil="2006" kod="KURUMLAR_EK_IHO" 	degeri="7.6" />
+		<damgaVergisi yil="2006" kod="KURUMLAR_EK_BIL" 	degeri="15.3" />
+		<damgaVergisi yil="2006" kod="KURUMLAR_EK_AGT" 	degeri="7.6" />
+		<damgaVergisi yil="2006" kod="KURUMLAR_EK_DMUK" degeri="7.6" />
+
+
+		<damgaVergisi yil="2006" kod="GGECICI" 		degeri="13.1" />
+		<damgaVergisi yil="2006" kod="GGECICI_EK_IHO" 	degeri="7.6" />
+		<damgaVergisi yil="2006" kod="GGECICI_EK_SM" 	degeri="7.6" />
+		<damgaVergisi yil="2006" kod="GGECICI_EK_GT" 	degeri="7.6" />
+
+		<damgaVergisi yil="2006" kod="KGECICI" 		degeri="13.1" />
+		<damgaVergisi yil="2006" kod="KGECICI_EK_IHO" 	degeri="7.6" />
+		<damgaVergisi yil="2006" kod="KGECICI_EK_GT" 	degeri="7.6" />
+		<damgaVergisi yil="2006" kod="KGECICI_EK_DMUK" 	degeri="7.6" />
+
+		<!-- // 2007 yili icinde verilen beyannamelere ait damga vergisi tutarlari, YTL cinsinden. -->
+		<damgaVergisi yil="2007" kod="GMSI" 		degeri="21.2" />
+		<damgaVergisi yil="2007" kod="BASIT" 		degeri="21.2" />
+		<damgaVergisi yil="2007" kod="BASIT_IHO" 		degeri="8.1" />
+
+		<damgaVergisi yil="2007" kod="GELIR" 		degeri="21.20" />
+		<damgaVergisi yil="2007" kod="GELIR_BIL" 		degeri="16.4" />
+		<damgaVergisi yil="2007" kod="GELIR_AGT" 		degeri="8.1" />
+		<damgaVergisi yil="2007" kod="GELIR_IHO" 		degeri="8.1" />
+		<damgaVergisi yil="2007" kod="GELIR_SM" 		degeri="8.1" />
+
+		<damgaVergisi yil="2007" kod="KURUMLAR" 		degeri="28.3" />
+		<damgaVergisi yil="2007" kod="KURUMLAR_EK_IHO" 	degeri="8.1" />
+		<damgaVergisi yil="2007" kod="KURUMLAR_EK_BIL" 	degeri="16.4" />
+		<damgaVergisi yil="2007" kod="KURUMLAR_EK_AGT" 	degeri="8.1" />
+		<damgaVergisi yil="2007" kod="KURUMLAR_EK_DMUK" degeri="8.1" />
+
+
+		<damgaVergisi yil="2007" kod="GGECICI" 		degeri="14.1" />
+		<damgaVergisi yil="2007" kod="GGECICI_EK_IHO" 	degeri="8.1" />
+		<damgaVergisi yil="2007" kod="GGECICI_EK_SM" 	degeri="8.1" />
+		<damgaVergisi yil="2007" kod="GGECICI_EK_GT" 	degeri="8.1" />
+
+		<damgaVergisi yil="2007" kod="KGECICI" 		degeri="14.1" />
+		<damgaVergisi yil="2007" kod="KGECICI_EK_IHO" 	degeri="8.1" />
+		<damgaVergisi yil="2007" kod="KGECICI_EK_GT" 	degeri="8.1" />
+		<damgaVergisi yil="2007" kod="KGECICI_EK_DMUK" 	degeri="8.1" />
+
+		<!-- // 2008 yili icinde verilen beyannamelere ait damga vergisi tutarlari, YTL cinsinden. -->
+		<damgaVergisi yil="2008" kod="GMSI" 		degeri="22.7" />
+		<damgaVergisi yil="2008" kod="BASIT" 		degeri="22.7" />
+		<damgaVergisi yil="2008" kod="BASIT_IHO" 	degeri="8.6" />
+
+		<damgaVergisi yil="2008" kod="GELIR" 		degeri="22.70" />
+		<damgaVergisi yil="2008" kod="GELIR_BIL" 	degeri="17.5" />
+		<damgaVergisi yil="2008" kod="GELIR_AGT" 	degeri="8.6" />
+		<damgaVergisi yil="2008" kod="GELIR_IHO" 	degeri="8.6" />
+		<damgaVergisi yil="2008" kod="GELIR_SM" 	degeri="8.6" />
+
+		<damgaVergisi yil="2008" kod="KURUMLAR" 	degeri="30.3" />
+		<damgaVergisi yil="2008" kod="KURUMLAR_EK_IHO" 	degeri="8.6" />
+		<damgaVergisi yil="2008" kod="KURUMLAR_EK_BIL" 	degeri="17.5" />
+		<damgaVergisi yil="2008" kod="KURUMLAR_EK_AGT" 	degeri="8.6" />
+		<damgaVergisi yil="2008" kod="KURUMLAR_EK_DMUK" degeri="8.6" />
+
+
+		<damgaVergisi yil="2008" kod="GGECICI" 		degeri="15.1" />
+		<damgaVergisi yil="2008" kod="GGECICI_EK_IHO" 	degeri="8.6" />
+		<damgaVergisi yil="2008" kod="GGECICI_EK_SM" 	degeri="8.6" />
+		<damgaVergisi yil="2008" kod="GGECICI_EK_GT" 	degeri="8.6" />
+
+		<damgaVergisi yil="2008" kod="KGECICI" 		degeri="15.1" />
+		<damgaVergisi yil="2008" kod="KGECICI_EK_IHO" 	degeri="8.6" />
+		<damgaVergisi yil="2008" kod="KGECICI_EK_GT" 	degeri="8.6" />
+		<damgaVergisi yil="2008" kod="KGECICI_EK_DMUK" 	degeri="8.6" />
+
+		<!-- // 2009 yili icinde verilen beyannamelere ait damga vergisi tutarlari, YTL cinsinden. -->
+		<damgaVergisi yil="2009" kod="GMSI" 		degeri="25.40" />
+		<damgaVergisi yil="2009" kod="BASIT" 		degeri="25.40" />
+		<damgaVergisi yil="2009" kod="BASIT_IHO" 	degeri="9.6" />
+
+		<damgaVergisi yil="2009" kod="GELIR" 		degeri="25.40" />
+		<damgaVergisi yil="2009" kod="GELIR_BIL" 	degeri="19.6" />
+		<damgaVergisi yil="2009" kod="GELIR_AGT" 	degeri="9.6" />
+		<damgaVergisi yil="2009" kod="GELIR_IHO" 	degeri="9.6" />
+		<damgaVergisi yil="2009" kod="GELIR_SM" 	degeri="9.6" />
+
+		<damgaVergisi yil="2009" kod="KURUMLAR" 	degeri="33.9" />
+		<damgaVergisi yil="2009" kod="KURUMLAR_EK_IHO" 	degeri="9.6" />
+		<damgaVergisi yil="2009" kod="KURUMLAR_EK_BIL" 	degeri="19.6" />
+		<damgaVergisi yil="2009" kod="KURUMLAR_EK_AGT" 	degeri="9.6" />
+		<damgaVergisi yil="2009" kod="KURUMLAR_EK_DMUK" degeri="9.6" />
+
+
+		<damgaVergisi yil="2009" kod="GGECICI" 		degeri="16.9" />
+		<damgaVergisi yil="2009" kod="GGECICI_EK_IHO" 	degeri="9.6" />
+		<damgaVergisi yil="2009" kod="GGECICI_EK_SM" 	degeri="9.6" />
+		<damgaVergisi yil="2009" kod="GGECICI_EK_GT" 	degeri="9.6" />
+
+		<damgaVergisi yil="2009" kod="KGECICI" 		degeri="16.9" />
+		<damgaVergisi yil="2009" kod="KGECICI_EK_IHO" 	degeri="9.6" />
+		<damgaVergisi yil="2009" kod="KGECICI_EK_GT" 	degeri="9.6" />
+		<damgaVergisi yil="2009" kod="KGECICI_EK_DMUK" 	degeri="9.6" />
+
+		<!-- // 2010 yili icinde verilen beyannamelere ait damga vergisi tutarlari, YTL cinsinden. -->
+		<damgaVergisi yil="2010" kod="GMSI" 		degeri="27.90" />
+		<damgaVergisi yil="2010" kod="BASIT" 		degeri="27.90" />
+		<damgaVergisi yil="2010" kod="BASIT_IHO" 	degeri="10.55" />
+
+		<damgaVergisi yil="2010" kod="GELIR" 		degeri="27.90" />
+		<damgaVergisi yil="2010" kod="GELIR_BIL" 	degeri="21.55" />
+		<damgaVergisi yil="2010" kod="GELIR_AGT" 	degeri="10.55" />
+		<damgaVergisi yil="2010" kod="GELIR_IHO" 	degeri="10.55" />
+		<damgaVergisi yil="2010" kod="GELIR_SM" 	degeri="10.55" />
+
+		<damgaVergisi yil="2010" kod="KURUMLAR" 	degeri="37.25" />
+		<damgaVergisi yil="2010" kod="KURUMLAR_EK_IHO" 	degeri="10.55" />
+		<damgaVergisi yil="2010" kod="KURUMLAR_EK_BIL" 	degeri="21.55" />
+		<damgaVergisi yil="2010" kod="KURUMLAR_EK_AGT" 	degeri="10.55" />
+		<damgaVergisi yil="2010" kod="KURUMLAR_EK_DMUK" degeri="10.55" />
+
+
+		<damgaVergisi yil="2010" kod="GGECICI" 		degeri="18.55" />
+		<damgaVergisi yil="2010" kod="GGECICI_EK_IHO" 	degeri="10.55" />
+		<damgaVergisi yil="2010" kod="GGECICI_EK_SM" 	degeri="10.55" />
+		<damgaVergisi yil="2010" kod="GGECICI_EK_GT" 	degeri="10.55" />
+
+		<damgaVergisi yil="2010" kod="KGECICI" 		degeri="18.55" />
+		<damgaVergisi yil="2010" kod="KGECICI_EK_IHO" 	degeri="10.55" />
+		<damgaVergisi yil="2010" kod="KGECICI_EK_GT" 	degeri="10.55" />
+		<damgaVergisi yil="2010" kod="KGECICI_EK_DMUK" 	degeri="10.55" />
+
+		<!-- // 2011 yili icinde verilen beyannamelere ait damga vergisi tutarlari, YTL cinsinden. -->
+		<damgaVergisi yil="2011" kod="GMSI" 		degeri="30.00" />
+		<damgaVergisi yil="2011" kod="BASIT" 		degeri="30.00" />
+		<damgaVergisi yil="2011" kod="BASIT_IHO" 	degeri="11.30" />
+
+		<damgaVergisi yil="2011" kod="GELIR" 		degeri="30.00" />
+		<damgaVergisi yil="2011" kod="GELIR_BIL" 	degeri="23.20" />
+		<damgaVergisi yil="2011" kod="GELIR_AGT" 	degeri="11.30" />
+		<damgaVergisi yil="2011" kod="GELIR_IHO" 	degeri="11.30" />
+		<damgaVergisi yil="2011" kod="GELIR_SM" 	degeri="11.30" />
+
+		<damgaVergisi yil="2011" kod="KURUMLAR" 	degeri="40.10" />
+		<damgaVergisi yil="2011" kod="KURUMLAR_EK_IHO" 	degeri="11.30" />
+		<damgaVergisi yil="2011" kod="KURUMLAR_EK_BIL" 	degeri="23.20" />
+		<damgaVergisi yil="2011" kod="KURUMLAR_EK_AGT" 	degeri="11.30" />
+		<damgaVergisi yil="2011" kod="KURUMLAR_EK_DMUK" degeri="11.30" />
+
+
+		<damgaVergisi yil="2011" kod="GGECICI" 		degeri="19.90" />
+		<damgaVergisi yil="2011" kod="GGECICI_EK_IHO" 	degeri="11.30" />
+		<damgaVergisi yil="2011" kod="GGECICI_EK_SM" 	degeri="11.30" />
+		<damgaVergisi yil="2011" kod="GGECICI_EK_GT" 	degeri="11.30" />
+
+		<damgaVergisi yil="2011" kod="KGECICI" 		degeri="19.90" />
+		<damgaVergisi yil="2011" kod="KGECICI_EK_IHO" 	degeri="11.30" />
+		<damgaVergisi yil="2011" kod="KGECICI_EK_GT" 	degeri="11.30" />
+		<damgaVergisi yil="2011" kod="KGECICI_EK_DMUK" 	degeri="11.30" />
+
+		<!-- // 2012 yili icinde verilen beyannamelere ait damga vergisi tutarlari, TL cinsinden. -->
+		<damgaVergisi yil="2012" kod="GMSI" 		degeri="34.50" />
+		<damgaVergisi yil="2012" kod="BASIT" 		degeri="34.50" />
+		<damgaVergisi yil="2012" kod="BASIT_IHO" 	degeri="12.95" />
+
+		<damgaVergisi yil="2012" kod="GELIR" 		degeri="34.50" />
+		<damgaVergisi yil="2012" kod="GELIR_BIL" 	degeri="26.65" />
+		<damgaVergisi yil="2012" kod="GELIR_AGT" 	degeri="12.95" />
+		<damgaVergisi yil="2012" kod="GELIR_IHO" 	degeri="12.95" />
+		<damgaVergisi yil="2012" kod="GELIR_SM" 	degeri="12.95" />
+
+		<damgaVergisi yil="2012" kod="KURUMLAR" 	degeri="46.10" />
+		<damgaVergisi yil="2012" kod="KURUMLAR_EK_IHO" 	degeri="12.95" />
+		<damgaVergisi yil="2012" kod="KURUMLAR_EK_BIL" 	degeri="26.65" />
+		<damgaVergisi yil="2012" kod="KURUMLAR_EK_AGT" 	degeri="12.95" />
+		<damgaVergisi yil="2012" kod="KURUMLAR_EK_DMUK" degeri="12.95" />
+
+
+		<damgaVergisi yil="2012" kod="GGECICI" 		degeri="22.85" />
+		<damgaVergisi yil="2012" kod="GGECICI_EK_IHO" 	degeri="12.95" />
+		<damgaVergisi yil="2012" kod="GGECICI_EK_SM" 	degeri="12.95" />
+		<damgaVergisi yil="2012" kod="GGECICI_EK_GT" 	degeri="12.95" />
+
+		<damgaVergisi yil="2012" kod="KGECICI" 		degeri="22.85" />
+		<damgaVergisi yil="2012" kod="KGECICI_EK_IHO" 	degeri="12.95" />
+		<damgaVergisi yil="2012" kod="KGECICI_EK_GT" 	degeri="12.95" />
+		<damgaVergisi yil="2012" kod="KGECICI_EK_DMUK" 	degeri="12.95" />	
+		
+		<!-- // 2013 yili icinde verilen beyannamelere ait damga vergisi tutarlari, TL cinsinden. -->
+		<damgaVergisi yil="2013" kod="GMSI" 		degeri="39.65" />
+		<damgaVergisi yil="2013" kod="BASIT" 		degeri="39.65" />
+		<damgaVergisi yil="2013" kod="BASIT_IHO" 	degeri="14.85" />
+
+		<damgaVergisi yil="2013" kod="GELIR" 		degeri="39.65" />
+		<damgaVergisi yil="2013" kod="GELIR_BIL" 	degeri="30.60" />
+		<damgaVergisi yil="2013" kod="GELIR_AGT" 	degeri="14.85" />
+		<damgaVergisi yil="2013" kod="GELIR_IHO" 	degeri="14.85" />
+		<damgaVergisi yil="2013" kod="GELIR_SM" 	degeri="14.85" />
+
+		<damgaVergisi yil="2013" kod="KURUMLAR" 	degeri="53.00" />
+		<damgaVergisi yil="2013" kod="KURUMLAR_EK_IHO" 	degeri="14.85" />
+		<damgaVergisi yil="2013" kod="KURUMLAR_EK_BIL" 	degeri="30.60" />
+		<damgaVergisi yil="2013" kod="KURUMLAR_EK_AGT" 	degeri="14.85" />
+		<damgaVergisi yil="2013" kod="KURUMLAR_EK_DMUK" degeri="14.85" />
+		
+		<damgaVergisi yil="2013" kod="GGECICI" 		degeri="26.25" />
+		<damgaVergisi yil="2013" kod="GGECICI_EK_IHO" 	degeri="14.85" />
+		<damgaVergisi yil="2013" kod="GGECICI_EK_SM" 	degeri="14.85" />
+		<damgaVergisi yil="2013" kod="GGECICI_EK_GT" 	degeri="14.85" />
+
+		<damgaVergisi yil="2013" kod="KGECICI" 		degeri="26.25" />
+		<damgaVergisi yil="2013" kod="KGECICI_EK_IHO" 	degeri="14.85" />
+		<damgaVergisi yil="2013" kod="KGECICI_EK_GT" 	degeri="14.85" />
+		<damgaVergisi yil="2013" kod="KGECICI_EK_DMUK" 	degeri="14.85" />
+			
+		<damgaVergisi yil="2014" kod="GMSI" 		degeri="41.20" />
+		<damgaVergisi yil="2014" kod="BASIT" 		degeri="41.20" />
+		<damgaVergisi yil="2014" kod="BASIT_IHO" 	degeri="15.40" />
+
+		<damgaVergisi yil="2014" kod="GELIR" 		degeri="41.20" />
+		<damgaVergisi yil="2014" kod="GELIR_BIL" 	degeri="31.80" />
+		<damgaVergisi yil="2014" kod="GELIR_AGT" 	degeri="15.40" />
+		<damgaVergisi yil="2014" kod="GELIR_IHO" 	degeri="15.40" />
+		<damgaVergisi yil="2014" kod="GELIR_SM" 	degeri="15.40" />
+
+		<damgaVergisi yil="2014" kod="KURUMLAR" 	degeri="55.00" />
+		<damgaVergisi yil="2014" kod="KURUMLAR_EK_IHO" 	degeri="15.40" />
+		<damgaVergisi yil="2014" kod="KURUMLAR_EK_BIL" 	degeri="31.80" />
+		<damgaVergisi yil="2014" kod="KURUMLAR_EK_AGT" 	degeri="15.40" />
+		<damgaVergisi yil="2014" kod="KURUMLAR_EK_DMUK" degeri="15.40" />
+		
+		<damgaVergisi yil="2014" kod="GGECICI" 		degeri="27.20" />
+		<damgaVergisi yil="2014" kod="GGECICI_EK_IHO" 	degeri="15.40" />
+		<damgaVergisi yil="2014" kod="GGECICI_EK_SM" 	degeri="15.40" />
+		<damgaVergisi yil="2014" kod="GGECICI_EK_GT" 	degeri="15.40" />
+
+		<damgaVergisi yil="2014" kod="KGECICI" 		degeri="27.20" />
+		<damgaVergisi yil="2014" kod="KGECICI_EK_IHO" 	degeri="15.40" />
+		<damgaVergisi yil="2014" kod="KGECICI_EK_GT" 	degeri="15.40" />
+		<damgaVergisi yil="2014" kod="KGECICI_EK_DMUK" 	degeri="15.40" />
+		
+		<damgaVergisi yil="2015" kod="GMSI" 		degeri="45.30" />
+		<damgaVergisi yil="2015" kod="BASIT" 		degeri="45.30" />
+		<damgaVergisi yil="2015" kod="BASIT_IHO" 	degeri="16.90" />
+
+		<damgaVergisi yil="2015" kod="GELIR" 		degeri="45.30" />
+		<damgaVergisi yil="2015" kod="GELIR_BIL" 	degeri="35.00" />
+		<damgaVergisi yil="2015" kod="GELIR_AGT" 	degeri="16.90" />
+		<damgaVergisi yil="2015" kod="GELIR_IHO" 	degeri="16.90" />
+		<damgaVergisi yil="2015" kod="GELIR_SM" 	degeri="16.90" />
+
+		<damgaVergisi yil="2015" kod="KURUMLAR" 	degeri="60.50" />
+		<damgaVergisi yil="2015" kod="KURUMLAR_EK_IHO" 	degeri="16.90" />
+		<damgaVergisi yil="2015" kod="KURUMLAR_EK_BIL" 	degeri="35.00" />
+		<damgaVergisi yil="2015" kod="KURUMLAR_EK_AGT" 	degeri="16.90" />
+		<damgaVergisi yil="2015" kod="KURUMLAR_EK_DMUK" degeri="16.90" />
+
+		<damgaVergisi yil="2015" kod="GGECICI" 		degeri="29.90" />
+		<damgaVergisi yil="2015" kod="GGECICI_EK_IHO" 	degeri="16.90" />
+		<damgaVergisi yil="2015" kod="GGECICI_EK_SM" 	degeri="16.90" />
+		<damgaVergisi yil="2015" kod="GGECICI_EK_GT" 	degeri="16.90" />
+
+		<damgaVergisi yil="2015" kod="KGECICI" 		degeri="29.90" />
+		<damgaVergisi yil="2015" kod="KGECICI_EK_IHO" 	degeri="16.90" />
+		<damgaVergisi yil="2015" kod="KGECICI_EK_GT" 	degeri="16.90" />
+		<damgaVergisi yil="2015" kod="KGECICI_EK_DMUK" 	degeri="16.90" />
+		
+		<damgaVergisi yil="2016" kod="GMSI" 		degeri="47.80" />
+		<damgaVergisi yil="2016" kod="BASIT" 		degeri="47.80"/>
+		<damgaVergisi yil="2016" kod="BASIT_IHO" 	degeri="17.80" />	
+				
+		<damgaVergisi yil="2016" kod="GELIR" 		degeri="47.80" />
+		<damgaVergisi yil="2016" kod="GELIR_BIL" 	degeri="36.90" />	
+		<damgaVergisi yil="2016" kod="GELIR_AGT" 	degeri="17.80" />	
+		<damgaVergisi yil="2016" kod="GELIR_IHO" 	degeri="17.80" />	
+		<damgaVergisi yil="2016" kod="GELIR_SM" 	degeri="17.80" />	
+				
+		<damgaVergisi yil="2016" kod="KURUMLAR" 	degeri="63.80" />	
+		<damgaVergisi yil="2016" kod="KURUMLAR_EK_IHO" 	degeri="17.80" />	
+		<damgaVergisi yil="2016" kod="KURUMLAR_EK_BIL" 	degeri="36.90" />	
+		<damgaVergisi yil="2016" kod="KURUMLAR_EK_AGT" 	degeri="17.80" />	
+		<damgaVergisi yil="2016" kod="KURUMLAR_EK_DMUK" degeri="17.80" />		
+				
+		<damgaVergisi yil="2016" kod="GGECICI" 		degeri="31.50" />
+		<damgaVergisi yil="2016" kod="GGECICI_EK_IHO" 	degeri="17.80" />	
+		<damgaVergisi yil="2016" kod="GGECICI_EK_SM" 	degeri="17.80" />	
+		<damgaVergisi yil="2016" kod="GGECICI_EK_GT" 	degeri="17.80" />	
+				
+		<damgaVergisi yil="2016" kod="KGECICI" 		degeri="31.50" />
+		<damgaVergisi yil="2016" kod="KGECICI_EK_IHO" 	degeri="17.80" />	
+		<damgaVergisi yil="2016" kod="KGECICI_EK_GT" 	degeri="17.80" />	
+		<damgaVergisi yil="2016" kod="KGECICI_EK_DMUK" 	degeri="17.80" />	
+		
+		<damgaVergisi yil="2017" kod="GMSI" 		degeri="51.40" />
+		<damgaVergisi yil="2017" kod="BASIT" 		degeri="51.40"/>
+		<damgaVergisi yil="2017" kod="BASIT_IHO" 	degeri="19.10" />
+
+		<damgaVergisi yil="2017" kod="GELIR" 		degeri="51.40" />
+		<damgaVergisi yil="2017" kod="GELIR_BIL" 	degeri="39.70" />	
+		<damgaVergisi yil="2017" kod="GELIR_AGT" 	degeri="19.10" />	
+		<damgaVergisi yil="2017" kod="GELIR_IHO" 	degeri="19.10" />	
+		<damgaVergisi yil="2017" kod="GELIR_SM" 	degeri="19.10" />
+
+		<damgaVergisi yil="2017" kod="KURUMLAR" 	degeri="68.60" />	
+		<damgaVergisi yil="2017" kod="KURUMLAR_EK_IHO" 	degeri="19.10" />	
+		<damgaVergisi yil="2017" kod="KURUMLAR_EK_BIL" 	degeri="39.70" />	
+		<damgaVergisi yil="2017" kod="KURUMLAR_EK_AGT" 	degeri="19.10" />	
+		<damgaVergisi yil="2017" kod="KURUMLAR_EK_DMUK" degeri="19.10" />
+
+		<damgaVergisi yil="2017" kod="GGECICI" 		degeri="33.90" />
+		<damgaVergisi yil="2017" kod="GGECICI_EK_IHO" 	degeri="19.10" />	
+		<damgaVergisi yil="2017" kod="GGECICI_EK_SM" 	degeri="19.10" />	
+		<damgaVergisi yil="2017" kod="GGECICI_EK_GT" 	degeri="19.10" />
+
+		<damgaVergisi yil="2017" kod="KGECICI" 		degeri="33.90" />
+		<damgaVergisi yil="2017" kod="KGECICI_EK_IHO" 	degeri="19.10" />	
+		<damgaVergisi yil="2017" kod="KGECICI_EK_GT" 	degeri="19.10" />	
+		<damgaVergisi yil="2017" kod="KGECICI_EK_DMUK" 	degeri="19.10" />
+		
+		<damgaVergisi yil="2018" kod="GMSI" 		degeri="58.80" />
+		<damgaVergisi yil="2018" kod="BASIT" 		degeri="58.80"/>
+		<damgaVergisi yil="2018" kod="BASIT_IHO" 	degeri="21.80" />
+
+		<damgaVergisi yil="2018" kod="GELIR" 		degeri="58.80" />
+		<damgaVergisi yil="2018" kod="GELIR_BIL" 	degeri="45.40" />	
+		<damgaVergisi yil="2018" kod="GELIR_AGT" 	degeri="21.80" />	
+		<damgaVergisi yil="2018" kod="GELIR_IHO" 	degeri="21.80" />	
+		<damgaVergisi yil="2018" kod="GELIR_SM" 	degeri="21.80" />
+
+		<damgaVergisi yil="2018" kod="KURUMLAR" 	degeri="78.50" />	
+		<damgaVergisi yil="2018" kod="KURUMLAR_EK_IHO" 	degeri="21.80" />	
+		<damgaVergisi yil="2018" kod="KURUMLAR_EK_BIL" 	degeri="45.40" />	
+		<damgaVergisi yil="2018" kod="KURUMLAR_EK_AGT" 	degeri="21.80" />	
+		<damgaVergisi yil="2018" kod="KURUMLAR_EK_DMUK" degeri="21.80" />
+
+		<damgaVergisi yil="2018" kod="GGECICI" 		degeri="38.80" />
+		<damgaVergisi yil="2018" kod="GGECICI_EK_IHO" 	degeri="21.80" />	
+		<damgaVergisi yil="2018" kod="GGECICI_EK_SM" 	degeri="21.80" />	
+		<damgaVergisi yil="2018" kod="GGECICI_EK_GT" 	degeri="21.80" />
+
+		<damgaVergisi yil="2018" kod="KGECICI" 		degeri="38.80" />
+		<damgaVergisi yil="2018" kod="KGECICI_EK_IHO" 	degeri="21.80" />	
+		<damgaVergisi yil="2018" kod="KGECICI_EK_GT" 	degeri="21.80" />	
+		<damgaVergisi yil="2018" kod="KGECICI_EK_DMUK" 	degeri="21.80" />
+		
+		
+		<damgaVergisi yil="2019" kod="GMSI" 		degeri="72.70" />
+		<damgaVergisi yil="2019" kod="BASIT" 		degeri="72.70"/>
+		<damgaVergisi yil="2019" kod="BASIT_IHO" 	degeri="26.90" />
+
+		<damgaVergisi yil="2019" kod="GELIR" 		degeri="72.70" />
+		<damgaVergisi yil="2019" kod="GELIR_BIL" 	degeri="56.10" />	
+		<damgaVergisi yil="2019" kod="GELIR_AGT" 	degeri="26.90" />	
+		<damgaVergisi yil="2019" kod="GELIR_IHO" 	degeri="26.90" />	
+		<damgaVergisi yil="2019" kod="GELIR_SM" 	degeri="26.90" />
+
+		<damgaVergisi yil="2019" kod="KURUMLAR" 	degeri="97.10" />	
+		<damgaVergisi yil="2019" kod="KURUMLAR_EK_IHO" 	degeri="26.90" />	
+		<damgaVergisi yil="2019" kod="KURUMLAR_EK_BIL" 	degeri="56.10" />	
+		<damgaVergisi yil="2019" kod="KURUMLAR_EK_AGT" 	degeri="26.90" />	
+		<damgaVergisi yil="2019" kod="KURUMLAR_EK_DMUK" degeri="26.90" />
+
+		<damgaVergisi yil="2019" kod="GGECICI" 		degeri="48.00" />
+		<damgaVergisi yil="2019" kod="GGECICI_EK_IHO" 	degeri="26.90" />	
+		<damgaVergisi yil="2019" kod="GGECICI_EK_SM" 	degeri="26.90" />	
+		<damgaVergisi yil="2019" kod="GGECICI_EK_GT" 	degeri="26.90" />
+
+		<damgaVergisi yil="2019" kod="KGECICI" 		degeri="48.00" />
+		<damgaVergisi yil="2019" kod="KGECICI_EK_IHO" 	degeri="26.90" />	
+		<damgaVergisi yil="2019" kod="KGECICI_EK_GT" 	degeri="26.90" />	
+		<damgaVergisi yil="2019" kod="KGECICI_EK_DMUK" 	degeri="26.90" />
+		
+		
+			
+		<damgaVergisi yil="2020" kod="GMSI" 		degeri="89.10" />
+		<damgaVergisi yil="2020" kod="BASIT" 		degeri="89.10"/>
+		<damgaVergisi yil="2020" kod="BASIT_IHO" 	degeri="32.90" />
+
+		<damgaVergisi yil="2020" kod="GELIR" 		degeri="89.10" />
+		<damgaVergisi yil="2020" kod="GELIR_BIL" 	degeri="68.70" />	
+		<damgaVergisi yil="2020" kod="GELIR_AGT" 	degeri="32.90" />	
+		<damgaVergisi yil="2020" kod="GELIR_IHO" 	degeri="32.90" />	
+		<damgaVergisi yil="2020" kod="GELIR_SM" 	degeri="32.90" />
+
+		<damgaVergisi yil="2020" kod="KURUMLAR" 	degeri="119.00" />	
+		<damgaVergisi yil="2020" kod="KURUMLAR_EK_IHO" 	degeri="32.90" />	
+		<damgaVergisi yil="2020" kod="KURUMLAR_EK_BIL" 	degeri="68.70" />	
+		<damgaVergisi yil="2020" kod="KURUMLAR_EK_AGT" 	degeri="32.90" />	
+		<damgaVergisi yil="2020" kod="KURUMLAR_EK_DMUK" degeri="32.90" />
+
+		<damgaVergisi yil="2020" kod="GGECICI" 		degeri="58.80" />
+		<damgaVergisi yil="2020" kod="GGECICI_EK_IHO" 	degeri="32.90" />	
+		<damgaVergisi yil="2020" kod="GGECICI_EK_SM" 	degeri="32.90" />	
+		<damgaVergisi yil="2020" kod="GGECICI_EK_GT" 	degeri="32.90" />
+
+		<damgaVergisi yil="2020" kod="KGECICI" 		degeri="58.80" />
+		<damgaVergisi yil="2020" kod="KGECICI_EK_IHO" 	degeri="32.90" />	
+		<damgaVergisi yil="2020" kod="KGECICI_EK_GT" 	degeri="32.90" />	
+		<damgaVergisi yil="2020" kod="KGECICI_EK_DMUK" 	degeri="32.90" />
+
+		<damgaVergisi yil="2020" kod="DKONUT" 		degeri="58.80" />
+		
+		<damgaVergisi yil="2021" kod="GMSI" 		degeri="97.20" />
+		<damgaVergisi yil="2021" kod="BASIT" 		degeri="97.20"/>
+		<damgaVergisi yil="2021" kod="BASIT_IHO" 	degeri="35.80" />
+
+		<damgaVergisi yil="2021" kod="GELIR" 		degeri="97.20" />
+		<damgaVergisi yil="2021" kod="GELIR_BIL" 	degeri="74.90" />	
+		<damgaVergisi yil="2021" kod="GELIR_AGT" 	degeri="35.80" />	
+		<damgaVergisi yil="2021" kod="GELIR_IHO" 	degeri="35.80" />	
+		<damgaVergisi yil="2021" kod="GELIR_SM" 	degeri="35.80" />
+
+		<damgaVergisi yil="2021" kod="KURUMLAR" 	degeri="129.80" />	
+		<damgaVergisi yil="2021" kod="KURUMLAR_EK_IHO" 	degeri="35.80" />	
+		<damgaVergisi yil="2021" kod="KURUMLAR_EK_BIL" 	degeri="74.90" />	
+		<damgaVergisi yil="2021" kod="KURUMLAR_EK_AGT" 	degeri="35.80" />	
+		<damgaVergisi yil="2021" kod="KURUMLAR_EK_DMUK" degeri="35.80" />
+
+		<damgaVergisi yil="2021" kod="GGECICI" 		degeri="64.10" />
+		<damgaVergisi yil="2021" kod="GGECICI_EK_IHO" 	degeri="35.80" />	
+		<damgaVergisi yil="2021" kod="GGECICI_EK_SM" 	degeri="35.80" />	
+		<damgaVergisi yil="2021" kod="GGECICI_EK_GT" 	degeri="35.80" />
+
+		<damgaVergisi yil="2021" kod="KGECICI" 		degeri="64.10" />
+		<damgaVergisi yil="2021" kod="KGECICI_EK_IHO" 	degeri="35.80" />	
+		<damgaVergisi yil="2021" kod="KGECICI_EK_GT" 	degeri="35.80" />	
+		<damgaVergisi yil="2021" kod="KGECICI_EK_DMUK" 	degeri="35.80" />
+
+
+		<damgaVergisi yil="2022" kod="GMSI" 		degeri="132.30" />
+		<damgaVergisi yil="2022" kod="BASIT" 		degeri="132.30"/>
+		<damgaVergisi yil="2022" kod="BASIT_IHO" 	degeri="48.70" />
+
+		<damgaVergisi yil="2022" kod="GELIR" 		degeri="132.30" />
+		<damgaVergisi yil="2022" kod="GELIR_BIL" 	degeri="102.00" />
+		<damgaVergisi yil="2022" kod="GELIR_AGT" 	degeri="48.70" />
+		<damgaVergisi yil="2022" kod="GELIR_IHO" 	degeri="48.70" />
+		<damgaVergisi yil="2022" kod="GELIR_SM" 	degeri="48.70" />
+
+		<damgaVergisi yil="2022" kod="KURUMLAR" 	degeri="176.70" />
+		<damgaVergisi yil="2022" kod="KURUMLAR_EK_IHO" 	degeri="48.70" />
+		<damgaVergisi yil="2022" kod="KURUMLAR_EK_BIL" 	degeri="102.00" />
+		<damgaVergisi yil="2022" kod="KURUMLAR_EK_AGT" 	degeri="48.70" />
+		<damgaVergisi yil="2022" kod="KURUMLAR_EK_DMUK" degeri="48.70" />
+
+		<damgaVergisi yil="2022" kod="GGECICI" 		degeri="87.30" />
+		<damgaVergisi yil="2022" kod="GGECICI_EK_IHO" 	degeri="48.70" />
+		<damgaVergisi yil="2022" kod="GGECICI_EK_SM" 	degeri="48.70" />
+		<damgaVergisi yil="2022" kod="GGECICI_EK_GT" 	degeri="48.70" />
+
+		<damgaVergisi yil="2022" kod="KGECICI" 		degeri="87.30" />
+		<damgaVergisi yil="2022" kod="KGECICI_EK_IHO" 	degeri="48.70" />
+		<damgaVergisi yil="2022" kod="KGECICI_EK_GT" 	degeri="48.70" />
+		<damgaVergisi yil="2022" kod="KGECICI_EK_DMUK" 	degeri="48.70" />
+
+		<damgaVergisi yil="2022" kod="GGECICI" 		degeri="87.30" />
+		<damgaVergisi yil="2022" kod="GGECICI_EK_IHO" 	degeri="48.70" />
+		<damgaVergisi yil="2022" kod="GGECICI_EK_SM" 	degeri="48.70" />
+		<damgaVergisi yil="2022" kod="GGECICI_EK_GT" 	degeri="48.70" />
+
+		<damgaVergisi yil="2022" kod="KGECICI" 		degeri="87.30" />
+		<damgaVergisi yil="2022" kod="KGECICI_EK_IHO" 	degeri="48.70" />
+		<damgaVergisi yil="2022" kod="KGECICI_EK_GT" 	degeri="48.70" />
+		<damgaVergisi yil="2022" kod="KGECICI_EK_DMUK" 	degeri="48.70" />
+
+
+		<damgaVergisi yil="2023" kod="GMSI" 		degeri="294.90" />
+		<damgaVergisi yil="2023" kod="BASIT" 		degeri="294.90"/>
+		<damgaVergisi yil="2023" kod="BASIT_IHO" 	degeri="108.50" />
+
+		<damgaVergisi yil="2023" kod="GELIR" 		degeri="294.90" />
+		<damgaVergisi yil="2023" kod="GELIR_BIL" 	degeri="227.30" />
+		<damgaVergisi yil="2023" kod="GELIR_AGT" 	degeri="108.50" />
+		<damgaVergisi yil="2023" kod="GELIR_IHO" 	degeri="108.50" />
+		<damgaVergisi yil="2023" kod="GELIR_SM" 	degeri="108.50" />
+
+		<damgaVergisi yil="2023" kod="KURUMLAR" 	degeri="393.90" />
+		<damgaVergisi yil="2023" kod="KURUMLAR_EK_IHO" 	degeri="108.50" />
+		<damgaVergisi yil="2023" kod="KURUMLAR_EK_BIL" 	degeri="227.30" />
+		<damgaVergisi yil="2023" kod="KURUMLAR_EK_AGT" 	degeri="108.50" />
+		<damgaVergisi yil="2023" kod="KURUMLAR_EK_DMUK" degeri="108.50" />
+
+		<damgaVergisi yil="2023" kod="GGECICI" 		degeri="194.60" />
+		<damgaVergisi yil="2023" kod="GGECICI_EK_IHO" 	degeri="108.50" />
+		<damgaVergisi yil="2023" kod="GGECICI_EK_SM" 	degeri="108.50" />
+		<damgaVergisi yil="2023" kod="GGECICI_EK_GT" 	degeri="108.50" />
+
+		<damgaVergisi yil="2023" kod="KGECICI" 		degeri="194.60" />
+		<damgaVergisi yil="2023" kod="KGECICI_EK_IHO" 	degeri="108.50" />
+		<damgaVergisi yil="2023" kod="KGECICI_EK_GT" 	degeri="108.50" />
+		<damgaVergisi yil="2023" kod="KGECICI_EK_DMUK" 	degeri="108.50" />
+		<damgaVergisi yil="2023" kod="KGECICI_EK_BIL" 	degeri="360.10" />
+		<damgaVergisi yil="2023" kod="KGECICI_EK_DAMGA" degeri="480.20" />
+
+
+		<damgaVergisi yil="2024" kod="GMSI" 		degeri="467.20" />
+	    <damgaVergisi yil="2024" kod="BASIT" 		degeri="467.20"/>
+	    <damgaVergisi yil="2024" kod="BASIT_IHO" 	degeri="171.90" />
+	    
+	    <damgaVergisi yil="2024" kod="GELIR" 		degeri="467.20" />
+	    <damgaVergisi yil="2024" kod="GELIR_BIL" 	degeri="360.10" />	
+	    <damgaVergisi yil="2024" kod="GELIR_AGT" 	degeri="171.90" />	
+	    <damgaVergisi yil="2024" kod="GELIR_IHO" 	degeri="171.90" />	
+	    <damgaVergisi yil="2024" kod="GELIR_SM" 	degeri="171.90" />
+	    
+	    <damgaVergisi yil="2024" kod="KURUMLAR" 	degeri="624.10" />	
+	    <damgaVergisi yil="2024" kod="KURUMLAR_EK_IHO" 	degeri="171.90" />	
+	    <damgaVergisi yil="2024" kod="KURUMLAR_EK_BIL" 	degeri="360.10" />	
+	    <damgaVergisi yil="2024" kod="KURUMLAR_EK_AGT" 	degeri="171.90" />	
+	    <damgaVergisi yil="2024" kod="KURUMLAR_EK_DMUK" degeri="171.90" />
+	    
+	    <damgaVergisi yil="2024" kod="GGECICI" 		degeri="308.30" />
+		<damgaVergisi yil="2024" kod="GGECICI_EK_BIL" 	degeri="360.10" />
+	    <damgaVergisi yil="2024" kod="GGECICI_EK_IHO" 	degeri="171.90" />	
+	    <damgaVergisi yil="2024" kod="GGECICI_EK_SM" 	degeri="171.90" />	
+	    <damgaVergisi yil="2024" kod="GGECICI_EK_GT" 	degeri="171.90" />
+	    
+	    <damgaVergisi yil="2024" kod="KGECICI" 		degeri="308.30" />
+	    <damgaVergisi yil="2024" kod="KGECICI_EK_IHO" 	degeri="171.90" />	
+	    <damgaVergisi yil="2024" kod="KGECICI_EK_GT" 	degeri="171.90" />	
+	    <damgaVergisi yil="2024" kod="KGECICI_EK_DMUK" 	degeri="171.90" />
+	    
+	    <damgaVergisi yil="2024" kod="GGECICI" 		degeri="308.30" />
+		<damgaVergisi yil="2024" kod="GGECICI_EK_BIL" 	degeri="360.10" />
+	    <damgaVergisi yil="2024" kod="GGECICI_EK_IHO" 	degeri="171.90" />	
+	    <damgaVergisi yil="2024" kod="GGECICI_EK_SM" 	degeri="171.90" />	
+	    <damgaVergisi yil="2024" kod="GGECICI_EK_GT" 	degeri="171.90" />
+	    
+	    <damgaVergisi yil="2024" kod="KGECICI" 		degeri="308.30" />
+	    <damgaVergisi yil="2024" kod="KGECICI_EK_IHO" 	degeri="171.90" />	
+	    <damgaVergisi yil="2024" kod="KGECICI_EK_GT" 	degeri="171.90" />	
+	    <damgaVergisi yil="2024" kod="KGECICI_EK_DMUK" 	degeri="171.90" />
+		<damgaVergisi yil="2024" kod="KGECICI_EK_BIL" 	degeri="360.10" />
+		<damgaVergisi yil="2024" kod="KGECICI_EK_DAMGA" degeri="480.20" />
+		
+		<damgaVergisi yil="2025" kod="GMSI" 		degeri="1000.00" />
+		<damgaVergisi yil="2025" kod="BASIT" 		degeri="1000.00"/>
+	    <damgaVergisi yil="2025" kod="BASIT_IHO" 	degeri="247.40" />
+
+	    <damgaVergisi yil="2025" kod="GELIR" 		degeri="1000.00" />
+	    <damgaVergisi yil="2025" kod="GELIR_BIL" 	degeri="518.20" />	
+	    <damgaVergisi yil="2025" kod="GELIR_AGT" 	degeri="247.40" />	
+	    <damgaVergisi yil="2025" kod="GELIR_IHO" 	degeri="247.40" />	
+	    <damgaVergisi yil="2025" kod="GELIR_SM" 	degeri="247.40" />
+	    
+	    <damgaVergisi yil="2025" kod="KURUMLAR" 	degeri="1350.00" />	
+	    <damgaVergisi yil="2025" kod="KURUMLAR_EK_IHO" 	degeri="247.40" />	
+	    <damgaVergisi yil="2025" kod="KURUMLAR_EK_BIL" 	degeri="518.20" />	
+	    <damgaVergisi yil="2025" kod="KURUMLAR_EK_AGT" 	degeri="247.40" />	
+	    <damgaVergisi yil="2025" kod="KURUMLAR_EK_DMUK" degeri="247.40" />
+	    
+	    <damgaVergisi yil="2025" kod="GGECICI" 		degeri="665.00" />
+	    <damgaVergisi yil="2025" kod="GGECICI_EK_IHO" 	degeri="247.40" />
+        <damgaVergisi yil="2025" kod="GGECICI_EK_BIL" 	degeri="518.20" />	
+	    <damgaVergisi yil="2025" kod="GGECICI_EK_SM" 	degeri="247.40" />	
+	    <damgaVergisi yil="2025" kod="GGECICI_EK_GT" 	degeri="247.40" />
+	    
+	    <damgaVergisi yil="2025" kod="KGECICI" 		degeri="665.00" />
+	    <damgaVergisi yil="2025" kod="KGECICI_EK_IHO" 	degeri="247.40" />
+        <damgaVergisi yil="2025" kod="KGECICI_EK_BIL" 	degeri="518.20" />	
+	    <damgaVergisi yil="2025" kod="KGECICI_EK_GT" 	degeri="247.40" />	
+	    <damgaVergisi yil="2025" kod="KGECICI_EK_DMUK" 	degeri="247.40" />
+		
+		<damgaVergisi yil="2026" kod="GMSI" 		degeri="1189.50" />
+        <damgaVergisi yil="2026" kod="BASIT" 		degeri="1189.50"/>
+        <damgaVergisi yil="2026" kod="BASIT_IHO" 	degeri="294.20" />
+        
+        <damgaVergisi yil="2026" kod="GELIR" 		degeri="1189.50" />
+        <damgaVergisi yil="2026" kod="GELIR_BIL" 	degeri="616.30" />	
+        <damgaVergisi yil="2026" kod="GELIR_AGT" 	degeri="294.20" />	
+        <damgaVergisi yil="2026" kod="GELIR_IHO" 	degeri="294.20" />	
+        <damgaVergisi yil="2026" kod="GELIR_SM" 	degeri="294.20" />
+        
+        <damgaVergisi yil="2026" kod="KURUMLAR" 	degeri="1605.80" />	
+        <damgaVergisi yil="2026" kod="KURUMLAR_EK_IHO" 	degeri="294.20" />	
+        <damgaVergisi yil="2026" kod="KURUMLAR_EK_BIL" 	degeri="616.30" />	
+        <damgaVergisi yil="2026" kod="KURUMLAR_EK_AGT" 	degeri="294.20" />	
+        <damgaVergisi yil="2026" kod="KURUMLAR_EK_DMUK" degeri="294.20" />
+        
+        <damgaVergisi yil="2026" kod="GGECICI" 		degeri="791.00" />
+        <damgaVergisi yil="2026" kod="GGECICI_EK_IHO" 	degeri="294.20" />
+        <damgaVergisi yil="2026" kod="GGECICI_EK_BIL" 	degeri="616.30" />	
+        <damgaVergisi yil="2026" kod="GGECICI_EK_SM" 	degeri="294.20" />	
+        <damgaVergisi yil="2026" kod="GGECICI_EK_GT" 	degeri="294.20" />
+        
+        <damgaVergisi yil="2026" kod="KGECICI" 		degeri="791.00" />
+        <damgaVergisi yil="2026" kod="KGECICI_EK_IHO" 	degeri="294.20" />
+        <damgaVergisi yil="2026" kod="KGECICI_EK_BIL" 	degeri="616.30" />	
+        <damgaVergisi yil="2026" kod="KGECICI_EK_GT" 	degeri="294.20" />	
+        <damgaVergisi yil="2026" kod="KGECICI_EK_DMUK" 	degeri="294.20" />
+
+
+
+
+
+	
+	</damgaVergisiBilgileri>
+	
+	<tanapVergisiBilgileri>	
+		<tanapVergisi yil="2018" degeri="5.95" />
+		<tanapVergisi yil="2019" degeri="6.07" />
+		<tanapVergisi yil="2020" degeri="6.19" />	
+		<tanapVergisi yil="2021" degeri="6.31" />
+        <tanapVergisi yil="2022" degeri="6.44" />
+		<tanapVergisi yil="2023" degeri="6.57" />
+		<tanapVergisi yil="2024" degeri="6.70" />
+		<tanapVergisi yil="2025" degeri="6.83" />
+		<tanapVergisi yil="2026" degeri="6.97" />
+
+	</tanapVergisiBilgileri>
+	
+	<hasilataUygulanacakVergiOranlariBilgileri>
+		<vergiOrani yil="2019" degeri="1.5" />	
+		<vergiOrani yil="2020" degeri="1.5" />	
+		<vergiOrani yil="2021" degeri="1.5" />
+		<vergiOrani yil="2022" degeri="1.5" />	
+        <vergiOrani yil="2023" degeri="1.5" />
+        <vergiOrani yil="2024" degeri="1.5" />		
+		<vergiOrani yil="2025" degeri="1.5" />	
+		<vergiOrani yil="2026" degeri="1.5" />
+	</hasilataUygulanacakVergiOranlariBilgileri>
+	
+	<posetUcretleri>
+		<posetUcreti yil="2019" degeri="15" />	
+		<posetUcreti yil="2020" degeri="18" />	
+		<posetUcreti yil="2021" degeri="19" />
+		<posetUcreti yil="2022" degeri="25" />
+		<posetUcreti yil="2023" degeri="38.5" />
+		<posetUcreti yil="2024" degeri="60" />
+		<posetUcreti yil="2025" degeri="86" />
+		<posetUcreti yil="2026" degeri="107" />
+	</posetUcretleri>
+	
+	<vergidenIstisnaEdilenTutarBilgileri>
+		<!-- // 2004 yili icinde elde edilen gelirlere ait mesken icin Vergiden İstisna Edilen Tutar bilgileri, YTL cinsinden. -->
+		<vergidenIstisnaEdilenTutar yil="2004" 		degeri="1800" />
+		<vergidenIstisnaEdilenTutar yil="2005" 		degeri="2000" />
+		<vergidenIstisnaEdilenTutar yil="2006" 		degeri="2200" />
+		<vergidenIstisnaEdilenTutar yil="2007" 		degeri="2300" />
+		<vergidenIstisnaEdilenTutar yil="2008" 		degeri="2400" />
+		<vergidenIstisnaEdilenTutar yil="2009" 		degeri="2600" />
+		<vergidenIstisnaEdilenTutar yil="2010" 		degeri="2600" />
+		<vergidenIstisnaEdilenTutar yil="2011" 		degeri="2800" />
+		<vergidenIstisnaEdilenTutar yil="2012" 		degeri="3000" />
+		<vergidenIstisnaEdilenTutar yil="2013" 		degeri="3200" />
+		<vergidenIstisnaEdilenTutar yil="2014" 		degeri="3300" />
+		<vergidenIstisnaEdilenTutar yil="2015" 		degeri="3600" />
+		<vergidenIstisnaEdilenTutar yil="2016" 		degeri="3800" />
+		<vergidenIstisnaEdilenTutar yil="2017" 		degeri="3900" />
+		<vergidenIstisnaEdilenTutar yil="2018" 		degeri="4400" />
+		<vergidenIstisnaEdilenTutar yil="2019" 		degeri="5400" />
+		<vergidenIstisnaEdilenTutar yil="2020" 		degeri="6600" />
+		<vergidenIstisnaEdilenTutar yil="2021" 		degeri="7000" />
+		<vergidenIstisnaEdilenTutar yil="2022" 		degeri="9500" />
+		<vergidenIstisnaEdilenTutar yil="2023" 		degeri="21000" />
+		<vergidenIstisnaEdilenTutar yil="2024" 		degeri="33000" />
+		<vergidenIstisnaEdilenTutar yil="2025" 		degeri="47000" />
+	    <vergidenIstisnaEdilenTutar yil="2026"      degeri="58000" />
+
+	</vergidenIstisnaEdilenTutarBilgileri>
+
+	<kurumlarVergisiOranlari>
+		<donem yil="2004">
+			<vergiOrani bitisAyi="01" degeri="0.33" degeriYI="0.33"/>
+			<vergiOrani bitisAyi="02" degeri="0.33" degeriYI="0.33"/>
+			<vergiOrani bitisAyi="03" degeri="0.33" degeriYI="0.33"/>
+			<vergiOrani bitisAyi="04" degeri="0.33" degeriYI="0.33"/>
+			<vergiOrani bitisAyi="05" degeri="0.33" degeriYI="0.33"/>
+			<vergiOrani bitisAyi="06" degeri="0.33" degeriYI="0.33"/>
+			<vergiOrani bitisAyi="07" degeri="0.33" degeriYI="0.33"/>
+			<vergiOrani bitisAyi="08" degeri="0.33" degeriYI="0.33"/>
+			<vergiOrani bitisAyi="09" degeri="0.33" degeriYI="0.33"/>
+			<vergiOrani bitisAyi="10" degeri="0.33" degeriYI="0.33"/>
+			<vergiOrani bitisAyi="11" degeri="0.33" degeriYI="0.33"/>
+			<vergiOrani bitisAyi="12" degeri="0.33" degeriYI="0.33"/>
+		</donem>
+		<donem yil="2005">
+			<vergiOrani bitisAyi="01" degeri="0.30" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="02" degeri="0.30" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="03" degeri="0.30" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="04" degeri="0.30" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="05" degeri="0.30" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="06" degeri="0.30" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="07" degeri="0.30" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="08" degeri="0.30" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="09" degeri="0.30" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="10" degeri="0.30" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="11" degeri="0.30" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="12" degeri="0.30" degeriYI="0.30"/>
+		</donem>
+		<donem yil="2006">
+			<vergiOrani bitisAyi="01" degeri="0.30" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="02" degeri="0.30" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="03" degeri="0.27" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="04" degeri="0.26" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="05" degeri="0.25" degeriYI="0.30"/>	
+			<vergiOrani bitisAyi="06" degeri="0.25" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="07" degeri="0.24" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="08" degeri="0.23" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="09" degeri="0.22" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="10" degeri="0.21" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="11" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="12" degeri="0.20" degeriYI="0.30"/>
+		</donem>
+		<donem yil="2007">
+			<vergiOrani bitisAyi="01" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="02" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="03" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="04" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="05" degeri="0.20" degeriYI="0.30"/>	
+			<vergiOrani bitisAyi="06" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="07" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="08" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="09" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="10" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="11" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="12" degeri="0.20" degeriYI="0.30"/>
+		</donem>
+		<donem yil="2008">
+			<vergiOrani bitisAyi="01" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="02" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="03" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="04" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="05" degeri="0.20" degeriYI="0.30"/>	
+			<vergiOrani bitisAyi="06" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="07" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="08" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="09" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="10" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="11" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="12" degeri="0.20" degeriYI="0.30"/>
+		</donem>
+		<donem yil="2009">
+			<vergiOrani bitisAyi="01" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="02" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="03" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="04" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="05" degeri="0.20" degeriYI="0.30"/>	
+			<vergiOrani bitisAyi="06" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="07" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="08" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="09" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="10" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="11" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="12" degeri="0.20" degeriYI="0.30"/>
+		</donem>
+		<donem yil="2010">
+			<vergiOrani bitisAyi="01" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="02" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="03" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="04" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="05" degeri="0.20" degeriYI="0.30"/>	
+			<vergiOrani bitisAyi="06" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="07" degeri="0.20" degeriYI="0.30"/>
+			<vergiOrani bitisAyi="08" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="09" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="10" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="11" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="12" degeri="0.20" degeriYI="0.20"/>
+		</donem>
+		<donem yil="2011">
+			<vergiOrani bitisAyi="01" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="02" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="03" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="04" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="05" degeri="0.20" degeriYI="0.20"/>	
+			<vergiOrani bitisAyi="06" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="07" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="08" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="09" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="10" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="11" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="12" degeri="0.20" degeriYI="0.20"/>
+		</donem>
+		<donem yil="2012">
+			<vergiOrani bitisAyi="01" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="02" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="03" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="04" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="05" degeri="0.20" degeriYI="0.20"/>	
+			<vergiOrani bitisAyi="06" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="07" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="08" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="09" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="10" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="11" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="12" degeri="0.20" degeriYI="0.20"/>
+		</donem>
+		<donem yil="2013">
+			<vergiOrani bitisAyi="01" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="02" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="03" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="04" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="05" degeri="0.20" degeriYI="0.20"/>	
+			<vergiOrani bitisAyi="06" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="07" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="08" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="09" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="10" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="11" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="12" degeri="0.20" degeriYI="0.20"/>
+		</donem>
+		<donem yil="2014">
+			<vergiOrani bitisAyi="01" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="02" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="03" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="04" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="05" degeri="0.20" degeriYI="0.20"/>	
+			<vergiOrani bitisAyi="06" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="07" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="08" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="09" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="10" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="11" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="12" degeri="0.20" degeriYI="0.20"/>
+		</donem>
+		<donem yil="2015">
+			<vergiOrani bitisAyi="01" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="02" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="03" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="04" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="05" degeri="0.20" degeriYI="0.20"/>	
+			<vergiOrani bitisAyi="06" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="07" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="08" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="09" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="10" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="11" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="12" degeri="0.20" degeriYI="0.20"/>
+		</donem>
+		<donem yil="2016">
+			<vergiOrani bitisAyi="01" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="02" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="03" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="04" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="05" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="06" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="07" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="08" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="09" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="10" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="11" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="12" degeri="0.20" degeriYI="0.20"/>
+		</donem>
+		<donem yil="2017">
+			<vergiOrani bitisAyi="01" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="02" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="03" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="04" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="05" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="06" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="07" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="08" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="09" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="10" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="11" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="12" degeri="0.20" degeriYI="0.20"/>
+		</donem>
+		<donem yil="2018">
+			<vergiOrani bitisAyi="01" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="02" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="03" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="04" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="05" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="06" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="07" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="08" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="09" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="10" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="11" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="12" degeri="0.22" degeriYI="0.22"/>
+		</donem>	
+		<donem yil="2019">
+			<vergiOrani bitisAyi="01" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="02" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="03" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="04" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="05" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="06" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="07" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="08" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="09" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="10" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="11" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="12" degeri="0.22" degeriYI="0.22"/>
+		</donem>
+		<donem yil="2020">
+			<vergiOrani bitisAyi="01" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="02" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="03" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="04" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="05" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="06" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="07" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="08" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="09" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="10" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="11" degeri="0.22" degeriYI="0.22"/>
+			<vergiOrani bitisAyi="12" degeri="0.22" degeriYI="0.22"/>
+		</donem>	
+		<donem yil="2021">
+			<vergiOrani bitisAyi="01" degeri="0.25" degeriYI="0.25"/>
+			<vergiOrani bitisAyi="02" degeri="0.25" degeriYI="0.25"/>
+			<vergiOrani bitisAyi="03" degeri="0.25" degeriYI="0.25"/>
+			<vergiOrani bitisAyi="04" degeri="0.25" degeriYI="0.25"/>
+			<vergiOrani bitisAyi="05" degeri="0.25" degeriYI="0.25"/>
+			<vergiOrani bitisAyi="06" degeri="0.25" degeriYI="0.25"/>
+			<vergiOrani bitisAyi="07" degeri="0.25" degeriYI="0.25"/>
+			<vergiOrani bitisAyi="08" degeri="0.25" degeriYI="0.25"/>
+			<vergiOrani bitisAyi="09" degeri="0.25" degeriYI="0.25"/>
+			<vergiOrani bitisAyi="10" degeri="0.25" degeriYI="0.25"/>
+			<vergiOrani bitisAyi="11" degeri="0.25" degeriYI="0.25"/>
+			<vergiOrani bitisAyi="12" degeri="0.25" degeriYI="0.25"/>
+		</donem>
+
+		<donem yil="2022">
+			<vergiOrani bitisAyi="01" degeri="0.23" degeriYI="0.23"/>
+			<vergiOrani bitisAyi="02" degeri="0.23" degeriYI="0.23"/>
+			<vergiOrani bitisAyi="03" degeri="0.23" degeriYI="0.23"/>
+			<vergiOrani bitisAyi="04" degeri="0.23" degeriYI="0.23"/>
+			<vergiOrani bitisAyi="05" degeri="0.23" degeriYI="0.23"/>
+			<vergiOrani bitisAyi="06" degeri="0.23" degeriYI="0.23"/>
+			<vergiOrani bitisAyi="07" degeri="0.23" degeriYI="0.23"/>
+			<vergiOrani bitisAyi="08" degeri="0.23" degeriYI="0.23"/>
+			<vergiOrani bitisAyi="09" degeri="0.23" degeriYI="0.23"/>
+			<vergiOrani bitisAyi="10" degeri="0.23" degeriYI="0.23"/>
+			<vergiOrani bitisAyi="11" degeri="0.23" degeriYI="0.23"/>
+			<vergiOrani bitisAyi="12" degeri="0.23" degeriYI="0.23"/>
+		</donem>
+		<donem yil="2023">
+			<vergiOrani bitisAyi="01" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="02" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="03" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="04" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="05" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="06" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="07" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="08" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="09" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="10" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="11" degeri="0.20" degeriYI="0.20"/>
+			<vergiOrani bitisAyi="12" degeri="0.20" degeriYI="0.20"/>
+		</donem>
+		<donem yil="2024">
+		<vergiOrani bitisAyi="01" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="02" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="03" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="04" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="05" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="06" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="07" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="08" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="09" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="10" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="11" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="12" degeri="0.25" degeriYI="0.25"/>
+	    </donem>
+		
+		<donem yil="2025">
+		<vergiOrani bitisAyi="01" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="02" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="03" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="04" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="05" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="06" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="07" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="08" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="09" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="10" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="11" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="12" degeri="0.25" degeriYI="0.25"/>
+	   </donem>
+	   
+	    <donem yil="2026">
+		<vergiOrani bitisAyi="01" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="02" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="03" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="04" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="05" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="06" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="07" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="08" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="09" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="10" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="11" degeri="0.25" degeriYI="0.25"/>
+		<vergiOrani bitisAyi="12" degeri="0.25" degeriYI="0.25"/>
+	   </donem>
+    </kurumlarVergisiOranlari>
+
+
+	<!--kurumGeciciVergiOranlari>
+		<vergiOrani yil="2005" kod="KGECICI" 		degeri="0.30" />
+		<vergiOrani yil="2006" kod="KGECICI" 		degeri="0.30" />
+		<vergiOrani yil="2007" kod="KGECICI" 		degeri="0.30" />
+		<vergiOrani yil="2008" kod="KGECICI" 		degeri="0.30" />
+	</kurumGeciciVergiOranlari-->
+
+	<kurumGeciciVergiOranlari>
+		<donem yil="2005">
+			<vergiOrani bitisAyi="01" degeri1="0.30" degeri2="0.30" degeri3="0.30" degeri4="0.30" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="02" degeri1="0.30" degeri2="0.30" degeri3="0.30" degeri4="0.30" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="03" degeri1="0.30" degeri2="0.30" degeri3="0.30" degeri4="0.30" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="04" degeri1="0.30" degeri2="0.30" degeri3="0.30" degeri4="0.30" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="05" degeri1="0.30" degeri2="0.30" degeri3="0.30" degeri4="0.30" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="06" degeri1="0.30" degeri2="0.30" degeri3="0.30" degeri4="0.30" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="07" degeri1="0.30" degeri2="0.30" degeri3="0.30" degeri4="0.30" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="08" degeri1="0.30" degeri2="0.30" degeri3="0.30" degeri4="0.30" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="09" degeri1="0.30" degeri2="0.30" degeri3="0.30" degeri4="0.30" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="10" degeri1="0.30" degeri2="0.30" degeri3="0.30" degeri4="0.30" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="11" degeri1="0.30" degeri2="0.30" degeri3="0.30" degeri4="0.30" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="12" degeri1="0.30" degeri2="0.30" degeri3="0.30" degeri4="0.30" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+		</donem>
+		<donem yil="2006">
+			<vergiOrani bitisAyi="01" degeri1="0.30" degeri2="0.30" degeri3="0.30" degeri4="0.30" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="02" degeri1="0.30" degeri2="0.30" degeri3="0.30" degeri4="0.30" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="03" degeri1="0.30" degeri2="0.30" degeri3="0.30" degeri4="0.30" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="04" degeri1="0.30" degeri2="0.30" degeri3="0.30" degeri4="0.30" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="05" degeri1="0.30" degeri2="0.30" degeri3="0.30" degeri4="0.25" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="06" degeri1="0.30" degeri2="0.30" degeri3="0.30" degeri4="0.25" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="07" degeri1="0.30" degeri2="0.30" degeri3="0.30" degeri4="0.24" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="08" degeri1="0.30" degeri2="0.30" degeri3="0.23" degeri4="0.23" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="09" degeri1="0.30" degeri2="0.30" degeri3="0.22" degeri4="0.22" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="10" degeri1="0.30" degeri2="0.30" degeri3="0.21" degeri4="0.21" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="11" degeri1="0.30" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="12" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+		</donem>
+		<donem yil="2007">
+			<vergiOrani bitisAyi="01" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="02" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="03" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="04" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="05" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="06" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="07" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="08" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="09" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="10" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="11" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="12" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+		</donem>
+		<donem yil="2008">
+			<vergiOrani bitisAyi="01" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="02" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="03" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="04" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="05" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="06" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="07" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="08" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="09" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="10" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="11" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="12" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+		</donem>
+		<donem yil="2009">
+			<vergiOrani bitisAyi="01" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="02" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="03" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="04" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="05" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="06" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="07" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="08" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="09" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="10" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="11" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="12" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+		</donem>
+		<donem yil="2010">
+			<vergiOrani bitisAyi="01" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="02" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="03" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="04" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="05" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="06" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="07" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.30"/>
+			<vergiOrani bitisAyi="08" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="09" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="10" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.30" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="11" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="12" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.20" degeri4YI="0.20"/>
+		</donem>
+		<donem yil="2011">
+			<vergiOrani bitisAyi="01" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="02" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="03" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="04" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="05" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="06" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="07" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="08" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="09" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="10" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="11" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="12" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+		</donem>
+		<donem yil="2012">
+			<vergiOrani bitisAyi="01" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.30" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="02" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="03" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="04" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.30" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="05" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="06" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="07" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="08" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="09" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="10" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="11" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="12" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+		</donem>
+		<donem yil="2013">
+			<vergiOrani bitisAyi="01" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="02" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="03" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="04" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="05" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="06" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="07" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="08" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="09" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="10" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="11" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="12" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+		</donem>
+		<donem yil="2014">
+			<vergiOrani bitisAyi="01" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="02" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="03" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="04" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="05" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="06" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="07" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="08" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="09" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="10" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="11" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="12" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+		</donem>
+		<donem yil="2015">
+			<vergiOrani bitisAyi="01" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="02" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="03" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="04" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="05" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="06" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="07" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="08" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="09" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="10" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="11" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="12" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+		</donem>
+		<donem yil="2016">	
+			<vergiOrani bitisAyi="01" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>		
+			<vergiOrani bitisAyi="02" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>		
+			<vergiOrani bitisAyi="03" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>		
+			<vergiOrani bitisAyi="04" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>		
+			<vergiOrani bitisAyi="05" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>		
+			<vergiOrani bitisAyi="06" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>		
+			<vergiOrani bitisAyi="07" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>		
+			<vergiOrani bitisAyi="08" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>		
+			<vergiOrani bitisAyi="09" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>		
+			<vergiOrani bitisAyi="10" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>		
+			<vergiOrani bitisAyi="11" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>		
+			<vergiOrani bitisAyi="12" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>		
+		</donem>
+		<donem yil="2017">	
+			<vergiOrani bitisAyi="01" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>		
+			<vergiOrani bitisAyi="02" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>		
+			<vergiOrani bitisAyi="03" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>		
+			<vergiOrani bitisAyi="04" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>		
+			<vergiOrani bitisAyi="05" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>		
+			<vergiOrani bitisAyi="06" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>		
+			<vergiOrani bitisAyi="07" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>		
+			<vergiOrani bitisAyi="08" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>		
+			<vergiOrani bitisAyi="09" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>		
+			<vergiOrani bitisAyi="10" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>		
+			<vergiOrani bitisAyi="11" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>		
+			<vergiOrani bitisAyi="12" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>		
+		</donem>
+		<donem yil="2018">	
+			<vergiOrani bitisAyi="01" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="02" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="03" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="04" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="05" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="06" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="07" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="08" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="09" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="10" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="11" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="12" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+		</donem>
+		<donem yil="2019">	
+			<vergiOrani bitisAyi="01" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="02" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="03" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="04" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="05" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="06" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="07" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="08" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="09" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="10" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="11" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="12" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+		</donem>
+		<donem yil="2020">	
+			<vergiOrani bitisAyi="01" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="02" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="03" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="04" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="05" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="06" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="07" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="08" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="09" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="10" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="11" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+			<vergiOrani bitisAyi="12" degeri1="0.22" degeri2="0.22" degeri3="0.22" degeri4="0.22" degeri1YI="0.22" degeri2YI="0.22" degeri3YI="0.22" degeri4YI="0.22"/>		
+		</donem>
+		<donem yil="2021">	
+			<vergiOrani bitisAyi="01" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+			<vergiOrani bitisAyi="02" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+			<vergiOrani bitisAyi="03" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+			<vergiOrani bitisAyi="04" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+			<vergiOrani bitisAyi="05" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+			<vergiOrani bitisAyi="06" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+			<vergiOrani bitisAyi="07" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+			<vergiOrani bitisAyi="08" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+			<vergiOrani bitisAyi="09" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+			<vergiOrani bitisAyi="10" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+			<vergiOrani bitisAyi="11" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+			<vergiOrani bitisAyi="12" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		</donem>
+
+		<donem yil="2022">
+			<vergiOrani bitisAyi="01" degeri1="0.23" degeri2="0.23" degeri3="0.23" degeri4="0.23" degeri1YI="0.23" degeri2YI="0.23" degeri3YI="0.23" degeri4YI="0.23"/>
+			<vergiOrani bitisAyi="02" degeri1="0.23" degeri2="0.23" degeri3="0.23" degeri4="0.23" degeri1YI="0.23" degeri2YI="0.23" degeri3YI="0.23" degeri4YI="0.23"/>
+			<vergiOrani bitisAyi="03" degeri1="0.23" degeri2="0.23" degeri3="0.23" degeri4="0.23" degeri1YI="0.23" degeri2YI="0.23" degeri3YI="0.23" degeri4YI="0.23"/>
+			<vergiOrani bitisAyi="04" degeri1="0.23" degeri2="0.23" degeri3="0.23" degeri4="0.23" degeri1YI="0.23" degeri2YI="0.23" degeri3YI="0.23" degeri4YI="0.23"/>
+			<vergiOrani bitisAyi="05" degeri1="0.23" degeri2="0.23" degeri3="0.23" degeri4="0.23" degeri1YI="0.23" degeri2YI="0.23" degeri3YI="0.23" degeri4YI="0.23"/>
+			<vergiOrani bitisAyi="06" degeri1="0.23" degeri2="0.23" degeri3="0.23" degeri4="0.23" degeri1YI="0.23" degeri2YI="0.23" degeri3YI="0.23" degeri4YI="0.23"/>
+			<vergiOrani bitisAyi="07" degeri1="0.23" degeri2="0.23" degeri3="0.23" degeri4="0.23" degeri1YI="0.23" degeri2YI="0.23" degeri3YI="0.23" degeri4YI="0.23"/>
+			<vergiOrani bitisAyi="08" degeri1="0.23" degeri2="0.23" degeri3="0.23" degeri4="0.23" degeri1YI="0.23" degeri2YI="0.23" degeri3YI="0.23" degeri4YI="0.23"/>
+			<vergiOrani bitisAyi="09" degeri1="0.23" degeri2="0.23" degeri3="0.23" degeri4="0.23" degeri1YI="0.23" degeri2YI="0.23" degeri3YI="0.23" degeri4YI="0.23"/>
+			<vergiOrani bitisAyi="10" degeri1="0.23" degeri2="0.23" degeri3="0.23" degeri4="0.23" degeri1YI="0.23" degeri2YI="0.23" degeri3YI="0.23" degeri4YI="0.23"/>
+			<vergiOrani bitisAyi="11" degeri1="0.23" degeri2="0.23" degeri3="0.23" degeri4="0.23" degeri1YI="0.23" degeri2YI="0.23" degeri3YI="0.23" degeri4YI="0.23"/>
+			<vergiOrani bitisAyi="12" degeri1="0.23" degeri2="0.23" degeri3="0.23" degeri4="0.23" degeri1YI="0.23" degeri2YI="0.23" degeri3YI="0.23" degeri4YI="0.23"/>
+		</donem>
+		<donem yil="2023">
+			<vergiOrani bitisAyi="01" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="02" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="03" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="04" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="05" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="06" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="07" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="08" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="09" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="10" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="11" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+			<vergiOrani bitisAyi="12" degeri1="0.20" degeri2="0.20" degeri3="0.20" degeri4="0.20" degeri1YI="0.20" degeri2YI="0.20" degeri3YI="0.20" degeri4YI="0.20"/>
+		</donem>
+		<donem yil="2024">	
+		    <vergiOrani bitisAyi="01" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		    <vergiOrani bitisAyi="02" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		    <vergiOrani bitisAyi="03" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		    <vergiOrani bitisAyi="04" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		    <vergiOrani bitisAyi="05" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		    <vergiOrani bitisAyi="06" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		    <vergiOrani bitisAyi="07" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		    <vergiOrani bitisAyi="08" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		    <vergiOrani bitisAyi="09" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		    <vergiOrani bitisAyi="10" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		    <vergiOrani bitisAyi="11" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		    <vergiOrani bitisAyi="12" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+	   </donem>
+	   
+	     <donem yil="2025">	
+		<vergiOrani bitisAyi="01" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="02" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="03" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="04" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="05" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="06" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="07" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="08" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="09" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="10" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="11" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="12" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+	   </donem>
+	
+	  <donem yil="2026">	
+		<vergiOrani bitisAyi="01" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="02" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="03" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="04" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="05" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="06" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="07" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="08" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="09" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="10" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="11" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="12" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+	  </donem>
+	  
+	  <donem yil="2027">	
+		<vergiOrani bitisAyi="01" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="02" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="03" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="04" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="05" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="06" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="07" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="08" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="09" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="10" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="11" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+		<vergiOrani bitisAyi="12" degeri1="0.25" degeri2="0.25" degeri3="0.25" degeri4="0.25" degeri1YI="0.25" degeri2YI="0.25" degeri3YI="0.25" degeri4YI="0.25"/>		
+	  </donem>
+	</kurumGeciciVergiOranlari>
+
+	<bFormuAltLimitleri>
+	    <altLimit yil="2024" kod="BFORMU" degeri="5000"/>
+		<altLimit yil="2023" kod="BFORMU" degeri="5000"/>
+		<altLimit yil="2022" kod="BFORMU" degeri="5000"/>
+		<altLimit yil="2021" kod="BFORMU" degeri="5000"/>
+		<altLimit yil="2020" kod="BFORMU" degeri="5000"/>
+		<altLimit yil="2019" kod="BFORMU" degeri="5000"/>
+		<altLimit yil="2018" kod="BFORMU" degeri="5000"/>
+		<altLimit yil="2017" kod="BFORMU" degeri="5000"/>
+		<altLimit yil="2016" kod="BFORMU" degeri="5000"/>
+		<altLimit yil="2015" kod="BFORMU" degeri="5000"/>
+		<altLimit yil="2014" kod="BFORMU" degeri="5000"/>
+		<altLimit yil="2013" kod="BFORMU" degeri="5000"/>
+		<altLimit yil="2012" kod="BFORMU" degeri="5000"/>
+		<altLimit yil="2011" kod="BFORMU" degeri="5000"/>
+		<altLimit yil="2010" kod="BFORMU" degeri="5000"/>
+		<altLimit yil="2009" kod="BFORMU" degeri="8000"/>
+		<altLimit yil="2008" kod="BFORMU" degeri="8000"/>
+		<altLimit yil="2007" kod="BFORMU" degeri="30000"/>
+		<altLimit yil="2006" kod="BFORMU" degeri="30000" />
+		<altLimit yil="2005" kod="BFORMU" degeri="30000" />
+		<altLimit yil="2004" kod="BFORMU" degeri="30000" />
+		<altLimit yil="2003" kod="BFORMU" degeri="30000" />
+		<altLimit yil="2025" kod="BFORMU" degeri="5000"/>
+		<altLimit yil="2026" kod="BFORMU" degeri="5000"/>
+	</bFormuAltLimitleri>
+
+	<mepKurumVergiOranlari>
+		<vergiOrani yil="2006" kod="MEPKURUM" 		degeri="0.30" />
+		<vergiOrani yil="2007" kod="MEPKURUM" 		degeri="0.30" />
+		<vergiOrani yil="2008" kod="MEPKURUM" 		degeri="0.30" />
+		<vergiOrani yil="2009" kod="MEPKURUM" 		degeri="0.30" />
+		<vergiOrani yil="2010" kod="MEPKURUM" 		degeri="0.30" />		
+		<vergiOrani yil="2011" kod="MEPKURUM" 		degeri="0.30" />
+		<vergiOrani yil="2012" kod="MEPKURUM" 		degeri="0.30" />
+		<vergiOrani yil="2013" kod="MEPKURUM"       degeri="0.30" />
+		<vergiOrani yil="2014" kod="MEPKURUM"       degeri="0.30" />
+		<vergiOrani yil="2015" kod="MEPKURUM"       degeri="0.30" />
+		<vergiOrani yil="2016" kod="MEPKURUM"       degeri="0.30" />
+		<vergiOrani yil="2017" kod="MEPKURUM"       degeri="0.30" />
+		<vergiOrani yil="2018" kod="MEPKURUM"       degeri="0.30" />
+		<vergiOrani yil="2019" kod="MEPKURUM"       degeri="0.30" />
+		<vergiOrani yil="2020" kod="MEPKURUM"       degeri="0.30" />
+        <vergiOrani yil="2021" kod="MEPKURUM"       degeri="0.30" />
+		<vergiOrani yil="2022" kod="MEPKURUM"       degeri="0.30" />
+		<vergiOrani yil="2023" kod="MEPKURUM"       degeri="0.30" />
+		<vergiOrani yil="2024" kod="MEPKURUM"       degeri="0.30" />
+		<vergiOrani yil="2025" kod="MEPKURUM"       degeri="0.30" />
+		<vergiOrani yil="2026" kod="MEPKURUM"       degeri="0.30" />
+	</mepKurumVergiOranlari>
+
+	<yillikBrutAsgariUcretler>
+		<asgariUcret yil="2008" kod="ASGARIUCRET" degeri="7482.60" />
+		<asgariUcret yil="2009" kod="ASGARIUCRET" degeri="8154.00" />
+		<asgariUcret yil="2010" kod="ASGARIUCRET" degeri="8937.00" />
+		<asgariUcret yil="2011" kod="ASGARIUCRET" degeri="9801.00" />
+		<asgariUcret yil="2012" kod="ASGARIUCRET" degeri="10962.00" />
+		<asgariUcret yil="2013" kod="ASGARIUCRET" degeri="12000.60" />
+		<asgariUcret yil="2014" kod="ASGARIUCRET" degeri="13230.00" />
+		<asgariUcret yil="2015" kod="ASGARIUCRET" degeri="14850" />		
+		<asgariUcret yil="2016" kod="ASGARIUCRET" degeri="19764" />
+		<asgariUcret yil="2017" kod="ASGARIUCRET" degeri="21330" />
+		<asgariUcret yil="2018" kod="ASGARIUCRET" degeri="24354" />
+		<asgariUcret yil="2019" kod="ASGARIUCRET" degeri="30700.80" />
+		<asgariUcret yil="2020" kod="ASGARIUCRET" degeri="35316.00" />
+		<asgariUcret yil="2021" kod="ASGARIUCRET" degeri="42930.00" />
+		<asgariUcret yil="2022" kod="ASGARIUCRET" degeri="68850.00" />
+		<asgariUcret yil="2023" kod="ASGARIUCRET" degeri="140535.00" />
+        <asgariUcret yil="2024" kod="ASGARIUCRET" degeri="240030.00" />
+		<asgariUcret yil="2025" kod="ASGARIUCRET" degeri="312066.00" />
+		<asgariUcret yil="2026" kod="ASGARIUCRET" degeri="396360.00" />
+
+
+	</yillikBrutAsgariUcretler>
+
+	<tevkifatliBeyanSinirlari>
+		<tevkifatliBeyanSiniri yil="2009" kod="TEVKIFATLIBEYANSINIRI" degeri="22000" />	
+		<tevkifatliBeyanSiniri yil="2010" kod="TEVKIFATLIBEYANSINIRI" degeri="22000" />
+		<tevkifatliBeyanSiniri yil="2011" kod="TEVKIFATLIBEYANSINIRI" degeri="23000" />
+		<tevkifatliBeyanSiniri yil="2012" kod="TEVKIFATLIBEYANSINIRI" degeri="25000" />
+		<tevkifatliBeyanSiniri yil="2013" kod="TEVKIFATLIBEYANSINIRI" degeri="26000" />
+		<tevkifatliBeyanSiniri yil="2014" kod="TEVKIFATLIBEYANSINIRI" degeri="27000" />
+		<tevkifatliBeyanSiniri yil="2015" kod="TEVKIFATLIBEYANSINIRI" degeri="29000" />
+		<tevkifatliBeyanSiniri yil="2016" kod="TEVKIFATLIBEYANSINIRI" degeri="30000" />	
+		<tevkifatliBeyanSiniri yil="2017" kod="TEVKIFATLIBEYANSINIRI" degeri="30000" />
+		<tevkifatliBeyanSiniri yil="2018" kod="TEVKIFATLIBEYANSINIRI" degeri="34000" />
+		<tevkifatliBeyanSiniri yil="2019" kod="TEVKIFATLIBEYANSINIRI" degeri="40000" />
+		<tevkifatliBeyanSiniri yil="2020" kod="TEVKIFATLIBEYANSINIRI" degeri="49000" />
+		<tevkifatliBeyanSiniri yil="2021" kod="TEVKIFATLIBEYANSINIRI" degeri="53000" />
+		<tevkifatliBeyanSiniri yil="2022" kod="TEVKIFATLIBEYANSINIRI" degeri="70000" />
+		<tevkifatliBeyanSiniri yil="2023" kod="TEVKIFATLIBEYANSINIRI" degeri="150000" />
+		<tevkifatliBeyanSiniri yil="2024" kod="TEVKIFATLIBEYANSINIRI" degeri="230000" />
+		<tevkifatliBeyanSiniri yil="2025" kod="TEVKIFATLIBEYANSINIRI" degeri="330000" />
+		<tevkifatliBeyanSiniri yil="2026" kod="TEVKIFATLIBEYANSINIRI" degeri="400000" />
+
+
+	</tevkifatliBeyanSinirlari>
+
+	<tevkifatsizBeyanSinirlari>
+		<tevkifatsizBeyanSiniri yil="2009" kod="TEVKIFATSIZBEYANSINIRI" degeri="1070" />	
+		<tevkifatsizBeyanSiniri yil="2010" kod="TEVKIFATSIZBEYANSINIRI" degeri="1090" />
+		<tevkifatsizBeyanSiniri yil="2011" kod="TEVKIFATSIZBEYANSINIRI" degeri="1170" />
+		<tevkifatsizBeyanSiniri yil="2012" kod="TEVKIFATSIZBEYANSINIRI" degeri="1290" />
+		<tevkifatsizBeyanSiniri yil="2013" kod="TEVKIFATSIZBEYANSINIRI" degeri="1390" />
+		<tevkifatsizBeyanSiniri yil="2014" kod="TEVKIFATSIZBEYANSINIRI" degeri="1400" />
+		<tevkifatsizBeyanSiniri yil="2015" kod="TEVKIFATSIZBEYANSINIRI" degeri="1500" />
+		<tevkifatsizBeyanSiniri yil="2016" kod="TEVKIFATSIZBEYANSINIRI" degeri="1580" />
+		<tevkifatsizBeyanSiniri yil="2017" kod="TEVKIFATSIZBEYANSINIRI" degeri="1600" />
+		<tevkifatsizBeyanSiniri yil="2018" kod="TEVKIFATSIZBEYANSINIRI" degeri="1800" />
+		<tevkifatsizBeyanSiniri yil="2019" kod="TEVKIFATSIZBEYANSINIRI" degeri="2200" />
+		<tevkifatsizBeyanSiniri yil="2020" kod="TEVKIFATSIZBEYANSINIRI" degeri="2600" />
+		<tevkifatsizBeyanSiniri yil="2021" kod="TEVKIFATSIZBEYANSINIRI" degeri="2800" />
+		<tevkifatsizBeyanSiniri yil="2022" kod="TEVKIFATSIZBEYANSINIRI" degeri="3800" />
+		<tevkifatsizBeyanSiniri yil="2023" kod="TEVKIFATSIZBEYANSINIRI" degeri="8400" />
+		<tevkifatsizBeyanSiniri yil="2024" kod="TEVKIFATSIZBEYANSINIRI" degeri="13000" />
+		<tevkifatsizBeyanSiniri yil="2025" kod="TEVKIFATSIZBEYANSINIRI" degeri="18000" />
+		<tevkifatsizBeyanSiniri yil="2026" kod="TEVKIFATSIZBEYANSINIRI" degeri="22000" />
+
+
+	</tevkifatsizBeyanSinirlari>
+	
+	<tevkifatOlmayanUcretSinirlari>
+		<tevkifatOlmayanUcretSiniri yil="2021" kod="TEVKIFAT_OLMAYAN_UCRET" degeri="58522.50" />
+		<tevkifatOlmayanUcretSiniri yil="2022" kod="TEVKIFAT_OLMAYAN_UCRET" degeri="58522.50" />
+        <tevkifatOlmayanUcretSiniri yil="2023" kod="TEVKIFAT_OLMAYAN_UCRET" degeri="119454.72" />
+		<tevkifatOlmayanUcretSiniri yil="2024" kod="TEVKIFAT_OLMAYAN_UCRET" degeri="204025.44" />
+		<tevkifatOlmayanUcretSiniri yil="2025" kod="TEVKIFAT_OLMAYAN_UCRET" degeri="265256.10" />
+		<tevkifatOlmayanUcretSiniri yil="2026" kod="TEVKIFAT_OLMAYAN_UCRET" degeri="336906.00" />
+	</tevkifatOlmayanUcretSinirlari>
+
+	<ucretIndirimOranlari>
+		<ucretIndirimOrani yil="2010" kod="UCRETINDIRIMORANI" degeri="0.08" />
+		<ucretIndirimOrani yil="2011" kod="UCRETINDIRIMORANI" degeri="0.08" />
+		<ucretIndirimOrani yil="2012" kod="UCRETINDIRIMORANI" degeri="0.08" />
+		<ucretIndirimOrani yil="2013" kod="UCRETINDIRIMORANI" degeri="0.08" />
+		<ucretIndirimOrani yil="2014" kod="UCRETINDIRIMORANI" degeri="0.08" />
+		<ucretIndirimOrani yil="2015" kod="UCRETINDIRIMORANI" degeri="0.08" />
+		<ucretIndirimOrani yil="2016" kod="UCRETINDIRIMORANI" degeri="0.08" />
+		<ucretIndirimOrani yil="2017" kod="UCRETINDIRIMORANI" degeri="0.08" />
+		<ucretIndirimOrani yil="2018" kod="UCRETINDIRIMORANI" degeri="0.08" />
+		<ucretIndirimOrani yil="2019" kod="UCRETINDIRIMORANI" degeri="0.08" />
+		<ucretIndirimOrani yil="2020" kod="UCRETINDIRIMORANI" degeri="0.08" />
+		<ucretIndirimOrani yil="2021" kod="UCRETINDIRIMORANI" degeri="0.08" />
+		<ucretIndirimOrani yil="2022" kod="UCRETINDIRIMORANI" degeri="0.08" />
+		<ucretIndirimOrani yil="2023" kod="UCRETINDIRIMORANI" degeri="0.08" />
+		<ucretIndirimOrani yil="2024" kod="UCRETINDIRIMORANI" degeri="0.08" />
+		<ucretIndirimOrani yil="2025" kod="UCRETINDIRIMORANI" degeri="0.08" />
+		<ucretIndirimOrani yil="2026" kod="UCRETINDIRIMORANI" degeri="0.08" />
+
+
+	</ucretIndirimOranlari>
+	
+	<asgariUcretIndirimSinirlari>
+		<asgariUcretIndirimSiniri yil="2015" kod="GMSI_AGI_SINIR" degeri="1838.29" />
+		<asgariUcretIndirimSiniri yil="2016" kod="GMSI_AGI_SINIR" degeri="2519.91" />
+		<asgariUcretIndirimSiniri yil="2017" kod="GMSI_AGI_SINIR" degeri="2719.57" />
+		<asgariUcretIndirimSiniri yil="2018" kod="GMSI_AGI_SINIR" degeri="3105.12" />
+		<asgariUcretIndirimSiniri yil="2019" kod="GMSI_AGI_SINIR" degeri="3914.35" />
+		<asgariUcretIndirimSiniri yil="2020" kod="GMSI_AGI_SINIR" degeri="4502.79" />
+		<asgariUcretIndirimSiniri yil="2021" kod="GMSI_AGI_SINIR" degeri="5473.58" />
+		<asgariUcretIndirimSiniri yil="2022" kod="GMSI_AGI_SINIR" degeri="10104.50" />
+		<asgariUcretIndirimSiniri yil="2023" kod="GMSI_AGI_SINIR" degeri="20390.94" />
+	    <asgariUcretIndirimSiniri yil="2024" kod="GMSI_AGI_SINIR" degeri="35305.08" />
+		<asgariUcretIndirimSiniri yil="2025" kod="GMSI_AGI_SINIR" degeri="45151.22" />
+		<asgariUcretIndirimSiniri yil="2026" kod="GMSI_AGI_SINIR" degeri="57881.21" />
+
+
+	</asgariUcretIndirimSinirlari>
+	
+	<ucretSinirlari>
+		<ucretSiniri yil="2015" kod="GMSI_UCRET_SINIR" degeri="29000" />
+		<ucretSiniri yil="2016" kod="GMSI_UCRET_SINIR" degeri="30000" />
+		<ucretSiniri yil="2017" kod="GMSI_UCRET_SINIR" degeri="30000" />
+		<ucretSiniri yil="2018" kod="GMSI_UCRET_SINIR" degeri="34000" />
+		<ucretSiniri yil="2019" kod="GMSI_UCRET_SINIR" degeri="40000" />
+		<ucretSiniri yil="2020" kod="GMSI_UCRET_SINIR" degeri="49000" />
+        <ucretSiniri yil="2021" kod="GMSI_UCRET_SINIR" degeri="53000" />
+        <ucretSiniri yil="2022" kod="GMSI_UCRET_SINIR" degeri="70000" />
+        <ucretSiniri yil="2023" kod="GMSI_UCRET_SINIR" degeri="150000" />
+		<ucretSiniri yil="2024" kod="GMSI_UCRET_SINIR" degeri="230000" />
+		<ucretSiniri yil="2025" kod="GMSI_UCRET_SINIR" degeri="330000" />
+		<ucretSiniri yil="2026" kod="GMSI_UCRET_SINIR" degeri="400000" />
+	</ucretSinirlari>
+	
+	<ucretEnUstLimit>
+		<ucretEnUst yil="2018" kod="UCRETENUSTLIMIT" degeri="500000" />
+		<ucretEnUst yil="2019" kod="UCRETENUSTLIMIT" degeri="500000" />
+		<ucretEnUst yil="2020" kod="UCRETENUSTLIMIT" degeri="600000" />
+		<ucretEnUst yil="2021" kod="UCRETENUSTLIMIT" degeri="650000" />
+		<ucretEnUst yil="2022" kod="UCRETENUSTLIMIT" degeri="880000" />
+		<ucretEnUst yil="2023" kod="UCRETENUSTLIMIT" degeri="1900000" />
+		<ucretEnUst yil="2024" kod="UCRETENUSTLIMIT" degeri="3000000" />
+		<ucretEnUst yil="2025" kod="UCRETENUSTLIMIT" degeri="4300000" />
+		<ucretEnUst yil="2026" kod="UCRETENUSTLIMIT" degeri="5300000" />
+
+	</ucretEnUstLimit>
+	
+	<ucretEnUstIndirimOran>
+		<ucretEnUstOran yil="2018" kod="UCRETENUSTINDIRIMORANI" degeri="0.05" />
+		<ucretEnUstOran yil="2019" kod="UCRETENUSTINDIRIMORANI" degeri="0.05" />	
+		<ucretEnUstOran yil="2020" kod="UCRETENUSTINDIRIMORANI" degeri="0.05" />
+		<ucretEnUstOran yil="2021" kod="UCRETENUSTINDIRIMORANI" degeri="0.05" />
+		<ucretEnUstOran yil="2022" kod="UCRETENUSTINDIRIMORANI" degeri="0.05" />
+		<ucretEnUstOran yil="2023" kod="UCRETENUSTINDIRIMORANI" degeri="0.05" />
+		<ucretEnUstOran yil="2024" kod="UCRETENUSTINDIRIMORANI" degeri="0.05" />
+		<ucretEnUstOran yil="2025" kod="UCRETENUSTINDIRIMORANI" degeri="0.05" />
+		<ucretEnUstOran yil="2026" kod="UCRETENUSTINDIRIMORANI" degeri="0.05" />
+	</ucretEnUstIndirimOran>
+	
+	<ucretUstSinirLimit>
+		<ucretUst yil="2019" kod="UCRETUSTSINIRLIMIT" degeri="98000" />
+		<ucretUst yil="2020" kod="UCRETUSTSINIRLIMIT" degeri="120000" />
+		<ucretUst yil="2021" kod="UCRETUSTSINIRLIMIT" degeri="130000" />
+		<ucretUst yil="2022" kod="UCRETUSTSINIRLIMIT" degeri="170000" />
+		<ucretUst yil="2023" kod="UCRETUSTSINIRLIMIT" degeri="370000" />
+		<ucretUst yil="2024" kod="UCRETUSTSINIRLIMIT" degeri="580000" />
+		<ucretUst yil="2025" kod="UCRETUSTSINIRLIMIT" degeri="800000" />
+		<ucretUst yil="2026" kod="UCRETUSTSINIRLIMIT" degeri="1000000" />
+	</ucretUstSinirLimit>
+	
+	<yuzdeBesUstSinir>
+		<ustSinir yil="2018" kod="YUZDEBESUSTSINIR" degeri="1200000" />
+		<ustSinir yil="2019" kod="YUZDEBESUSTSINIR" degeri="1400000" />
+		<ustSinir yil="2020" kod="YUZDEBESUSTSINIR" degeri="1500000" />
+		<ustSinir yil="2021" kod="YUZDEBESUSTSINIR" degeri="2000000" />
+        <ustSinir yil="2022" kod="YUZDEBESUSTSINIR" degeri="4400000" />
+		<ustSinir yil="2023" kod="YUZDEBESUSTSINIR" degeri="6900000" />
+		<ustSinir yil="2024" kod="YUZDEBESUSTSINIR" degeri="9900000" />
+		<ustSinir yil="2025" kod="YUZDEBESUSTSINIR" degeri="12000000" />
+		<ustSinir yil="2026" kod="YUZDEBESUSTSINIR" degeri="12000000" />
+	</yuzdeBesUstSinir>
+	
+	<ureticiFiyatlariEndeksiBilgileri>
+		<donem yil="2009">
+			<ureticiFiyatlariEndeksi ay1="155.16" ay2="156.97" ay3="157.43" ay4="158.45" ay5="158.37" ay6="159.86" ay7="158.74" ay8="159.40" ay9="160.38" ay10="160.84" ay11="162.92" ay12="163.98" />
+		</donem>
+		<donem yil="2010">
+			<ureticiFiyatlariEndeksi ay1="164.94" ay2="167.68" ay3="170.94" ay4="174.96" ay5="172.95" ay6="172.08" ay7="171.81" ay8="173.79" ay9="174.67" ay10="176.78" ay11="176.23" ay12="178.54" />
+		</donem>
+		<donem yil="2011">
+			<ureticiFiyatlariEndeksi ay1="182.75" ay2="185.90" ay3="188.17" ay4="189.32" ay5="189.61" ay6="189.62" ay7="189.57" ay8="192.91" ay9="195.89" ay10="199.03" ay11="200.32" ay12="202.33" />
+		</donem>
+		<donem yil="2012">
+			<ureticiFiyatlariEndeksi ay1="203.10" ay2="202.91" ay3="203.64" ay4="203.81" ay5="204.89" ay6="201.83" ay7="201.20" ay8="201.71" ay9="203.79" ay10="204.15" ay11="207.54" ay12="207.29" />
+		</donem>
+		<donem yil="2013">
+			<ureticiFiyatlariEndeksi ay1="206.91" ay2="206.65" ay3="208.33" ay4="207.27" ay5="209.34" ay6="212.39" ay7="214.50" ay8="214.59" ay9="216.48" ay10="217.97" ay11="219.31" ay12="221.74" />
+		</donem>
+		<donem yil="2014">
+			<ureticiFiyatlariEndeksi ay1="229.10" ay2="232.27" ay3="233.98" ay4="234.18" ay5="232.96" ay6="233.09" ay7="234.79" ay8="235.78" ay9="237.79" ay10="239.97" ay11="237.65" ay12="235.84" />
+		</donem>
+		<donem yil="2015">
+			<ureticiFiyatlariEndeksi ay1="236.61" ay2="239.46" ay3="241.97" ay4="245.42" ay5="248.15" ay6="248.78" ay7="247.99" ay8="250.43" ay9="254.25" ay10="253.74" ay11="250.13" ay12="249.31" />
+		</donem>
+		<donem yil="2016">
+			<ureticiFiyatlariEndeksi ay1="250.67" ay2="250.16" ay3="251.17" ay4="252.47" ay5="256.21" ay6="257.27" ay7="257.81" ay8="258.01" ay9="258.77" ay10="260.94" ay11="266.16" ay12="274.09" />
+		</donem>
+		<donem yil="2017">
+			<ureticiFiyatlariEndeksi ay1="284.99" ay2="288.59" ay3="291.58" ay4="293.79" ay5="295.31" ay6="295.52" ay7="297.65" ay8="300.18" ay9="300.90" ay10="306.04" ay11="312.21" ay12="316.48" />
+		</donem>
+		<donem yil="2018">		
+			<ureticiFiyatlariEndeksi ay1="319.60" ay2="328.17" ay3="333.21" ay4="341.88" ay5="354.85" ay6="365.60" ay7="372.06" ay8="396.62" ay9="439.78" ay10="443.78" ay11="432.55" ay12="422.94" />
+		</donem>
+		<donem yil="2019">		
+			<ureticiFiyatlariEndeksi ay1="424.86" ay2="425.26" ay3="431.98" ay4="444.85" ay5="456.74" ay6="457.16" ay7="452.63" ay8="449.96" ay9="450.55" ay10="451.31" ay11="450.97" ay12="454.08" />
+		</donem>
+		<donem yil="2020">		
+			<ureticiFiyatlariEndeksi ay1="462.42" ay2="464.64" ay3="468.69" ay4="474.69" ay5="482.02" ay6="485.37" ay7="490.33" ay8="501.85" ay9="515.13" ay10="533.44" ay11="555.18" ay12="568.27" />
+		</donem>
+		<donem yil="2021">
+			<ureticiFiyatlariEndeksi ay1="583.38" ay2="590.52" ay3="614.93" ay4="641.63" ay5="666.79" ay6="693.54" ay7="710.61" ay8="730.28" ay9="741.58" ay10="780.45" ay11="858.43" ay12="1022.25" />
+		</donem>
+		<donem yil="2022">
+			<ureticiFiyatlariEndeksi ay1="1129.03" ay2="1210.60" ay3="1321.90" ay4="1423.27" ay5="1548.01" ay6="1652.75" ay7="1738.21" ay8="1780.05" ay9="1865.09" ay10="2011.13" ay11="2026.08" ay12="2021.19" />
+		</donem>
+		<donem yil="2023">
+			<ureticiFiyatlariEndeksi ay1="2105.17" ay2="2138.04" ay3="2147.44" ay4="2164.94" ay5="2179.02" ay6="2320.72" ay7="2511.75" ay8="2659.60" ay9="2749.98" ay10="2803.29" ay11="2882.04" ay12="2915.02" />
+		</donem>
+		<donem yil="2024">
+			<ureticiFiyatlariEndeksi ay1="3035.59" ay2="3149.03" ay3="3252.79" ay4="3369.98" ay5="3435.96" ay6="3483.25" ay7="3550.88" ay8="3610.51" ay9="3659.84" ay10="3707.10" ay11="3731.43" ay12="3746.52" />
+		</donem>
+		<donem yil="2025">
+			<ureticiFiyatlariEndeksi ay1="3861.33" ay2="3943.01" ay3="4017.30" ay4="4128.19" ay5="4230.69" ay6="4334.94" ay7="4409.73" ay8="4518.89" ay9="4632.89" ay10="4708.20" ay11="4747.63" ay12="4783.04" />
+		</donem>
+		<donem yil="2026">
+			<ureticiFiyatlariEndeksi ay1="4910.53" ay2="5029.76" ay3="4017.30" ay4="4128.19" ay5="4230.69" ay6="4334.94" ay7="4409.73" ay8="4518.89" ay9="4632.89" ay10="4708.20" ay11="4747.63" ay12="4783.04" />
+		</donem>
+
+	</ureticiFiyatlariEndeksiBilgileri>
+	
+	<indirimliTarifeUygulanacakUstTutarlar>
+		<indirimliTarifeUygulanacakUstTutar yil="2010" kod="INDIRIMLITARIFEUYGULANACAKUSTTUTAR" degeri="26200" />
+		<indirimliTarifeUygulanacakUstTutar yil="2011" kod="INDIRIMLITARIFEUYGULANACAKUSTTUTAR" degeri="27000" />
+		<indirimliTarifeUygulanacakUstTutar yil="2012" kod="INDIRIMLITARIFEUYGULANACAKUSTTUTAR" degeri="30000" />
+		<indirimliTarifeUygulanacakUstTutar yil="2013" kod="INDIRIMLITARIFEUYGULANACAKUSTTUTAR" degeri="26000" />
+		<indirimliTarifeUygulanacakUstTutar yil="2014" kod="INDIRIMLITARIFEUYGULANACAKUSTTUTAR" degeri="37000" />
+		<indirimliTarifeUygulanacakUstTutar yil="2015" kod="INDIRIMLITARIFEUYGULANACAKUSTTUTAR" degeri="40000" />
+		<indirimliTarifeUygulanacakUstTutar yil="2016" kod="INDIRIMLITARIFEUYGULANACAKUSTTUTAR" degeri="41000" />
+		<indirimliTarifeUygulanacakUstTutar yil="2017" kod="INDIRIMLITARIFEUYGULANACAKUSTTUTAR" degeri="40000" />
+		<indirimliTarifeUygulanacakUstTutar yil="2018" kod="INDIRIMLITARIFEUYGULANACAKUSTTUTAR" degeri="40000" />
+		<indirimliTarifeUygulanacakUstTutar yil="2019" kod="INDIRIMLITARIFEUYGULANACAKUSTTUTAR" degeri="50000" />
+		<indirimliTarifeUygulanacakUstTutar yil="2020" kod="INDIRIMLITARIFEUYGULANACAKUSTTUTAR" degeri="60000" />
+		<indirimliTarifeUygulanacakUstTutar yil="2021" kod="INDIRIMLITARIFEUYGULANACAKUSTTUTAR" degeri="60000" />
+		<indirimliTarifeUygulanacakUstTutar yil="2022" kod="INDIRIMLITARIFEUYGULANACAKUSTTUTAR" degeri="80000" />
+		<indirimliTarifeUygulanacakUstTutar yil="2023" kod="INDIRIMLITARIFEUYGULANACAKUSTTUTAR" degeri="180000" />
+		<indirimliTarifeUygulanacakUstTutar yil="2024" kod="INDIRIMLITARIFEUYGULANACAKUSTTUTAR" degeri="290000" />
+		<indirimliTarifeUygulanacakUstTutar yil="2025" kod="INDIRIMLITARIFEUYGULANACAKUSTTUTAR" degeri="400000" />
+		<indirimliTarifeUygulanacakUstTutar yil="2026" kod="INDIRIMLITARIFEUYGULANACAKUSTTUTAR"  degeri="500000" />
+
+
+	</indirimliTarifeUygulanacakUstTutarlar>
+	
+	<gelirVergisiUcretParametreleri>
+		<gelirVergisiUcretParametresi yil="2015" kod="GELIRVERGISIUCRETPARAMETRESI" degeri="3200" />
+		<gelirVergisiUcretParametresi yil="2016" kod="GELIRVERGISIUCRETPARAMETRESI" degeri="3280" />
+		<gelirVergisiUcretParametresi yil="2017" kod="GELIRVERGISIUCRETPARAMETRESI" degeri="3200" />
+		<gelirVergisiUcretParametresi yil="2018" kod="GELIRVERGISIUCRETPARAMETRESI" degeri="3200" />
+		<gelirVergisiUcretParametresi yil="2019" kod="GELIRVERGISIUCRETPARAMETRESI" degeri="4000" />
+		<gelirVergisiUcretParametresi yil="2020" kod="GELIRVERGISIUCRETPARAMETRESI" degeri="4000" />
+		<gelirVergisiUcretParametresi yil="2021" kod="GELIRVERGISIUCRETPARAMETRESI" degeri="4000" />
+		<gelirVergisiUcretParametresi yil="2022" kod="GELIRVERGISIUCRETPARAMETRESI" degeri="4000" />
+	</gelirVergisiUcretParametreleri>
+
+	<gencGirisimciKazancIstisnasi>
+		<istisna yil="2026" degeri="400000" />
+		<istisna yil="2025" degeri="330000" />
+		<istisna yil="2024" degeri="230000" />
+		<istisna yil="2023" degeri="150000" />
+		<istisna yil="2022" degeri="75000" />
+		<istisna yil="2021" degeri="75000" />
+		<istisna yil="2020" degeri="75000" />
+		<istisna yil="2019" degeri="75000" />
+		<istisna yil="2018" degeri="75000" />
+		<istisna yil="2017" degeri="75000" />
+		<istisna yil="2016" degeri="75000" />
+		<istisna yil="2015" degeri="0" />
+		<istisna yil="2014" degeri="0" />
+		<istisna yil="2013" degeri="0" />
+		<istisna yil="2012" degeri="0" />
+		<istisna yil="2011" degeri="0" />
+	</gencGirisimciKazancIstisnasi>
+
+	<gencGirisimciKazancIndirimi>
+		<indirim yil="2022" degeri="11000" />
+		<indirim yil="2021" degeri="11000" />
+		<indirim yil="2020" degeri="11000" />
+		<indirim yil="2019" degeri="11000" />
+		<indirim yil="2018" degeri="9000" />
+		<indirim yil="2017" degeri="8000" />
+		<indirim yil="2016" degeri="8000" />
+		<indirim yil="2015" degeri="0" />
+		<indirim yil="2014" degeri="0" />
+		<indirim yil="2013" degeri="0" />
+		<indirim yil="2012" degeri="0" />
+		<indirim yil="2011" degeri="0" />
+	</gencGirisimciKazancIndirimi>
+	
+	<digerKazanclarSeksenMaddeIstisnaTutarlari>
+		<istisna yil="2026" degeri="150000" />
+		<istisna yil="2025" degeri="120000" />
+		<istisna yil="2024" degeri="87000" />
+		<istisna yil="2023" degeri="55000" />
+		<istisna yil="2022" degeri="25000" />
+		<istisna yil="2021" degeri="19000" />
+		<istisna yil="2020" degeri="18000" />
+		<istisna yil="2019" degeri="14800" />
+		<istisna yil="2018" degeri="12000" />
+		<istisna yil="2017" degeri="11000" />
+		<istisna yil="2016" degeri="11000" />
+		<istisna yil="2015" degeri="10600" />
+	</digerKazanclarSeksenMaddeIstisnaTutarlari>
+	
+	<digerKazanclarSeksenIkiMaddeIstisnaTutarlari>
+		<istisna yil="2026" degeri="350000" />
+		<istisna yil="2025" degeri="280000" />
+		<istisna yil="2024" degeri="200000" />
+		<istisna yil="2023" degeri="129000" />
+        <istisna yil="2022" degeri="58000" />
+		<istisna yil="2021" degeri="43000" />
+		<istisna yil="2020" degeri="40000" />
+		<istisna yil="2019" degeri="33000" />
+		<istisna yil="2018" degeri="27000" />
+		<istisna yil="2017" degeri="24000" />
+		<istisna yil="2016" degeri="24000" />
+		<istisna yil="2015" degeri="23000" />
+	</digerKazanclarSeksenIkiMaddeIstisnaTutarlari>
+	
+	<turizmOranlari>
+		<turizmOran yil="2019" kod="1" oran="0.75" />
+		<turizmOran yil="2019" kod="2" oran="0.75" />		
+		<turizmOran yil="2019" kod="3" oran="0.75" />	
+		<turizmOran yil="2019" kod="4" oran="0.075" />	
+		<turizmOran yil="2019" kod="5" oran="0.075" />
+		<turizmOran yil="2019" kod="6" oran="0.2" />				
+
+		<turizmOran yil="2020" kod="1" oran="0.75" />
+		<turizmOran yil="2020" kod="2" oran="0.75" />		
+		<turizmOran yil="2020" kod="3" oran="0.75" />	
+		<turizmOran yil="2020" kod="4" oran="0.075" />	
+		<turizmOran yil="2020" kod="5" oran="0.075" />
+		<turizmOran yil="2020" kod="6" oran="0.2" />			
+
+		<turizmOran yil="2021" kod="1" oran="0.75" />
+		<turizmOran yil="2021" kod="2" oran="0.75" />		
+		<turizmOran yil="2021" kod="3" oran="0.75" />	
+		<turizmOran yil="2021" kod="4" oran="0.075" />	
+		<turizmOran yil="2021" kod="5" oran="0.075" />
+		<turizmOran yil="2021" kod="6" oran="0.2" />
+		
+		<turizmOran yil="2022" kod="1" oran="0.75" />
+		<turizmOran yil="2022" kod="2" oran="0.75" />		
+		<turizmOran yil="2022" kod="3" oran="0.75" />	
+		<turizmOran yil="2022" kod="4" oran="0.075" />	
+		<turizmOran yil="2022" kod="5" oran="0.075" />
+		<turizmOran yil="2022" kod="6" oran="0.2" />
+		
+		<turizmOran yil="2023" kod="1" oran="0.75" />
+		<turizmOran yil="2023" kod="2" oran="0.75" />		
+		<turizmOran yil="2023" kod="3" oran="0.75" />	
+		<turizmOran yil="2023" kod="4" oran="0.075" />	
+		<turizmOran yil="2023" kod="5" oran="0.075" />
+		<turizmOran yil="2023" kod="6" oran="0.2" />
+		
+		<turizmOran yil="2024" kod="1" oran="0.50" />
+		<turizmOran yil="2024" kod="2" oran="0.50" />		
+		<turizmOran yil="2024" kod="3" oran="0.50" />	
+		<turizmOran yil="2024" kod="4" oran="0.050" />	
+		<turizmOran yil="2024" kod="5" oran="0.050" />
+		<turizmOran yil="2024" kod="6" oran="0.2" />
+		
+		<turizmOran yil="2025" kod="1" oran="0.50" />
+		<turizmOran yil="2025" kod="2" oran="0.50" />		
+		<turizmOran yil="2025" kod="3" oran="0.50" />	
+		<turizmOran yil="2025" kod="4" oran="0.050" />	
+		<turizmOran yil="2025" kod="5" oran="0.050" />
+		<turizmOran yil="2025" kod="6" oran="0.2" />
+	</turizmOranlari>
+	
+	<yatirimciYillikIndirimleri>
+		<yatirimciYillikIndirim yil="2021" kod="YATIRIMCI_YILLIK_INDIRIM" degeri="1000000" />
+		<yatirimciYillikIndirim yil="2022" kod="YATIRIMCI_YILLIK_INDIRIM" degeri="1000000" />
+		<yatirimciYillikIndirim yil="2023" kod="YATIRIMCI_YILLIK_INDIRIM" degeri="2500000" />
+		<yatirimciYillikIndirim yil="2024" kod="YATIRIMCI_YILLIK_INDIRIM" degeri="2500000" />
+		<yatirimciYillikIndirim yil="2025" kod="YATIRIMCI_YILLIK_INDIRIM" degeri="2500000" />
+		<yatirimciYillikIndirim yil="2026" kod="YATIRIMCI_YILLIK_INDIRIM" degeri="2500000" />
+	</yatirimciYillikIndirimleri>
+	
+</kodlar>

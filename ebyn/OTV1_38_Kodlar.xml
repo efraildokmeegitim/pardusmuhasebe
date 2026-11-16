@@ -1,0 +1,1666 @@
+<?xml version="1.0" encoding="ISO-8859-9"?>
+<kodlar>
+    <!--
+        Ref :	AGTIP		AGTIPKodlari/data/kod
+        Ref :	BGTIP		BGTIPKodlari/data/kod
+        Ref :	GTIP		GTIPKodlari/data/kod
+        Ref :	AC_ACK		A_Cetvel_Aciklama/data/kod
+        Ref :	BC_ACK		B_Cetvel_Aciklama/data/kod
+        Ref :	IST			istisnaKodlari/data/kod
+        Ref :	IND			indirimKodlari/data/kod
+        Ref :	MGTIP		motorinGTIP/data/kod
+
+
+    -->
+  <AGTIPKodlari>
+        <data><kod>2710.12.11.00.00</kod><malAdi>(Hafif yağlar ve müstahzarları) Özel bir işleme tabi tutulacak olanlar</malAdi></data>
+        <data><kod>2710.12.31.00.00</kod><malAdi>Uçak benzini</malAdi></data>
+        <data><kod>2710.12.41.00.00</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) Oktanı (RON) 95'den az olanlar </malAdi></data>
+        <data><kod>2710.12.45.00.11</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 95 veya daha fazla fakat 98'den az olanlar) Kurşunsuz benzin 95 oktan</malAdi></data>
+	    <data><kod>2710.12.45.00.13</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 95 veya daha fazla fakat 98'den az olanlar) Kurşunsuz benzin 95 oktan (E10)</malAdi></data>
+		<data><kod>2710.12.45.00.18</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 95 veya daha fazla fakat 98'den az olanlar) Diğerleri </malAdi></data>
+		<data><kod>2710.12.49.00.11</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 98 veya daha fazla olanlar) Kurşunsuz benzin 98 oktan </malAdi></data>
+		<data><kod>2710.12.49.00.12</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 98 veya daha fazla olanlar) Kurşunsuz benzin 98 oktan (E10) </malAdi></data>
+        <data><kod>2710.12.49.00.18</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 98 veya daha fazla olanlar) Diğerleri</malAdi></data>
+		<data><kod>2710.12.51.00.00</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçenler) Oktanı (RON) 98'den az olanlar</malAdi></data>
+		<data><kod>2710.12.59.00.00</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçenler) Oktanı (RON) 98 veya daha fazla olanlar</malAdi></data>
+		<data><kod>2710.12.70.00.00</kod><malAdi>Benzin tipi jet yakıtı</malAdi></data>
+        <data><kod>2710.19.21.00.00</kod><malAdi>Jet yakıtı (Kerosen)</malAdi></data>
+		<data><kod>2710.19.43.00.11</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçmeyenler) Motorin</malAdi></data>
+	    <data><kod>2710.19.43.00.17</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçmeyenler) Damıtık denizcilik yakıtı</malAdi></data>
+		<data><kod>2710.19.43.00.29</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçmeyenler) Diğerleri</malAdi></data>
+        <data><kod>2710.19.46.00.18</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçen fakat % 0,002'yi geçmeyenler) Damıtık denizcilik yakıtı</malAdi></data>
+	    <data><kod>2710.19.46.00.29</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçen fakat % 0,002'yi geçmeyenler) Diğerleri</malAdi></data>
+		<data><kod>2710.19.47.00.18</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,002'yi geçen fakat % 0,1'i geçmeyenler)Damıtık denizcilik yakıtı)</malAdi></data>
+		<data><kod>2710.19.47.00.19</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,002'yi geçen fakat % 0,1'i geçmeyenler) Diğerleri</malAdi></data>
+		<data><kod>2710.19.48.00.11</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,1'i geçenler) Damıtık denizcilik yakıtı</malAdi></data>
+		<data><kod>2710.19.48.00.18</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,1'i geçenler) Diğerleri</malAdi></data>
+		<data><kod>2710.20.11.00.11</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçmeyenler) Motorin</malAdi></data>
+		<data><kod>2710.20.11.00.19</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçmeyenler)Diğerleri</malAdi></data>
+		<data><kod>2710.20.15.00.00</kod><malAdi>(Gaz oiller) Ağırlık itibariyle kükürt oranı % 0,001'i geçen fakat % 0,002'yi geçmeyenler</malAdi></data>
+		<data><kod>2710.20.17.00.00</kod><malAdi>(Gaz oiller) Ağırlık itibariyle kükürt oranı % 0,002'yi geçen fakat % 0,1'i geçmeyenler </malAdi></data>
+		<data><kod>2710.20.19.00.00</kod><malAdi>(Gaz oiller) Ağırlık itibariyle kükürt oranı % 0,1'i geçenler</malAdi></data>
+		<data><kod>2710.20.90.00.00</kod><malAdi>Diğer yağlar(2710.12.90.00.11, 2710.12.90.00.19, 2710.19.29.00.00 G.T.İ.P. numaralı malların biodizel ihtiva edenleri ile 2710.19.81, 2710.19.83, 2710.19.85, 2710.19.87, 2710.19.91, 2710.19.93  ve 2710.19.99 alt pozisyonlarında yer alan malların biodizel ihtiva edenleri hariç)</malAdi></data>
+	    <data><kod>2710.19.62.00.10</kod><malAdi>(Fuel oiller)(Ağırlık itibariyle kükürt miktarı % 0,1'i geçmeyenler) Kalorifer Yakıtı</malAdi></data>
+		<data><kod>2710.19.62.00.11</kod><malAdi>(Fuel oiller)(Ağırlık itibariyle kükürt miktarı % 0,1'i geçmeyenler) Fuel oil</malAdi></data>
+		<data><kod>2710.19.62.00.31</kod><malAdi>(Fuel oiller)(Ağırlık itibariyle kükürt miktarı % 0,1'i geçmeyenler) Artık denizcilik yakıtı</malAdi></data>
+		<data><kod>2710.19.62.00.39</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 0,1'i geçmeyenler) Diğerleri</malAdi></data>
+		<data><kod>2710.19.64.00.10</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 0,1'i geçen fakat %1'i geçmeyenler) Kalorifer Yakıtı</malAdi></data>
+		<data><kod>2710.19.64.00.11</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 0,1'i geçen fakat %1'i geçmeyenler)Fuel oil</malAdi></data>
+		<data><kod>2710.19.64.00.31</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 0,1'i geçen fakat %1'i geçmeyenler) Artık denizcilik yakıtı</malAdi></data>
+		<data><kod>2710.19.64.00.39</kod><malAdi>(Fuel oiller) (Fuel oiller)(Ağırlık itibariyle kükürt miktarı % 0,1'i geçen fakat %1'i geçmeyenler) Diğerleri</malAdi></data>
+        <data><kod>2710.19.68.00.11</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçenler) Yüksek kükürtlü fuel oil</malAdi></data>
+        <data><kod>2710.19.68.00.31</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçenler) Artık denizcilik yakıtı</malAdi></data>
+        <data><kod>2710.19.68.00.39</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçenler) Diğerleri </malAdi></data>
+		<data><kod>2710.20.31.00.00</kod><malAdi>(Fuel oiller) Ağırlık itibariyle kükürt miktarı % 0,1'i geçmeyenler </malAdi></data>
+		<data><kod>2710.20.35.00.00</kod><malAdi>(Fuel oiller) Ağırlık itibariyle kükürt miktarı % 0,1'i geçen fakat %1'i geçmeyenler </malAdi></data>
+        <data><kod>2710.20.39.00.00</kod><malAdi>(Fuel oiller) Ağırlık itibariyle kükürt miktarı % 1'i geçenler </malAdi></data>
+		<data><kod>27.11</kod><malAdi>Petrol gazları ve diğer gazlı hidrokarbonlar (2711.11.00.00.00; 2711.12;  2711.13;  2711.19.00.00.11;  2711.21.00.00.00; 2711.29.00.00.11 ve 2711.29.00.00.12 hariç)</malAdi></data>
+		<data><kod>2711.11.00.00.00_1</kod><malAdi>(Sıvılaştırılmış) Doğal gaz, Motorlu Taşıtlarda Yakıt Olarak Kullanılacak Olanlar</malAdi></data>
+		<data><kod>2711.11.00.00.00_2</kod><malAdi>(Sıvılaştırılmış) Doğal gaz, Diğerleri</malAdi></data>
+        <data><kod>2711.12</kod><malAdi>(Sıvılaştırılmış) Propan </malAdi></data>
+		<data><kod>2711.13</kod><malAdi>(Sıvılaştırılmış)Bütan</malAdi></data>
+		<data><kod>2711.19.00.00.11_1</kod><malAdi>Sıvılaştırılmış petrol gazı (L.P.G.), Motorlu Taşıtlarda Yakıt Olarak Kullanılacak Olanlar (Otogaz)</malAdi></data>
+		<data><kod>2711.19.00.00.11_2</kod><malAdi>Sıvılaştırılmış petrol gazı (L.P.G.), Diğerleri</malAdi></data>
+		<data><kod>2711.21.00.00.00_1</kod><malAdi>(Gaz halinde) Doğal gaz, Motorlu Taşıtlarda Yakıt Olarak Kullanılacak Olanlar</malAdi></data>
+		<data><kod>2711.21.00.00.00_2</kod><malAdi>(Gaz halinde) Doğal gaz, Diğerleri</malAdi></data>
+        <data><kod>2711.29.00.00.11</kod><malAdi>(Gaz halinde olanlar) Propan</malAdi></data>
+        <data><kod>2711.29.00.00.12</kod><malAdi>(Gaz halinde olanlar) Bütan</malAdi></data>
+        <data><kod>27.13</kod><malAdi>Petrol koku, petrol bitümeni ve petrol yağlarının veya bitümenli minerallerden elde edilen yağların diğer kalıntıları (2713.11.00.00.00; 2713.12.00.00.00; 2713.20.00.00.19; 2713.90 hariç)</malAdi></data>
+        <data><kod>2713.11.00.00.00</kod><malAdi>(Petrol koku) Kalsine edilmemiş</malAdi></data>
+        <data><kod>2713.12.00.00.00</kod><malAdi>(Petrol koku) Kalsine edilmiş</malAdi></data>
+        <data><kod>2713.20.00.00.19</kod><malAdi>(Petrol bitümeni) Diğerleri</malAdi></data>
+        <data><kod>2713.90</kod><malAdi>Petrol yağlarının veya bitümenli minerallerden elde edilen yağların diğer kalıntıları (28.03 pozisyonundaki her nevi karbon imaline mahsus olanlar hariç)</malAdi></data>
+        <data><kod>2715.00.00.00.00</kod><malAdi>Esasını tabii asfalt, tabii bitümen, petrol  bitümeni, mineral katran veya mineral katran zifti (bitümenli sakızlar, cut-backs gibi) teşkil eden bitümenli karışımlar</malAdi></data>
+        <data><kod>38.26</kod><malAdi>Biodizel ve bunların karışımları (Ağırlık itibariyle %70'den az petrol yağları veya bitümenli minerallerden elde edilen yağları içerenler veya içermeyenler) (3826.00.10.00.11 hariç)</malAdi></data>
+		<data><kod>3826.00.10.00.11</kod><malAdi>Ağırlık itibariyle % 96,5 veya daha fazla yağ asidi metil esteri içerenler (YAME/Biodizel)</malAdi></data>
+		
+
+    </AGTIPKodlari>
+
+
+   <BGTIPKodlari>
+        <data><kod>2707.10.00.00.00</kod><malAdi>Benzol (Benzen) </malAdi></data>
+        <data><kod>2707.20.00.00.00</kod><malAdi>Toluol (Toluen)</malAdi></data>
+        <data><kod>2707.30.00.00.00</kod><malAdi>Ksilol (Ksilen)</malAdi></data>
+        <data><kod>2707.50.00.00.11</kod><malAdi>Solvent nafta (Çözücü nafta) </malAdi></data>
+		<data><kod>2707.50.00.00.19</kod><malAdi>Diğerleri</malAdi></data>
+        <data><kod>2707.99.19.00.00</kod><malAdi>Diğerleri</malAdi></data>
+        <data><kod>2707.99.20.00.00</kod><malAdi>Sülfürik asitle diğer kısımları alınmış petrol eterleri; Antrasen</malAdi></data>
+        <data><kod>2709.00.10.00.00</kod><malAdi>Tabii gazın kondanseleri</malAdi></data>
+        <data><kod>2710.12.21.00.00</kod><malAdi>White spirit</malAdi></data>
+        <data><kod>2710.12.25.00.00</kod><malAdi>Diğerleri</malAdi></data>
+        <data><kod>2710.12.90.00.11</kod><malAdi>Diğer solventler (Çözücüler)</malAdi></data>
+        <data><kod>2710.12.90.00.19</kod><malAdi>Diğerleri </malAdi></data>
+        <data><kod>2710.19.29.00.00</kod><malAdi>Diğerleri</malAdi></data>
+		<data><kod>2710.20.90.00.00_1</kod><malAdi>Diğer yağlar [Yalnız; -2710.12.90.00.11, 2710.12.90.00.19 ve 2710.19.29.00.00 G.T.İ.P. numaralı malların biodizel ihtiva edenleri]</malAdi></data>
+		<data><kod>2710.20.90.00.00_2</kod><malAdi>Diğer yağlar [Yalnız; -2710.19.81, 2710.19.83, 2710.19.85, 2710.19.87, 2710.19.91, 2710.19.93 ve 2710.19.99 alt pozisyonlarında yer alan malların biodizel ihtiva edenleri]</malAdi></data>
+        <data><kod>2901.10.00.90.11</kod><malAdi>Hekzan</malAdi></data>
+        <data><kod>2901.10.00.90.12</kod><malAdi>Heptan</malAdi></data>
+        <data><kod>2901.10.00.90.13</kod><malAdi>Pentan</malAdi></data>
+        <data><kod>2901.10.00.90.19</kod><malAdi>Diğer doymuş asiklik hidrokarbonlar</malAdi></data>
+        <data><kod>2902.20.00.00.00</kod><malAdi>Benzen (Benzol)</malAdi></data>
+        <data><kod>2902.30.00.00.00</kod><malAdi>Toluen (Toluol)</malAdi></data>
+        <data><kod>2902.60.00.00.00</kod><malAdi>Etil benzen</malAdi></data>
+        <data><kod>2909.19.90.00.13</kod><malAdi>Metil tersiyer bütil eter (MTBE)</malAdi></data>
+        <data><kod>38.11</kod><malAdi>Vuruntuyu önleyici müstahzarlar, oksidasyonu durdurucu maddeler, peptizan katkılar, akışkanlığı düzenleyici maddeler, aşınmayı önleyici katkılar ve mineral yağlar (benzin dahil) veya mineral yağlar gibi aynı amaçla kullanılan diğer sıvı yağlar için diğer müstahzar katkılar</malAdi></data>
+        <data><kod>3814.00</kod><malAdi>Tarifenin başka yerinde belirtilmeyen veya yer almayan organik karma çözücüler ve incelticiler; boya ve vernik çıkarmada kullanılan müstahzarlar</malAdi></data>
+		<data><kod>3824.99.96.90.68</kod><malAdi>Diğerleri</malAdi></data>
+        <data><kod>2710.19.71.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) Özel bir işleme tabi tutulacak olanlar (Yağlama yağları; diğer yağlar) </malAdi></data>
+		<data><kod>2710.19.75.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) 2710.19.71.00 alt pozisyonunda belirtilen işlemlerden başka bir işlemle kimyasal değişime tabi tutulacak olanlar </malAdi></data>
+        <data><kod>2710.19.81.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) Motor yağları, kompresör yağlama yağları, türbin yağlama yağları</malAdi></data>
+        <data><kod>2710.19.83.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) Hidrolik amaçlara mahsus sıvı yağlar (Yağlama yağları; diğer yağlar) </malAdi></data>
+        <data><kod>2710.19.85.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) Beyaz yağlar, sıvı parafin (Yağlama yağları; diğer yağlar)</malAdi></data>
+        <data><kod>2710.19.87.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) Dişli yağları ve redüktör yağları (Yağlama yağları; diğer yağlar) </malAdi></data>
+        <data><kod>2710.19.91.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) Metal işlemeye mahsus bileşikler, kalıp çıkarma yağları, aşınmayı önleyici yağlar (Yağlama yağları; diğer yağlar)</malAdi></data>
+        <data><kod>2710.19.93.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) Elektrik izolasyonuna mahsus yağlar (Yağlama yağları; diğer yağlar) </malAdi></data>
+        <data><kod>2710.19.99.00.25</kod><malAdi>(Yağlama yağları; diğer yağlar) Diğer madeni yağlar (Yağlama yağları; diğer yağlar)</malAdi></data>
+		<data><kod>2710.19.99.00.11</kod><malAdi>(Yağlama yağları; diğer yağlar) Spindle Oil, Light Neutral, Heavy Neutral, Bright Stock</malAdi></data>
+		<data><kod>2710.19.99.00.98</kod><malAdi>(Yağlama yağları; diğer yağlar) Diğerleri</malAdi></data>
+		<data><kod>2712.20</kod><malAdi>Ağırlık itibarıyla % 0,75'den az yağ içeren parafin</malAdi></data>		
+        <data><kod>3801.20.10.00.00</kod><malAdi>Sıvı yağ içinde çözelti halinde olan kolloidal grafit; yarı-kolloidal grafit</malAdi></data>
+        <data><kod>3819.00.00.00.00</kod><malAdi>Hidrolik fren sıvıları ve hidrolik transmisyonlar için petrol yağları veya bitümenli minerallerden elde edilen yağları içermeyen veya ağırlık itibariyle % 70'den az oranda içeren müstahzar sıvılar</malAdi></data>
+        <data><kod>2710.19.25.00.11</kod><malAdi>Gazyağı</malAdi></data>
+        <data><kod>2710.19.25.00.19</kod><malAdi>Diğerleri</malAdi></data>		
+        <data><kod>3403.11.00.00.00</kod><malAdi>(Yağlama müstahzarları)  Dokumaya elverişli maddelerin, deri ve köselenin, post ve kürklerin veya diğer maddelerin işlenmesine mahsus müstahzarlar (Yağlama müstahzarları)</malAdi></data>
+        <data><kod>3403.19.10.00.00</kod><malAdi>(Yağlama müstahzarları)  Esas madde olarak kabul edilmemek şartıyla, ağırlık itibarıyla % 70 veya daha fazla petrol yağları veya bitümenli minerallerden elde edilen yağları içerenler (Yağlama müstahzarları)</malAdi></data>
+        <data><kod>3403.19.20.00.00</kod><malAdi>(Yağlama müstahzarları) Hacim olarak en az %25 biyo temelli karbon içeriğine sahip ve en az %60'a kadar geri dönüştürülebilir yağlayıcılar</malAdi></data>
+		<data><kod>3403.19.80.00.00</kod><malAdi>(Yağlama müstahzarları) Diğerleri </malAdi></data>
+        <data><kod>3403.91.00.00.00</kod><malAdi>(Yağlama müstahzarları) Dokumaya elverişli maddelerin, deri ve köselenin, post ve kürklerin veya diğer maddelerin işlenmesine mahsus müstahzarlar (Yağlama müstahzarları)</malAdi></data>
+        <data><kod>3403.99.00.00.00</kod><malAdi>(Yağlama müstahzarları) Diğerleri</malAdi></data>
+    </BGTIPKodlari>
+
+
+    <GTIPKodlari>
+     
+        <data><kod>2710.12.11.00.00</kod><malAdi>(Hafif yağlar ve müstahzarları) Özel bir işleme tabi tutulacak olanlar</malAdi></data>
+        <data><kod>2710.12.31.00.00</kod><malAdi>Uçak benzini</malAdi></data>
+        <data><kod>2710.12.41.00.00</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) Oktanı (RON) 95'den az olanlar </malAdi></data>
+        <data><kod>2710.12.45.00.11</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 95 veya daha fazla fakat 98'den az olanlar) Kurşunsuz benzin 95 oktan</malAdi></data>
+	    <data><kod>2710.12.45.00.13</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 95 veya daha fazla fakat 98'den az olanlar) Kurşunsuz benzin 95 oktan (E10)</malAdi></data>
+		<data><kod>2710.12.45.00.18</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 95 veya daha fazla fakat 98'den az olanlar) Diğerleri </malAdi></data>
+		<data><kod>2710.12.49.00.11</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 98 veya daha fazla olanlar) Kurşunsuz benzin 98 oktan </malAdi></data>
+		<data><kod>2710.12.49.00.12</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 98 veya daha fazla olanlar) Kurşunsuz benzin 98 oktan (E10) </malAdi></data>
+        <data><kod>2710.12.49.00.18</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 98 veya daha fazla olanlar) Diğerleri</malAdi></data>
+		<data><kod>2710.12.51.00.00</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçenler) Oktanı (RON) 98'den az olanlar</malAdi></data>
+		<data><kod>2710.12.59.00.00</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçenler) Oktanı (RON) 98 veya daha fazla olanlar</malAdi></data>
+		<data><kod>2710.12.70.00.00</kod><malAdi>Benzin tipi jet yakıtı</malAdi></data>
+        <data><kod>2710.19.21.00.00</kod><malAdi>Jet yakıtı (Kerosen)</malAdi></data>
+		<data><kod>2710.19.43.00.11</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçmeyenler) Motorin</malAdi></data>
+	    <data><kod>2710.19.43.00.17</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçmeyenler) Damıtık denizcilik yakıtı</malAdi></data>
+		<data><kod>2710.19.43.00.29</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçmeyenler) Diğerleri</malAdi></data>
+        <data><kod>2710.19.46.00.18</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçen fakat % 0,002'yi geçmeyenler) Damıtık denizcilik yakıtı</malAdi></data>
+	    <data><kod>2710.19.46.00.29</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçen fakat % 0,002'yi geçmeyenler) Diğerleri</malAdi></data>
+		<data><kod>2710.19.47.00.18</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,002'yi geçen fakat % 0,1'i geçmeyenler)Damıtık denizcilik yakıtı)</malAdi></data>
+		<data><kod>2710.19.47.00.19</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,002'yi geçen fakat % 0,1'i geçmeyenler) Diğerleri</malAdi></data>
+		<data><kod>2710.19.48.00.11</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,1'i geçenler) Damıtık denizcilik yakıtı</malAdi></data>
+		<data><kod>2710.19.48.00.18</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,1'i geçenler) Diğerleri</malAdi></data>
+		<data><kod>2710.20.11.00.11</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçmeyenler) Motorin</malAdi></data>
+		<data><kod>2710.20.11.00.19</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçmeyenler)Diğerleri</malAdi></data>
+		<data><kod>2710.20.15.00.00</kod><malAdi>(Gaz oiller) Ağırlık itibariyle kükürt oranı % 0,001'i geçen fakat % 0,002'yi geçmeyenler</malAdi></data>
+		<data><kod>2710.20.17.00.00</kod><malAdi>(Gaz oiller) Ağırlık itibariyle kükürt oranı % 0,002'yi geçen fakat % 0,1'i geçmeyenler </malAdi></data>
+		<data><kod>2710.20.19.00.00</kod><malAdi>(Gaz oiller) Ağırlık itibariyle kükürt oranı % 0,1'i geçenler</malAdi></data>
+		<data><kod>2710.20.90.00.00</kod><malAdi>Diğer yağlar(2710.12.90.00.11, 2710.12.90.00.19, 2710.19.29.00.00 G.T.İ.P. numaralı malların biodizel ihtiva edenleri ile 2710.19.81, 2710.19.83, 2710.19.85, 2710.19.87, 2710.19.91, 2710.19.93  ve 2710.19.99 alt pozisyonlarında yer alan malların biodizel ihtiva edenleri hariç)</malAdi></data>
+	    <data><kod>2710.19.62.00.10</kod><malAdi>(Fuel oiller)(Ağırlık itibariyle kükürt miktarı % 0,1'i geçmeyenler) Kalorifer Yakıtı</malAdi></data>
+		<data><kod>2710.19.62.00.11</kod><malAdi>(Fuel oiller)(Ağırlık itibariyle kükürt miktarı % 0,1'i geçmeyenler) Fuel oil</malAdi></data>
+		<data><kod>2710.19.62.00.31</kod><malAdi>(Fuel oiller)(Ağırlık itibariyle kükürt miktarı % 0,1'i geçmeyenler) Artık denizcilik yakıtı</malAdi></data>
+		<data><kod>2710.19.62.00.39</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 0,1'i geçmeyenler) Diğerleri</malAdi></data>
+		<data><kod>2710.19.64.00.10</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 0,1'i geçen fakat %1'i geçmeyenler) Kalorifer Yakıtı</malAdi></data>
+		<data><kod>2710.19.64.00.11</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 0,1'i geçen fakat %1'i geçmeyenler)Fuel oil</malAdi></data>
+		<data><kod>2710.19.64.00.31</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 0,1'i geçen fakat %1'i geçmeyenler) Artık denizcilik yakıtı</malAdi></data>
+		<data><kod>2710.19.64.00.39</kod><malAdi>(Fuel oiller) (Fuel oiller)(Ağırlık itibariyle kükürt miktarı % 0,1'i geçen fakat %1'i geçmeyenler) Diğerleri</malAdi></data>
+        <data><kod>2710.19.68.00.11</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçenler) Yüksek kükürtlü fuel oil</malAdi></data>
+        <data><kod>2710.19.68.00.31</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçenler) Artık denizcilik yakıtı</malAdi></data>
+        <data><kod>2710.19.68.00.39</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçenler) Diğerleri </malAdi></data>
+		<data><kod>2710.20.31.00.00</kod><malAdi>(Fuel oiller) Ağırlık itibariyle kükürt miktarı % 0,1'i geçmeyenler </malAdi></data>
+		<data><kod>2710.20.35.00.00</kod><malAdi>(Fuel oiller) Ağırlık itibariyle kükürt miktarı % 0,1'i geçen fakat %1'i geçmeyenler </malAdi></data>
+        <data><kod>2710.20.39.00.00</kod><malAdi>(Fuel oiller) Ağırlık itibariyle kükürt miktarı % 1'i geçenler </malAdi></data>
+		<data><kod>27.11</kod><malAdi>Petrol gazları ve diğer gazlı hidrokarbonlar (2711.11.00.00.00; 2711.12;  2711.13;  2711.19.00.00.11;  2711.21.00.00.00; 2711.29.00.00.11 ve 2711.29.00.00.12 hariç)</malAdi></data>
+	    <data><kod>2711.11.00.00.00_1</kod><malAdi>(Sıvılaştırılmış) Doğal gaz, Motorlu Taşıtlarda Yakıt Olarak Kullanılacak Olanlar</malAdi></data>
+		<data><kod>2711.11.00.00.00_2</kod><malAdi>(Sıvılaştırılmış) Doğal gaz, Diğerleri</malAdi></data>
+        <data><kod>2711.12</kod><malAdi>(Sıvılaştırılmış) Propan </malAdi></data>
+		<data><kod>2711.13</kod><malAdi>(Sıvılaştırılmış)Bütan</malAdi></data>
+        <data><kod>2711.19.00.00.11_1</kod><malAdi>Sıvılaştırılmış petrol gazı (L.P.G.), Motorlu Taşıtlarda Yakıt Olarak Kullanılacak Olanlar (Otogaz)</malAdi></data>
+		<data><kod>2711.19.00.00.11_2</kod><malAdi>Sıvılaştırılmış petrol gazı (L.P.G.), Diğerleri</malAdi></data>
+		 <data><kod>2711.21.00.00.00_1</kod><malAdi>(Gaz halinde) Doğal gaz, Motorlu Taşıtlarda Yakıt Olarak Kullanılacak Olanlar</malAdi></data>
+		<data><kod>2711.21.00.00.00_2</kod><malAdi>(Gaz halinde) Doğal gaz, Diğerleri</malAdi></data>
+        <data><kod>2711.29.00.00.11</kod><malAdi>(Gaz halinde olanlar) Propan</malAdi></data>
+        <data><kod>2711.29.00.00.12</kod><malAdi>(Gaz halinde olanlar) Bütan</malAdi></data>
+        <data><kod>27.13</kod><malAdi>Petrol koku, petrol bitümeni ve petrol yağlarının veya bitümenli minerallerden elde edilen yağların diğer kalıntıları (2713.11.00.00.00; 2713.12.00.00.00; 2713.20.00.00.19; 2713.90 hariç)</malAdi></data>
+        <data><kod>2713.11.00.00.00</kod><malAdi>(Petrol koku) Kalsine edilmemiş</malAdi></data>
+        <data><kod>2713.12.00.00.00</kod><malAdi>(Petrol koku) Kalsine edilmiş</malAdi></data>
+        <data><kod>2713.20.00.00.19</kod><malAdi>(Petrol bitümeni) Diğerleri</malAdi></data>
+        <data><kod>2713.90</kod><malAdi>Petrol yağlarının veya bitümenli minerallerden elde edilen yağların diğer kalıntıları (28.03 pozisyonundaki her nevi karbon imaline mahsus olanlar hariç)</malAdi></data>
+        <data><kod>2715.00.00.00.00</kod><malAdi>Esasını tabii asfalt, tabii bitümen, petrol  bitümeni, mineral katran veya mineral katran zifti (bitümenli sakızlar, cut-backs gibi) teşkil eden bitümenli karışımlar</malAdi></data>
+        <data><kod>38.26</kod><malAdi>Biodizel ve bunların karışımları (Ağırlık itibariyle %70'den az petrol yağları veya bitümenli minerallerden elde edilen yağları içerenler veya içermeyenler) (3826.00.10.00.11 hariç)</malAdi></data>
+		<data><kod>3826.00.10.00.11</kod><malAdi>Ağırlık itibariyle % 96,5 veya daha fazla yağ asidi metil esteri içerenler (YAME/Biodizel)</malAdi></data>
+		
+		<!--DAHA SONRA KALDIRILACAK A GTIPLERI -->
+		<data><kod>2710.11.11.00.00</kod><malAdi>(Hafif yağlar ve müstahzarları) Özel bir işleme tabi tutulacak olanlar (Yalnız nafta)</malAdi></data>
+        <data><kod>2710.11.31.00.00</kod><malAdi>Uçak benzini</malAdi></data>
+        <data><kod>2710.11.41.00.00</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) Oktanı (RON) 95'ten az olanlar (Kurşunsuz normal benzin)</malAdi></data>
+        <data><kod>2710.11.45.00.11</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 95 veya daha fazla fakat 98'den az olanlar) Kurşunsuz benzin 95 oktan</malAdi></data>
+        <data><kod>2710.11.45.00.12</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 95 veya daha fazla fakat 98'den az olanlar) Katkılı Kurşunsuz benzin 95 oktan</malAdi></data>
+        <data><kod>2710.11.45.00.19</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 95 veya daha fazla fakat 98'den az olanlar) Diğerleri</malAdi></data>
+        <data><kod>2710.11.49.00.11</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 98 veya daha fazla olanlar) Kurşunsuz benzin 98 oktan</malAdi></data>
+        <data><kod>2710.11.49.00.19</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 98 veya daha fazla olanlar) Diğerleri</malAdi></data>
+        <data><kod>2710.11.51.00.00</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçenler) Oktanı (RON) 98'den az olanlar (Kurşunlu normal benzin) (Kurşunlu süper benzin)</malAdi></data>
+        <data><kod>2710.11.59.00.00</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçenler) Oktanı (RON) 98 veya daha fazla olanlar (Kurşunlu süper benzin)</malAdi></data>
+        <data><kod>2710.11.70.00.00</kod><malAdi>Benzin tipi jet yakıtı</malAdi></data>	
+        <data><kod>2710.19.41.00.11</kod><malAdi>(Ağırlık itibariyle kükürt oranı % 0,05'i geçmeyenler) Motorin</malAdi></data>
+        <data><kod>2710.19.41.00.13</kod><malAdi>(Ağırlık itibariyle kükürt oranı % 0,05'i geçmeyenler) Kırsal Motorin</malAdi></data>
+        <data><kod>2710.19.41.00.29</kod><malAdi>(Ağırlık itibariyle kükürt oranı % 0,05'i geçmeyenler) Diğerleri</malAdi></data>
+        <data><kod>2710.19.45.00.12</kod><malAdi>(Ağırlık itibariyle kükürt oranı % 0,05'i geçen fakat % 0,2'yi geçmeyenler) Kırsal Motorin</malAdi></data>
+        <data><kod>2710.19.45.00.13</kod><malAdi>(Ağırlık itibariyle kükürt oranı % 0,05'i geçen fakat % 0,2'yi geçmeyenler) Deniz motorini (DMX)</malAdi></data>
+        <data><kod>2710.19.45.00.14</kod><malAdi>(Ağırlık itibariyle kükürt oranı % 0,05'i geçen fakat % 0,2'yi geçmeyenler) Deniz motorini (DMA)</malAdi></data>
+        <data><kod>2710.19.45.00.15</kod><malAdi>(Ağırlık itibariyle kükürt oranı % 0,05'i geçen fakat % 0,2'yi geçmeyenler) Deniz motorini (DMB)</malAdi></data>
+        <data><kod>2710.19.45.00.16</kod><malAdi>(Ağırlık itibariyle kükürt oranı % 0,05'i geçen fakat % 0,2'yi geçmeyenler) Deniz motorini (DMC)</malAdi></data>
+        <data><kod>2710.19.45.00.29</kod><malAdi>(Ağırlık itibariyle kükürt oranı % 0,05'i geçen fakat % 0,2'yi geçmeyenler) Diğerleri</malAdi></data>
+        <data><kod>2710.19.49.00.13</kod><malAdi>(Ağırlık itibariyle kükürt oranı % 0,2'yi geçenler) Deniz motorini (DMX)</malAdi></data>
+        <data><kod>2710.19.49.00.14</kod><malAdi>(Ağırlık itibariyle kükürt oranı % 0,2'yi geçenler) Deniz motorini (DMA)</malAdi></data>
+        <data><kod>2710.19.49.00.15</kod><malAdi>(Ağırlık itibariyle kükürt oranı % 0,2'yi geçenler) Deniz motorini (DMB)</malAdi></data>
+        <data><kod>2710.19.49.00.16</kod><malAdi>(Ağırlık itibariyle kükürt oranı % 0,2'yi geçenler) Deniz motorini (DMC)</malAdi></data>
+        <data><kod>2710.19.49.00.18</kod><malAdi>(Ağırlık itibariyle kükürt oranı % 0,2'yi geçenler) Diğerleri</malAdi></data>
+        <data><kod>2710.19.61.00.11</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçmeyenler) Fuel oil 3</malAdi></data>
+        <data><kod>2710.19.61.00.12</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçmeyenler) Denizcilik yakıtı (RMA-30)</malAdi></data>
+        <data><kod>2710.19.61.00.13</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçmeyenler) Denizcilik yakıtı (RMB-30)</malAdi></data>
+        <data><kod>2710.19.61.00.14</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçmeyenler) Denizcilik yakıtı (RMD-80)</malAdi></data>
+        <data><kod>2710.19.61.00.15</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçmeyenler) Denizcilik yakıtı (RME-180)</malAdi></data>
+        <data><kod>2710.19.61.00.16</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçmeyenler) Denizcilik yakıtı (RMF-180)</malAdi></data>
+        <data><kod>2710.19.61.00.17</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçmeyenler) Denizcilik yakıtı (RMG-380)</malAdi></data>
+        <data><kod>2710.19.61.00.18</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçmeyenler) Denizcilik yakıtı (RMH-380)</malAdi></data>		
+        <data><kod>2710.19.61.00.21</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçmeyenler) Denizcilik yakıtı (RMK-380)</malAdi></data>
+        <data><kod>2710.19.61.00.22</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçmeyenler) Denizcilik yakıtı (RMH-700)</malAdi></data>
+        <data><kod>2710.19.61.00.23</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçmeyenler) Denizcilik yakıtı (RMK-700)</malAdi></data>
+        <data><kod>2710.19.61.00.29</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçmeyenler) Diğerleri</malAdi></data>
+        <data><kod>2710.19.63.00.11</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçen fakat % 2'yi geçmeyenler) Fuel oil 4 (Kalorifer yakıtı)</malAdi></data>
+        <data><kod>2710.19.63.00.12</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçen fakat % 2'yi geçmeyenler) Denizcilik yakıtı (RMA-30)</malAdi></data>
+        <data><kod>2710.19.63.00.13</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçen fakat % 2'yi geçmeyenler) Denizcilik yakıtı (RMB-30)</malAdi></data>
+        <data><kod>2710.19.63.00.14</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçen fakat % 2'yi geçmeyenler) Denizcilik yakıtı (RMD-80)</malAdi></data>
+        <data><kod>2710.19.63.00.15</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçen fakat % 2'yi geçmeyenler) Denizcilik yakıtı (RME-180</malAdi></data>
+        <data><kod>2710.19.63.00.16</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçen fakat % 2'yi geçmeyenler) Denizcilik yakıtı (RMF-180)</malAdi></data>
+        <data><kod>2710.19.63.00.17</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçen fakat % 2'yi geçmeyenler) Denizcilik yakıtı (RMG-380)</malAdi></data>
+        <data><kod>2710.19.63.00.18</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçen fakat % 2'yi geçmeyenler) Denizcilik yakıtı (RMH-380)</malAdi></data>
+        <data><kod>2710.19.63.00.21</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçen fakat % 2'yi geçmeyenler) Denizcilik yakıtı (RMK-380)</malAdi></data>
+        <data><kod>2710.19.63.00.22</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçen fakat % 2'yi geçmeyenler) Denizcilik yakıtı (RMH-700)</malAdi></data>
+        <data><kod>2710.19.63.00.23</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçen fakat % 2'yi geçmeyenler) Denizcilik yakıtı (RMK-700)</malAdi></data>
+        <data><kod>2710.19.63.00.29</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçen fakat % 2'yi geçmeyenler) Diğerleri</malAdi></data>
+        <data><kod>2710.19.65.00.11</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 2'yi geçen fakat % 2,8'i geçmeyenler ) Fuel oil 5</malAdi></data>
+        <data><kod>2710.19.65.00.12</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 2'yi geçen fakat % 2,8'i geçmeyenler ) Denizcilik yakıtı (RMA-30)</malAdi></data>
+        <data><kod>2710.19.65.00.13</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 2'yi geçen fakat % 2,8'i geçmeyenler ) Denizcilik yakıtı (RMB-30)</malAdi></data>
+        <data><kod>2710.19.65.00.14</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 2'yi geçen fakat % 2,8'i geçmeyenler ) Denizcilik yakıtı (RMD-80)</malAdi></data>
+        <data><kod>2710.19.65.00.15</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 2'yi geçen fakat % 2,8'i geçmeyenler ) Denizcilik yakıtı (RME-180)</malAdi></data>
+        <data><kod>2710.19.65.00.16</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 2'yi geçen fakat % 2,8'i geçmeyenler ) Denizcilik yakıtı (RMF-180)</malAdi></data>
+        <data><kod>2710.19.65.00.17</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 2'yi geçen fakat % 2,8'i geçmeyenler ) Denizcilik yakıtı (RMG-380)</malAdi></data>
+        <data><kod>2710.19.65.00.18</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 2'yi geçen fakat % 2,8'i geçmeyenler ) Denizcilik yakıtı (RMH-380)</malAdi></data>
+        <data><kod>2710.19.65.00.21</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 2'yi geçen fakat % 2,8'i geçmeyenler ) Denizcilik yakıtı (RMK-380)</malAdi></data>
+        <data><kod>2710.19.65.00.22</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 2'yi geçen fakat % 2,8'i geçmeyenler ) Denizcilik yakıtı (RMH-700)</malAdi></data>
+        <data><kod>2710.19.65.00.23</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 2'yi geçen fakat % 2,8'i geçmeyenler ) Denizcilik yakıtı (RMK-700)</malAdi></data>
+        <data><kod>2710.19.65.00.29</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 2'yi geçen fakat % 2,8'i geçmeyenler ) Diğerleri</malAdi></data>
+        <data><kod>2710.19.69.00.11</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 2,8'i geçenler ) Fuel oil 6</malAdi></data>
+        <data><kod>2710.19.69.00.12</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 2,8'i geçenler ) Denizcilik yakıtı (RMA-30)</malAdi></data>
+        <data><kod>2710.19.69.00.13</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 2,8'i geçenler ) Denizcilik yakıtı (RMB-30)</malAdi></data>
+        <data><kod>2710.19.69.00.14</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 2,8'i geçenler) Denizcilik yakıtı (RMD-80)</malAdi></data>
+        <data><kod>2710.19.69.00.15</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 2,8'i geçenler ) Denizcilik yakıtı (RME-180)</malAdi></data>
+        <data><kod>2710.19.69.00.16</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 2,8'i geçenler ) Denizcilik yakıtı (RMF-180)</malAdi></data>
+        <data><kod>2710.19.69.00.17</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 2,8'i geçenler ) Denizcilik yakıtı (RMG-380)</malAdi></data>
+        <data><kod>2710.19.69.00.18</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 2,8'i geçenler ) Denizcilik yakıtı (RMH-380)</malAdi></data>
+        <data><kod>2710.19.69.00.21</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 2,8'i geçenler ) Denizcilik yakıtı (RMK-380)</malAdi></data>
+        <data><kod>2710.19.69.00.22</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 2,8'i geçenler ) Denizcilik yakıtı (RMH-700)</malAdi></data>
+        <data><kod>2710.19.69.00.23</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 2,8'i geçenler) Denizcilik yakıtı (RMK-700)</malAdi></data>
+        <data><kod>2710.19.69.00.99</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 2,8'i geçenler ) Diğerleri</malAdi></data>
+		<data><kod>3824.90.97.90.54</kod><malAdi>Oto Biodizel</malAdi></data>
+        <data><kod>3824.90.97.90.55</kod><malAdi>Yakıt Biodizel</malAdi></data>
+		
+		<!-- ** -->
+		
+		
+   
+        <data><kod>2707.10.00.00.00</kod><malAdi>Benzol (Benzen) </malAdi></data>
+        <data><kod>2707.20.00.00.00</kod><malAdi>Toluol (Toluen)</malAdi></data>
+        <data><kod>2707.30.00.00.00</kod><malAdi>Ksilol (Ksilen)</malAdi></data>
+        <data><kod>2707.50.00.00.11</kod><malAdi>Solvent nafta (Çözücü nafta) </malAdi></data>
+		<data><kod>2707.50.00.00.19</kod><malAdi>Diğerleri</malAdi></data>
+        <data><kod>2707.99.19.00.00</kod><malAdi>Diğerleri</malAdi></data>
+        <data><kod>2707.99.20.00.00</kod><malAdi>Sülfürik asitle diğer kısımları alınmış petrol eterleri; Antrasen</malAdi></data>
+        <data><kod>2709.00.10.00.00</kod><malAdi>Tabii gazın kondanseleri</malAdi></data>
+        <data><kod>2710.12.21.00.00</kod><malAdi>White spirit</malAdi></data>
+        <data><kod>2710.12.25.00.00</kod><malAdi>Diğerleri</malAdi></data>
+        <data><kod>2710.12.90.00.11</kod><malAdi>Diğer solventler (Çözücüler)</malAdi></data>
+        <data><kod>2710.12.90.00.19</kod><malAdi>Diğerleri </malAdi></data>
+        <data><kod>2710.19.29.00.00</kod><malAdi>Diğerleri</malAdi></data>
+		<data><kod>2710.20.90.00.00_1</kod><malAdi>Diğer yağlar [Yalnız; -2710.12.90.00.11, 2710.12.90.00.19 ve 2710.19.29.00.00 G.T.İ.P. numaralı malların biodizel ihtiva edenleri]</malAdi></data>
+		<data><kod>2710.20.90.00.00_2</kod><malAdi>Diğer yağlar [Yalnız; -2710.19.81, 2710.19.83, 2710.19.85, 2710.19.87, 2710.19.91, 2710.19.93 ve 2710.19.99 alt pozisyonlarında yer alan malların biodizel ihtiva edenleri]</malAdi></data>
+ 
+        <data><kod>2901.10.00.90.11</kod><malAdi>Hekzan</malAdi></data>
+        <data><kod>2901.10.00.90.12</kod><malAdi>Heptan</malAdi></data>
+        <data><kod>2901.10.00.90.13</kod><malAdi>Pentan</malAdi></data>
+        <data><kod>2901.10.00.90.19</kod><malAdi>Diğer doymuş asiklik hidrokarbonlar</malAdi></data>
+        <data><kod>2902.20.00.00.00</kod><malAdi>Benzen (Benzol)</malAdi></data>
+        <data><kod>2902.30.00.00.00</kod><malAdi>Toluen (Toluol)</malAdi></data>
+        <data><kod>2902.60.00.00.00</kod><malAdi>Etil benzen</malAdi></data>
+        <data><kod>2909.19.90.00.13</kod><malAdi>Metil tersiyer bütil eter (MTBE)</malAdi></data>
+        <data><kod>38.11</kod><malAdi>Vuruntuyu önleyici müstahzarlar, oksidasyonu durdurucu maddeler, peptizan katkılar, akışkanlığı düzenleyici maddeler, aşınmayı önleyici katkılar ve mineral yağlar (benzin dahil) veya mineral yağlar gibi aynı amaçla kullanılan diğer sıvı yağlar için diğer müstahzar katkılar</malAdi></data>
+        <data><kod>3814.00</kod><malAdi>Tarifenin başka yerinde belirtilmeyen veya yer almayan organik karma çözücüler ve incelticiler; boya ve vernik çıkarmada kullanılan müstahzarlar</malAdi></data>
+		<data><kod>3824.99.96.90.68</kod><malAdi>Diğerleri</malAdi></data>
+        <data><kod>2710.19.71.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) Özel bir işleme tabi tutulacak olanlar (Yağlama yağları; diğer yağlar) </malAdi></data>
+		<data><kod>2710.19.75.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) 2710.19.71.00 alt pozisyonunda belirtilen işlemlerden başka bir işlemle kimyasal değişime tabi tutulacak olanlar </malAdi></data>
+        <data><kod>2710.19.81.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) Motor yağları, kompresör yağlama yağları, türbin yağlama yağları</malAdi></data>
+        <data><kod>2710.19.83.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) Hidrolik amaçlara mahsus sıvı yağlar (Yağlama yağları; diğer yağlar) </malAdi></data>
+        <data><kod>2710.19.85.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) Beyaz yağlar, sıvı parafin (Yağlama yağları; diğer yağlar)</malAdi></data>
+        <data><kod>2710.19.87.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) Dişli yağları ve redüktör yağları (Yağlama yağları; diğer yağlar) </malAdi></data>
+        <data><kod>2710.19.91.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) Metal işlemeye mahsus bileşikler, kalıp çıkarma yağları, aşınmayı önleyici yağlar (Yağlama yağları; diğer yağlar)</malAdi></data>
+        <data><kod>2710.19.93.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) Elektrik izolasyonuna mahsus yağlar (Yağlama yağları; diğer yağlar) </malAdi></data>
+        <data><kod>2710.19.99.00.25</kod><malAdi>(Yağlama yağları; diğer yağlar) Diğer madeni yağlar (Yağlama yağları; diğer yağlar)</malAdi></data>
+		<data><kod>2710.19.99.00.11</kod><malAdi>(Yağlama yağları; diğer yağlar) Spindle Oil, Light Neutral, Heavy Neutral, Bright Stock</malAdi></data>
+		<data><kod>2710.19.99.00.98</kod><malAdi>(Yağlama yağları; diğer yağlar) Diğerleri</malAdi></data>
+		<data><kod>2712.20</kod><malAdi>Ağırlık itibarıyla % 0,75'den az yağ içeren parafin</malAdi></data>		
+        <data><kod>3801.20.10.00.00</kod><malAdi>Sıvı yağ içinde çözelti halinde olan kolloidal grafit; yarı-kolloidal grafit</malAdi></data>
+        <data><kod>3819.00.00.00.00</kod><malAdi>Hidrolik fren sıvıları ve hidrolik transmisyonlar için petrol yağları veya bitümenli minerallerden elde edilen yağları içermeyen veya ağırlık itibariyle % 70'den az oranda içeren müstahzar sıvılar</malAdi></data>
+        <data><kod>2710.19.25.00.11</kod><malAdi>Gazyağı</malAdi></data>
+        <data><kod>2710.19.25.00.19</kod><malAdi>Diğerleri</malAdi></data>		
+        <data><kod>3403.11.00.00.00</kod><malAdi>(Yağlama müstahzarları)  Dokumaya elverişli maddelerin, deri ve köselenin, post ve kürklerin veya diğer maddelerin işlenmesine mahsus müstahzarlar (Yağlama müstahzarları)</malAdi></data>
+        <data><kod>3403.19.10.00.00</kod><malAdi>(Yağlama müstahzarları)  Esas madde olarak kabul edilmemek şartıyla, ağırlık itibarıyla % 70 veya daha fazla petrol yağları veya bitümenli minerallerden elde edilen yağları içerenler (Yağlama müstahzarları)</malAdi></data>
+        <data><kod>3403.19.20.00.00</kod><malAdi>(Yağlama müstahzarları) Hacim olarak en az %25 biyo temelli karbon içeriğine sahip ve en az %60'a kadar geri dönüştürülebilir yağlayıcılar</malAdi></data>
+		<data><kod>3403.19.80.00.00</kod><malAdi>(Yağlama müstahzarları) Diğerleri </malAdi></data>
+        <data><kod>3403.91.00.00.00</kod><malAdi>(Yağlama müstahzarları) Dokumaya elverişli maddelerin, deri ve köselenin, post ve kürklerin veya diğer maddelerin işlenmesine mahsus müstahzarlar (Yağlama müstahzarları)</malAdi></data>
+        <data><kod>3403.99.00.00.00</kod><malAdi>(Yağlama müstahzarları) Diğerleri</malAdi></data> 
+   
+		<!--SONRA KAPATILACAK B KODLARI -->
+        <data><kod>2710.19.99.00.21</kod><malAdi>Spindle oil</malAdi></data>
+        <data><kod>2710.19.99.00.22</kod><malAdi>Light neutral</malAdi></data>
+        <data><kod>2710.19.99.00.23</kod><malAdi>Heavy neutral</malAdi></data>
+        <data><kod>2710.19.99.00.24</kod><malAdi>Bright stock</malAdi></data>  
+		<data><kod>2710.20.90.00.00_1</kod><malAdi>Diğer yağlar [Yalnız; -2710.12.90.00.11, 2710.12.90.00.19 ve 2710.19.29.00.00 G.T.İ.P. numaralı malların biodizel ihtiva edenleri]</malAdi></data>
+		<data><kod>2710.20.90.00.00_2</kod><malAdi>Diğer yağlar [Yalnız; -2710.19.81, 2710.19.83, 2710.19.85, 2710.19.87, 2710.19.91, 2710.19.93 ve 2710.19.99 alt pozisyonlarında yer alan malların biodizel ihtiva edenleri]</malAdi></data>
+		<data><kod>3403.19.90.00.00</kod><malAdi>Diğerleri (Yağlama müstahzarları)</malAdi></data>
+		<data><kod>3824.90.40.00.00</kod><malAdi>Vernikler ve benzeri ürünler için anorganik karma çözücüler ve incelticiler</malAdi></data>
+		
+		<!---->
+		
+    </GTIPKodlari>
+	
+	<teslimGtipKodlari>
+		<data><kod>2710.12.11.00.00</kod><malAdi>(Hafif yağlar ve müstahzarları) Özel bir işleme tabi tutulacak olanlar</malAdi></data>
+        <data><kod>2710.12.31.00.00</kod><malAdi>Uçak benzini</malAdi></data>
+        <data><kod>2710.12.41.00.00</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) Oktanı (RON) 95'den az olanlar </malAdi></data>
+        <data><kod>2710.12.45.00.11</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 95 veya daha fazla fakat 98'den az olanlar) Kurşunsuz benzin 95 oktan</malAdi></data>
+	    <data><kod>2710.12.45.00.13</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 95 veya daha fazla fakat 98'den az olanlar) Kurşunsuz benzin 95 oktan (E10)</malAdi></data>
+		<data><kod>2710.12.45.00.18</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 95 veya daha fazla fakat 98'den az olanlar) Diğerleri </malAdi></data>
+		<data><kod>2710.12.49.00.11</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 98 veya daha fazla olanlar) Kurşunsuz benzin 98 oktan </malAdi></data>
+		<data><kod>2710.12.49.00.12</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 98 veya daha fazla olanlar) Kurşunsuz benzin 98 oktan (E10) </malAdi></data>
+        <data><kod>2710.12.49.00.18</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 98 veya daha fazla olanlar) Diğerleri</malAdi></data>
+		<data><kod>2710.12.51.00.00</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçenler) Oktanı (RON) 98'den az olanlar</malAdi></data>
+		<data><kod>2710.12.59.00.00</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçenler) Oktanı (RON) 98 veya daha fazla olanlar</malAdi></data>
+		<data><kod>2710.12.70.00.00</kod><malAdi>Benzin tipi jet yakıtı</malAdi></data>
+        <data><kod>2710.19.21.00.00</kod><malAdi>Jet yakıtı (Kerosen)</malAdi></data>
+		<data><kod>2710.19.43.00.11</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçmeyenler) Motorin</malAdi></data>
+	    <data><kod>2710.19.43.00.17</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçmeyenler) Damıtık denizcilik yakıtı</malAdi></data>
+		<data><kod>2710.19.43.00.29</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçmeyenler) Diğerleri</malAdi></data>
+        <data><kod>2710.19.46.00.18</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçen fakat % 0,002'yi geçmeyenler) Damıtık denizcilik yakıtı</malAdi></data>
+	    <data><kod>2710.19.46.00.29</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçen fakat % 0,002'yi geçmeyenler) Diğerleri</malAdi></data>
+		<data><kod>2710.19.47.00.18</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,002'yi geçen fakat % 0,1'i geçmeyenler)Damıtık denizcilik yakıtı)</malAdi></data>
+		<data><kod>2710.19.47.00.19</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,002'yi geçen fakat % 0,1'i geçmeyenler) Diğerleri</malAdi></data>
+		<data><kod>2710.19.48.00.11</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,1'i geçenler) Damıtık denizcilik yakıtı</malAdi></data>
+		<data><kod>2710.19.48.00.18</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,1'i geçenler) Diğerleri</malAdi></data>
+		<data><kod>2710.20.11.00.11</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçmeyenler) Motorin</malAdi></data>
+		<data><kod>2710.20.11.00.19</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçmeyenler)Diğerleri</malAdi></data>
+		<data><kod>2710.20.15.00.00</kod><malAdi>(Gaz oiller) Ağırlık itibariyle kükürt oranı % 0,001'i geçen fakat % 0,002'yi geçmeyenler</malAdi></data>
+		<data><kod>2710.20.17.00.00</kod><malAdi>(Gaz oiller) Ağırlık itibariyle kükürt oranı % 0,002'yi geçen fakat % 0,1'i geçmeyenler </malAdi></data>
+		<data><kod>2710.20.19.00.00</kod><malAdi>(Gaz oiller) Ağırlık itibariyle kükürt oranı % 0,1'i geçenler</malAdi></data>
+		<data><kod>2710.20.90.00.00</kod><malAdi>Diğer yağlar(2710.12.90.00.11, 2710.12.90.00.19, 2710.19.29.00.00 G.T.İ.P. numaralı malların biodizel ihtiva edenleri ile 2710.19.81, 2710.19.83, 2710.19.85, 2710.19.87, 2710.19.91, 2710.19.93  ve 2710.19.99 alt pozisyonlarında yer alan malların biodizel ihtiva edenleri hariç)</malAdi></data>
+	    <data><kod>2710.19.62.00.10</kod><malAdi>(Fuel oiller)(Ağırlık itibariyle kükürt miktarı % 0,1'i geçmeyenler) Kalorifer Yakıtı</malAdi></data>
+		<data><kod>2710.19.62.00.11</kod><malAdi>(Fuel oiller)(Ağırlık itibariyle kükürt miktarı % 0,1'i geçmeyenler) Fuel oil</malAdi></data>
+		<data><kod>2710.19.62.00.31</kod><malAdi>(Fuel oiller)(Ağırlık itibariyle kükürt miktarı % 0,1'i geçmeyenler) Artık denizcilik yakıtı</malAdi></data>
+		<data><kod>2710.19.62.00.39</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 0,1'i geçmeyenler) Diğerleri</malAdi></data>
+		<data><kod>2710.19.64.00.10</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 0,1'i geçen fakat %1'i geçmeyenler) Kalorifer Yakıtı</malAdi></data>
+		<data><kod>2710.19.64.00.11</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 0,1'i geçen fakat %1'i geçmeyenler)Fuel oil</malAdi></data>
+		<data><kod>2710.19.64.00.31</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 0,1'i geçen fakat %1'i geçmeyenler) Artık denizcilik yakıtı</malAdi></data>
+		<data><kod>2710.19.64.00.39</kod><malAdi>(Fuel oiller) (Fuel oiller)(Ağırlık itibariyle kükürt miktarı % 0,1'i geçen fakat %1'i geçmeyenler) Diğerleri</malAdi></data>
+        <data><kod>2710.19.68.00.11</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçenler) Yüksek kükürtlü fuel oil</malAdi></data>
+        <data><kod>2710.19.68.00.31</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçenler) Artık denizcilik yakıtı</malAdi></data>
+        <data><kod>2710.19.68.00.39</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçenler) Diğerleri </malAdi></data>
+		<data><kod>2710.20.31.00.00</kod><malAdi>(Fuel oiller) Ağırlık itibariyle kükürt miktarı % 0,1'i geçmeyenler </malAdi></data>
+		<data><kod>2710.20.35.00.00</kod><malAdi>(Fuel oiller) Ağırlık itibariyle kükürt miktarı % 0,1'i geçen fakat %1'i geçmeyenler </malAdi></data>
+        <data><kod>2710.20.39.00.00</kod><malAdi>(Fuel oiller) Ağırlık itibariyle kükürt miktarı % 1'i geçenler </malAdi></data>
+		<data><kod>27.11</kod><malAdi>Petrol gazları ve diğer gazlı hidrokarbonlar (2711.11.00.00.00; 2711.12;  2711.13;  2711.19.00.00.11;  2711.21.00.00.00; 2711.29.00.00.11 ve 2711.29.00.00.12 hariç)</malAdi></data>
+	    <data><kod>2711.11.00.00.00_1</kod><malAdi>(Sıvılaştırılmış) Doğal gaz, Motorlu Taşıtlarda Yakıt Olarak Kullanılacak Olanlar</malAdi></data>
+		<data><kod>2711.11.00.00.00_2</kod><malAdi>(Sıvılaştırılmış) Doğal gaz, Diğerleri</malAdi></data>
+        <data><kod>2711.12</kod><malAdi>(Sıvılaştırılmış) Propan </malAdi></data>
+		<data><kod>2711.13</kod><malAdi>(Sıvılaştırılmış)Bütan</malAdi></data>
+        <data><kod>2711.19.00.00.11_1</kod><malAdi>Sıvılaştırılmış petrol gazı (L.P.G.), Motorlu Taşıtlarda Yakıt Olarak Kullanılacak Olanlar (Otogaz)</malAdi></data>
+		<data><kod>2711.19.00.00.11_2</kod><malAdi>Sıvılaştırılmış petrol gazı (L.P.G.), Diğerleri</malAdi></data>
+		<data><kod>2711.21.00.00.00_1</kod><malAdi>(Gaz halinde) Doğal gaz, Motorlu Taşıtlarda Yakıt Olarak Kullanılacak Olanlar</malAdi></data>
+		<data><kod>2711.21.00.00.00_2</kod><malAdi>(Gaz halinde) Doğal gaz, Diğerleri</malAdi></data>
+        <data><kod>2711.29.00.00.11</kod><malAdi>(Gaz halinde olanlar) Propan</malAdi></data>
+        <data><kod>2711.29.00.00.12</kod><malAdi>(Gaz halinde olanlar) Bütan</malAdi></data>
+        <data><kod>27.13</kod><malAdi>Petrol koku, petrol bitümeni ve petrol yağlarının veya bitümenli minerallerden elde edilen yağların diğer kalıntıları (2713.11.00.00.00; 2713.12.00.00.00; 2713.20.00.00.19; 2713.90 hariç)</malAdi></data>
+        <data><kod>2713.11.00.00.00</kod><malAdi>(Petrol koku) Kalsine edilmemiş</malAdi></data>
+        <data><kod>2713.12.00.00.00</kod><malAdi>(Petrol koku) Kalsine edilmiş</malAdi></data>
+        <data><kod>2713.20.00.00.19</kod><malAdi>(Petrol bitümeni) Diğerleri</malAdi></data>
+        <data><kod>2713.90</kod><malAdi>Petrol yağlarının veya bitümenli minerallerden elde edilen yağların diğer kalıntıları (28.03 pozisyonundaki her nevi karbon imaline mahsus olanlar hariç)</malAdi></data>
+        <data><kod>2715.00.00.00.00</kod><malAdi>Esasını tabii asfalt, tabii bitümen, petrol  bitümeni, mineral katran veya mineral katran zifti (bitümenli sakızlar, cut-backs gibi) teşkil eden bitümenli karışımlar</malAdi></data>
+        <data><kod>38.26</kod><malAdi>Biodizel ve bunların karışımları (Ağırlık itibariyle %70'den az petrol yağları veya bitümenli minerallerden elde edilen yağları içerenler veya içermeyenler) (3826.00.10.00.11 hariç)</malAdi></data>
+		<data><kod>3826.00.10.00.11</kod><malAdi>Ağırlık itibariyle % 96,5 veya daha fazla yağ asidi metil esteri içerenler (YAME/Biodizel)</malAdi></data>
+		<data><kod>2707.10.00.00.00</kod><malAdi>Benzol (Benzen) </malAdi></data>
+        <data><kod>2707.20.00.00.00</kod><malAdi>Toluol (Toluen)</malAdi></data>
+        <data><kod>2707.30.00.00.00</kod><malAdi>Ksilol (Ksilen)</malAdi></data>
+        <data><kod>2707.50.00.00.11</kod><malAdi>Solvent nafta (Çözücü nafta) </malAdi></data>
+		<data><kod>2707.50.00.00.19</kod><malAdi>Diğerleri</malAdi></data>
+        <data><kod>2707.99.19.00.00</kod><malAdi>Diğerleri</malAdi></data>
+        <data><kod>2707.99.20.00.00</kod><malAdi>Sülfürik asitle diğer kısımları alınmış petrol eterleri; Antrasen</malAdi></data>
+        <data><kod>2709.00.10.00.00</kod><malAdi>Tabii gazın kondanseleri</malAdi></data>
+        <data><kod>2710.12.21.00.00</kod><malAdi>White spirit</malAdi></data>
+        <data><kod>2710.12.25.00.00</kod><malAdi>Diğerleri</malAdi></data>
+        <data><kod>2710.12.90.00.11</kod><malAdi>Diğer solventler (Çözücüler)</malAdi></data>
+        <data><kod>2710.12.90.00.19</kod><malAdi>Diğerleri </malAdi></data>
+        <data><kod>2710.19.29.00.00</kod><malAdi>Diğerleri</malAdi></data>
+		<data><kod>2710.20.90.00.00_1</kod><malAdi>Diğer yağlar [Yalnız; -2710.12.90.00.11, 2710.12.90.00.19 ve 2710.19.29.00.00 G.T.İ.P. numaralı malların biodizel ihtiva edenleri]</malAdi></data>
+		<data><kod>2710.20.90.00.00_2</kod><malAdi>Diğer yağlar [Yalnız; -2710.19.81, 2710.19.83, 2710.19.85, 2710.19.87, 2710.19.91, 2710.19.93 ve 2710.19.99 alt pozisyonlarında yer alan malların biodizel ihtiva edenleri]</malAdi></data>
+ 
+        <data><kod>2901.10.00.90.11</kod><malAdi>Hekzan</malAdi></data>
+        <data><kod>2901.10.00.90.12</kod><malAdi>Heptan</malAdi></data>
+        <data><kod>2901.10.00.90.13</kod><malAdi>Pentan</malAdi></data>
+        <data><kod>2901.10.00.90.19</kod><malAdi>Diğer doymuş asiklik hidrokarbonlar</malAdi></data>
+        <data><kod>2902.20.00.00.00</kod><malAdi>Benzen (Benzol)</malAdi></data>
+        <data><kod>2902.30.00.00.00</kod><malAdi>Toluen (Toluol)</malAdi></data>
+        <data><kod>2902.60.00.00.00</kod><malAdi>Etil benzen</malAdi></data>
+        <data><kod>2909.19.90.00.13</kod><malAdi>Metil tersiyer bütil eter (MTBE)</malAdi></data>
+        <data><kod>38.11</kod><malAdi>Vuruntuyu önleyici müstahzarlar, oksidasyonu durdurucu maddeler, peptizan katkılar, akışkanlığı düzenleyici maddeler, aşınmayı önleyici katkılar ve mineral yağlar (benzin dahil) veya mineral yağlar gibi aynı amaçla kullanılan diğer sıvı yağlar için diğer müstahzar katkılar</malAdi></data>
+        <data><kod>3814.00</kod><malAdi>Tarifenin başka yerinde belirtilmeyen veya yer almayan organik karma çözücüler ve incelticiler; boya ve vernik çıkarmada kullanılan müstahzarlar</malAdi></data>
+		<data><kod>3824.99.96.90.68</kod><malAdi>Diğerleri</malAdi></data>
+        <data><kod>2710.19.71.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) Özel bir işleme tabi tutulacak olanlar (Yağlama yağları; diğer yağlar) </malAdi></data>
+		<data><kod>2710.19.75.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) 2710.19.71.00 alt pozisyonunda belirtilen işlemlerden başka bir işlemle kimyasal değişime tabi tutulacak olanlar </malAdi></data>
+        <data><kod>2710.19.81.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) Motor yağları, kompresör yağlama yağları, türbin yağlama yağları</malAdi></data>
+        <data><kod>2710.19.83.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) Hidrolik amaçlara mahsus sıvı yağlar (Yağlama yağları; diğer yağlar) </malAdi></data>
+        <data><kod>2710.19.85.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) Beyaz yağlar, sıvı parafin (Yağlama yağları; diğer yağlar)</malAdi></data>
+        <data><kod>2710.19.87.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) Dişli yağları ve redüktör yağları (Yağlama yağları; diğer yağlar) </malAdi></data>
+        <data><kod>2710.19.91.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) Metal işlemeye mahsus bileşikler, kalıp çıkarma yağları, aşınmayı önleyici yağlar (Yağlama yağları; diğer yağlar)</malAdi></data>
+        <data><kod>2710.19.93.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) Elektrik izolasyonuna mahsus yağlar (Yağlama yağları; diğer yağlar) </malAdi></data>
+        <data><kod>2710.19.99.00.25</kod><malAdi>(Yağlama yağları; diğer yağlar) Diğer madeni yağlar (Yağlama yağları; diğer yağlar)</malAdi></data>
+		<data><kod>2710.19.99.00.11</kod><malAdi>(Yağlama yağları; diğer yağlar) Spindle Oil, Light Neutral, Heavy Neutral, Bright Stock</malAdi></data>
+		<data><kod>2710.19.99.00.98</kod><malAdi>(Yağlama yağları; diğer yağlar) Diğerleri</malAdi></data>
+		<data><kod>2712.20</kod><malAdi>Ağırlık itibarıyla % 0,75'den az yağ içeren parafin</malAdi></data>		
+        <data><kod>3801.20.10.00.00</kod><malAdi>Sıvı yağ içinde çözelti halinde olan kolloidal grafit; yarı-kolloidal grafit</malAdi></data>
+        <data><kod>3819.00.00.00.00</kod><malAdi>Hidrolik fren sıvıları ve hidrolik transmisyonlar için petrol yağları veya bitümenli minerallerden elde edilen yağları içermeyen veya ağırlık itibariyle % 70'den az oranda içeren müstahzar sıvılar</malAdi></data>
+        <data><kod>2710.19.25.00.11</kod><malAdi>Gazyağı</malAdi></data>
+        <data><kod>2710.19.25.00.19</kod><malAdi>Diğerleri</malAdi></data>		
+        <data><kod>3403.11.00.00.00</kod><malAdi>(Yağlama müstahzarları)  Dokumaya elverişli maddelerin, deri ve köselenin, post ve kürklerin veya diğer maddelerin işlenmesine mahsus müstahzarlar (Yağlama müstahzarları)</malAdi></data>
+        <data><kod>3403.19.10.00.00</kod><malAdi>(Yağlama müstahzarları)  Esas madde olarak kabul edilmemek şartıyla, ağırlık itibarıyla % 70 veya daha fazla petrol yağları veya bitümenli minerallerden elde edilen yağları içerenler (Yağlama müstahzarları)</malAdi></data>
+        <data><kod>3403.19.20.00.00</kod><malAdi>(Yağlama müstahzarları) Hacim olarak en az %25 biyo temelli karbon içeriğine sahip ve en az %60'a kadar geri dönüştürülebilir yağlayıcılar</malAdi></data>
+		<data><kod>3403.19.80.00.00</kod><malAdi>(Yağlama müstahzarları) Diğerleri </malAdi></data>
+        <data><kod>3403.91.00.00.00</kod><malAdi>(Yağlama müstahzarları) Dokumaya elverişli maddelerin, deri ve köselenin, post ve kürklerin veya diğer maddelerin işlenmesine mahsus müstahzarlar (Yağlama müstahzarları)</malAdi></data>
+        <data><kod>3403.99.00.00.00</kod><malAdi>(Yağlama müstahzarları) Diğerleri</malAdi></data> 
+	
+	</teslimGtipKodlari>
+
+
+<ImalGTIPKodlari>
+
+	<data><kod>2710.12.11.00.00</kod><malAdi>(Hafif yağlar ve müstahzarları) Özel bir işleme tabi tutulacak olanlar</malAdi></data>
+	<data><kod>2710.12.31.00.00</kod><malAdi>Uçak benzini</malAdi></data>
+	<data><kod>2710.12.41.00.00</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) Oktanı (RON) 95'den az olanlar </malAdi></data>
+	<data><kod>2710.12.45.00.11</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 95 veya daha fazla fakat 98'den az olanlar) Kurşunsuz benzin 95 oktan</malAdi></data>
+	<data><kod>2710.12.45.00.13</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 95 veya daha fazla fakat 98'den az olanlar) Kurşunsuz benzin 95 oktan (E10)</malAdi></data>
+	<data><kod>2710.12.45.00.18</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 95 veya daha fazla fakat 98'den az olanlar) Diğerleri </malAdi></data>
+	<data><kod>2710.12.49.00.11</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 98 veya daha fazla olanlar) Kurşunsuz benzin 98 oktan </malAdi></data>
+	<data><kod>2710.12.49.00.12</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 98 veya daha fazla olanlar) Kurşunsuz benzin 98 oktan (E10) </malAdi></data>
+	<data><kod>2710.12.49.00.18</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 98 veya daha fazla olanlar) Diğerleri</malAdi></data>
+	<data><kod>2710.12.51.00.00</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçenler) Oktanı (RON) 98'den az olanlar</malAdi></data>
+	<data><kod>2710.12.59.00.00</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçenler) Oktanı (RON) 98 veya daha fazla olanlar</malAdi></data>
+	<data><kod>2710.12.70.00.00</kod><malAdi>Benzin tipi jet yakıtı</malAdi></data>
+	<data><kod>2710.19.21.00.00</kod><malAdi>Jet yakıtı (Kerosen)</malAdi></data>
+	<data><kod>2710.19.43.00.11</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçmeyenler) Motorin</malAdi></data>
+	<data><kod>2710.19.43.00.17</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçmeyenler) Damıtık denizcilik yakıtı</malAdi></data>
+	<data><kod>2710.19.43.00.29</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçmeyenler) Diğerleri</malAdi></data>
+	<data><kod>2710.19.46.00.18</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçen fakat % 0,002'yi geçmeyenler) Damıtık denizcilik yakıtı</malAdi></data>
+	<data><kod>2710.19.46.00.29</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçen fakat % 0,002'yi geçmeyenler) Diğerleri</malAdi></data>
+	<data><kod>2710.19.47.00.18</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,002'yi geçen fakat % 0,1'i geçmeyenler)Damıtık denizcilik yakıtı)</malAdi></data>
+	<data><kod>2710.19.47.00.19</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,002'yi geçen fakat % 0,1'i geçmeyenler) Diğerleri</malAdi></data>
+	<data><kod>2710.19.48.00.11</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,1'i geçenler) Damıtık denizcilik yakıtı</malAdi></data>
+	<data><kod>2710.19.48.00.18</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,1'i geçenler) Diğerleri</malAdi></data>
+	<data><kod>2710.20.11.00.11</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçmeyenler) Motorin</malAdi></data>
+	<data><kod>2710.20.11.00.19</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçmeyenler)Diğerleri</malAdi></data>
+	<data><kod>2710.20.15.00.00</kod><malAdi>(Gaz oiller) Ağırlık itibariyle kükürt oranı % 0,001'i geçen fakat % 0,002'yi geçmeyenler</malAdi></data>
+	<data><kod>2710.20.17.00.00</kod><malAdi>(Gaz oiller) Ağırlık itibariyle kükürt oranı % 0,002'yi geçen fakat % 0,1'i geçmeyenler </malAdi></data>
+	<data><kod>2710.20.19.00.00</kod><malAdi>(Gaz oiller) Ağırlık itibariyle kükürt oranı % 0,1'i geçenler</malAdi></data>
+	<data><kod>2710.20.90.00.00</kod><malAdi>Diğer yağlar(2710.12.90.00.11, 2710.12.90.00.19, 2710.19.29.00.00 G.T.İ.P. numaralı malların biodizel ihtiva edenleri ile 2710.19.81, 2710.19.83, 2710.19.85, 2710.19.87, 2710.19.91, 2710.19.93  ve 2710.19.99 alt pozisyonlarında yer alan malların biodizel ihtiva edenleri hariç)</malAdi></data>
+	<data><kod>2710.19.62.00.10</kod><malAdi>(Fuel oiller)(Ağırlık itibariyle kükürt miktarı % 0,1'i geçmeyenler) Kalorifer Yakıtı</malAdi></data>
+	<data><kod>2710.19.62.00.11</kod><malAdi>(Fuel oiller)(Ağırlık itibariyle kükürt miktarı % 0,1'i geçmeyenler) Fuel oil</malAdi></data>
+	<data><kod>2710.19.62.00.31</kod><malAdi>(Fuel oiller)(Ağırlık itibariyle kükürt miktarı % 0,1'i geçmeyenler) Artık denizcilik yakıtı</malAdi></data>
+	<data><kod>2710.19.62.00.39</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 0,1'i geçmeyenler) Diğerleri</malAdi></data>
+	<data><kod>2710.19.64.00.10</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 0,1'i geçen fakat %1'i geçmeyenler) Kalorifer Yakıtı</malAdi></data>
+	<data><kod>2710.19.64.00.11</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 0,1'i geçen fakat %1'i geçmeyenler)Fuel oil</malAdi></data>
+	<data><kod>2710.19.64.00.31</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 0,1'i geçen fakat %1'i geçmeyenler) Artık denizcilik yakıtı</malAdi></data>
+	<data><kod>2710.19.64.00.39</kod><malAdi>(Fuel oiller) (Fuel oiller)(Ağırlık itibariyle kükürt miktarı % 0,1'i geçen fakat %1'i geçmeyenler) Diğerleri</malAdi></data>
+	<data><kod>2710.19.68.00.11</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçenler) Yüksek kükürtlü fuel oil</malAdi></data>
+	<data><kod>2710.19.68.00.31</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçenler) Artık denizcilik yakıtı</malAdi></data>
+	<data><kod>2710.19.68.00.39</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçenler) Diğerleri </malAdi></data>
+	<data><kod>2710.20.31.00.00</kod><malAdi>(Fuel oiller) Ağırlık itibariyle kükürt miktarı % 0,1'i geçmeyenler </malAdi></data>
+	<data><kod>2710.20.35.00.00</kod><malAdi>(Fuel oiller) Ağırlık itibariyle kükürt miktarı % 0,1'i geçen fakat %1'i geçmeyenler </malAdi></data>
+	<data><kod>2710.20.39.00.00</kod><malAdi>(Fuel oiller) Ağırlık itibariyle kükürt miktarı % 1'i geçenler </malAdi></data>
+	<data><kod>27.11</kod><malAdi>Petrol gazları ve diğer gazlı hidrokarbonlar (2711.11.00.00.00; 2711.12;  2711.13;  2711.19.00.00.11;  2711.21.00.00.00; 2711.29.00.00.11 ve 2711.29.00.00.12 hariç)</malAdi></data>
+	<data><kod>2711.11.00.00.00_1</kod><malAdi>(Sıvılaştırılmış) Doğal gaz, Motorlu Taşıtlarda Yakıt Olarak Kullanılacak Olanlar</malAdi></data>
+	<data><kod>2711.11.00.00.00_2</kod><malAdi>(Sıvılaştırılmış) Doğal gaz, Diğerleri</malAdi></data>
+	<data><kod>2711.12</kod><malAdi>(Sıvılaştırılmış) Propan </malAdi></data>
+	<data><kod>2711.13</kod><malAdi>(Sıvılaştırılmış)Bütan</malAdi></data>
+	<data><kod>2711.19.00.00.11_1</kod><malAdi>Sıvılaştırılmış petrol gazı (L.P.G.), Motorlu Taşıtlarda Yakıt Olarak Kullanılacak Olanlar (Otogaz)</malAdi></data>
+	<data><kod>2711.19.00.00.11_2</kod><malAdi>Sıvılaştırılmış petrol gazı (L.P.G.), Diğerleri</malAdi></data>
+	<data><kod>2711.21.00.00.00_1</kod><malAdi>(Gaz halinde) Doğal gaz, Motorlu Taşıtlarda Yakıt Olarak Kullanılacak Olanlar</malAdi></data>
+	<data><kod>2711.21.00.00.00_2</kod><malAdi>(Gaz halinde) Doğal gaz, Diğerleri</malAdi></data>
+	<data><kod>2711.29.00.00.11</kod><malAdi>(Gaz halinde olanlar) Propan</malAdi></data>
+	<data><kod>2711.29.00.00.12</kod><malAdi>(Gaz halinde olanlar) Bütan</malAdi></data>
+	<data><kod>27.13</kod><malAdi>Petrol koku, petrol bitümeni ve petrol yağlarının veya bitümenli minerallerden elde edilen yağların diğer kalıntıları (2713.11.00.00.00; 2713.12.00.00.00; 2713.20.00.00.19; 2713.90 hariç)</malAdi></data>
+	<data><kod>2713.11.00.00.00</kod><malAdi>(Petrol koku) Kalsine edilmemiş</malAdi></data>
+	<data><kod>2713.12.00.00.00</kod><malAdi>(Petrol koku) Kalsine edilmiş</malAdi></data>
+	<data><kod>2713.20.00.00.19</kod><malAdi>(Petrol bitümeni) Diğerleri</malAdi></data>
+	<data><kod>2713.90</kod><malAdi>Petrol yağlarının veya bitümenli minerallerden elde edilen yağların diğer kalıntıları (28.03 pozisyonundaki her nevi karbon imaline mahsus olanlar hariç)</malAdi></data>
+	<data><kod>2715.00.00.00.00</kod><malAdi>Esasını tabii asfalt, tabii bitümen, petrol  bitümeni, mineral katran veya mineral katran zifti (bitümenli sakızlar, cut-backs gibi) teşkil eden bitümenli karışımlar</malAdi></data>
+	<data><kod>38.26</kod><malAdi>Biodizel ve bunların karışımları (Ağırlık itibariyle %70'den az petrol yağları veya bitümenli minerallerden elde edilen yağları içerenler veya içermeyenler) (3826.00.10.00.11 hariç)</malAdi></data>
+	<data><kod>3826.00.10.00.11</kod><malAdi>Ağırlık itibariyle % 96,5 veya daha fazla yağ asidi metil esteri içerenler (YAME/Biodizel)</malAdi></data>
+
+	<data><kod>2707.10.00.00.00</kod><malAdi>Benzol (Benzen) </malAdi></data>
+	<data><kod>2707.20.00.00.00</kod><malAdi>Toluol (Toluen)</malAdi></data>
+	<data><kod>2707.30.00.00.00</kod><malAdi>Ksilol (Ksilen)</malAdi></data>
+	<data><kod>2707.50.00.00.11</kod><malAdi>Solvent nafta (Çözücü nafta) </malAdi></data>
+	<data><kod>2707.50.00.00.19</kod><malAdi>Diğerleri</malAdi></data>
+	<data><kod>2707.99.19.00.00</kod><malAdi>Diğerleri</malAdi></data>
+	<data><kod>2707.99.20.00.00</kod><malAdi>Sülfürik asitle diğer kısımları alınmış petrol eterleri; Antrasen</malAdi></data>
+	<data><kod>2709.00.10.00.00</kod><malAdi>Tabii gazın kondanseleri</malAdi></data>
+	<data><kod>2710.12.21.00.00</kod><malAdi>White spirit</malAdi></data>
+	<data><kod>2710.12.25.00.00</kod><malAdi>Diğerleri</malAdi></data>
+	<data><kod>2710.12.90.00.11</kod><malAdi>Diğer solventler (Çözücüler)</malAdi></data>
+	<data><kod>2710.12.90.00.19</kod><malAdi>Diğerleri </malAdi></data>
+	<data><kod>2710.19.29.00.00</kod><malAdi>Diğerleri</malAdi></data>
+	<data><kod>2710.20.90.00.00_1</kod><malAdi>Diğer yağlar [Yalnız; -2710.12.90.00.11, 2710.12.90.00.19 ve 2710.19.29.00.00 G.T.İ.P. numaralı malların biodizel ihtiva edenleri]</malAdi></data>
+	<data><kod>2710.20.90.00.00_2</kod><malAdi>Diğer yağlar [Yalnız; -2710.19.81, 2710.19.83, 2710.19.85, 2710.19.87, 2710.19.91, 2710.19.93 ve 2710.19.99 alt pozisyonlarında yer alan malların biodizel ihtiva edenleri]</malAdi></data>
+	<data><kod>2901.10.00.90.11</kod><malAdi>Hekzan</malAdi></data>
+	<data><kod>2901.10.00.90.12</kod><malAdi>Heptan</malAdi></data>
+	<data><kod>2901.10.00.90.13</kod><malAdi>Pentan</malAdi></data>
+	<data><kod>2901.10.00.90.19</kod><malAdi>Diğer doymuş asiklik hidrokarbonlar</malAdi></data>
+	<data><kod>2902.20.00.00.00</kod><malAdi>Benzen (Benzol)</malAdi></data>
+	<data><kod>2902.30.00.00.00</kod><malAdi>Toluen (Toluol)</malAdi></data>
+	<data><kod>2902.60.00.00.00</kod><malAdi>Etil benzen</malAdi></data>
+	<data><kod>2909.19.90.00.13</kod><malAdi>Metil tersiyer bütil eter (MTBE)</malAdi></data>
+	<data><kod>38.11</kod><malAdi>Vuruntuyu önleyici müstahzarlar, oksidasyonu durdurucu maddeler, peptizan katkılar, akışkanlığı düzenleyici maddeler, aşınmayı önleyici katkılar ve mineral yağlar (benzin dahil) veya mineral yağlar gibi aynı amaçla kullanılan diğer sıvı yağlar için diğer müstahzar katkılar</malAdi></data>
+	<data><kod>3814.00</kod><malAdi>Tarifenin başka yerinde belirtilmeyen veya yer almayan organik karma çözücüler ve incelticiler; boya ve vernik çıkarmada kullanılan müstahzarlar</malAdi></data>
+	<data><kod>3824.99.96.90.68</kod><malAdi>Diğerleri</malAdi></data>
+	<data><kod>2710.19.71.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) Özel bir işleme tabi tutulacak olanlar (Yağlama yağları; diğer yağlar) </malAdi></data>
+	<data><kod>2710.19.75.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) 2710.19.71.00 alt pozisyonunda belirtilen işlemlerden başka bir işlemle kimyasal değişime tabi tutulacak olanlar </malAdi></data>
+	<data><kod>2710.19.81.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) Motor yağları, kompresör yağlama yağları, türbin yağlama yağları</malAdi></data>
+	<data><kod>2710.19.83.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) Hidrolik amaçlara mahsus sıvı yağlar (Yağlama yağları; diğer yağlar) </malAdi></data>
+	<data><kod>2710.19.85.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) Beyaz yağlar, sıvı parafin (Yağlama yağları; diğer yağlar)</malAdi></data>
+	<data><kod>2710.19.87.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) Dişli yağları ve redüktör yağları (Yağlama yağları; diğer yağlar) </malAdi></data>
+	<data><kod>2710.19.91.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) Metal işlemeye mahsus bileşikler, kalıp çıkarma yağları, aşınmayı önleyici yağlar (Yağlama yağları; diğer yağlar)</malAdi></data>
+	<data><kod>2710.19.93.00.00</kod><malAdi>(Yağlama yağları; diğer yağlar) Elektrik izolasyonuna mahsus yağlar (Yağlama yağları; diğer yağlar) </malAdi></data>
+	<data><kod>2710.19.99.00.25</kod><malAdi>(Yağlama yağları; diğer yağlar) Diğer madeni yağlar (Yağlama yağları; diğer yağlar)</malAdi></data>
+	<data><kod>2710.19.99.00.11</kod><malAdi>(Yağlama yağları; diğer yağlar) Spindle Oil, Light Neutral, Heavy Neutral, Bright Stock</malAdi></data>
+	<data><kod>2710.19.99.00.98</kod><malAdi>(Yağlama yağları; diğer yağlar) Diğerleri</malAdi></data>
+	<data><kod>2712.20</kod><malAdi>Ağırlık itibarıyla % 0,75'den az yağ içeren parafin</malAdi></data>		
+	<data><kod>3801.20.10.00.00</kod><malAdi>Sıvı yağ içinde çözelti halinde olan kolloidal grafit; yarı-kolloidal grafit</malAdi></data>
+	<data><kod>3819.00.00.00.00</kod><malAdi>Hidrolik fren sıvıları ve hidrolik transmisyonlar için petrol yağları veya bitümenli minerallerden elde edilen yağları içermeyen veya ağırlık itibariyle % 70'den az oranda içeren müstahzar sıvılar</malAdi></data>
+	<data><kod>2710.19.25.00.11</kod><malAdi>Gazyağı</malAdi></data>
+	<data><kod>2710.19.25.00.19</kod><malAdi>Diğerleri</malAdi></data>		
+	<data><kod>3403.11.00.00.00</kod><malAdi>(Yağlama müstahzarları)  Dokumaya elverişli maddelerin, deri ve köselenin, post ve kürklerin veya diğer maddelerin işlenmesine mahsus müstahzarlar (Yağlama müstahzarları)</malAdi></data>
+	<data><kod>3403.19.10.00.00</kod><malAdi>(Yağlama müstahzarları)  Esas madde olarak kabul edilmemek şartıyla, ağırlık itibarıyla % 70 veya daha fazla petrol yağları veya bitümenli minerallerden elde edilen yağları içerenler (Yağlama müstahzarları)</malAdi></data>
+	<data><kod>3403.19.20.00.00</kod><malAdi>(Yağlama müstahzarları) Hacim olarak en az %25 biyo temelli karbon içeriğine sahip ve en az %60'a kadar geri dönüştürülebilir yağlayıcılar</malAdi></data>
+	<data><kod>3403.19.80.00.00</kod><malAdi>(Yağlama müstahzarları) Diğerleri </malAdi></data>
+	<data><kod>3403.91.00.00.00</kod><malAdi>(Yağlama müstahzarları) Dokumaya elverişli maddelerin, deri ve köselenin, post ve kürklerin veya diğer maddelerin işlenmesine mahsus müstahzarlar (Yağlama müstahzarları)</malAdi></data>
+	<data><kod>3403.99.00.00.00</kod><malAdi>(Yağlama müstahzarları) Diğerleri</malAdi></data>
+
+	<!--OTV2B -->
+
+	<data><kod>8701.20</kod><malAdi>Yarı römorkler için çekiciler</malAdi></data>
+	<data><kod>87.02</kod><malAdi>10 veya daha fazla kişi taşımaya mahsus (sürücü dahil) motorlu taşıtlar</malAdi></data>
+	<data><kod>87.03</kod><malAdi>Binek otomobilleri ve esas itibariyle insan taşımak üzere imal edilmiş diğer motorlu taşıtlar (87.02 pozisyonuna girenler hariç) (steyşın vagonlar ve yarış arabaları dahil) [Yalnız binek otomobilleri, steyşın vagonlar, yarış arabaları, arazi taşıtları vb., (Para arabaları dahil), motorlu karavanlar, elektrik, gaz, güneş enerjili vb. motorlu taşıtlar.] [Ambulanslar, mahkum taşımaya mahsus arabalar, cenaze arabaları, itfaiye öncü arabaları gibi özel amaçla yapılmış motorlu taşıtlar, özellikle kar üzerinde hareket etmek için dizayn edilmiş sıkıştırma ateşlemeli içten yanmalı pistonlu motorlu olanlar (dizel veya yarı dizel) veya kıvılcım ateşlemeli içten yanmalı pistonlu motorlu taşıtlar, diğerleri (Golf arabaları vb. taşıtlar) hariç]</malAdi></data>
+	<data><kod>8703.10.11.00.00</kod><malAdi>Özellikle kar üzerinde hareket etmek için dizayn edilmiş sıkıştırma ateşlemeli içten yanmalı pistonlu motorlu olanlar (dizel veya yarı dizel) veya kıvılcım ateşlemeli içten yanmalı pistonlu motorlu taşıtlar</malAdi>		</data>
+	<data><kod>8703.10.18.00.00</kod><malAdi>Diğerleri (Golf arabaları vb. taşıtlar)</malAdi></data>
+	<data><kod>87.04</kod><malAdi>Eşya taşımaya mahsus motorlu taşıtlar (Yalnız kayıt ve tescile tabi olanlar)</malAdi></data>
+	<data><kod>87.05</kod><malAdi>Özel amaçlı motorlu taşıtlar (insan veya eşya taşımak üzere özel olarak yapılmış olanlar hariç) (örneğin; kurtarıcılar, vinçli taşıtlar, itfaiye taşıtları, beton karıştırıcı ile mücehhez taşıtlar, yol süpürmeye mahsus arabalar, püskürtme yapan arabalar, seyyar atölyeler, seyyar radyoloji üniteleri) [(Yalnız kayıt ve tescile tabi olanlar) (İtfaiye taşıtları hariç)]</malAdi></data>
+	<data><kod>87.09</kod><malAdi>Fabrika, antrepo, liman veya hava limanlarında kısa mesafelerde eşya taşımaya mahsus, kaldırma tertibatı ile donatılmamış kendinden hareketli yük arabaları; demiryolu istasyon platformlarında kullanılan türde çekiciler; bu taşıtların aksam ve parçaları</malAdi></data>
+	<data><kod>87.11</kod><malAdi>Motosikletler (mopedler dahil) ve bir yardımcı motoru bulunan tekerlekli taşıtlar (sepetli olsun olmasın); sepetler (sepetler hariç)</malAdi></data>
+	<data><kod>8711.60.10.00.00</kod><malAdi>Sürekli nominal gücü 250 watt.ı geçmeyen yardımcı bir elektrik motoru olan pedal yardımlı, iki, üç ve dört tekerlekli taşıtlar</malAdi></data>
+	<data><kod>8711.60.90.00.11</kod><malAdi>Motor gücü 20 kW'ı geçenler</malAdi></data>
+	<data><kod>8711.60.90.00.12</kod><malAdi>Motor gücü 20 kW'ı geçmeyenler</malAdi></data>
+	<data><kod>88.02</kod><malAdi>Diğer hava taşıtları (helikopterler, uçaklar gibi); uzay araçları (uydular dahil), uzay araçlarını fırlatıcı araçlar ve yörünge-altı araçları [(Yalnız helikopterler ve uçaklar) (Askeri, zirai, yangınla mücadelede kullanılan özel yapıdaki helikopterler ve uçaklar hariç)]</malAdi></data>
+	<data><kod>8901.10.10.00.11</kod><malAdi>18 Gros tonilatoyu geçmeyen gezinti gemileri (Denizde seyretmeye mahsus olanlar)</malAdi></data>
+	<data><kod>8901.10.90.00.11</kod><malAdi>Yolcu ve gezinti gemileri (Denizde seyretmeye mahsus olmayanlar)</malAdi></data>
+	<data><kod>89.03</kod><malAdi>Yatlar ve diğer eğlence ve spor amaçlı deniz taşıtları; kürekli kayıklar ve kanolar (Şişirilebilir olanlar, birim ağırlığı 100 kg.ı geçmeyenler, kürekli kayıklar ve kanolar hariç)</malAdi></data>
+
+	<!--OTV3A -->
+	<data><kod>2203.00</kod><malAdi>Malttan üretilen biralar</malAdi></data>
+	<data><kod>22.04</kod><malAdi>Taze üzüm şarabı (kuvvetlendirilmiş şaraplar dahil); üzüm şırası (20.09 pozisyonunda yer alanlar hariç) (2204.10 köpüklü şaraplar ve 2204.30 diğer üzüm şıraları hariç)</malAdi></data>
+	<data><kod>2204.10</kod><malAdi>Köpüklü şaraplar</malAdi></data>
+	<data><kod>22.05</kod><malAdi>Vermut ve diğer taze üzüm şarapları (bitkiler veya kokulu maddelerle aromalandırılmış) (2205.10.10.00.00, 2205.10.90.00.12 hariç)</malAdi></data>
+	<data><kod>2205.10.10.00.00</kod><malAdi>Alkol derecesi hacim itibariyle % 18 veya daha az olanlar</malAdi></data>
+	<data><kod>2206.00</kod><malAdi>Fermente edilmiş diğer içecekler (elma şarabı, armut şarabı, bal şarabı gibi), tarifenin başka yerinde belirtilmeyen veya yer almayan fermente edilmiş içeceklerin karışımları ve fermente edilmiş içeceklerle alkolsüz içeceklerin karışımları</malAdi></data>
+	<data><kod>2205.10.90.00.12</kod><malAdi>Alkol derecesi hacim itibariyle % 22'den fazla olanlar</malAdi></data>
+	<data><kod>2207.20</kod><malAdi>Alkol derecesi ne olursa olsun tağyir (denatüre) edilmiş etil alkol ve damıtım yoluyla elde edilen diğer alkollü içkiler (Alkol derecesi ne olursa olsun tağyir (denatüre) edilmiş etil alkol hariç)</malAdi></data>
+	<data><kod>22.08</kod><malAdi>Alkol derecesi hacim itibariyle % 80'den az olan tağyir (denatüre) edilmemiş etil alkol; damıtım yoluyla elde edilen alkollü içkiler, likörler ve diğer alkollü içecekler [(2208.90.91; 2208.90.99) Alkol derecesi hacim itibariyle % 80'den az olan tağyir (denatüre) edilmemiş etil alkol hariç, (2208.20; 2208.50; 2208.60; 2208.70 ve 2208.90 hariç)]</malAdi></data>
+	<data><kod>2208.20</kod><malAdi>Üzüm şarabı veya üzüm cibresinin damıtılması yolu ile elde edilen alkollü içkiler</malAdi></data>
+	<data><kod>2208.50</kod><malAdi>Cin ve Geneva</malAdi></data>
+	<data><kod>2208.60</kod><malAdi>Votka (2208.60.91.00.00, 2208.60.99.00.00 hariç)</malAdi></data>
+	<data><kod>2208.60.91.00.00</kod><malAdi>Muhtevası 2 litreyi geçmeyen kaplarda olanlar  (Alkol derecesi hacim itibariyle  % 45.4'den fazla olanlar)</malAdi></data>
+	<data><kod>2208.60.99.00.00</kod><malAdi>Muhtevası 2 litreyi geçen kaplarda olanlar (Alkol derecesi hacim itibariyle % 45.4'den fazla olanlar)</malAdi></data>
+	<data><kod>2208.70</kod><malAdi>Likörler</malAdi></data>
+	<data><kod>2208.90</kod><malAdi>Diğerleri (2208.90.48.00.11, 2208.90.71.00.11 hariç)</malAdi></data>
+	<data><kod>2208.90.48.00.11</kod><malAdi>Rakı (Muhtevası 2 litreyi geçmeyen kaplarda olanlar)</malAdi></data>
+	<data><kod>2208.90.71.00.11</kod><malAdi>Rakı (Muhtevası 2 litreyi geçen kaplarda olanlar)</malAdi></data>
+
+	<!--OTV3B -->
+
+	<data><kod>2402.10.00.00.11</kod><malAdi>Tütün içeren purolar</malAdi></data>
+	<data><kod>2402.10.00.00.12</kod><malAdi>Uçları açık purolar</malAdi></data>
+	<data><kod>2402.10.00.00.19</kod><malAdi>Sigarillolar</malAdi></data>
+	<data><kod>2402.20</kod><malAdi>Tütün içeren sigaralar</malAdi></data>
+	<data><kod>2402.90.00.00.00</kod><malAdi>Diğerleri (Tütün yerine geçen maddelerden yapılmış purolar, uçları açık purolar, sigarillolar ve sigaralar)</malAdi></data>
+	<data><kod>24.03</kod><malAdi>Diğer mamul tütün ve mamul tütün yerine geçen maddeler; "homojenize" veya yeniden tertip edilmiş tütün; tütün hülasa ve esansları (2403.11.00.00.00, 2403.19.10.00.19, 2403.19.90.00.19,  2403.91.00.00.00, 2403.99.10.00.00, 2403.99.90.00.00 hariç)</malAdi></data>
+	<data><kod>2403.11.00.00.00</kod><malAdi>Bu faslın 1 nolu alt pozisyon notunda belirtilen nargile tütünleri</malAdi></data>
+	<data><kod>2403.19.10.00.19</kod><malAdi>Diğerleri (Net muhtevası 500 gr.ı geçmeyen ambalajlarda olanlar)</malAdi></data>
+	<data><kod>2403.19.90.00.19</kod><malAdi>Diğerleri (Net muhtevası 500 gr.ı geçen ambalajlarda olanlar)</malAdi></data>		
+	<data><kod>2403.99.10.00.00</kod><malAdi>Enfiye ve çiğnemeye mahsus tütün</malAdi></data>
+	<data><kod>4813.10.00.80.00</kod><malAdi>Makaron</malAdi></data>	
+
+	<!--OTV3C-->		
+
+	<data><kod>20.09</kod><malAdi>Meyve suları (üzüm şırası dahil) ve sebze suları (fermente edilmiş ve alkol katılmamış) ilave şeker veya diğer tatlandırıcı maddeler katılmış olsun olmasın (yalnız ambalajlanmış olanlar ve/veya toptan teslime konu edilenler) (Sebze suları ve Türk Gıda Kodeksine gör e %100 meyve suyu sayılanlar hariç)</malAdi></data>
+	<data><kod>22.02</kod><malAdi>Sular (mineral sular ve gazlı sular dahil) (ilave şeker veya tatlandırıcı maddeler katılmış veya aromalandırılmış) ve alkolsüz diğer içecekler (20.09 pozisyonundaki meyve ve sebze suları hariç) (Yalnız ambalajlanmış olanlar ve/veya toptan teslime konu edilenler) (Doğal mineralli doğal maden suyu ile üretilmiş, tatlandırılmış, aromalandırılmış meyveli gazlı içecekler ile 2202.10.00.00.11, 2202.10.00.00.12, 2202.10.00.00.13, 2202.91.00.00.00 hariç)</malAdi></data>
+	<data><kod>2202.10.00.00.11</kod><malAdi>Sade gazozlar</malAdi></data>
+	<data><kod>2202.10.00.00.12</kod><malAdi>Meyvalı gazozlar</malAdi></data>
+	<data><kod>2202.10.00.00.13</kod><malAdi>Kolalı gazozlar</malAdi></data>
+	<data><kod>2202.91.00.00.00</kod><malAdi>Alkolsüz biralar</malAdi></data>	
+
+	<!--OTV 4 -->
+													
+	<data><kod>1604.31.00.00.00</kod><malAdi>Havyar</malAdi><oran>20</oran></data>
+	<data><kod>1604.32.00.00.00</kod><malAdi>Havyar yerine kullanılan ürünler</malAdi><oran>20</oran></data>
+	<data><kod>3303.00</kod><malAdi>Parfümler ve tuvalet suları (3303.00.90.00.11 Kolonyalar hariç)</malAdi><oran>20</oran></data>
+	<data><kod>33.04</kod><malAdi>Güzellik veya makyaj müstahzarları ve cilt bakımı için müstahzarlar (ilaçlar hariç) (güneş kremleri veya güneşlenme müstahzarları dahil); manikür ve pedikür müstahzarları</malAdi><oran>20</oran></data>
+	<data><kod>3305.20.00.00.00</kod><malAdi>Perma ve defrize müstahzarları</malAdi><oran>20</oran></data>
+	<data><kod>3305.30.00.00.00</kod><malAdi>Saç spreyleri</malAdi><oran>20</oran></data>
+	<data><kod>3305.90</kod><malAdi>(Saç losyonları, boyaları, v.b) Diğerleri</malAdi><oran>20</oran></data>
+	<data><kod>33.07 (1)</kod><malAdi>Traş öncesinde, traş sırasında veya traştan sonra kullanılan müstahzarlar, vücut deodorantları, banyo müstahzarları, tüy dökücüler ve tarifenin başka yerinde yer almayan veya belirtilmeyen diğer parfümeri, kozmetik veya tuvalet müstahzarları, kapalı yerlerde kullanılan müstahzar deodorantlar (parfümlü veya dezenfekte edici vasfı olsun olmasın) Traş köpüğü ve traş kremi</malAdi><oran>20</oran></data>
+	<data><kod>33.07 (2)</kod><malAdi>Traş öncesinde, traş sırasında veya traştan sonra kullanılan müstahzarlar, vücut deodorantları, banyo müstahzarları, tüy dökücüler ve tarifenin başka yerinde yer almayan veya belirtilmeyen diğer parfümeri, kozmetik veya tuvalet müstahzarları, kapalı yerlerde kullanılan müstahzar deodorantlar (parfümlü veya dezenfekte edici vasfı olsun olmasın) Traş köpüğü ve traş kremi</malAdi><oran>6.7</oran></data>
+	<data><kod>3401.11.00.90.00</kod><malAdi>Diğerleri (Yalnız traş sabunu)</malAdi><oran>6.7</oran></data>
+	<data><kod>4103.90.00.00.11</kod><malAdi>Diğer hayvanların yaş derileri[Yalnız develerin (tek hörgüçlü dahil) ham derileri]</malAdi><oran>20</oran></data>
+	<data><kod>4103.90.00.00.12</kod><malAdi>Diğer hayvanların kuru derileri[Yalnız develerin (tek hörgüçlü dahil) ham derileri]</malAdi><oran>20</oran></data>
+	<data><kod>4103.90.00.00.13</kod><malAdi>Diğer hayvanların pikle derileri[Yalnız develerin (tek hörgüçlü dahil) ham derileri]</malAdi><oran>20</oran></data>	
+	<data><kod>4103.90.00.00.19</kod><malAdi>Diğerleri[Yalnız develerin (tek hörgüçlü dahil) ham derileri]</malAdi><oran>20</oran></data>
+	<data><kod>43</kod><malAdi>Kürkler ve taklit kürkler; bunların mamulleri  [Bu fasılda yer alan koyun, kuzu, keçi, oğlak ve sığırların (bufalo dahil) postları, kürkleri ve taklit kürkleri ile bunlardan mamul giyim eşyası, aksesuarları ve diğer eşya hariç]</malAdi><oran>20</oran></data>
+	<data><kod>49.01</kod><malAdi>Kitaplar, broşürler, risaleler ve benzeri matbuat (ayrı ayrı sayfalar halinde olsun olmasın) (Yalnız 3266 sayılı Kanunla değişik 1117 sayılı Kanun hükümlerine göre poşetlenerek satılanlar)</malAdi><oran>20</oran></data> 
+	<data><kod>49.02</kod><malAdi>Gazeteler ve periyodik yayınlar (resimli olsun olmasın veya reklam içersin içermesin)(Yalnız 3266 sayılı Kanunla değişik 1117 sayılı Kanun hükümlerine göre poşetlenerek satılanlar)</malAdi><oran>20</oran></data>
+	<data><kod>7013.10.00.10.00</kod><malAdi>(Cam seramiğinden sofra ve mutfak eşyası) Sofra ve mutfak işleri için olanlar</malAdi><oran>20</oran></data>
+	<data><kod>7013.22.10.00.00</kod><malAdi>(Kurşun kristalden ayaklı bardak) El imali olanlar</malAdi><oran>20</oran></data>
+	<data><kod>7013.22.90.00.00</kod><malAdi>(Kurşun kristalden ayaklı bardak) Makina imali olanlar</malAdi><oran>20</oran></data>
+	<data><kod>7013.33.11.00.00</kod><malAdi>(Kurşun kristalden el imali bardak) Kesilmiş veya başka şekilde dekorlanmış</malAdi><oran>20</oran></data>
+	<data><kod>7013.33.19.00.00</kod><malAdi>(Kurşun kristalden  el imali bardak) Diğerleri</malAdi><oran>20</oran></data>
+	<data><kod>7013.33.91.00.00</kod><malAdi>(Kurşun kristalden makina imali bardak) Kesilmiş veya başka şekilde dekorlanmış</malAdi><oran>20</oran></data>
+	<data><kod>7013.33.99.00.00</kod><malAdi>(Kurşun kristalden makina imali bardak) Diğerleri</malAdi><oran>20</oran></data>
+	<data><kod>7013.41.10.00.00</kod><malAdi>(Kurşun kristalden sofra ve mutfak eşyası) El imali olanlar(Bardak hariç)</malAdi><oran>20</oran></data>
+	<data><kod>7013.41.90.00.00</kod><malAdi>(Kurşun kristalden sofra ve mutfak eşyası) Makina imali olanlar(Bardak hariç)</malAdi><oran>20</oran></data>
+	<data><kod>7013.91.10.00.00</kod><malAdi>(Kurşun kristalden tuvalet, yazıhane ve ev tezyinatı ve benzeri işler için diğer cam eşya) El imali olanlar</malAdi><oran>20</oran></data>
+	<data><kod>7013.91.90.00.00</kod><malAdi>(Kurşun kristalden tuvalet, yazıhane ve ev tezyinatı ve benzeri işler için diğer cam eşya) Makina imali olanlar</malAdi><oran>20</oran></data>
+	<data><kod>8214.20.00.00.11</kod><malAdi>Çıt çıt tipi tırnak makasları</malAdi><oran>20</oran></data>
+	<data><kod>8214.20.00.00.19</kod><malAdi>[Manikür ve pedikür takım ve aletleri (tırnak törpüleri dahil)] Diğerleri</malAdi><oran>20</oran></data>
+	<data><kod>8215.10.20.00.11</kod><malAdi>(Kaşık, çatal vb. takım halinde) Altın ve gümüşle kaplamalı olanlar</malAdi><oran>20</oran></data>
+	<data><kod>8215.91.00.90.11</kod><malAdi>(Tek kaşık, çatal vb.) Altın ve gümüşle kaplamalı olanlar</malAdi><oran>20</oran></data>
+	<data><kod>84.15</kod><malAdi>Klima cihazları (motorlu bir vantilatör ile nem ve ısıyı değiştirmeye mahsus tertibatı olanlar) (nemin ayrı olarak ayarlanamadığı cihazlar dahil) [Yalnız 8415.10.10.00.00 Tek bir gövde halinde (self-contained); 8415.10.90.00.00 Ayrı elemanlı sistemler (split-sistem); 8415.81.00.90.00 Diğerleri (Bir soğutucu ünite ve soğutma-ısıtma çevrimini tersine değiştiren bir valf içerenler) (ters çevrimli ısı pompaları) (sivil hava taşıtlarında kullanılmaya, binek otolarına, diğer karayolu taşıtlarına mahsus olmayanlar); 8415.82.00.90.00 Diğerleri (Bir soğutucu ünite içeren, sivil hava taşıtlarında kullanılmaya, binek otolarına, diğer karayolu taşıtlarına mahsus olmayan, pencere ve duvar tipi olmayan, motorlu taşıtlarda şahıslar için kullanılmayan klima cihazı); 8415.83.00.90.00 Diğerleri (Bir soğutucu ünite içermeyen, sivil hava taşıtlarında kullanılmaya, binek otolarına, diğer karayolu taşıtlarına mahsus olmayan, pencere ve duvar tipi olmayan motorlu taşıtlarda şahıslar için kullanılmayan klima cihazı); 8415.90.00.90.11 (Split sistemlerin dış üniteleri) ve 8415.90.00.90.12 (Split sistemlerin iç üniteleri)]</malAdi><oran>6.7</oran></data>
+	<data><kod>84.18</kod><malAdi>Buzdolapları, dondurucular ve diğer soğutucu ve dondurucu cihazlar (elektrikli olsun olmasın); ısı pompaları (84.15 pozisyonundaki klima cihazları hariç)(Diğer soğutucu veya dondurucu cihazlar; ısı pompaları hariç)</malAdi><oran>6.7</oran></data>
+	<data><kod>8419.11.00.00.00</kod><malAdi>Gazla çalışan anında su ısıtıcılar</malAdi><oran>6.7</oran></data>
+	<data><kod>8419.19.00.00.11</kod><malAdi>(Katı yakıtlı) Termosifonlar (depolu su ısıtıcıları)</malAdi><oran>6.7</oran></data>
+	<data><kod>8419.19.00.00.19</kod><malAdi>(Termosifonlar ve güneş enerjili su ısıtıcıları dışındaki elektrikli olmayan anında veya depolu su ısıtıcıları) Diğerleri</malAdi><oran>6.7</oran></data>
+	<data><kod>8421.12.00.00.11</kod><malAdi>(Çamaşır kurutma makinaları) Bir defada kurutacağı çamaşırın kuru ağırlığı 6 kg.ı geçmeyecek kapasitede olanlar</malAdi><oran>6.7</oran></data>
+	<data><kod>8422.11.00.00.00</kod><malAdi>(Bulaşık yıkama makinaları) Evlerde kullanılanlar </malAdi><oran>6.7</oran></data>
+	<data><kod>8450.11.11.00.00</kod><malAdi>(Kuru çamaşır kapasitesi 6 kg.ı geçmeyen tam otomatik çamaşır yıkama makinası) Çamaşırı önden yüklemeli olanlar</malAdi><oran>6.7</oran></data>
+	<data><kod>8450.11.19.00.00</kod><malAdi>(Kuru çamaşır kapasitesi 6 kg.ı geçmeyen tam otomatik çamaşır yıkama makinası) Çamaşırı üstten yüklemeli olanlar</malAdi><oran>6.7</oran></data>
+	<data><kod>8450.11.90.00.00</kod><malAdi>(Tam otomatik çamaşır yıkama makinası)Kuru çamaşır kapasitesi 6 kg.ı geçen fakat 10 kg.ı geçmeyenler</malAdi><oran>6.7</oran></data>
+	<data><kod>8450.12.00.00.00</kod><malAdi>(Çamaşır yıkama makinası)Diğer çamaşır makinaları (santrifüjlü kurutma tertibatlı olanlar)</malAdi><oran>6.7</oran></data>
+	<data><kod>8450.19.00.00.11</kod><malAdi>(Kuru çamaşır kapasitesi 10 kg.ı geçmeyen, santrifüjlü kurutma tertibatı olmayan çamaşır yıkama makinası)Elektrikli olanlar</malAdi><oran>6.7</oran></data>
+	<data><kod>8450.19.00.00.19</kod><malAdi>(Elektrikli olmayan çamaşır yıkama makinası) Diğerleri</malAdi><oran>6.7</oran></data>
+	<data><kod>8451.21.00.00.11</kod><malAdi>(Kuru çamaşır kapasitesi 10 kg.ı geçmeyen kurutma makinaları) Evlerde kullanılanlar</malAdi><oran>6.7</oran></data>
+	<data><kod>85.07</kod><malAdi>Elektrik akümülatörleri (bunların seperatörleri dahil) (kare veya dikdörtgen şeklinde olsun olmasın) (Yalnız elektrik motorlu taşıt araçlarının motorunu çalıştırmaya mahsus olanlar)</malAdi><oran>3</oran></data>
+	<data><kod>85.08</kod><malAdi>Vakumlu elektrik süpürgeleri</malAdi><oran>6.7</oran></data>
+	<data><kod>85.09</kod><malAdi>(Gıda maddelerini öğütücüler ve karıştırıcılar; meyva veya sebze presleri, vb.; et kıyma makinaları vb.) Ev işlerinde kullanılmaya mahsus kendinden elektrik motorlu elektro-mekanik cihazlar (85.08 pozisyonunda yer alan vakumlu elektrik süpürgeleri hariç)</malAdi><oran>6.7</oran></data>
+	<data><kod>8510.10.00.00.00</kod><malAdi>(Elektrikli) Traş makinaları</malAdi><oran>6.7</oran></data>
+	<data><kod>85.16</kod><malAdi>Elektrikli anında veya depolu su ısıtıcılar ve daldırma tipi ısıtıcılar; herhangi bir mahallin veya toprak ve benzeri yerlerin ısıtılmasına mahsus elektrikli cihazlar; berber işleri için elektrotermik cihazlar (örneğin; saç kurutucular, saç kıvırma cihazları, saç kıvırma maşalarını ısıtma cihazları) ve el kurutma makinaları; elektrikli ütüler; ev işlerinde kullanılan diğer elektrotermik cihazlar; elektrikli ısıtıcı rezistanslar (85.45 pozisyonundakiler hariç) (8516.40 Elektrikli ütüler hariç)</malAdi><oran>6.7</oran></data>
+	<data><kod>8517.11.00.00.00</kod><malAdi>Kordonsuz ahizeli telli telefon cihazları</malAdi><oran>20</oran></data>
+	<data><kod>8517.12.00.00.11</kod><malAdi>Alıcısı bulunan verici portatif (Cellular) telsiz telefon cihazları</malAdi><oran>25</oran></data>
+	<data><kod>8517.12.00.00.12</kod><malAdi>Alıcısı bulunan verici mobil araç (Cellular) telsiz telefon cihazları</malAdi><oran>20</oran></data>
+	<data><kod>8517.12.00.00.19</kod><malAdi>Diğerleri[Yalnız alçak güçlü (100 miliwatt dan küçük) mobil telsiz telefon cihazları]</malAdi><oran>20</oran></data>
+	<data><kod>8517.69.30.00.00</kod><malAdi>Telsiz telefon, telsiz telgraf için alıcı cihazlar(Yalnız arama, uyarma veya çağırma sistemlerinde kullanılan taşınabilir alıcılar ile amatör telsiz alıcı cihazları)</malAdi><oran>20</oran></data>
+	<data><kod>8517.69.90.90.24</kod><malAdi>Alıcısı bulunan verici halk bandı (CB) ve 49 MHz alçak güçlü (100 miliwatt dan küçük) telsiz cihazları ve diğer amatör telsiz cihazları</malAdi><oran>20</oran></data>
+	<data><kod>8517.69.90.90.29</kod><malAdi>Diğerleri(Yalnız amatör telsiz telefon verici cihazları ve telsiz alarm cihazları)</malAdi><oran>20</oran></data>
+	<data><kod>85.18</kod><malAdi>Mikrofonlar ve bunların mesnetleri; hoparlörler (kabinlerine monte edilmiş olsun olmasın); başa takılan kulaklıklar, kulağa takılan kulaklıklar (bir mikrofonla kombine halde olsun olmasın), bir mikrofon ve bir veya daha fazla hoparlör içeren setler; elektrikli ses frekansı yükselteçleri, takım halindeki ses amplikatörleri</malAdi><oran>20</oran></data>
+	<data><kod>85.19</kod><malAdi>Ses kaydetme veya kaydedilen sesi tekrar vermeye mahsus cihazlar (8519.81.95.00.00 hariç) (Sinematoğrafik ses kaydetmeye ve kaydedilen sesi tekrar vermeye mahsus cihazlar hariç)</malAdi><oran>6.7</oran></data>
+	<data><kod>85.21</kod><malAdi>Video kayıt veya gösterme cihazları (bir video tunerle birlikte olsun olmasın)</malAdi><oran>6.7</oran></data>	
+	<data><kod>8523.29.15.00.18</kod><malAdi>(Manyetik mesnetler)Video bantları</malAdi><oran>6.7</oran></data>
+	<data><kod>8523.29.19.00.00</kod><malAdi>(Diğer manyetik mesnetler) Diğerleri(Yalnız video bantları)</malAdi><oran>6.7</oran></data>
+	<data><kod>8523.41.10.00.00</kod><malAdi>(Kayıt yapılmamış optik mesnetler) Silinebilenler hariç, kayıt kapasitesi 900 megabaytı aşmayan lazer okuma sistemleri için diskler(Yalnız lazer diskler)</malAdi><oran>6.7</oran></data>
+	<data><kod>8523.41.30.00.00</kod><malAdi>(Kayıt yapılmamış optik mesnetler) Silinebilenler hariç, kayıt kapasitesi 900 megabaytı aşan fakat 18 gigabaytı aşmayan lazer okuma sistemleri için diskler(Yalnız lazer diskler)</malAdi><oran>6.7</oran></data>
+	<data><kod>8523.41.90.00.00</kod><malAdi>(Kayıt yapılmamış optik mesnetler) Diğerleri(Yalnız lazer diskler)</malAdi><oran>6.7</oran></data>
+	<data><kod>8523.49.10.00.00</kod><malAdi>(Diğer optik mesnetler) Dijital çok yönlü diskler (DVD)(Ses veya görüntü dışındaki fenomenleri tekrar vermeye mahsus olanlar, sadece sesi tekrar vermeye mahsus olanlar, otomatik bilgi işlem makinası vasıtasıyla işlenebilen ya da kullanıcıya etkileşim sağlayabilen, bir makinada okunabilir ikili formda kayıtlı görüntü, ses, bilgi ve komutların gösterimlerini tekrar vermeye mahsus olanlar hariç)</malAdi><oran>6.7</oran></data>
+	<data><kod>8523.49.20.00.00</kod><malAdi>Diğerleri (Ses veya görüntü dışındaki fenomenleri tekrar vermeye mahsus olanlar, sadece sesi tekrar vermeye mahsus olanlar, otomatik bilgi işlem makinası vasıtasıyla işlenebilen ya da kullanıcıya etkileşim sağlayabilen, bir makinada okunabilir ikili formda kayıtlı görüntü, ses, bilgi ve komutların gösterimlerini tekrar vermeye mahsus olanlar hariç)</malAdi><oran>6.7</oran></data>
+	<data><kod>8525.80</kod><malAdi>Televizyon kameraları, dijital kameralar ve görüntü kaydedici kameralar [Yalnız 8525.80.11 Üç veya daha fazla kamera tüpü olan televizyon kameraları; 8525.80.19 Televizyon kameraları (8525.80.11 pozisyonunda olmayan televizyon kameraları); 8525.80.30.00.00 Dijital kameralar]</malAdi><oran>20</oran></data>
+	<data><kod>8526.92</kod><malAdi>Uzaktan kumanda etmeye mahsus telsiz cihazları</malAdi><oran>20</oran></data>
+	<data><kod>8527.12</kod><malAdi>Cep tipi radyo kaset çalar</malAdi><oran>20</oran></data>
+	<data><kod>8527.13</kod><malAdi>Ses kayıt veya kayıt edilen sesi tekrar vermeye mahsus cihaz ile birlikte olan diğer cihazlar</malAdi><oran>20</oran></data>
+	<data><kod>8527.19.00.00.00</kod><malAdi>(Harici bir güç kaynağı olmaksızın çalışan radyo yayınlarını alıcı diğer cihazlar) Diğerleri </malAdi><oran>6.7</oran></data>
+	<data><kod>8527.21.20.00.00</kod><malAdi>(Sadece harici bir güç kaynağı ile çalışabilen motorlu taşıtlarda kullanılan türde numerik radyo yayınlarını alıcı cihazlar) Lazer okuma sistemli olanlar </malAdi><oran>20</oran></data>
+	<data><kod>8527.21.52.00.00</kod><malAdi>(Sadece harici bir güç kaynağı ile çalışabilen motorlu taşıtlarda kullanılan türde numerik radyo yayınlarını alıcı cihazlar) Kaset tipi olup analog ve dijital okuma sistemli olanlar</malAdi><oran>20</oran></data>
+	<data><kod>8527.21.59.00.00</kod><malAdi>(Kaset tipi olmayan) (Sadece harici bir güç kaynağı ile çalışabilen motorlu taşıtlarda kullanılan türde numerik radyo yayınlarını alıcı cihazlar) Diğerleri</malAdi><oran>20</oran></data>
+	<data><kod>8527.21.70.00.00</kod><malAdi>(Sadece harici bir güç kaynağı ile çalışabilen motorlu taşıtlarda kullanılan türde numerik radyo yayınlarını alıcı cihazlar) Lazer okuma sistemli olanlar</malAdi><oran>20</oran></data>
+	<data><kod>8527.21.92.00.00</kod><malAdi>(Sadece harici bir güç kaynağı ile çalışabilen motorlu taşıtlarda kullanılan türde numerik radyo yayınlarını alıcı cihazlar) Kaset tipi olup analog ve dijital okuma sistemli olanlar</malAdi><oran>20</oran></data>
+	<data><kod>8527.21.98.00.00</kod><malAdi>(Kaset tipi olmayan, sadece harici bir güç kaynağı ile çalışabilen motorlu taşıtlarda kullanılan türde numerik radyo yayınlarını alıcı cihazlar) Diğerleri</malAdi><oran>20</oran></data>
+	<data><kod>8527.29.00.00.00</kod><malAdi>(Sadece harici bir güç kaynağı ile çalışabilen motorlu taşıtlarda kullanılan türde ses kayıt cihazı ile birlikte olmayan radyo yayınlarını alıcı cihazlar)Diğerleri</malAdi><oran>20</oran></data>
+	<data><kod>8527.91.11.00.00</kod><malAdi>(Radyo yayınlarını alıcı diğer cihazlar) Kaset tipi olup analog ve dijital okuma sistemli olanlar</malAdi><oran>6.7</oran></data>
+	<data><kod>8527.91.19.00.00</kod><malAdi>(Radyo yayınlarını alıcı diğer cihazlar) Diğerleri</malAdi><oran>6.7</oran></data>
+	<data><kod>8527.91.35.00.00</kod><malAdi>(Radyo yayınlarını alıcı diğer cihazlar) Lazer okuma sistemli olanlar</malAdi><oran>6.7</oran></data>
+	<data><kod>8527.91.91.00.00</kod><malAdi>(Radyo yayınlarını alıcı diğer cihazlar) Kaset tipi olup analog ve dijital okuma sistemli olanlar</malAdi><oran>6.7</oran></data>
+	<data><kod>8527.91.99.00.00</kod><malAdi>(Radyo yayınlarını alıcı diğer cihazlar)Diğerleri</malAdi><oran>6.7</oran></data>
+	<data><kod>8527.92.10.00.00</kod><malAdi>Çalar saatli radyolar</malAdi><oran>6.7</oran></data>
+	<data><kod>8527.92.90.00.00</kod><malAdi>(Saatli radyolar) Diğerleri</malAdi><oran>6.7</oran></data>
+	<data><kod>8527.99.00.00.00</kod><malAdi>(Radyo yayınlarını alıcı diğer cihazlar) Diğerleri</malAdi><oran>6.7</oran></data>
+	<data><kod>85.28</kod><malAdi>Monitörler ve projektörler (televizyon alıcı cihazı ile mücehhez olmayanlar); televizyon alıcı cihazları (radyo yayınlarını alıcı cihazı veya ses veya görüntü kayıt veya tekrar verme cihazıyla birlikte olsun olmasın) (8528.42.00.00.00; 8528.52.10.00.00; 8528.62.00.00.00 hariç)</malAdi><oran>6.7</oran></data>
+	<data><kod>8543.70.03.00.00</kod><malAdi>Video oyun konsolları için kablosuz kızıl ötesi uzaktan kumanda cihazları</malAdi><oran>20</oran></data>
+	<data><kod>8543.70.90.00.15</kod><malAdi>Infrared ile çalışan uzaktan kumanda cihazları (remote control)</malAdi><oran>20</oran></data>
+	<data><kod>9113.90.00.30.00</kod><malAdi>(Saat kayışları) İnci, kıymetli taş; sentetik veya terkip yoluyla elde edilen taşlardan mamul olanlar</malAdi><oran>20</oran></data>
+	<data><kod>9302.00.00.00.00</kod><malAdi>Revolverler ve tabancalar (93.03 veya 93.04 pozisyonundakiler hariç)</malAdi><oran>20</oran></data>
+	<data><kod>93.03</kod><malAdi>Bir patlayıcının itiş gücü ile çalışan diğer ateşli silahlar ve benzeri cihazlar (spor için av tüfekleri ve tüfekler, ağızdan doldurulan ateşli silahlar, sadece işaret fişeği atmak üzere imal edilmiş tabanca ve diğer cihazlar, manevra fişeği atmak için tabanca ve revolverler, hayvan öldürmeye mahsus sürgülü silahlar, ok-atar tüfekler gibi)</malAdi><oran>20</oran></data>
+	<data><kod>9405.10.50.10.11</kod><malAdi>Kristal avizeler</malAdi><oran>20</oran></data>
+	<data><kod>95.04</kod><malAdi>Video oyun konsolları ve makinaları, eğlence merkezleri için oyun eşyası, tilt makinası, bilardo, kumarhane oyunları için özel masalar, salon veya masa oyunları ve otomatik bowling oyun ekipmanları dahil </malAdi><oran>20</oran></data>
+	<data><kod>96.01</kod><malAdi>İşlenmiş fildişi, kemik, bağa, boynuz, çatallı boynuz, mercan, sedef ve yontulmaya elverişli diğer hayvansal maddeler ve bu maddelerden eşya (kalıplama suretiyle elde edilen eşya dahil)</malAdi><oran>20</oran></data>
+				
+	<!--otv4 eski gtipler -->
+	<data><kod>1604.30</kod><malAdi>Havyar ve havyar yerine kullanılan ürünler</malAdi><oran>20</oran></data>
+	<data><kod>33.07 (1)</kod><malAdi>Traş öncesi, traş sırasında veya traştan sonra kullanılan müstahzarlar, vücut deodorantları, banyo müstahzarları, tüy dökücüler ve tarifenin başka yerinde yer almayan veya belirtilmeyen diğer parfümeri, kozmetik veya tuvalet müstahzarları, kapalı yerlerde kullanılan müstahzar deodorantlar (parfümlü veya dezenfekte edici vasfı olsun olmasın)</malAdi><oran>20</oran></data>
+	<data><kod>33.07 (2)</kod><malAdi>Traş köpüğü ve traş kremi</malAdi><oran>6.7</oran></data>
+	<data><kod>4103.90.90.00.11</kod><malAdi>Diğer hayvanların yaş derileri (Koyun ve kuzuların yaş derileri hariç) [Yalnız develerin (tek hörgüçlü dahil) ham derileri]</malAdi><oran>20</oran></data>
+	<data><kod>4103.90.90.00.12</kod><malAdi>Diğer hayvanların kuru derileri (Koyun ve kuzuların kuru derileri hariç) [Yalnız develerin (tek hörgüçlü dahil) ham derileri]</malAdi><oran>20</oran></data>
+	<data><kod>4103.90.90.00.13</kod><malAdi>Diğer hayvanların pikle derileri (Koyun ve kuzuların pikle derileri hariç) [Yalnız develerin (tek hörgüçlü dahil) ham derileri]</malAdi><oran>20</oran></data>
+	<data><kod>4103.90.90.00.19</kod><malAdi>Diğerleri (Koyun ve kuzu ile keçi ve oğlakların ham postları hariç) [Yalnız develerin (tek hörgüçlü dahil) ham derileri]</malAdi><oran>20</oran></data>
+	<data><kod>71.01</kod><malAdi>Tabii inci veya kültür incileri (işlenmiş veya tasnife tabi tutulmuş olsun olmasın) (fakat ipliğe dizilmemiş, mıhlanmamış veya takılmamış); tabii inci veya kültür incileri (taşınmasında kolaylık sağlamak amacıyla geçici olarak ipliğe dizilmiş)</malAdi><oran>20</oran></data>
+	<data><kod>71.02</kod><malAdi>Elmaslar (işlenmiş olsun olmasın, fakat mıhlanmamış veya takılmamış) (Sanayide kullanılanlar hariç)</malAdi><oran>20</oran></data>
+	<data><kod>71.03</kod><malAdi>Kıymetli taşlar (elmaslar hariç) veya yarı kıymetli taşlar (işlenmiş veya tasnife tabi tutulmuş olsun olmasın)(fakat ipliğe dizilmemiş, mıhlanmamış veya takılmamış); kıymetli taşlar (elmaslar hariç) veya yarı kıymetli taşlar (tasnife tabi tutulmamış) (taşınmasında kolaylık sağlamak amacıyla geçici olarak ipliğe dizilmiş)</malAdi><oran>20</oran></data>
+	<data><kod>7104.90.00.00.19</kod><malAdi>(Sanayide kullanılmayan sentetik veya terkip yoluyla elde edilen kıymetli veya yarı kıymetli taşlar) Diğerleri</malAdi><oran>20</oran></data>
+	<data><kod>71.05</kod><malAdi>Tabii veya sentetik, kıymetli veya yarı kıymetli taşların toz ve pudraları (Sanayide kullanılanlar hariç)</malAdi><oran>20</oran></data>
+	<data><kod>71.16</kod><malAdi>Tabii inci veya kültür incilerinden, kıymetli ya da yarı kıymetli taşlardan eşya (tabii, sentetik veya terkip yoluyla elde edilmiş)</malAdi><oran>20</oran></data>
+	<data><kod>8214.20.00.00.00</kod><malAdi>Manikür ve pedikür takım ve aletleri (tırnak törpüleri dahil)</malAdi><oran>20</oran></data>
+	<data><kod>8517.12.00.00.13</kod><malAdi>Alçak güçlü (100 miliwatt'dan küçük) mobil telsiz telefon cihazları</malAdi><oran>20</oran></data>
+	<data><kod>8517.69.31.00.00</kod><malAdi>Arama, uyarma veya çağırma sistemlerinde kullanılan taşınabilir alıcılar</malAdi><oran>20</oran></data>
+	<data><kod>8517.69.90.90.14</kod><malAdi>Alıcısı bulunan verici halk bandı (CB) ve 49 MHz alçak güçlü (100 miliwatt dan küçük) telsiz cihazları</malAdi><oran>20</oran></data>
+	<data><kod>8517.69.90.90.15</kod><malAdi>Alıcısı bulunan verici kablosuz mikrofon cihazları</malAdi><oran>20</oran></data>
+	<data><kod>8517.69.90.90.18</kod><malAdi>Alıcısı bulunan verici amatör telsiz telefon cihazları</malAdi><oran>20</oran></data>
+	<data><kod>8517.69.90.90.21</kod><malAdi>Alıcısı bulunan verici alçak güçlü ve oyuncak telsiz cihazları (gücü 100 miliwatt dan az olanlar)</malAdi><oran>20</oran></data>
+	<data><kod>8523.29.39.00.16</kod><malAdi>(Diğer manyetik mesnetler) Video bantları</malAdi><oran>6.7</oran></data> 
+	<data><kod>8523.40.11.00.11</kod><malAdi>(Kayıt yapılmamış optik mesnetler) Lazer diskler </malAdi><oran>6.7</oran></data>
+	<data><kod>8523.40.13.00.11</kod><malAdi>(Kayıt yapılmamış optik mesnetler) Lazer diskler</malAdi><oran>6.7</oran></data>
+	<data><kod>8523.40.19.00.11</kod><malAdi>(Kayıt yapılmamış optik mesnetler) Lazer diskler</malAdi><oran>6.7</oran></data>
+	<data><kod>8523.40.51.00.00</kod><malAdi>(Otomatik bilgi işlem makinası dışında kullanılanlar) Dijital çok yönlü diskler (DVD)</malAdi><oran>6.7</oran></data>
+	<data><kod>8523.40.59.00.00</kod><malAdi>(Dijital çok yönlü olmayan diskler) Diğerleri</malAdi><oran>6.7</oran></data>
+	<data><kod>9113.90.80.20.00</kod><malAdi>(Saat kayışları) İnci, kıymetli taş; sentetik veya terkip yoluyla elde edilen taşlardan mamul olanlar</malAdi><oran>20</oran></data>
+				
+    </ImalGTIPKodlari>
+
+    <A_Cetvel_Aciklama>
+        <data>
+            <kod>202</kod>
+            <aciklama>Normal Teslim(Satış)</aciklama>
+        </data>
+		<data>
+            <kod>203</kod>
+            <aciklama>Normal Teslim (Kanundaki Diğer Teslim Halleri)</aciklama>
+        </data>
+        <data>
+            <kod>204</kod>
+            <aciklama>2003/5868 sayılı kararname kapsamında</aciklama>
+        </data>
+        <data>
+            <kod>205</kod>
+            <aciklama>2005/8704 sayılı kararname kapsamında</aciklama>
+        </data>
+        <data>
+            <kod>207</kod>
+            <aciklama>2006/10798 Sayılı kararname kapsamında</aciklama>
+        </data>
+        <data>
+            <kod>208</kod>
+            <aciklama>2008/14061 Sayılı kararname kapsamında</aciklama>
+        </data>
+        <data>
+            <kod>210</kod>
+            <aciklama>Hava Yakıtı Teslimi-Hava Araçlarına Teslim</aciklama>
+        </data>
+        <data>
+            <kod>214</kod>
+            <aciklama>Hava Yakıtı Teslimi-EPDK 10378-1 Numaralı Kurul Kararı Kapsamında Teslim</aciklama>
+        </data>
+        <data>
+            <kod>211</kod>
+            <aciklama>2013/5595 Sayılı BKK kapsamında teslimler</aciklama>
+        </data>
+        <data>
+            <kod>212</kod>
+            <aciklama>2014/6881 Sayılı kararname kapsamında</aciklama>
+        </data>
+        <data>
+            <kod>213</kod>
+            <aciklama>3559 sayılı Cumhurbaşkanı Kararı Kapsamında</aciklama>
+        </data>
+    </A_Cetvel_Aciklama>
+    <B_Cetvel_Aciklama>
+        <data>
+            <kod>201</kod>
+            <aciklama>Normal Teslim(Satış)</aciklama>
+        </data>
+		<data>
+            <kod>202</kod>
+            <aciklama>Normal Teslim (Kanundaki Diğer Teslim Halleri)</aciklama>
+        </data>
+		<data>
+            <kod>203</kod>
+            <aciklama>3559 sayılı Cumhurbaşkanı Kararı Kapsamında</aciklama>
+        </data>
+    </B_Cetvel_Aciklama>
+    <Teslim_Aciklama>
+        <data>
+            <kod>201</kod>
+            <aciklama>Normal Teslim(Satış)</aciklama>
+        </data>
+		<data>
+            <kod>202</kod>
+            <aciklama>Normal Teslim (Kanundaki Diğer Teslim Halleri)</aciklama>
+        </data>
+    </Teslim_Aciklama>
+    <Ek_A_Cetvel_Aciklama>
+        <data>
+            <kod>1</kod>
+            <aciklama>Rafineri/Petrokimya üretim tesislerinde imalatta kullanılmak üzere teslim</aciklama>
+        </data>
+		<data>
+            <kod>2</kod>
+            <aciklama>ÖTV ye tabi olmayan mal imalatında kullanılmak üzere teslim</aciklama>
+        </data>
+    </Ek_A_Cetvel_Aciklama>
+    <Ek_B_Cetvel_Aciklama>
+        <data>
+            <kod>1</kod>
+            <aciklama>Rafineri/Petrokimya üretim tesislerinde imalatta kullanılmak üzere teslim</aciklama>
+        </data>
+		<data>
+            <kod>2</kod>
+            <aciklama>ÖTV ye tabi olmayan mal imalatında kullanılmak üzere teslim</aciklama>
+        </data>
+    </Ek_B_Cetvel_Aciklama>
+    <istisnaKodlari>
+        <data>
+            <kod>101</kod>
+            <ad>İhracat İstisnası</ad>
+        </data>
+        <data>
+            <kod>102</kod>
+            <ad>Diplomatik İstisna</ad>
+        </data>
+        <data>
+            <kod>103</kod>
+            <ad>Askeri Amaçlı İstisna</ad>
+        </data>
+        <data>
+            <kod>104</kod>
+            <ad>Petrol Arama Faal. Bul. Yapılan Teslimler</ad>
+        </data>
+        <data>
+            <kod>105</kod>
+            <ad>Uluslararası Anlaşmalardan Doğan İstisna</ad>
+        </data>
+        <data>
+            <kod>106</kod>
+            <ad>Diğer İstisnalar</ad>
+        </data>
+        <data>
+            <kod>107</kod>
+            <ad>7/A Maddesi Kapsamında Yapılan Teslimler</ad>
+        </data>
+    </istisnaKodlari>
+    <indirimKodlari>
+        <data>
+            <kod>301</kod>
+            <ad>Satışlardan İade Edilen Mallara Ait İndirilecek ÖTV</ad>
+        </data>
+        <data>
+            <kod>302</kod>
+            <ad>Diplomatik İstisna Kapsamında Yapılan Mahsuplar</ad>
+        </data>
+        <data>
+            <kod>303</kod>
+            <ad>15. Maddede Fazla Ödenen Vergi</ad>
+        </data>
+        <data>
+            <kod>304</kod>
+            <ad>7/A Maddesi Kapsamında Yapılan Mahsuplar</ad>
+        </data>
+        <data>
+            <kod>306</kod>
+            <ad>Tevkifata Tabi teslimlerden İadeler</ad>
+        </data>
+        <data>
+            <kod>307</kod>
+            <ad>Askeri Amaçlı İstisna Kapsamında Yapılan Mahsuplar</ad>
+        </data>
+        <data>
+            <kod>308</kod>
+            <ad>Petrol Arama ve İstihsal Faaliyetlerinde İstisna Kapsamında Yapılan Mahsuplar</ad>
+        </data>
+		<data>
+            <kod>309</kod>
+            <ad>Uluslararası Anlaşmalardan Doğan İstisna Kapsamında Yapılan Mahsuplar</ad>
+        </data>
+    </indirimKodlari>
+    <motorinGTIP>
+        <data>
+            <kod>2710.19.43.00.11</kod>
+            <malAdi>(Gaz oiller) (Ağırlık itibariyle kükürt oranı % 0,001'i geçmeyenler) Motorin</malAdi>
+        </data>
+        <data>
+            <kod>2710.20.11.00.11</kod>
+            <malAdi>(Gaz oiller) (Ağırlık itibariyle kükürt oranı % 0,001'i geçmeyenler) Motorin </malAdi>
+        </data>
+    </motorinGTIP>
+    <AIthalatAciklama>
+        <data>
+            <kod>101</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>Normal Teslim (Satış)</aciklama>
+        </data>
+		<data>
+            <kod>102</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>Normal Teslim (Kanundaki Diğer Teslim Halleri)</aciklama>
+        </data>
+		<data>
+            <kod>103</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>2003/5868 sayılı kararname kapsamında</aciklama>
+        </data>
+		<data>
+            <kod>104</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>2005/8704 sayılı kararname kapsamında</aciklama>
+        </data>
+		<data>
+            <kod>105</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>2006/10798 Sayılı kararname kapsamında</aciklama>
+        </data>
+		<data>
+            <kod>106</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>2008/14061 Sayılı kararname kapsamında</aciklama>
+        </data>
+		<data>
+            <kod>107</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>Hava Yakıtı Teslimi-Hava Araçlarına Teslim</aciklama>
+        </data>
+		<data>
+            <kod>120</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>Hava Yakıtı Teslimi-EPDK 10378-1 Numaralı Kurul Kararı Kapsamında Teslim</aciklama>
+        </data>
+		<data>
+            <kod>108</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>2013/5595 Sayılı BKK kapsamında teslimler</aciklama>
+        </data>
+		<data>
+            <kod>109</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>2014/6881 Sayılı kararname kapsamında</aciklama>
+        </data>
+        <data>
+            <kod>110</kod>
+			<grup>İstisnalar</grup>
+            <aciklama>İhracat İstisnası</aciklama>
+        </data>
+		<data>
+            <kod>111</kod>
+			<grup>İstisnalar</grup>
+            <aciklama>Diplomatik İstisna</aciklama>
+        </data>
+		<data>
+            <kod>112</kod>
+			<grup>İstisnalar</grup>
+            <aciklama>Askeri Amaçlı İstisna</aciklama>
+        </data>
+		<data>
+            <kod>113</kod>
+			<grup>İstisnalar</grup>
+            <aciklama>Petrol Arama Faal. Bul. Yapılan Teslimler</aciklama>
+        </data>
+		<data>
+            <kod>114</kod>
+			<grup>İstisnalar</grup>
+            <aciklama>Uluslararası Anlaşmadan Doğan İstisna</aciklama>
+        </data>
+		<data>
+            <kod>115</kod>
+			<grup>İstisnalar</grup>
+            <aciklama>Diğer İstisnalar</aciklama>
+        </data>
+		<data>
+            <kod>116</kod>
+			<grup>İstisnalar</grup>
+            <aciklama>7/A Maddesi Kapsamında Yapılan Teslimler</aciklama>
+        </data>
+		<data>
+            <kod>117</kod>
+			<grup>İstisnalar</grup>
+            <aciklama>Geçici 5 inci Madde Kapsamında Yapılan Teslimler</aciklama>
+        </data>
+        <data>
+            <kod>118</kod>
+			<grup>İhraç Kay. Sat. Mal. Ait Teciller</grup>
+            <aciklama>İhraç Kay. Sat. Mal. Ait Teciller</aciklama>
+        </data>
+    </AIthalatAciklama>
+    <BIthalatAciklama>
+         <data>
+            <kod>101</kod>
+            <grup>Vergi Bildirimi B Cetveli</grup>
+            <aciklama>Normal Teslim (Satış)</aciklama>
+        </data>
+		<data>
+            <kod>102</kod>
+            <grup>Vergi Bildirimi B Cetveli</grup>
+            <aciklama>Normal Teslim (Kanundaki Diğer Teslim Halleri)</aciklama>
+        </data>
+        <data>
+            <kod>110</kod>
+			<grup>İstisnalar</grup>
+            <aciklama>İhracat İstisnası</aciklama>
+        </data>
+		<data>
+            <kod>111</kod>
+			<grup>İstisnalar</grup>
+            <aciklama>Diplomatik İstisna</aciklama>
+        </data>
+		<data>
+            <kod>112</kod>
+			<grup>İstisnalar</grup>
+            <aciklama>Askeri Amaçlı İstisna</aciklama>
+        </data>
+		<data>
+            <kod>113</kod>
+			<grup>İstisnalar</grup>
+            <aciklama>Petrol Arama Faal. Bul. Yapılan Teslimler</aciklama>
+        </data>
+		<data>
+            <kod>114</kod>
+			<grup>İstisnalar</grup>
+            <aciklama>Uluslararası Anlaşmadan Doğan İstisna</aciklama>
+        </data>
+		<data>
+            <kod>115</kod>
+			<grup>İstisnalar</grup>
+            <aciklama>Diğer İstisnalar</aciklama>
+        </data>
+        <data>
+            <kod>118</kod>
+			<grup>İhraç Kay. Sat. Mal. Ait Teciller</grup>
+            <aciklama>İhraç Kay. Sat. Mal. Ait Teciller</aciklama>
+        </data>
+		<data>
+            <kod>119</kod>
+			<grup>Tevkifat</grup>
+            <aciklama>Tevkifat</aciklama>
+        </data>
+    </BIthalatAciklama>
+    <ImalIthalatAciklama>
+          <data>
+            <kod>101</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>Normal Teslim (Satış)</aciklama>
+        </data>
+		<data>
+            <kod>102</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>Normal Teslim (Kanundaki Diğer Teslim Halleri)</aciklama>
+        </data>
+		<data>
+            <kod>103</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>2003/5868 sayılı kararname kapsamında</aciklama>
+        </data>
+		<data>
+            <kod>104</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>2005/8704 sayılı kararname kapsamında</aciklama>
+        </data>
+		<data>
+            <kod>105</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>2006/10798 Sayılı kararname kapsamında</aciklama>
+        </data>
+		<data>
+            <kod>106</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>2008/14061 Sayılı kararname kapsamında</aciklama>
+        </data>
+		<data>
+            <kod>107</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>Hava Yakıtı Teslimi-Hava Araçlarına Teslim</aciklama>
+        </data>
+		<data>
+            <kod>125</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>Hava Yakıtı Teslimi-EPDK 10378-1 Numaralı Kurul Kararı Kapsamında Teslim</aciklama>
+        </data>
+		<data>
+            <kod>108</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>2013/5595 Sayılı BKK kapsamında teslimler</aciklama>
+        </data>
+		<data>
+            <kod>109</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>2014/6881 Sayılı kararname kapsamında</aciklama>
+        </data>
+		<data>
+            <kod>126</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>3559 sayılı Cumhurbaşkanı Kararı kapsamında</aciklama>
+        </data>
+		<data>
+            <kod>110</kod>
+            <grup>Vergi Bildirimi B Cetveli</grup>
+            <aciklama>Normal Teslim (Satış)</aciklama>
+        </data>
+		<data>
+            <kod>111</kod>
+            <grup>Vergi Bildirimi B Cetveli</grup>
+            <aciklama>Normal Teslim (Kanundaki Diğer Teslim Halleri)</aciklama>
+        </data>
+		<data>
+            <kod>127</kod>
+            <grup>Vergi Bildirimi B Cetveli</grup>
+            <aciklama>3559 sayılı Cumhurbaşkanı Kararı kapsamında</aciklama>
+        </data>
+        <data>
+            <kod>112</kod>
+			<grup>İstisnalar</grup>
+            <aciklama>İhracat İstisnası</aciklama>
+        </data>
+		<data>
+            <kod>113</kod>
+			<grup>İstisnalar</grup>
+            <aciklama>Diplomatik İstisna</aciklama>
+        </data>
+		<data>
+            <kod>114</kod>
+			<grup>İstisnalar</grup>
+            <aciklama>Askeri Amaçlı İstisna</aciklama>
+        </data>
+		<data>
+            <kod>115</kod>
+			<grup>İstisnalar</grup>
+            <aciklama>Petrol Arama Faal. Bul. Yapılan Teslimler</aciklama>
+        </data>
+		<data>
+            <kod>116</kod>
+			<grup>İstisnalar</grup>
+            <aciklama>Uluslararası Anlaşmadan Doğan İstisna</aciklama>
+        </data>
+		<data>
+            <kod>117</kod>
+			<grup>İstisnalar</grup>
+            <aciklama>Diğer İstisnalar</aciklama>
+        </data>
+		<data>
+            <kod>118</kod>
+			<grup>İstisnalar</grup>
+            <aciklama>7/A Maddesi Kapsamında Yapılan Teslimler</aciklama>
+        </data>
+		<data>
+            <kod>119</kod>
+			<grup>İstisnalar</grup>
+            <aciklama>Geçici 5 inci Madde Kapsamında Yapılan Teslimler</aciklama>
+        </data>
+        <data>
+            <kod>120</kod>
+			<grup>İhraç Kay. Sat. Mal. Ait Teciller</grup>
+            <aciklama>İhraç Kay. Sat. Mal. Ait Teciller</aciklama>
+        </data>
+		<data>
+            <kod>121</kod>
+			<grup>Tevkifat</grup>
+            <aciklama>Tevkifat</aciklama>
+        </data>
+		<data>
+            <kod>122</kod>
+			<grup>Diğer ÖTV Beyannamesi</grup>
+            <aciklama>2 Numaralı ÖTV Beyannamesi</aciklama>
+        </data>
+		<data>
+            <kod>123</kod>
+			<grup>Diğer ÖTV Beyannamesi</grup>
+            <aciklama>3 Numaralı ÖTV Beyannamesi</aciklama>
+        </data>
+		<data>
+            <kod>124</kod>
+			<grup>Diğer ÖTV Beyannamesi</grup>
+            <aciklama>4 Numaralı ÖTV Beyannamesi</aciklama>
+        </data>
+    </ImalIthalatAciklama>
+	<IadeAciklama>
+        <data>
+            <kod>101</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>Normal Teslim (Satış)</aciklama>
+        </data>
+		<data>
+            <kod>102</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>2003/5868 sayılı kararname kapsamında</aciklama>
+        </data>
+		<data>
+            <kod>103</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>2005/8704 sayılı kararname kapsamında</aciklama>
+        </data>
+		<data>
+            <kod>104</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>2006/10798 Sayılı kararname kapsamında</aciklama>
+        </data>
+		<data>
+            <kod>105</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>2008/14061 Sayılı kararname kapsamında</aciklama>
+        </data>
+		<data>
+            <kod>106</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>Hava Yakıtı Teslimi-Hava Araçlarına Teslim</aciklama>
+        </data>
+		<data>
+            <kod>120</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>Hava Yakıtı Teslimi-EPDK 10378-1 Numaralı Kurul Kararı Kapsamında Teslim</aciklama>
+        </data>
+		<data>
+            <kod>107</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>2013/5595 Sayılı BKK kapsamında teslimler</aciklama>
+        </data>
+		<data>
+            <kod>108</kod>
+            <grup>Vergi Bildirimi A Cetveli</grup>
+            <aciklama>2014/6881 Sayılı kararname kapsamında</aciklama>
+        </data>
+		<data>
+            <kod>109</kod>
+            <grup>Vergi Bildirimi B Cetveli</grup>
+            <aciklama>Normal Teslim (Satış)</aciklama>
+        </data>
+        <data>
+            <kod>110</kod>
+			<grup>İstisnalar ve İndirimler</grup>
+            <aciklama>İhracat İstisnası</aciklama>
+        </data>
+		<data>
+            <kod>111</kod>
+			<grup>İstisnalar ve İndirimler</grup>
+            <aciklama>Diplomatik İstisna</aciklama>
+        </data>
+		<data>
+            <kod>112</kod>
+			<grup>İstisnalar ve İndirimler</grup>
+            <aciklama>Askeri Amaçlı İstisna</aciklama>
+        </data>
+		<data>
+            <kod>113</kod>
+			<grup>İstisnalar ve İndirimler</grup>
+            <aciklama>Petrol Arama Faal. Bul. Yapılan Teslimler</aciklama>
+        </data>
+		<data>
+            <kod>114</kod>
+			<grup>İstisnalar ve İndirimler</grup>
+            <aciklama>Uluslararası Anlaşmadan Doğan İstisna</aciklama>
+        </data>
+		<data>
+            <kod>115</kod>
+			<grup>İstisnalar ve İndirimler</grup>
+            <aciklama>Diğer İstisnalar</aciklama>
+        </data>
+		<data>
+            <kod>116</kod>
+			<grup>İstisnalar ve İndirimler</grup>
+            <aciklama>7/A Maddesi Kapsamında Yapılan Teslimler</aciklama>
+        </data>
+		<data>
+            <kod>117</kod>
+			<grup>İstisnalar ve İndirimler</grup>
+            <aciklama>Geçici 5 inci Madde Kapsamında Yapılan Teslimler</aciklama>
+        </data>
+        <data>
+            <kod>118</kod>
+			<grup>Tecil ve Tevkifat</grup>
+            <aciklama>İhraç Kay. Sat. Mal. Ait Teciller</aciklama>
+        </data>
+	</IadeAciklama>
+    <HavaGTIPKodlari>
+        <data><kod>2710.12.31.00.00</kod><malAdi>Uçak benzini</malAdi></data>
+        <data><kod>2710.12.70.00.00</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) Benzin tipi jet yakıtı</malAdi></data>
+        <data><kod>2710.19.21.00.00</kod><malAdi>(Kerosen)Jet yakıtı</malAdi></data>
+    </HavaGTIPKodlari>
+    <hammaddeCinsi>
+        <data>
+            <kod>1</kod>
+            <aciklama>Yerli Tarım Ürünü*</aciklama>
+        </data>
+        <data>
+            <kod>2</kod>
+            <aciklama>Kullanılmış Bitkisel Kızartmalık Yağ</aciklama>
+        </data>
+        <data>
+            <kod>3</kod>
+            <aciklama>Kullanım Süresi Geçmiş Bitkisel Yağ</aciklama>
+        </data>
+    </hammaddeCinsi>
+    <VDDefterdarlikKodlari>
+        <data><kod>1001</kod><tip>Defterdarlık</tip><ad>ADANA</ad></data>
+        <data><kod>1002</kod><tip>Defterdarlık</tip><ad>ANKARA</ad></data>
+        <data><kod>1003</kod><tip>Defterdarlık</tip><ad>ANTALYA</ad></data>
+        <data><kod>1004</kod><tip>Defterdarlık</tip><ad>AYDIN</ad></data>
+        <data><kod>1005</kod><tip>Defterdarlık</tip><ad>BALIKESİR</ad></data>
+        <data><kod>1006</kod><tip>Defterdarlık</tip><ad>BURSA</ad></data>
+        <data><kod>1007</kod><tip>Defterdarlık</tip><ad>DENİZLİ</ad></data>
+        <data><kod>1008</kod><tip>Defterdarlık</tip><ad>DİYARBAKIR</ad></data>
+        <data><kod>1009</kod><tip>Defterdarlık</tip><ad>EDİRNE</ad></data>
+        <data><kod>1010</kod><tip>Defterdarlık</tip><ad>ERZURUM</ad></data>
+        <data><kod>1011</kod><tip>Defterdarlık</tip><ad>ESKİŞEHİR</ad></data>
+        <data><kod>1012</kod><tip>Defterdarlık</tip><ad>GAZİANTEP</ad></data>
+        <data><kod>1013</kod><tip>Defterdarlık</tip><ad>HATAY</ad></data>
+        <data><kod>1014</kod><tip>Defterdarlık</tip><ad>MERSİN</ad></data>
+        <data><kod>1015</kod><tip>Defterdarlık</tip><ad>İSTANBUL</ad></data>
+        <data><kod>1016</kod><tip>Defterdarlık</tip><ad>İZMİR</ad></data>
+        <data><kod>1017</kod><tip>Defterdarlık</tip><ad>KAYSERİ</ad></data>
+        <data><kod>1018</kod><tip>Defterdarlık</tip><ad>KOCAELİ</ad></data>
+        <data><kod>1019</kod><tip>Defterdarlık</tip><ad>KONYA</ad></data>
+        <data><kod>1020</kod><tip>Defterdarlık</tip><ad>MALATYA</ad></data>
+        <data><kod>1021</kod><tip>Defterdarlık</tip><ad>MANİSA</ad></data>
+        <data><kod>1022</kod><tip>Defterdarlık</tip><ad>KAHRAMANMARAŞ</ad></data>
+        <data><kod>1023</kod><tip>Defterdarlık</tip><ad>MUĞLA</ad></data>
+        <data><kod>1024</kod><tip>Defterdarlık</tip><ad>SAKARYA</ad></data>
+        <data><kod>1025</kod><tip>Defterdarlık</tip><ad>SAMSUN</ad></data>
+        <data><kod>1026</kod><tip>Defterdarlık</tip><ad>TEKİRDAĞ</ad></data>
+        <data><kod>1027</kod><tip>Defterdarlık</tip><ad>TRABZON</ad></data>
+        <data><kod>1028</kod><tip>Defterdarlık</tip><ad>Ş.URFA</ad></data>
+        <data><kod>1029</kod><tip>Defterdarlık</tip><ad>ZONGULDAK</ad></data>
+        <data><kod>1030</kod><tip>Defterdarlık</tip><ad>BÜYÜK MÜKELLEFLER VD.BAŞK.</ad></data>
+        <data><kod>1031</kod><tip>Defterdarlık</tip><ad>ADIYAMAN</ad></data>
+        <data><kod>1032</kod><tip>Defterdarlık</tip><ad>AFYONKARAHİSAR</ad></data>
+        <data><kod>1033</kod><tip>Defterdarlık</tip><ad>AĞRI</ad></data>
+        <data><kod>1034</kod><tip>Defterdarlık</tip><ad>AMASYA</ad></data>
+        <data><kod>1035</kod><tip>Defterdarlık</tip><ad>ARTVİN</ad></data>
+        <data><kod>1036</kod><tip>Defterdarlık</tip><ad>BİLECİK</ad></data>
+        <data><kod>1037</kod><tip>Defterdarlık</tip><ad>BİNGÖL</ad></data>
+        <data><kod>1038</kod><tip>Defterdarlık</tip><ad>BİTLİS</ad></data>
+        <data><kod>1039</kod><tip>Defterdarlık</tip><ad>BOLU</ad></data>
+        <data><kod>1040</kod><tip>Defterdarlık</tip><ad>BURDUR</ad></data>
+        <data><kod>1041</kod><tip>Defterdarlık</tip><ad>ÇANAKKALE</ad></data>
+        <data><kod>1042</kod><tip>Defterdarlık</tip><ad>ÇANKIRI</ad></data>
+        <data><kod>1043</kod><tip>Defterdarlık</tip><ad>ÇORUM</ad></data>
+        <data><kod>1044</kod><tip>Defterdarlık</tip><ad>ELAZIĞ</ad></data>
+        <data><kod>1045</kod><tip>Defterdarlık</tip><ad>ERZİNCAN</ad></data>
+        <data><kod>1046</kod><tip>Defterdarlık</tip><ad>GİRESUN</ad></data>
+        <data><kod>1047</kod><tip>Defterdarlık</tip><ad>GÜMÜŞHANE</ad></data>
+        <data><kod>1048</kod><tip>Defterdarlık</tip><ad>HAKKARİ</ad></data>
+        <data><kod>1049</kod><tip>Defterdarlık</tip><ad>ISPARTA</ad></data>
+        <data><kod>1050</kod><tip>Defterdarlık</tip><ad>KARS</ad></data>
+        <data><kod>1051</kod><tip>Defterdarlık</tip><ad>KASTAMONU</ad></data>
+        <data><kod>1052</kod><tip>Defterdarlık</tip><ad>KIRKLARELİ</ad></data>
+        <data><kod>1053</kod><tip>Defterdarlık</tip><ad>KIRŞEHİR</ad></data>
+        <data><kod>1054</kod><tip>Defterdarlık</tip><ad>KÜTAHYA</ad></data>
+        <data><kod>1055</kod><tip>Defterdarlık</tip><ad>MARDİN</ad></data>
+        <data><kod>1056</kod><tip>Defterdarlık</tip><ad>MUŞ</ad></data>
+        <data><kod>1057</kod><tip>Defterdarlık</tip><ad>NEVŞEHİR</ad></data>
+        <data><kod>1058</kod><tip>Defterdarlık</tip><ad>NİĞDE</ad></data>
+        <data><kod>1059</kod><tip>Defterdarlık</tip><ad>ORDU</ad></data>
+        <data><kod>1060</kod><tip>Defterdarlık</tip><ad>RİZE</ad></data>
+        <data><kod>1061</kod><tip>Defterdarlık</tip><ad>SİİRT</ad></data>
+        <data><kod>1062</kod><tip>Defterdarlık</tip><ad>SİNOP</ad></data>
+        <data><kod>1063</kod><tip>Defterdarlık</tip><ad>SİVAS</ad></data>
+        <data><kod>1064</kod><tip>Defterdarlık</tip><ad>TOKAT</ad></data>
+        <data><kod>1065</kod><tip>Defterdarlık</tip><ad>TUNCELİ</ad></data>
+        <data><kod>1066</kod><tip>Defterdarlık</tip><ad>UŞAK</ad></data>
+        <data><kod>1067</kod><tip>Defterdarlık</tip><ad>VAN</ad></data>
+        <data><kod>1068</kod><tip>Defterdarlık</tip><ad>YOZGAT</ad></data>
+        <data><kod>1069</kod><tip>Defterdarlık</tip><ad>AKSARAY</ad></data>
+        <data><kod>1070</kod><tip>Defterdarlık</tip><ad>BAYBURT</ad></data>
+        <data><kod>1071</kod><tip>Defterdarlık</tip><ad>KARAMAN</ad></data>
+        <data><kod>1072</kod><tip>Defterdarlık</tip><ad>KIRIKKALE</ad></data>
+        <data><kod>1073</kod><tip>Defterdarlık</tip><ad>BATMAN</ad></data>
+        <data><kod>1074</kod><tip>Defterdarlık</tip><ad>ŞIRNAK</ad></data>
+        <data><kod>1075</kod><tip>Defterdarlık</tip><ad>BARTIN</ad></data>
+        <data><kod>1076</kod><tip>Defterdarlık</tip><ad>ARDAHAN</ad></data>
+        <data><kod>1077</kod><tip>Defterdarlık</tip><ad>IĞDIR</ad></data>
+        <data><kod>1078</kod><tip>Defterdarlık</tip><ad>YALOVA</ad></data>
+        <data><kod>1079</kod><tip>Defterdarlık</tip><ad>KARABÜK</ad></data>
+        <data><kod>1080</kod><tip>Defterdarlık</tip><ad>KİLİS</ad></data>
+        <data><kod>1081</kod><tip>Defterdarlık</tip><ad>OSMANIYE</ad></data>
+        <data><kod>1082</kod><tip>Defterdarlık</tip><ad>DÜZCE</ad></data>
+    </VDDefterdarlikKodlari>
+    <TeslimTurleri>
+        <data><kod>101</kod><teslimTuru>Vergi Bildirimi Bölümünden Teslim</teslimTuru></data>
+        <data><kod>102</kod><teslimTuru>İhracat İstisnası</teslimTuru></data>
+        <data><kod>103</kod><teslimTuru>Diplomatik İstisna</teslimTuru></data>
+        <data><kod>104</kod><teslimTuru>Askeri Amaçlı İstisna</teslimTuru></data>
+        <data><kod>105</kod><teslimTuru>Uluslararası Anlaşmalardan Doğan İstisna</teslimTuru></data>
+        <data><kod>106</kod><teslimTuru>İhraç Kayıtlı Teslim</teslimTuru></data>
+    </TeslimTurleri>
+    <TevkifatGTIPKodlari>
+        <data><kod>38.11</kod><malAdi>Vuruntuyu önleyici müstahzarlar, oksidasyonu durdurucu maddeler, peptizan katkılar, akışkanlığı düzenleyici maddeler, aşınmayı önleyici katkılar ve mineral yağlar (benzin dâhil) veya mineral yağlar gibi aynı amaçla kullanılan diğer sıvı yağlar için diğer müstahzar katkılar</malAdi></data>
+        <data><kod>2710.12.90.00.11</kod><malAdi>Diğer solventler(Çözücüler)</malAdi></data>
+        <data><kod>2710.12.90.00.19</kod><malAdi>Diğerleri</malAdi></data>
+        <data><kod>2710.19.29.00.00</kod><malAdi>Diğerleri</malAdi></data>
+        <data><kod>2710.20.90.00.00_1</kod><malAdi>Diğer yağlar [Yalnız; -2710.12.90.00.11, 2710.12.90.00.19 ve 2710.19.29.00.00 G.T.İ.P. numaralı malların biodizel ihtiva edenleri] </malAdi></data>
+    </TevkifatGTIPKodlari>
+    <Dilim>
+        <data><kod>1</kod><aciklama>1. Aylık Dilim</aciklama></data>
+        <data><kod>2</kod><aciklama>2. Aylık Dilim</aciklama></data>
+    </Dilim>
+	<TeminSekli>
+        <data><kod>1</kod><aciklama>İthalattan  Temin</aciklama></data>
+        <data><kod>2</kod><aciklama>İmalattan Temin</aciklama></data>
+    </TeminSekli>
+	<KullanimTuru>
+        <data><kod>1</kod><aciklama>Doğrudan Teslim</aciklama></data>
+        <data><kod>2</kod><aciklama>İmalattan Teslim</aciklama></data>
+    </KullanimTuru>
+	<IndirimVar>
+        <data><kod>1</kod><aciklama>Evet</aciklama></data>
+        <data><kod>2</kod><aciklama>Hayır</aciklama></data>
+    </IndirimVar>
+	<Cetvel>
+        <data><kod>1</kod><aciklama>A Cetveli</aciklama></data>
+        <data><kod>2</kod><aciklama>B Cetveli</aciklama></data>
+    </Cetvel>
+    <istisnaBelgesi>
+        <data><kod>1</kod><aciklama>Emanet Mal Çeki (EMÇ)</aciklama></data>
+        <data><kod>2</kod><aciklama>Diğerleri</aciklama></data>
+    </istisnaBelgesi>
+
+    <fuelOilGTIPKodlari>
+        <data><kod>2710.19.62.00.10</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 0,1'i geçmeyenler) Kalorifer Yakıtı </malAdi></data>
+        <data><kod>2710.19.62.00.11</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 0,1'i geçmeyenler) Fuel oil</malAdi></data>
+        <data><kod>2710.19.64.00.10</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 0,1'i geçen fakat %1'i geçmeyenler) Kalorifer Yakıtı</malAdi></data>
+        <data><kod>2710.19.64.00.11</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 0,1'i geçen fakat %1'i geçmeyenler) Fuel oil </malAdi></data>
+		<data><kod>2710.19.68.00.11</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçenler) Yüksek kükürtlü fuel oil </malAdi></data>
+    </fuelOilGTIPKodlari>
+
+    <lpgGTIPKodlari>
+        <data><kod>2711.19.00.00.11_1</kod><malAdi>Sıvılaştırılmış petrol gazı (L.P.G.), Motorlu Taşıtlarda Yakıt Olarak Kullanılacak Olanlar (Otogaz)</malAdi></data>
+		<data><kod>2711.19.00.00.11_2</kod><malAdi>Sıvılaştırılmış petrol gazı (L.P.G.), Diğerleri</malAdi></data>
+    </lpgGTIPKodlari>
+
+    <biyoetanolluBenzinGTIPKodlari>
+        <data><kod>2710.12.45.00.11</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 95 veya daha fazla fakat 98'den az olanlar) Kurşunsuz benzin 95 oktan</malAdi></data>
+        <data><kod>2710.12.45.00.13</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 95 veya daha fazla fakat 98'den az olanlar)  Kurşunsuz benzin 95 oktan (E10)</malAdi></data>
+        <data><kod>2710.12.49.00.11</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 98 veya daha fazla olanlar) Kurşunsuz benzin 98 oktan </malAdi></data>
+        <data><kod>2710.12.49.00.12</kod><malAdi>(İçindeki kurşun miktarı litrede 0,013 gramı geçmeyenler) (Oktanı (RON) 98 veya daha fazla olanlar) Kurşunsuz benzin 98 oktan (E10)</malAdi></data>
+        
+    </biyoetanolluBenzinGTIPKodlari>
+
+    <otoBiodizelliMotorinGTIPKodlari>
+        <data><kod>2710.19.43.00.11</kod><malAdi>(Gaz oiller) (Ağırlık itibariyle kükürt oranı % 0,001'i geçmeyenler) Motorin</malAdi></data>
+        <data><kod>2710.20.11.00.11</kod><malAdi>(Gaz oiller) (Ağırlık itibariyle kükürt oranı % 0,001'i geçmeyenler) Motorin</malAdi></data>
+        <data><kod>3826.00.10.00.11</kod><malAdi>Ağırlık itibariyle % 96,5 veya daha fazla yağ asidi metil esteri içerenler (YAME/Biodizel)</malAdi></data>
+    </otoBiodizelliMotorinGTIPKodlari>
+
+    <lisansTuru>
+        <data>
+            <kod>1</kod><aciklama>Madeni Yağ Lisansı</aciklama>
+		</data>
+		<data>
+		<kod>2</kod><aciklama>Biodizel İşleme Lisansı</aciklama>
+        </data>
+    </lisansTuru>
+	<gecici5GTIP>
+		<data><kod>2710.19.43.00.11</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçmeyenler) Motorin</malAdi></data>
+        <data><kod>2710.20.11.00.11</kod><malAdi>(Gaz oiller)(Ağırlık itibariyle kükürt oranı % 0,001'i geçmeyenler) Motorin</malAdi></data>
+        <data><kod>2710.19.62.00.10</kod><malAdi>(Fuel oiller)(Ağırlık itibariyle kükürt miktarı % 0,1'i geçmeyenler) Kalorifer Yakıtı</malAdi></data>
+		<data><kod>2710.19.62.00.11</kod><malAdi>(Fuel oiller)(Ağırlık itibariyle kükürt miktarı % 0,1'i geçmeyenler) Fuel oil</malAdi></data>
+		<data><kod>2710.19.64.00.10</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 0,1'i geçen fakat %1'i geçmeyenler) Kalorifer Yakıtı</malAdi></data>
+		<data><kod>2710.19.64.00.11</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 0,1'i geçen fakat %1'i geçmeyenler)Fuel oil</malAdi></data>
+		<data><kod>2710.19.68.00.11</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçenler) Yüksek kükürtlü fuel oil</malAdi></data>
+	</gecici5GTIP>
+	<gumrukOlcu>
+		<data>
+        <kod>SM3</kod><aciklama>STANDART-METREKÜP</aciklama>
+		</data>
+        <data>
+        <kod>BAS</kod><aciklama>BAS</aciklama>
+		</data>
+		<data>
+		<kod>B32</kod><aciklama>KG-METRE KARE</aciklama>
+        </data>
+		<data>
+		<kod>CCT</kod><aciklama>TON BAŞINA TAŞIMA KAPASİTESİ</aciklama>
+        </data>
+		<data>
+		<kod>CPR</kod><aciklama>ADET-ÇİFT</aciklama>
+        </data>
+		<data>
+		<kod>C62</kod><aciklama>ADET(UNIT)</aciklama>
+        </data>
+		<data>
+		<kod>D30</kod><aciklama>BRÜT KALORİ DEĞERİ</aciklama>
+        </data>
+		<data>
+		<kod>D40</kod><aciklama>BİN LİTRE</aciklama>
+        </data>
+		<data>
+		<kod>GFI</kod><aciklama>FISSILE İZOTOP GRAMI</aciklama>
+        </data>
+		<data>
+		<kod>GMS</kod><aciklama>GÜMÜŞ</aciklama>
+        </data>
+		<data>
+		<kod>GRM</kod><aciklama>GRAM</aciklama>
+        </data>
+		<data>
+		<kod>GT</kod><aciklama>GROSS TON</aciklama>
+        </data>
+		<data>
+		<kod>H62</kod><aciklama>YÜZ ADET</aciklama>
+        </data>
+		<data>
+		<kod>KFO</kod><aciklama>DİFOSFOR PENTAOKSİT KİLOGRAMI</aciklama>
+        </data>
+		<data>
+		<kod>KGM</kod><aciklama>KİLOGRAM</aciklama>
+        </data>
+		<data>
+		<kod>KHO</kod><aciklama>HİDROJEN PEROKSİT KİLOGRAMI</aciklama>
+        </data>
+		<data>
+		<kod>KH6</kod><aciklama>KİLOGRAM-BAŞ</aciklama>
+        </data>
+		<data>
+		<kod>KMA</kod><aciklama>METİL AMİNLERİN KİLOGRAMI</aciklama>
+        </data>
+		<data>
+		<kod>KNI</kod><aciklama>AZOTUN KİLOGRAMI</aciklama>
+        </data>
+		<data>
+		<kod>KOH</kod><aciklama>KİLOGRAM POTASYUM HİDROKSİT</aciklama>
+        </data>
+		<data>
+		<kod>KPH</kod><aciklama>Kg POTASYUM OKSİD</aciklama>
+        </data>
+		<data>
+		<kod>KPR</kod><aciklama>KİLOGRAM-ÇİFT</aciklama>
+        </data>
+		<data>
+		<kod>KSD</kod><aciklama>%90 KURU ÜRÜN KİLOGRAMI</aciklama>
+        </data>
+		<data>
+		<kod>KSH</kod><aciklama>SODYUM HİDROKSİT KİLOGRAMI</aciklama>
+        </data>
+		<data>
+		<kod>KUR</kod><aciklama>URANYUM KİLOGRAMI</aciklama>
+        </data>
+		<data>
+		<kod>KWH</kod><aciklama>KİLOWATT SAAT</aciklama>
+        </data>
+		<data>
+		<kod>KWT</kod><aciklama>KİLOWATT KARE</aciklama>
+        </data>
+		<data>
+		<kod>K20</kod><aciklama>KİLOGRAM POTASYUM OKSİT</aciklama>
+        </data>
+		<data>
+		<kod>K58</kod><aciklama>KURUTULMUŞ NET AĞIRLIKLI KİLOGRAMI</aciklama>
+        </data>
+		<data>
+		<kod>K62</kod><aciklama>KİLOGRAM-ADET</aciklama>
+        </data>
+		<data>
+		<kod>LPA</kod><aciklama>SAF ALKOL LİTRESİ</aciklama>
+        </data>
+		<data>
+		<kod>LTR</kod><aciklama>LİTRE</aciklama>
+        </data>
+		<data>
+		<kod>MTK</kod><aciklama>METRE KARE</aciklama>
+        </data>
+		<data>
+		<kod>MTQ</kod><aciklama>METRE KÜP</aciklama>
+        </data>
+		<data>
+		<kod>MTR</kod><aciklama>METRE</aciklama>
+        </data>
+		<data>
+		<kod>NCL</kod><aciklama>HÜCRE ADEDİ</aciklama>
+        </data>
+		<data>
+		<kod>NCR</kod><aciklama>KARAT</aciklama>
+        </data>
+		<data>
+		<kod>OMV</kod><aciklama>OTV Maktu Vergi</aciklama>
+        </data>
+		<data>
+		<kod>OTB</kod><aciklama>OTV birim fiyatı</aciklama>
+        </data>
+		<data>
+		<kod>PR</kod><aciklama>ÇİFT</aciklama>
+        </data>
+		<data>
+		<kod>R9</kod><aciklama>BİN METRE KÜP</aciklama>
+        </data>
+		<data>
+		<kod>SET</kod><aciklama>SET</aciklama>
+        </data>
+		<data>
+		<kod>TWH</kod><aciklama>BİN KİLOWATT SAAT</aciklama>
+        </data>
+		<data>
+		<kod>T3</kod><aciklama>BİN ADET</aciklama>
+        </data>
+    </gumrukOlcu>
+	<dagiticiGTIP>
+		<data><kod>2710.19.43.00.11</kod><malAdi>(Gaz oiller) (Ağırlık itibariyle kükürt oranı % 0,001'i geçmeyenler) Motorin </malAdi></data>
+		<data><kod>2710.20.11.00.11</kod><malAdi>(Gaz oiller) (Ağırlık itibariyle kükürt oranı % 0,001'i geçmeyenler) Motorin </malAdi></data>
+		<data><kod>2710.19.43.00.17</kod><malAdi>(Gaz oiller) (Ağırlık itibariyle kükürt oranı % 0,001'i geçmeyenler) Damıtık denizcilik yakıtı Kalorifer Yakıtı</malAdi></data>
+		<data><kod>2710.19.46.00.18</kod><malAdi>(Gaz oiller) (Ağırlık itibariyle kükürt oranı % 0,001'i geçen fakat % 0,002'yi geçmeyenler) Damıtık denizcilik yakıtı</malAdi></data>
+		<data><kod>2710.19.47.00.18</kod><malAdi>(Gaz oiller) (Ağırlık itibariyle kükürt oranı % 0,002'yi geçen fakat % 0,1'i geçmeyenler) Damıtık denizcilik yakıtı</malAdi></data>
+		<data><kod>2710.19.48.00.11</kod><malAdi>(Gaz oiller) (Ağırlık itibariyle kükürt oranı % 0,1'i geçenler) Damıtık denizcilik yakıtı</malAdi></data>
+		<data><kod>2710.19.62.00.11</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 0,1'i geçmeyenler) Fuel oil</malAdi></data>
+		<data><kod>2710.19.62.00.31</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 0,1'i geçmeyenler) Artık denizcilik yakıtı</malAdi></data>
+		<data><kod>2710.19.64.00.11</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 0,1'i geçen fakat %1'i geçmeyenler) Fuel oil</malAdi></data>
+		<data><kod>2710.19.64.00.31</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 0,1'i geçen fakat %1'i geçmeyenler) Artık denizcilik yakıtı</malAdi></data>
+		<data><kod>2710.19.68.00.31</kod><malAdi>(Fuel oiller) (Ağırlık itibariyle kükürt miktarı % 1'i geçenler) Artık denizcilik yakıtı</malAdi></data>
+		<data><kod>2710.20.17.00.00</kod><malAdi>(Gaz oiller) Ağırlık itibariyle kükürt oranı % 0,002'yi geçen fakat % 0,1'i geçmeyenler</malAdi></data>
+		<data><kod>2710.20.19.00.00</kod><malAdi>(Gaz oiller) Ağırlık itibariyle kükürt oranı % 0,1'i geçenler</malAdi></data>
+		<data><kod>2710.20.31.00.00</kod><malAdi>(Fuel oiller) Ağırlık itibariyle kükürt miktarı % 0,1'i geçmeyenler</malAdi></data>
+		<data><kod>2710.20.35.00.00</kod><malAdi>(Fuel oiller) Ağırlık itibariyle kükürt miktarı % 0,1'i geçen fakat %1'i geçmeyenler</malAdi></data>
+		<data><kod>2710.20.39.00.00</kod><malAdi>(Fuel oiller) Ağırlık itibariyle kükürt miktarı % 1'i geçenler</malAdi></data>
+	</dagiticiGTIP>
+	<ekHavaYakitiRafineAciklama>
+		<data>
+		<kod>101</kod><aciklama>Hava Yakıtı Teslimi-Hava Araçlarına Teslim</aciklama>
+        </data>
+		<data>
+		<kod>102</kod><aciklama>Hava Yakıtı Teslimi-EPDK 10378-1 Numaralı Kurul Kararı Kapsamında Teslim</aciklama>
+        </data>
+    </ekHavaYakitiRafineAciklama>
+	<ekHavaYakitiDagiticiAciklama>
+		<data>
+		<kod>101</kod><aciklama>Hava Yakıtı Teslimi-Hava Araçlarına Teslim</aciklama>
+        </data>
+		<data>
+		<kod>102</kod><aciklama>Hava Yakıtı Teslimi-EPDK 10378-1 Numaralı Kurul Kararı Kapsamında Teslim</aciklama>
+        </data>
+    </ekHavaYakitiDagiticiAciklama>
+</kodlar>

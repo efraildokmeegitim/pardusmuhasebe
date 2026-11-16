@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="iso-8859-9"?>
+<kodlar>
+	<mukellefiyetTurleri>
+		<mukellefiyetTuru>
+			<kod>101</kod>
+			<aciklama>Ticari veya Zirai Kazancı Bilanço Esasına Göre Tespit Edilen Gelir Vergisi Mükellefiyim. (Beyana tabi diğer gelir unsurları bulunanlar dahil)</aciklama>
+			<kisaltma>Bilanço</kisaltma>			
+			
+			<asgariMatrah2018>94000.00</asgariMatrah2018>
+			<asgariMatrah2019>99600.00</asgariMatrah2019>
+			<asgariMatrah2020>105800.00</asgariMatrah2020>
+			<asgariMatrah2021>112400.00</asgariMatrah2021>
+			<asgariMatrah2022>200000.00</asgariMatrah2022>
+		</mukellefiyetTuru>
+		<mukellefiyetTuru>
+			<kod>102</kod>
+			<aciklama>Ticari veya Zirai Kazancı İşletme Hesabı Esasına Göre Tespit Edilen Gelir Vergisi Mükellefiyim.(Beyana tabi diğer gelir unsurları bulunanlar dahil)</aciklama>
+			<kisaltma>İşl. Hes.</kisaltma>			
+			<asgariMatrah2018>63800.00</asgariMatrah2018>
+			<asgariMatrah2019>66400.00</asgariMatrah2019>
+			<asgariMatrah2020>70500.00</asgariMatrah2020>
+			<asgariMatrah2021>75000.00</asgariMatrah2021>
+			<asgariMatrah2022>105000.00</asgariMatrah2022>
+		</mukellefiyetTuru>
+		<mukellefiyetTuru>
+			<kod>103</kod>
+			<aciklama>Serbest Meslek Erbabıyım.(Beyana tabi diğer gelir unsurları bulunanlar dahil)</aciklama>
+			<kisaltma>Serb. Mesl.</kisaltma>
+			<asgariMatrah2018>94000.00</asgariMatrah2018>
+			<asgariMatrah2019>99600.00</asgariMatrah2019>
+			<asgariMatrah2020>105800.00</asgariMatrah2020>
+			<asgariMatrah2021>112400.00</asgariMatrah2021>
+			<asgariMatrah2022>200000.00</asgariMatrah2022>
+		</mukellefiyetTuru>
+		<mukellefiyetTuru>
+			<kod>104</kod>
+			<aciklama>Geliri Sadece Basit Usulde Tespit Edilen Ticari Kazançtan İbaret Olan Gelir Vergisi Mükellefiyim.</aciklama>
+			<kisaltma>Basit Usl</kisaltma>
+			
+			<asgariMatrah2018>9400.00</asgariMatrah2018>
+			<asgariMatrah2019>9960.00</asgariMatrah2019>
+			<asgariMatrah2020>10580.00</asgariMatrah2020>
+			<asgariMatrah2021>0</asgariMatrah2021>
+			<asgariMatrah2022>0</asgariMatrah2022>
+		</mukellefiyetTuru>
+		<mukellefiyetTuru>
+			<kod>105</kod>
+			<aciklama>Geliri Sadece GMSİ'dan Oluşan Gelir Vergisi Mükellefiyim.</aciklama>
+			<kisaltma>GMSİ</kisaltma>			
+			<asgariMatrah2018>37600.00</asgariMatrah2018>
+			<asgariMatrah2019>39840.00</asgariMatrah2019>
+			<asgariMatrah2020>42320.00</asgariMatrah2020>
+			<asgariMatrah2021>44960.00</asgariMatrah2021>
+			<asgariMatrah2022>80000.00</asgariMatrah2022>
+		</mukellefiyetTuru>
+		<mukellefiyetTuru>
+			<kod>106</kod>
+			<aciklama>Diğer Gelir Unsurlarının Biri veya Birkaçı Nedeniyle Beyanname Veren Gelir Vergisi Mükellefiyim. (Diğer Gelir Unsurları İle Birlikte Basit Usulde Ticari Kazanç veya GMSİ Elde Eden Mükellefler Dahil)</aciklama>
+			<kisaltma>Diğer</kisaltma>			
+			<asgariMatrah2018>63800.00</asgariMatrah2018>
+			<asgariMatrah2019>66400.00</asgariMatrah2019>
+			<asgariMatrah2020>70500.00</asgariMatrah2020>
+			<asgariMatrah2021>75000.00</asgariMatrah2021>
+			<asgariMatrah2022>105000.00</asgariMatrah2022>
+		</mukellefiyetTuru>
+	</mukellefiyetTurleri>
+	<artirimOranlari>           
+            <artirimOrani><yil>2018</yil><oran>35</oran></artirimOrani>
+            <artirimOrani><yil>2019</yil><oran>30</oran></artirimOrani>
+            <artirimOrani><yil>2020</yil><oran>25</oran></artirimOrani>
+			<artirimOrani><yil>2021</yil><oran>20</oran></artirimOrani>
+			<artirimOrani><yil>2022</yil><oran>15</oran></artirimOrani>
+	</artirimOranlari>
+
+	<vergiOranlari>
+		<vergiOrani><oran>20</oran></vergiOrani>
+		<vergiOrani><oran>15</oran></vergiOrani>
+	</vergiOranlari>
+</kodlar>

@@ -1,0 +1,424 @@
+<?xml version="1.0" encoding="iso-8859-9"?>
+<kodlar>
+
+<kimlikTuru>
+	<kimlikTur>
+		<kod>3</kod>
+		<aciklama>TCKN</aciklama>
+	</kimlikTur>
+	<kimlikTur>
+		<kod>4</kod>
+		<aciklama>VKN</aciklama>
+	</kimlikTur>
+	<kimlikTur>
+		<kod>5</kod>
+		<aciklama>Pasaport No</aciklama>
+	</kimlikTur>
+</kimlikTuru>
+<varlikKonumu>
+	<varlikKonum>
+		<kod>10</kod>
+		<aciklama>Yurt Dışında Sahip</aciklama>
+	</varlikKonum>
+	<varlikKonum>
+		<kod>11</kod>
+		<aciklama>Yurt İçinde Sahip</aciklama>
+	</varlikKonum>
+</varlikKonumu>
+<kisiler>
+	<kisi>
+		<kod>1</kod>
+		<aciklama>Gerçek Kişi</aciklama>
+	</kisi>
+	<kisi>
+		<kod>2</kod>
+		<aciklama>Tüzel Kişi</aciklama>
+	</kisi>
+</kisiler>
+<taahhutTuru>
+	<taahhutTur>
+		<kod>20</kod>
+		<aciklama>Vadeli Hesaplar</aciklama>
+	</taahhutTur>
+	<taahhutTur>
+		<kod>21</kod>
+		<aciklama>Devlet İç Borçlanma Senetleri</aciklama>
+	</taahhutTur>
+	<taahhutTur>
+		<kod>22</kod>
+		<aciklama>Kira Sertifikaları</aciklama>
+	</taahhutTur>
+	<taahhutTur>
+		<kod>23</kod>
+		<aciklama>Girişim Sermayesi Yatırım Fonu</aciklama>
+	</taahhutTur>
+	<taahhutTur>
+		<kod>24</kod>
+		<aciklama>Taahhütsüz</aciklama>
+	</taahhutTur>
+</taahhutTuru>
+<taahhutSuresi>
+	<taahhutSure>
+		<kod>40</kod>
+		<aciklama>5 Yıl</aciklama>
+	</taahhutSure>
+	<taahhutSure>
+		<kod>41</kod>
+		<aciklama>4 Yıl</aciklama>
+	</taahhutSure>
+	<taahhutSure>
+		<kod>42</kod>
+		<aciklama>3 Yıl</aciklama>
+	</taahhutSure>
+	<taahhutSure>
+		<kod>43</kod>
+		<aciklama>2 Yıl</aciklama>
+	</taahhutSure>
+	<taahhutSure>
+		<kod>44</kod>
+		<aciklama>1 Yıl</aciklama>
+	</taahhutSure>
+	<taahhutSure>
+		<kod>45</kod>
+		<aciklama>Taahhüt Yok</aciklama>
+	</taahhutSure>
+</taahhutSuresi>
+<dovizCinsleri>
+	<dovizCinsi>
+		<kod>100</kod>
+		<aciklama>Türk Lirası</aciklama>
+	</dovizCinsi>
+	<dovizCinsi>
+		<kod>101</kod>
+		<aciklama>Amerikan Doları</aciklama>
+	</dovizCinsi>
+	<dovizCinsi>
+		<kod>102</kod>
+		<aciklama>Avrupa Para Birimi</aciklama>
+	</dovizCinsi>
+	<dovizCinsi>
+		<kod>103</kod>
+		<aciklama>İsviçre Frangı</aciklama>
+	</dovizCinsi>
+	<dovizCinsi>
+		<kod>104</kod>
+		<aciklama>İngiliz Sterlini</aciklama>
+	</dovizCinsi>
+	<dovizCinsi>
+		<kod>105</kod>
+		<aciklama>Japon Yeni</aciklama>
+	</dovizCinsi>
+	<dovizCinsi>
+		<kod>106</kod>
+		<aciklama>S.Arabistan Riyali</aciklama>
+	</dovizCinsi>
+	<dovizCinsi>
+		<kod>107</kod>
+		<aciklama>Avustralya Doları</aciklama>
+	</dovizCinsi>
+	<dovizCinsi>
+		<kod>108</kod>
+		<aciklama>Kanada Doları</aciklama>
+	</dovizCinsi>
+	<dovizCinsi>
+		<kod>109</kod>
+		<aciklama>Diğer</aciklama>
+	</dovizCinsi>
+</dovizCinsleri>
+<altinlar>
+	<altin>
+		<kod>201</kod>
+		<aciklama>Standart İşlenmemiş Altın</aciklama>
+	</altin>
+	<altin>
+		<kod>202</kod>
+		<aciklama>Standart Dışı İşlenmemiş Altın</aciklama>
+	</altin>
+	<altin>
+		<kod>203</kod>
+		<aciklama>İşlenmiş Altın</aciklama>
+	</altin>
+</altinlar>
+<menkulKiymetlerVeDiger>
+	<menkulKiymet>
+		<kod>301</kod>
+		<aciklama>Devlet iç borçlanma senedi - Tahvil</aciklama>
+	</menkulKiymet>
+	<menkulKiymet>
+		<kod>302</kod>
+		<aciklama>Devlet iç borçlanma senedi - Bono</aciklama>
+	</menkulKiymet>
+	<menkulKiymet>
+		<kod>303</kod>
+		<aciklama>Eurobond</aciklama>
+	</menkulKiymet>
+	<menkulKiymet>
+		<kod>304</kod>
+		<aciklama>Özel sektör tahvili</aciklama>
+	</menkulKiymet>
+	<menkulKiymet>
+		<kod>305</kod>
+		<aciklama>Özel sektör bonosu</aciklama>
+	</menkulKiymet>
+	<menkulKiymet>
+		<kod>306</kod>
+		<aciklama>Banka bonosu</aciklama>
+	</menkulKiymet>
+	<menkulKiymet>
+		<kod>307</kod>
+		<aciklama>Kira sertifikası</aciklama>
+	</menkulKiymet>
+	<menkulKiymet>
+		<kod>308</kod>
+		<aciklama>Gayrimenkul sertifikası</aciklama>
+	</menkulKiymet>
+	<menkulKiymet>
+		<kod>309</kod>
+		<aciklama>Depo sertifikası</aciklama>
+	</menkulKiymet>
+	<menkulKiymet>
+		<kod>310</kod>
+		<aciklama>Varlığa dayalı menkul kıymet</aciklama>
+	</menkulKiymet>
+	<menkulKiymet>
+		<kod>311</kod>
+		<aciklama>İpoteğe dayalı menkul kıymet</aciklama>
+	</menkulKiymet>
+	<menkulKiymet>
+		<kod>312</kod>
+		<aciklama>Varlık teminatlı menkul kıymet</aciklama>
+	</menkulKiymet>
+	<menkulKiymet>
+		<kod>313</kod>
+		<aciklama>İpotek teminatlı menkul kıymet</aciklama>
+	</menkulKiymet>
+	<menkulKiymet>
+		<kod>314</kod>
+		<aciklama>Pay senedi (Hisse senetleri)</aciklama>
+	</menkulKiymet>
+	<menkulKiymet>
+		<kod>315</kod>
+		<aciklama>Varant</aciklama>
+	</menkulKiymet>
+	<menkulKiymet>
+		<kod>316</kod>
+		<aciklama>Sertifika</aciklama>
+	</menkulKiymet>
+	<menkulKiymet>
+		<kod>317</kod>
+		<aciklama>Borsa yatırım fonu</aciklama>
+	</menkulKiymet>
+	<menkulKiymet>
+		<kod>318</kod>
+		<aciklama>Menkul kıymet yatırım fonu</aciklama>
+	</menkulKiymet>
+	<menkulKiymet>
+		<kod>319</kod>
+		<aciklama>Gayrimenkul yatırım fonu</aciklama>
+	</menkulKiymet>
+	<menkulKiymet>
+		<kod>320</kod>
+		<aciklama>Girişim sermayesi yatırım fonu</aciklama>
+	</menkulKiymet>
+	<menkulKiymet>
+		<kod>321</kod>
+		<aciklama>Emeklilik yatırım fonu</aciklama>
+	</menkulKiymet>
+	<menkulKiymet>
+		<kod>322</kod>
+		<aciklama>Vadeli işlem sözleşmeleri</aciklama>
+	</menkulKiymet>
+	<menkulKiymet>
+		<kod>323</kod>
+		<aciklama>Opsiyon sözleşmeleri</aciklama>
+	</menkulKiymet>
+	<menkulKiymet>
+		<kod>324</kod>
+		<aciklama>Swap</aciklama>
+	</menkulKiymet>
+	<menkulKiymet>
+		<kod>325</kod>
+		<aciklama>Diğer Menkul Kıymetler</aciklama>
+	</menkulKiymet>
+	<menkulKiymet>
+		<kod>326</kod>
+		<aciklama>Diğer Sermaye Piyasası Araçları</aciklama>
+	</menkulKiymet>
+</menkulKiymetlerVeDiger>
+<tasinmazlar>
+	<tasinmaz>
+		<kod>401</kod>
+		<aciklama>Arsa</aciklama>
+	</tasinmaz>
+	<tasinmaz>
+		<kod>402</kod>
+		<aciklama>Arazi</aciklama>
+	</tasinmaz>
+	<tasinmaz>
+		<kod>403</kod>
+		<aciklama>Bina</aciklama>
+	</tasinmaz>
+	<tasinmaz>
+		<kod>404</kod>
+		<aciklama>Haklar</aciklama>
+	</tasinmaz>
+</tasinmazlar>
+<varliginTuru>
+	<varliginTur>
+		<kod>501</kod>
+		<aciklama>Türk Lirası</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>502</kod>
+		<aciklama>Amerikan Doları</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>503</kod>
+		<aciklama>Avrupa Para Birimi</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>504</kod>
+		<aciklama>İsviçre Frangı</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>505</kod>
+		<aciklama>İngiliz Sterlini</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>506</kod>
+		<aciklama>Japon Yeni</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>507</kod>
+		<aciklama>S.Arabistan Riyali</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>508</kod>
+		<aciklama>Avustralya Doları</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>509</kod>
+		<aciklama>Kanada Doları</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>510</kod>
+		<aciklama>Diğer</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>601</kod>
+		<aciklama>Standart İşlenmemiş Altın</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>602</kod>
+		<aciklama>Standart Dışı İşlenmemiş Altın</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>603</kod>
+		<aciklama>İşlenmiş Altın</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>701</kod>
+		<aciklama>Devlet iç borçlanma senedi - Tahvil</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>702</kod>
+		<aciklama>Devlet iç borçlanma senedi - Bono</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>703</kod>
+		<aciklama>Eurobond</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>704</kod>
+		<aciklama>Özel sektör tahvili</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>705</kod>
+		<aciklama>Özel sektör bonosu</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>706</kod>
+		<aciklama>Banka bonosu</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>707</kod>
+		<aciklama>Kira sertifikası</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>708</kod>
+		<aciklama>Gayrimenkul sertifikası</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>709</kod>
+		<aciklama>Depo sertifikası</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>710</kod>
+		<aciklama>Varlığa dayalı menkul kıymet</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>711</kod>
+		<aciklama>İpoteğe dayalı menkul kıymet</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>712</kod>
+		<aciklama>Varlık teminatlı menkul kıymet</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>713</kod>
+		<aciklama>İpotek teminatlı menkul kıymet</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>714</kod>
+		<aciklama>Pay senedi (Hisse senetleri)</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>715</kod>
+		<aciklama>Varant</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>716</kod>
+		<aciklama>Sertifika</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>717</kod>
+		<aciklama>Borsa yatırım fonu</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>718</kod>
+		<aciklama>Menkul kıymet yatırım fonu</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>719</kod>
+		<aciklama>Gayrimenkul yatırım fonu</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>720</kod>
+		<aciklama>Girişim sermayesi yatırım fonu</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>721</kod>
+		<aciklama>Emeklilik yatırım fonu</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>722</kod>
+		<aciklama>Vadeli işlem sözleşmeleri</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>723</kod>
+		<aciklama>Opsiyon sözleşmeleri</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>724</kod>
+		<aciklama>Swap</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>725</kod>
+		<aciklama>Diğer Menkul Kıymetler</aciklama>
+	</varliginTur>
+	<varliginTur>
+		<kod>726</kod>
+		<aciklama>Diğer Sermaye Piyasası Araçları</aciklama>
+	</varliginTur>
+</varliginTuru>
+</kodlar>

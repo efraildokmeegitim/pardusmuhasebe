@@ -1,0 +1,50 @@
+# Python ve Derleme Çıktıları
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Veritabanları ve Geçici Test Dosyaları
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.sqlite3-journal
+test_moduller.db
+zirve_test.db
+
+# Büyük Paket / Binary Dosyaları
+*.deb
+*.tar.gz
+*.zip
+
+# Editör ve Sistem Dosyaları
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+.directory
+
+# Test ve Raporlama Çıktıları
+.coverage
+htmlcov/
+.pytest_cache/
+*.log

@@ -1,0 +1,3143 @@
+<?xml version="1.0" encoding="iso-8859-9"?>
+<kodlar>
+    <!--
+	Ref: IND indirimler/indirim/kod
+-->
+    <indirimler>
+        <indirim>
+            <kod>101</kod>
+            <aciklama>Risturnlar (K.V.K Mad. 5/1-i)</aciklama>
+        </indirim>
+        <indirim>
+            <kod>104</kod>
+            <aciklama>AR-GE İndirimi (K.V.K.Mad.10/1-a)</aciklama>
+        </indirim>
+        <indirim>
+            <kod>106</kod>
+            <aciklama>AR-GE İndirimi (5746 s Kanun.Mad.3)</aciklama>
+        </indirim>
+        <indirim>
+            <kod>454</kod>
+            <aciklama>AR-GE İndirimi (5746 s. Kanun Mad. 3/A)</aciklama>
+        </indirim>
+        <indirim>
+            <kod>455</kod>
+            <aciklama>Tasarım İndirimi (5746 s. Kanun Mad.3)</aciklama>
+        </indirim>
+        <indirim>
+            <kod>105</kod>
+            <aciklama>Sponsorluk Harcamaları (K.V.K.Mad.10/1-b)</aciklama>
+        </indirim>
+        <indirim>
+            <kod>103</kod>
+            <aciklama>Bağış ve Yardımlar (K.V.K.Mad.10/1-c)</aciklama>
+        </indirim>
+        <indirim>
+            <kod>107</kod>
+            <aciklama>Eğitim ve Sağlık Tesisleri, Gençlik Merkezleri, Gençlik ve İzci Kampları ile Yurt İnşaatlarına İlişkin Bağış ve Yardımlar (K.V.K. Mad. 10/1-ç)</aciklama>
+        </indirim>
+        <indirim>
+            <kod>116</kod>
+            <aciklama>İbadethanelere ve Dini Tesislere Yapılan Bağış ve Yardımlar(K.V.K.Mad.10/1-ç)</aciklama>
+        </indirim>
+        <indirim>
+            <kod>108</kod>
+            <aciklama>Kültür ve Turizm Amaçlı Bağış ve Yardımlar (K.V.K.Mad.10/1-d)</aciklama>
+        </indirim>
+        <indirim>
+            <kod>151</kod>
+            <aciklama>Cumhurbaşkanınca Başlatılan Yardım Kampanyalarına Yapılan Bağış ve Yardımlar (K.V.K. Mad. 10/1-e)" </aciklama>
+        </indirim>
+        <indirim>
+            <kod>110</kod>
+            <aciklama>Türkiye Kızılay Derneği ile Türkiye Yeşilay Cemiyetine Yapılan Nakdi Bağış ve Yardımlar (K.V.K.Mad.10/1-f)</aciklama>
+        </indirim>
+        <indirim>
+            <kod>111</kod>
+            <aciklama>VUK 325/A'ya Göre Girişim Sermayesi Fonu Olarak Ayrılan Tutarlar(KVK Mad. 10/1-g)</aciklama>
+        </indirim>
+        <indirim>
+            <kod>112</kod>
+            <aciklama>Sağlık hizmetlerine ilişkin indirim(K.V.K. Mad. 10/1-ğ)</aciklama>
+        </indirim>
+        <indirim>
+            <kod>102</kod>
+            <aciklama>Yatırım İndirimi İstisnası</aciklama>
+        </indirim>
+        <indirim>
+            <kod>453</kod>
+            <aciklama>Nakdi Sermaye Artışından Kaynaklanan Faiz İndirimi (K.V.K. Mad. 10/1-ı)</aciklama>
+        </indirim>
+        <indirim>
+            <kod>459</kod>
+            <aciklama>İstanbul Finans Merkezi Bölgesinde faaliyette bulunan kurumların elde ettikleri kazançlarda indirim (10/1-i)</aciklama>
+        </indirim>
+        <indirim>
+            <kod>456</kod>
+            <aciklama>Teknogirişim Sermaye Desteği İndirimi (5746 s. Kanun Mad. 3/5)</aciklama>
+        </indirim>
+        <indirim>
+            <kod>457</kod>
+            <aciklama>Teknokent Sermaye Desteği İndirimi (4691 s. Kanun Geçici Mad. 4)</aciklama>
+        </indirim>
+        <indirim>
+            <kod>114</kod>
+            <aciklama>Eğitim hizmetlerine ilişkin indirim (K.V.K. Mad. 10/1-ğ)</aciklama>
+        </indirim>
+        <indirim>
+            <kod>115</kod>
+            <aciklama>Diğer hizmetlere ilişkin indirim (K.V.K. Mad. 10/1-ğ)</aciklama>
+        </indirim>
+        <indirim>
+            <kod>117</kod>
+            <aciklama>5378 Sayılı Engelliler Hakkında Kanuna Göre Kurulan Korumalı İşyeri İndirimi(K.V.K. Mad. 10/1-h)</aciklama>
+        </indirim>
+        <indirim>
+            <kod>458</kod>
+            <aciklama>Kapadokya Alanı Başkanlığı'na yapılan Bağış ve Yardımlar İle Sponsorluk Harcamaları</aciklama>
+        </indirim>
+        <indirim>
+            <kod>150</kod>
+            <aciklama>Diğer İndirimler</aciklama>
+        </indirim>
+    </indirimler>
+    <egitimIsletmeTurleri>
+        <egitimIsletmeTuru>
+            <kod>101</kod>
+            <aciklama>Özel Okul</aciklama>
+        </egitimIsletmeTuru>
+        <egitimIsletmeTuru>
+            <kod>102</kod>
+            <aciklama>Üniversite</aciklama>
+        </egitimIsletmeTuru>
+        <egitimIsletmeTuru>
+            <kod>103</kod>
+            <aciklama>Dershane</aciklama>
+        </egitimIsletmeTuru>
+        <egitimIsletmeTuru>
+            <kod>104</kod>
+            <aciklama>Diğer</aciklama>
+        </egitimIsletmeTuru>
+    </egitimIsletmeTurleri>
+    <saglikIsletmeTurleri>
+        <saglikIsletmeTuru>
+            <kod>101</kod>
+            <aciklama>Özel hastaneler</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>102</kod>
+            <aciklama>Tıp merkezleri</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>103</kod>
+            <aciklama>Poliklinikler</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>104</kod>
+            <aciklama>Üremeye yardımcı tedavi merkezleri</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>105</kod>
+            <aciklama>Oksijen tedavi merkezleri</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>106</kod>
+            <aciklama>Özel tüp bebek merkezleri</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>107</kod>
+            <aciklama>Genetik hastalıkları tanı merkezleri</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>108</kod>
+            <aciklama>Hemoglobinopati merkezleri</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>109</kod>
+            <aciklama>Hiperbarik oksijen tedavisi uygulanan özel sağlık kuruluşları</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>110</kod>
+            <aciklama>Kanser erken teşhis ve tarama merkezleri</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>111</kod>
+            <aciklama>Madde bağımlılığı tedavi merkezleri</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>112</kod>
+            <aciklama>Ambulans hizmetleri</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>113</kod>
+            <aciklama>Ağız ve diş sağlığı hizmeti sunan özel sağlık kuruluşları</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>114</kod>
+            <aciklama>Radyoloji merkezleri</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>115</kod>
+            <aciklama>Fizik tedavi işletmeleri</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>116</kod>
+            <aciklama>Diyaliz merkezleri</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>117</kod>
+            <aciklama>Termal işletmeler</aciklama>
+        </saglikIsletmeTuru>
+        <saglikIsletmeTuru>
+            <kod>118</kod>
+            <aciklama>Diğer İşletmeler</aciklama>
+        </saglikIsletmeTuru>
+    </saglikIsletmeTurleri>
+    <saglikKlinikTurleri>
+        <saglikKlinikTuru>
+            <kod>101</kod>
+            <aciklama>Acil Servis ve Ambulans Hizmetleri</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>102</kod>
+            <aciklama>Ağız ve Diş Sağlığı</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>103</kod>
+            <aciklama>Anestezi</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>104</kod>
+            <aciklama>Beslenme ve Diyet</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>105</kod>
+            <aciklama>Çocuk Cerrahisi</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>106</kod>
+            <aciklama>Çocuk Psikiyatrisi</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>107</kod>
+            <aciklama>Çocuk Sağlığı ve Hastalıkları</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>108</kod>
+            <aciklama>Dermatoloji</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>109</kod>
+            <aciklama>Enfeksiyon Hastalıkları ve Mikrobiyoloji</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>110</kod>
+            <aciklama>Fizik Tedavi ve Rehabilitasyon</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>111</kod>
+            <aciklama>Genel Cerrahi</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>112</kod>
+            <aciklama>Göğüs Cerrahisi</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>113</kod>
+            <aciklama>Göğüs Hastalıkları</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>114</kod>
+            <aciklama>Göz Hastalıkları</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>115</kod>
+            <aciklama>İç Hastalıkları</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>116</kod>
+            <aciklama>Kadın Hastalıkları ve Doğum</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>117</kod>
+            <aciklama>Kalp ve Damar Cerrahisi</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>118</kod>
+            <aciklama>Kardiyoloji</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>119</kod>
+            <aciklama>Kulak, Burun ve Boğaz Hastalıkları</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>120</kod>
+            <aciklama>Nöroloji</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>121</kod>
+            <aciklama>Nöroşirurji</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>122</kod>
+            <aciklama>Nükleer Tıp</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>123</kod>
+            <aciklama>Ortopedi ve Travmatoloji</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>124</kod>
+            <aciklama>Patoloji</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>125</kod>
+            <aciklama>Plastik, Estetik ve Rekonstruktif Cerrahi</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>126</kod>
+            <aciklama>Psikiyatri</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>127</kod>
+            <aciklama>Psikoloji</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>128</kod>
+            <aciklama>Radyasyon Onkolojisi</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>129</kod>
+            <aciklama>Radyoloji</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>130</kod>
+            <aciklama>Robotik Cerrahi Merkezi</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>131</kod>
+            <aciklama>Spor Hekimliği</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>132</kod>
+            <aciklama>Sporcu Sağlığı Merkezi</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>133</kod>
+            <aciklama>Üroloji</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>134</kod>
+            <aciklama>Yoğun Bakımlar</aciklama>
+        </saglikKlinikTuru>
+        <saglikKlinikTuru>
+            <kod>135</kod>
+            <aciklama>Diğer</aciklama>
+        </saglikKlinikTuru>
+    </saglikKlinikTurleri>
+    <kazancinTespitYontemi>
+        <kazancTespit><kod>1</kod><aciklama>Bilanço</aciklama></kazancTespit>
+        <kazancTespit><kod>2</kod><aciklama>İşletme Hesabı Özeti</aciklama></kazancTespit>
+        <kazancTespit><kod>3</kod><aciklama>Dar Mükellef Ulaştırma Kurumu Hasılat Defteri</aciklama></kazancTespit>
+    </kazancinTespitYontemi>
+
+    <bilancoTipleri>
+        <bilancoTip><kod>701</kod><aciklama>Bankalar</aciklama></bilancoTip>
+        <bilancoTip><kod>702</kod><aciklama>Sigorta Şirketleri</aciklama></bilancoTip>
+        <bilancoTip><kod>703</kod><aciklama>Tek Düzen Hesap Planı(Aracı Kur. ve Halka Açık Şirk. Dahil)</aciklama></bilancoTip>
+        <bilancoTip><kod>704</kod><aciklama>Katılım Bankaları</aciklama></bilancoTip>
+        <bilancoTip><kod>705</kod><aciklama>Yatırım Fonları</aciklama></bilancoTip>
+        <bilancoTip><kod>706</kod><aciklama>Finansal Kiralama, Faktoring, Finansman ve Tasarruf Finansman Şirketleri</aciklama></bilancoTip>
+    </bilancoTipleri>
+
+    <ulastirmaTurleri>
+        <ulastirmaTuru>
+            <kod>201</kod>
+            <aciklama>Deniz</aciklama>
+            <oran>15</oran>
+        </ulastirmaTuru>
+        <ulastirmaTuru>
+            <kod>202</kod>
+            <aciklama>Hava</aciklama>
+            <oran>5</oran>
+        </ulastirmaTuru>
+        <ulastirmaTuru>
+            <kod>203</kod>
+            <aciklama>Kara</aciklama>
+            <oran>12</oran>
+        </ulastirmaTuru>
+    </ulastirmaTurleri>
+
+    <bankaGelirTablosu>
+        <data><kod>4201</kod><sign>+</sign><aciklama>I. FAİZ GELİRLERİ</aciklama></data>
+        <data><kod>4202</kod><sign>+</sign><aciklama>. 1.1 Kredilerden Alınan Faizler</aciklama></data>
+        <data><kod>4203</kod><sign>+</sign><aciklama>. 1.2 Zorunlu Karşılıklardan Alınan Faizler</aciklama></data>
+        <data><kod>4204</kod><sign>+</sign><aciklama>. 1.3 Bankalardan Alınan Faizler</aciklama></data>
+        <data><kod>4205</kod><sign>+</sign><aciklama>. 1.4 Para Piyasası İşlemlerinden Alınan Faizler</aciklama></data>
+        <data><kod>4206</kod><sign>+</sign><aciklama>. 1.5 Menkul Değerlerden Alınan Faizler</aciklama></data>
+        <data><kod>4207</kod><sign>+</sign><aciklama>.   1.5.1 Gerçeğe Uygun Değer Farkı Kar Zarara Yansıtılanlar</aciklama></data>
+        <data><kod>4208</kod><sign>+</sign><aciklama>.   1.5.2 Gerçeğe Uygun Değer Farkı Diğer Kapsamlı Gelire Yansıtılanlar</aciklama></data>
+        <data><kod>4209</kod><sign>+</sign><aciklama>.   1.5.3 İtfa Edilmiş Maliyeti İle Ölçülenler</aciklama></data>
+        <data><kod>4210</kod><sign>+</sign><aciklama>. 1.6 Finansal Kiralama Faiz Gelirleri</aciklama></data>
+        <data><kod>4211</kod><sign>+</sign><aciklama>. 1.7 Diğer Faiz Gelirleri</aciklama></data>
+        <data><kod>4212</kod><sign>-</sign><aciklama>II. FAİZ GİDERLERİ(-)</aciklama></data>
+        <data><kod>4213</kod><sign>+</sign><aciklama>. 2.1 Mevduata Verilen Faizler</aciklama></data>
+        <data><kod>4214</kod><sign>+</sign><aciklama>. 2.2 Kullanılan Kredilere Verilen Faizler</aciklama></data>
+        <data><kod>4215</kod><sign>+</sign><aciklama>. 2.3 Para Piyasası İşlemlerine Verilen Faizler</aciklama></data>
+        <data><kod>4216</kod><sign>+</sign><aciklama>. 2.4 İhraç Edilen Menkul Kıymetlere Verilen Faizler</aciklama></data>
+        <data><kod>4217</kod><sign>+</sign><aciklama>. 2.5 Kiralama Faiz Giderleri</aciklama></data>
+        <data><kod>4218</kod><sign>+</sign><aciklama>. 2.6 Diğer Faiz Giderleri</aciklama></data>
+        <data><kod>4219</kod><sign>+</sign><aciklama>III. NET FAİZ GELİRİ/GİDERİ (I - II)</aciklama></data>
+        <data><kod>4220</kod><sign>+</sign><aciklama>IV. NET ÜCRET VE KOMİSYON GELİRLERİ/GİDERLERİ</aciklama></data>
+        <data><kod>4221</kod><sign>+</sign><aciklama>. 4.1 Alınan Ücret ve Komisyonlar</aciklama></data>
+        <data><kod>4222</kod><sign>+</sign><aciklama>.   4.1.1 Gayri Nakdi Kredilerden</aciklama></data>
+        <data><kod>4223</kod><sign>+</sign><aciklama>.   4.1.2 Diğer</aciklama></data>
+        <data><kod>4224</kod><sign>-</sign><aciklama>. 4.2 Verilen Ücret ve Komisyonlar (-)</aciklama></data>
+        <data><kod>4225</kod><sign>+</sign><aciklama>.   4.2.1 Gayri Nakdi Kredilere</aciklama></data>
+        <data><kod>4226</kod><sign>+</sign><aciklama>.   4.2.2 Diğer</aciklama></data>
+        <data><kod>4227</kod><sign>+</sign><aciklama>V. TEMETTÜ GELİRLERİ</aciklama></data>
+        <data><kod>4228</kod><sign>+</sign><aciklama>VI. TİCARİ KAR / ZARAR (Net)</aciklama></data>
+        <data><kod>4229</kod><sign>+</sign><aciklama>. 6.1 Sermaye Piyasası İşlemleri Karı/Zararı</aciklama></data>
+        <data><kod>4266</kod><sign>+</sign><aciklama>.   6.1.1 Sermaye Piyasası İşlemleri Kârı (+)</aciklama></data>
+        <data><kod>4267</kod><sign>-</sign><aciklama>.   6.1.2 Sermaye Piyasası İşlemleri Zararı (-)</aciklama></data>
+        <data><kod>4230</kod><sign>+</sign><aciklama>. 6.2 Türev Finansal İşlemlerden Kar/Zarar</aciklama></data>
+        <data><kod>4268</kod><sign>+</sign><aciklama>.   6.2.1 Türev Finansal İşlemlerden Kâr (+)</aciklama></data>
+        <data><kod>4269</kod><sign>-</sign><aciklama>.   6.2.2 Türev Finansal İşlemlerden Zarar (-)</aciklama></data>
+        <data><kod>4231</kod><sign>+</sign><aciklama>. 6.3 Kambiyo İşlemleri Kârı/Zararı</aciklama></data>
+        <data><kod>4270</kod><sign>+</sign><aciklama>.   6.3.1 Kambiyo İşlemleri Kârı (+)</aciklama></data>
+        <data><kod>4271</kod><sign>-</sign><aciklama>.   6.3.2 Kambiyo İşlemleri Zararı (-)</aciklama></data>
+        <data><kod>4232</kod><sign>+</sign><aciklama>VII. DİĞER FAALİYET GELİRLERİ</aciklama></data>
+        <data><kod>4233</kod><sign>+</sign><aciklama>VIII. FAALİYET BRÜT KÂRI (III+IV+V+VI+VII)</aciklama></data>
+        <data><kod>4234</kod><sign>-</sign><aciklama>IX. BEKLENEN ZARAR KARŞILIKLARI GİDERLERİ (-)</aciklama></data>
+        <data><kod>4235</kod><sign>-</sign><aciklama>X. DİĞER KARŞILIK GİDERLERİ (-)</aciklama></data>
+        <data><kod>4236</kod><sign>-</sign><aciklama>XI. PERSONEL GİDERLERİ (-)</aciklama></data>
+        <data><kod>4237</kod><sign>-</sign><aciklama>XII. DİĞER FAALİYET GİDERLERİ (-)</aciklama></data>
+        <data><kod>4238</kod><sign>+</sign><aciklama>XIII. NET FAALİYET KÂRI/ZARARI (VIII-IX-X-XI-XII)</aciklama></data>
+        <data><kod>4239</kod><sign>+</sign><aciklama>XIV. BİRLEŞME İŞLEMİ SONRASINDA GELİR OLARAK KAYDEDİLEN FAZLALIK TUTARI</aciklama></data>
+        <data><kod>4272</kod><sign>+</sign><aciklama>. 14.1 Birleşme İşlemi Sonrasında Gelir Olarak Kaydedilen Fazlalık Tutarı (+)</aciklama></data>
+        <data><kod>4273</kod><sign>-</sign><aciklama>. 14.2 Birleşme İşlemi Sonrasında Gelir Olarak Kaydedilen Fazlalık Tutarı (-)</aciklama></data>
+        <data><kod>4240</kod><sign>+</sign><aciklama>XV. ÖZKAYNAK YÖNTEMİ UYGULANAN ORTAKLIKLARDAN KAR/ZARAR</aciklama></data>
+        <data><kod>4274</kod><sign>+</sign><aciklama>. 15.1 Özkaynak Yöntemi Uygulanan Ortaklıklardan Kâr (+)</aciklama></data>
+        <data><kod>4275</kod><sign>-</sign><aciklama>. 15.2 Özkaynak Yöntemi Uygulanan Ortaklıklardan Zarar (-)</aciklama></data>
+        <data><kod>4241</kod><sign>+</sign><aciklama>XVI. NET PARASAL POZİSYON KARI/ZARARI</aciklama></data>
+        <data><kod>4276</kod><sign>+</sign><aciklama>. 16.1 Net Parasal Pozisyon Kârı (+)</aciklama></data>
+        <data><kod>4277</kod><sign>-</sign><aciklama>. 16.2 Net Parasal Pozisyon Zararı (-)</aciklama></data>
+        <data><kod>4242</kod><sign>+</sign><aciklama>XVII. SÜRDÜRÜLEN FAALİYETLER VERGİ ÖNCESİ K/Z (XIII+...+XVI)</aciklama></data>
+        <data><kod>4243</kod><sign>+</sign><aciklama>XVIII. SÜRDÜRÜLEN FAALİYETLER VERGİ KARŞILIĞI (±)</aciklama></data>
+        <data><kod>4244</kod><sign>+</sign><aciklama>. 18.1 Cari Vergi Karşılığı</aciklama></data>
+        <data><kod>4278</kod><sign>+</sign><aciklama>.   18.1.1. Cari Vergi Karşılığı (+)</aciklama></data>
+        <data><kod>4279</kod><sign>-</sign><aciklama>.   18.1.2. Cari Vergi Karşılığı (-)</aciklama></data>
+        <data><kod>4245</kod><sign>+</sign><aciklama>. 18.2 Ertelenmiş Vergi Gider Etkisi (+)</aciklama></data>
+        <data><kod>4246</kod><sign>-</sign><aciklama>. 18.3 Ertelenmiş Vergi Gelir Etkisi (-)</aciklama></data>
+        <data><kod>4247</kod><sign>+</sign><aciklama>XIX. SÜRDÜRÜLEN FAALİYETLER DÖNEM NET K/Z (XVII±XVIII)</aciklama></data>
+        <data><kod>4248</kod><sign>+</sign><aciklama>XX. DURDURULAN FAALİYETLERDEN GELİRLER</aciklama></data>
+        <data><kod>4249</kod><sign>+</sign><aciklama>. 20.1 Satış Amaçlı Elde Tutulan Duran Varlık Gelirleri</aciklama></data>
+        <data><kod>4250</kod><sign>+</sign><aciklama>. 20.2 İştirak, Bağlı Ortaklık ve Birlikte Kontrol Edilen Ortaklıklar (İş Ort.) Satış Karları</aciklama></data>
+        <data><kod>4251</kod><sign>+</sign><aciklama>. 20.3 Diğer Durdurulan Faaliyet Gelirleri</aciklama></data>
+        <data><kod>4252</kod><sign>-</sign><aciklama>XXI. DURDURULAN FAALİYETLERDEN GİDERLER (-)</aciklama></data>
+        <data><kod>4253</kod><sign>+</sign><aciklama>. 21.1 Satış Amaçlı Elde Tutulan Duran Varlık Giderleri</aciklama></data>
+        <data><kod>4254</kod><sign>+</sign><aciklama>. 21.2 İştirak, Bağlı Ortaklık ve Birlikte Kontrol Edilen Ortaklıklar (İş Ort.) Satış Zararları</aciklama></data>
+        <data><kod>4255</kod><sign>+</sign><aciklama>. 21.3 Diğer Durdurulan Faaliyet Giderleri</aciklama></data>
+        <data><kod>4256</kod><sign>+</sign><aciklama>XXII. DURDURULAN FAALİYETLER VERGİ ÖNCESİ K/Z (XX-XXI)</aciklama></data>
+        <data><kod>4257</kod><sign>+</sign><aciklama>XXIII. DURDURULAN FAALİYETLER VERGİ KARŞILIĞI (±)</aciklama></data>
+        <data><kod>4258</kod><sign>+</sign><aciklama>. 23.1 Cari Vergi Karşılığı</aciklama></data>
+        <data><kod>4280</kod><sign>+</sign><aciklama>.   23.1.1. Cari Vergi Karşılığı (+)</aciklama></data>
+        <data><kod>4281</kod><sign>-</sign><aciklama>.   23.1.2. Cari Vergi Karşılığı (-)</aciklama></data>
+        <data><kod>4259</kod><sign>+</sign><aciklama>. 23.2 Ertelenmiş Vergi Gider Etkisi (+)</aciklama></data>
+        <data><kod>4260</kod><sign>-</sign><aciklama>. 23.3 Ertelenmiş Vergi Gelir Etkisi (-)</aciklama></data>
+        <data><kod>4261</kod><sign>+</sign><aciklama>XXIV. DURDURULAN FAALİYETLER DÖNEM NET K/Z (XXII±XXIII)</aciklama></data>
+        <data><kod>4262</kod><sign>+</sign><aciklama>XXV. DÖNEM NET KARI/ZARARI (XIX+XXIV)</aciklama></data>
+        <data><kod>4263</kod><sign>+</sign><aciklama>. 25.1 Grubun Kârı / Zararı</aciklama></data>
+        <data><kod>4282</kod><sign>+</sign><aciklama>.   25.1.1 Grubun Kârı (+)</aciklama></data>
+        <data><kod>4283</kod><sign>-</sign><aciklama>.   25.1.2. Grubun Zararı (-)</aciklama></data>
+        <data><kod>4264</kod><sign>-</sign><aciklama>. 25.2 Azınlık Payları Kârı / Zararı (-)</aciklama></data>
+        <data><kod>4284</kod><sign>+</sign><aciklama>.   25.2.1. Azınlık Payları Kârı (+)</aciklama></data>
+        <data><kod>4285</kod><sign>-</sign><aciklama>.   25.2.2. Azınlık Payları Zararı (-)</aciklama></data>
+        <data><kod>4265</kod><sign>+</sign><aciklama>Hisse Başına Kâr / Zarar</aciklama></data>
+    </bankaGelirTablosu>
+
+    <sigortaSoloGelirTablosu>
+        <data><kod>9001</kod><sign>+</sign><aciklama>I. TEKNİK BÖLÜM</aciklama></data>
+        <data><kod>9002</kod><sign>+</sign><aciklama>. A. Hayat Dışı Teknik Gelir</aciklama></data>
+        <data><kod>9003</kod><sign>+</sign><aciklama>.   1. Kazanılmış Primler (Reasürör Payı Düşülmüş Olarak)</aciklama></data>
+        <data><kod>9004</kod><sign>+</sign><aciklama>.     1. Yazılan Primler (Reasürör Payı Düşülmüş Olarak)</aciklama></data>
+        <data><kod>9300</kod><sign>+</sign><aciklama>.       1. Brüt Yazılan Primler (+)</aciklama></data>
+        <data><kod>9301</kod><sign>-</sign><aciklama>.       2. Reasüröre Devredilen Primler (-)</aciklama></data>
+        <data><kod>9302</kod><sign>-</sign><aciklama>.       3. SGKya Aktarılan Primler (-)</aciklama></data>
+        <data><kod>9005</kod><sign>+</sign><aciklama>.     2. Kazanılmamış Primler Karşılığında Değişim (Reasürör Payı ve Devreden Kısım Düşülmüş Olarak)</aciklama></data>
+        <data><kod>9354</kod><sign>+</sign><aciklama>.       1. Kazanılmamış Primler Karşılığı (+)</aciklama></data>
+        <data><kod>9303</kod><sign>-</sign><aciklama>.       2. Kazanılmamış Primler Karşılığı (-)</aciklama></data>
+        <data><kod>9304</kod><sign>+</sign><aciklama>.       3. Kazanılmamış Primler Karşılığında Reasürör Payı (+)</aciklama></data>
+        <data><kod>9355</kod><sign>-</sign><aciklama>.       4. Kazanılmamış Primler Karşılığında Reasürör Payı (-)</aciklama></data>
+        <data><kod>9305</kod><sign>+</sign><aciklama>.       5. Kazanılmamış Primler Karşılığında SGK Payı (+)</aciklama></data>
+        <data><kod>9306</kod><sign>-</sign><aciklama>.       6. Kazanılmamış Primler Karşılığında SGK Payı (-)</aciklama></data>
+        <data><kod>9008</kod><sign>+</sign><aciklama>.     3. Devam Eden Riskler Karşılığında Değişim (Reasürör Payı ve Devreden Kısım Düşülmüş Olarak)</aciklama></data>
+        <data><kod>9356</kod><sign>+</sign><aciklama>.       1. Devam Eden Riskler Karşılığı(+)</aciklama></data>
+        <data><kod>9307</kod><sign>-</sign><aciklama>.       2. Devam Eden Riskler Karşılığı(-)</aciklama></data>
+        <data><kod>9308</kod><sign>+</sign><aciklama>.       3. Devam Eden Riskler Karşılığıda Reasürör Payı (+)</aciklama></data>
+        <data><kod>9357</kod><sign>-</sign><aciklama>.       4. Devam Eden Riskler Karşılığıda Reasürör Payı (-)</aciklama></data>
+        <data><kod>9011</kod><sign>+</sign><aciklama>.   2. Teknik Olmayan Bölümden Aktarılan Yatırım Gelirleri</aciklama></data>
+        <data><kod>9012</kod><sign>+</sign><aciklama>.   3. Diğer Teknik Gelirler (Reasürör Payı Düşülmüş Olarak)</aciklama></data>
+        <data><kod>9309</kod><sign>+</sign><aciklama>.     3.1. Diğer Teknik Gelirler (+)</aciklama></data>
+        <data><kod>9310</kod><sign>-</sign><aciklama>.     3.2. Diğer Teknik Gelirler (-)</aciklama></data>
+        <data><kod>9311</kod><sign>+</sign><aciklama>.     3.3. Diğer Teknik Gelirlerde Reasürör Payı (+)</aciklama></data>
+        <data><kod>9312</kod><sign>-</sign><aciklama>.     3.4. Diğer Teknik Gelirlerde Reasürör Payı (-)</aciklama></data>
+        <data><kod>9313</kod><sign>+</sign><aciklama>.   4. Tahakkuk Eden Rucu ve Sovtaj Gelirleri</aciklama></data>
+        <data><kod>9013</kod><sign>-</sign><aciklama>. B. Hayat Dışı Teknik Gider(-)</aciklama></data>
+        <data><kod>9014</kod><sign>+</sign><aciklama>.   1. Gerçekleşen Hasarlar (Reasürör Payı Düşülmüş Olarak)</aciklama></data>
+        <data><kod>9314</kod><sign>+</sign><aciklama>.     1. Ödenen Tazminatlar ( Reasürör Payı Düşülmüş Olarak))</aciklama></data>
+        <data><kod>9315</kod><sign>+</sign><aciklama>.       1. Brüt Ödenen Tazminatlar (-)</aciklama></data>
+        <data><kod>9316</kod><sign>-</sign><aciklama>.       2. Ödenen Tazminatlarda Reasürör Payı (+)</aciklama></data>
+        <data><kod>9016</kod><sign>+</sign><aciklama>.     2. Muallak Hasarlar Karşılığında Değişim (Reasürör Payı ve Devreden Kısım Düşülmüş Olarak)</aciklama></data>
+        <data><kod>9358</kod><sign>-</sign><aciklama>.       1. Muallak Tazminatlar Karşılığı (+)</aciklama></data>
+        <data><kod>9317</kod><sign>+</sign><aciklama>.       2. Muallak Tazminatlar Karşılığı (-)</aciklama></data>
+        <data><kod>9318</kod><sign>-</sign><aciklama>.       3. Muallak Tazminatlar Karşılığında Reasürör Payı (+)</aciklama></data>
+        <data><kod>9359</kod><sign>+</sign><aciklama>.       4. Muallak Tazminatlar Karşılığında Reasürör Payı (-)</aciklama></data>
+        <data><kod>9019</kod><sign>+</sign><aciklama>.   2. İkramiye ve İndirimler Karşılığında Değişim (Reasürör Payı ve Devreden Kısım Düşülmüş Olarak)</aciklama></data>
+        <data><kod>9360</kod><sign>-</sign><aciklama>.     1. İkramiye ve İndirimler Karşılığı (+)</aciklama></data>
+        <data><kod>9319</kod><sign>+</sign><aciklama>.     2. İkramiye ve İndirimler Karşılığı (-)</aciklama></data>
+        <data><kod>9320</kod><sign>-</sign><aciklama>.     3. İkramiye ve İndirimler Karşılığında Reasürör Payı (+)</aciklama></data>
+        <data><kod>9361</kod><sign>+</sign><aciklama>.     4. İkramiye ve İndirimler Karşılığında Reasürör Payı (-)</aciklama></data>
+        <data><kod>9022</kod><sign>+</sign><aciklama>.   3. Diğer Teknik Karşılıklarda Değişim (Reasürör Payı ve Devreden Kısım Düşülmüş Olarak)</aciklama></data>
+        <data><kod>9023</kod><sign>-</sign><aciklama>.     1. Diğer Teknik Karşılıklarda Değişim (Reasürör Payı ve Devreden Kısım Düşülmüş Olarak) (+)</aciklama></data>
+        <data><kod>9024</kod><sign>+</sign><aciklama>.     2. Diğer Teknik Karşılıklarda Değişim (Reasürör Payı ve Devreden Kısım Düşülmüş Olarak) (-)</aciklama></data>
+        <data><kod>9025</kod><sign>+</sign><aciklama>.   4. Faaliyet Giderleri(-)</aciklama></data>
+        <data><kod>9321</kod><sign>+</sign><aciklama>.   5. Matematik Karşılığında Değişim ( Reasürör Payı ve Devreden Kısım Düşülmüş Olarak)</aciklama></data>
+        <data><kod>9362</kod><sign>-</sign><aciklama>.     1. Matematik Karşılıklar (+)</aciklama></data>
+        <data><kod>9322</kod><sign>+</sign><aciklama>.     2. Matematik Karşılıklar (-)</aciklama></data>
+        <data><kod>9323</kod><sign>-</sign><aciklama>.     3. Matematik Karşılığında Reasürör Payı (+)</aciklama></data>
+        <data><kod>9363</kod><sign>+</sign><aciklama>.     4. Matematik Karşılığında Reasürör Payı (-)</aciklama></data>
+        <data><kod>9324</kod><sign>+</sign><aciklama>.   6. Diğer Teknik Giderler (-)</aciklama></data>
+        <data><kod>9325</kod><sign>+</sign><aciklama>.     1. Brüt Diğer Teknik Giderler (-)</aciklama></data>
+        <data><kod>9326</kod><sign>-</sign><aciklama>.     2. Brüt Diğer Teknik Giderlerde Reasürör Payı (+)</aciklama></data>
+        <data><kod>9026</kod><sign>+</sign><aciklama>. C. Teknik Bölüm Dengesi - Hayat Dışı (A - B)</aciklama></data>
+        <data><kod>9027</kod><sign>+</sign><aciklama>. D. Hayat Teknik Gelir</aciklama></data>
+        <data><kod>9028</kod><sign>+</sign><aciklama>.   1. Kazanılmış Primler (Reasürör Payı Düşülmüş Olarak)</aciklama></data>
+        <data><kod>9029</kod><sign>+</sign><aciklama>.     1. Yazılan Primler (Reasürör Payı Düşülmüş Olarak)</aciklama></data>
+        <data><kod>9327</kod><sign>+</sign><aciklama>.       1. Brüt Yazılan Primler (+)</aciklama></data>
+        <data><kod>9328</kod><sign>+</sign><aciklama>.       2. Reasüröre Devredilen Primler (+/-)</aciklama></data>
+        <data><kod>9364</kod><sign>+</sign><aciklama>.         1. Reasüröre Devredilen Primler (+)</aciklama></data>
+        <data><kod>9365</kod><sign>-</sign><aciklama>.         2. Reasüröre Devredilen Primler (-)</aciklama></data>
+        <data><kod>9030</kod><sign>+</sign><aciklama>.     2. Kazanılmamış Primler Karşılığında Değişim (Reasürör Payı ve Devreden Kısım Düşülmüş Olarak)</aciklama></data>
+        <data><kod>9329</kod><sign>+</sign><aciklama>.       1. Kazanılmamış Primler Karşılığı (+/-)</aciklama></data>
+        <data><kod>9366</kod><sign>+</sign><aciklama>.         1. Kazanılmamış Primler Karşılığı (+)</aciklama></data>
+        <data><kod>9367</kod><sign>-</sign><aciklama>.         2. Kazanılmamış Primler Karşılığı (-)</aciklama></data>
+        <data><kod>9330</kod><sign>+</sign><aciklama>.       2. Kazanılmamış Primler Karşılığında Reasürör Payı (+/-)</aciklama></data>
+        <data><kod>9368</kod><sign>+</sign><aciklama>.         1. Kazanılmamış Primler Karşılığında Reasürör Payı (+)</aciklama></data>
+        <data><kod>9369</kod><sign>-</sign><aciklama>.         2. Kazanılmamış Primler Karşılığında Reasürör Payı (-)</aciklama></data>
+        <data><kod>9033</kod><sign>+</sign><aciklama>.     3. Devam Eden Riskler Karşılığında Değişim (Reasürör Payı ve Devreden Kısım Düşülmüş Olarak)</aciklama></data>
+        <data><kod>9331</kod><sign>+</sign><aciklama>.       1. Devam Eden Riskler Karşılığı(+/-)</aciklama></data>
+        <data><kod>9370</kod><sign>+</sign><aciklama>.         1. Devam Eden Riskler Karşılığı(+)</aciklama></data>
+        <data><kod>9371</kod><sign>-</sign><aciklama>.         2. Devam Eden Riskler Karşılığı(-)</aciklama></data>
+        <data><kod>9332</kod><sign>+</sign><aciklama>.       2. Devam Eden Riskler Karşılığıda Reasürör Payı (+/-)</aciklama></data>
+        <data><kod>9372</kod><sign>+</sign><aciklama>.         1. Devam Eden Riskler Karşılığıda Reasürör Payı (+)</aciklama></data>
+        <data><kod>9373</kod><sign>-</sign><aciklama>.         2. Devam Eden Riskler Karşılığıda Reasürör Payı (-)</aciklama></data>
+        <data><kod>9036</kod><sign>+</sign><aciklama>.   2. Hayat Branşı Yatırım Geliri</aciklama></data>
+        <data><kod>9037</kod><sign>+</sign><aciklama>.   3. Yatırımlardaki Gerçekleşmemiş Karlar</aciklama></data>
+        <data><kod>9038</kod><sign>+</sign><aciklama>.   4. Diğer Teknik Gelirler (Reasürör Payı Düşülmüş Olarak)</aciklama></data>
+        <data><kod>9333</kod><sign>+</sign><aciklama>.       1. Brüt Diğer Teknik Gelirler (+)</aciklama></data>
+        <data><kod>9334</kod><sign>-</sign><aciklama>.       2. Brüt Diğer Teknik Gelirler (-)</aciklama></data>
+        <data><kod>9335</kod><sign>+</sign><aciklama>.       3. Brüt Diğer Teknik Gelirlerde Reasürör Payı (+)</aciklama></data>
+        <data><kod>9336</kod><sign>-</sign><aciklama>.       4. Brüt Diğer Teknik Gelirlerde Reasürör Payı (-)</aciklama></data>
+        <data><kod>9337</kod><sign>+</sign><aciklama>.   5. Tahakkuk Eden Rucu Gelirleri</aciklama></data>
+        <data><kod>9039</kod><sign>-</sign><aciklama>. E. Hayat Teknik Gider(-)</aciklama></data>
+        <data><kod>9040</kod><sign>+</sign><aciklama>.   1. Gerçekleşen Hasarlar (Reasürör Payı Düşülmüş Olarak)</aciklama></data>
+        <data><kod>9041</kod><sign>+</sign><aciklama>.     1. Ödenen Tazminatlar (Reasürör Payı Düşülmüş Olarak)</aciklama></data>
+        <data><kod>9338</kod><sign>+</sign><aciklama>.       1. Brüt Ödenen Tazminatlar (-)</aciklama></data>
+        <data><kod>9339</kod><sign>-</sign><aciklama>.       2. Brüt Ödenen Tazminatlarda Reasürör Payı (+)</aciklama></data>
+        <data><kod>9042</kod><sign>+</sign><aciklama>.     2. Muallak Tazminatlar Karşılığında Değişim (Reasürör Payı ve Devreden Kısım Düşülmüş Olarak)</aciklama></data>
+        <data><kod>9340</kod><sign>+</sign><aciklama>.       1. Muallak Tazminatlar Karşılığı (+/-)</aciklama></data>
+        <data><kod>9374</kod><sign>+</sign><aciklama>.         1. Muallak Tazminatlar Karşılığı (+)</aciklama></data>
+        <data><kod>9375</kod><sign>-</sign><aciklama>.         2. Muallak Tazminatlar Karşılığı (-)</aciklama></data>
+        <data><kod>9341</kod><sign>+</sign><aciklama>.       2. Muallak Tazminatlar Karşılığında Reasürör Payı (+/-)</aciklama></data>
+        <data><kod>9376</kod><sign>+</sign><aciklama>.         1. Muallak Tazminatlar Karşılığında Reasürör Payı (+)</aciklama></data>
+        <data><kod>9377</kod><sign>-</sign><aciklama>.         2. Muallak Tazminatlar Karşılığında Reasürör Payı (-)</aciklama></data>
+        <data><kod>9045</kod><sign>+</sign><aciklama>.   2. İkramiye ve İndirimler Karşılığında Değişim (Reasürör Payı ve Devreden Kısım Düşülmüş Olarak)</aciklama></data>
+        <data><kod>9342</kod><sign>+</sign><aciklama>.     1. İkramiye ve İndirimler Karşılığı (+/-)</aciklama></data>
+        <data><kod>9378</kod><sign>+</sign><aciklama>.       1. İkramiye ve İndirimler Karşılığı (+)</aciklama></data>
+        <data><kod>9379</kod><sign>-</sign><aciklama>.       2. İkramiye ve İndirimler Karşılığı (-)</aciklama></data>
+        <data><kod>9343</kod><sign>+</sign><aciklama>.     2. İkramiye ve İndirimler Karşılığında Reasürör Payı (+/-)</aciklama></data>
+        <data><kod>9380</kod><sign>+</sign><aciklama>.       1. İkramiye ve İndirimler Karşılığında Reasürör Payı (+)</aciklama></data>
+        <data><kod>9381</kod><sign>-</sign><aciklama>.       2. İkramiye ve İndirimler Karşılığında Reasürör Payı (-)</aciklama></data>
+        <data><kod>9048</kod><sign>+</sign><aciklama>.   3. Hayat Matematik Karşılığında Değişim (Reasürör Payı ve Devreden Kısım Düşülmüş Olarak)</aciklama></data>
+        <data><kod>9344</kod><sign>+</sign><aciklama>.     1. Matematik Karşılıklar (-)</aciklama></data>
+        <data><kod>9345</kod><sign>-</sign><aciklama>.       1. Aktüeryal Matematik Karşılıklar (+)</aciklama></data>
+        <data><kod>9346</kod><sign>+</sign><aciklama>.       2. Aktüeryal Matematik Karşılıklar (-)</aciklama></data>
+        <data><kod>9347</kod><sign>+</sign><aciklama>.       3. Kar Payı Karşılığı (Yatırım Riski Poliçe Sahiplerine Ait Poliçeler İçin Ayrılan Karşılık)(+/-)</aciklama></data>
+        <data><kod>9382</kod><sign>+</sign><aciklama>.         1. Kar Payı Karşılığı (Yatırım Riski Poliçe Sahiplerine Ait Poliçeler İçin Ayrılan Karşılık)(+)</aciklama></data>
+        <data><kod>9383</kod><sign>-</sign><aciklama>.         2. Kar Payı Karşılığı (Yatırım Riski Poliçe Sahiplerine Ait Poliçeler İçin Ayrılan Karşılık)(-)</aciklama></data>
+        <data><kod>9348</kod><sign>-</sign><aciklama>.     2. Matematik Karşılığında Reasürör Payı (+)</aciklama></data>
+        <data><kod>9349</kod><sign>+</sign><aciklama>.       1. Aktüeryal Matematik Karşılıklar Reasürör Payı (+/-)</aciklama></data>
+        <data><kod>9384</kod><sign>+</sign><aciklama>.         1. Aktüeryal Matematik Karşılıklar Reasürör Payı (+)</aciklama></data>
+        <data><kod>9385</kod><sign>-</sign><aciklama>.         2. Aktüeryal Matematik Karşılıklar Reasürör Payı (-)</aciklama></data>
+        <data><kod>9350</kod><sign>+</sign><aciklama>.       2. Kar Payı Karşılığı Reasürör Payı (Yatırım Riski Poliçe Sahiplerine Ait Poliçeler İçin Ayrılan Karşılık)(+/-)</aciklama></data>
+        <data><kod>9386</kod><sign>+</sign><aciklama>.         1. Kar Payı Karşılığı Reasürör Payı (Yatırım Riski Poliçe Sahiplerine Ait Poliçeler İçin Ayrılan Karşılık)(+)</aciklama></data>
+        <data><kod>9387</kod><sign>-</sign><aciklama>.         2. Kar Payı Karşılığı Reasürör Payı (Yatırım Riski Poliçe Sahiplerine Ait Poliçeler İçin Ayrılan Karşılık)(-)</aciklama></data>
+        <data><kod>9054</kod><sign>+</sign><aciklama>.   4. Diğer Teknik Karşılıklarda Değişim (Reasürör Payı ve Devreden Kısım Düşülmüş Olarak)</aciklama></data>
+        <data><kod>9055</kod><sign>-</sign><aciklama>.     1. Diğer Teknik Karşılıklarda Değişim (Reasürör Payı ve Devreden Kısım Düşülmüş Olarak) (+)</aciklama></data>
+        <data><kod>9056</kod><sign>+</sign><aciklama>.     2. Diğer Teknik Karşılıklarda Değişim (Reasürör Payı ve Devreden Kısım Düşülmüş Olarak) (-)</aciklama></data>
+        <data><kod>9057</kod><sign>+</sign><aciklama>.   5. Faaliyet Giderleri (-)</aciklama></data>
+        <data><kod>9058</kod><sign>+</sign><aciklama>.   6. Yatırım Giderleri (-)</aciklama></data>
+        <data><kod>9059</kod><sign>+</sign><aciklama>.   7. Yatırımlardaki Gerçekleşmemiş Zararlar (-)</aciklama></data>
+        <data><kod>9060</kod><sign>+</sign><aciklama>.   8. Teknik Olmayan Bölüme Aktarılan Yatırım Gelirleri (-)</aciklama></data>
+        <data><kod>9061</kod><sign>+</sign><aciklama>. F. Teknik Bölüm Dengesi - Hayat (D - E)</aciklama></data>
+        <data><kod>9062</kod><sign>+</sign><aciklama>. G. Emeklilik Teknik Gelir</aciklama></data>
+        <data><kod>9063</kod><sign>+</sign><aciklama>.   1. Fon İşletim Gelirleri</aciklama></data>
+        <data><kod>9064</kod><sign>+</sign><aciklama>.   2. Yönetim Gideri Kesintisi</aciklama></data>
+        <data><kod>9065</kod><sign>+</sign><aciklama>.   3. Giriş Aidatı Gelirleri</aciklama></data>
+        <data><kod>9066</kod><sign>+</sign><aciklama>.   4. Ara Verme Halinde Yönetim Gideri Kesintisi</aciklama></data>
+        <data><kod>9067</kod><sign>+</sign><aciklama>.   5. Özel Hizmet Gideri Kesintisi</aciklama></data>
+        <data><kod>9068</kod><sign>+</sign><aciklama>.   6. Sermaye Tahsis Avansı Değer Artış Gelirleri</aciklama></data>
+        <data><kod>9069</kod><sign>+</sign><aciklama>.   7. Diğer Teknik Gelirler</aciklama></data>
+        <data><kod>9070</kod><sign>-</sign><aciklama>. H . Emeklilik Teknik Gideri</aciklama></data>
+        <data><kod>9071</kod><sign>+</sign><aciklama>.   1. Fon İşletim Giderleri (-)</aciklama></data>
+        <data><kod>9072</kod><sign>+</sign><aciklama>.   2. Sermaye Tahsis Avansı Değer Azalış Giderleri (-)</aciklama></data>
+        <data><kod>9073</kod><sign>+</sign><aciklama>.   3. Faaliyet Giderleri (-)</aciklama></data>
+        <data><kod>9074</kod><sign>+</sign><aciklama>.   4. Diğer Teknik Giderler (-)</aciklama></data>
+        <data><kod>9075</kod><sign>+</sign><aciklama>. I . Teknik Bölüm Dengesi - Emeklilik (G - H)</aciklama></data>
+        <data><kod>9076</kod><sign>-</sign><aciklama>II. TEKNİK OLMAYAN BÖLÜM</aciklama></data>
+        <data><kod>9126</kod><sign>+</sign><aciklama>. C. Teknik Bölüm Dengesi - Hayat Dışı (A - B)</aciklama></data>
+        <data><kod>9127</kod><sign>+</sign><aciklama>. F. Teknik Bölüm Dengesi - Hayat (D - E)</aciklama></data>
+        <data><kod>9128</kod><sign>+</sign><aciklama>. I . Teknik Bölüm Dengesi - Emeklilik (G - H)</aciklama></data>
+        <data><kod>9077</kod><sign>+</sign><aciklama>. J. Genel Teknik Bölüm Dengesi (C + F + I)</aciklama></data>
+        <data><kod>9078</kod><sign>+</sign><aciklama>. K. Yatırım Gelirleri</aciklama></data>
+        <data><kod>9079</kod><sign>+</sign><aciklama>.   1. Finansal Yatırımlardan Elde Edilen Gelirler</aciklama></data>
+        <data><kod>9080</kod><sign>+</sign><aciklama>.   2. Finansal Yatırımların Nakde Çevrilmesinden Elde Edilen Karlar</aciklama></data>
+        <data><kod>9081</kod><sign>+</sign><aciklama>.   3. Finansal Yatırımların Değerlemesi</aciklama></data>
+        <data><kod>9082</kod><sign>+</sign><aciklama>.   4. Kambiyo Karları</aciklama></data>
+        <data><kod>9083</kod><sign>+</sign><aciklama>.   5. İştiraklerden Gelirler</aciklama></data>
+        <data><kod>9084</kod><sign>+</sign><aciklama>.   6. Bağlı Ortaklıklar ve Müşterek Yönetime Tabi Teşebbüslerden Gelirler</aciklama></data>
+        <data><kod>9085</kod><sign>+</sign><aciklama>.   7. Arazi, Arsa ile Binalardan Elde Edilen Gelirler</aciklama></data>
+        <data><kod>9086</kod><sign>+</sign><aciklama>.   8. Türev Ürünlerden Elde Edilen Gelirler</aciklama></data>
+        <data><kod>9087</kod><sign>+</sign><aciklama>.   9. Diğer Yatırımlar</aciklama></data>
+        <data><kod>9088</kod><sign>+</sign><aciklama>.   10. Hayat Teknik Bölümünden Aktarılan Yatırım Gelirleri</aciklama></data>
+        <data><kod>9089</kod><sign>-</sign><aciklama>. L . Yatırım Giderleri(-)</aciklama></data>
+        <data><kod>9090</kod><sign>+</sign><aciklama>.   1. Yatırım Yönetim Giderleri - Faiz Dahil (-)</aciklama></data>
+        <data><kod>9091</kod><sign>+</sign><aciklama>.   2. Yatırımlar Değer Azalışları (-)</aciklama></data>
+        <data><kod>9092</kod><sign>+</sign><aciklama>.   3. Yatırımların Nakde Çevrilmesi Sonucunda Oluşan Zararlar (-)</aciklama></data>
+        <data><kod>9093</kod><sign>+</sign><aciklama>.   4. Hayat Dışı Teknik Bölümüne Aktarılan Yatırım Gelirleri (-)</aciklama></data>
+        <data><kod>9094</kod><sign>+</sign><aciklama>.   5. Türev Ürünler Sonucunda Oluşan Zararlar (-)</aciklama></data>
+        <data><kod>9095</kod><sign>+</sign><aciklama>.   6. Kambiyo Zararları (-)</aciklama></data>
+        <data><kod>9096</kod><sign>+</sign><aciklama>.   7. Amortisman Giderleri (-)</aciklama></data>
+        <data><kod>9097</kod><sign>+</sign><aciklama>.   8. Diğer Yatırım Giderleri (-)</aciklama></data>
+        <data><kod>9098</kod><sign>+</sign><aciklama>. M . Diğer Faaliyetlerden ve Olağandışı Faaliyetlerden Gelir ve Karlar ile Gider ve Zararlar</aciklama></data>
+        <data><kod>9099</kod><sign>+</sign><aciklama>.   1. Karşılıklar Hesabı</aciklama></data>
+        <data><kod>9100</kod><sign>+</sign><aciklama>.     1. Karşılıklar Hesabı (+)</aciklama></data>
+        <data><kod>9101</kod><sign>-</sign><aciklama>.     2. Karşılıklar Hesabı (-)</aciklama></data>
+        <data><kod>9102</kod><sign>+</sign><aciklama>.   2. Reeskont Hesabı</aciklama></data>
+        <data><kod>9103</kod><sign>+</sign><aciklama>.     1. Reeskont Hesabı (+)</aciklama></data>
+        <data><kod>9104</kod><sign>-</sign><aciklama>.     2. Reeskont Hesabı (-)</aciklama></data>
+        <data><kod>9351</kod><sign>+</sign><aciklama>.   3. Özellikli Sigortalar Hesabı</aciklama></data>
+        <data><kod>9352</kod><sign>+</sign><aciklama>.     1. Özellikli Sigortalar Hesabı (+)</aciklama></data>
+        <data><kod>9353</kod><sign>-</sign><aciklama>.     2. Özellikli Sigortalar Hesabı (-)</aciklama></data>
+        <data><kod>9108</kod><sign>+</sign><aciklama>.   4. Enflasyon Düzeltme Hesabı</aciklama></data>
+        <data><kod>9109</kod><sign>+</sign><aciklama>.     1. Enflasyon Düzeltme Hesabı (+)</aciklama></data>
+        <data><kod>9110</kod><sign>-</sign><aciklama>.     2. Enflasyon Düzeltme Hesabı (-)</aciklama></data>
+        <data><kod>9111</kod><sign>+</sign><aciklama>.   5. Ertelenmiş Vergi Varlığı Hesabı</aciklama></data>
+        <data><kod>9112</kod><sign>+</sign><aciklama>.     1. Ertelenmiş Vergi Varlığı Hesabı (+)</aciklama></data>
+        <data><kod>9113</kod><sign>-</sign><aciklama>.     2. Ertelenmiş Vergi Varlığı Hesabı (-)</aciklama></data>
+        <data><kod>9114</kod><sign>-</sign><aciklama>.   6. Ertelenmiş Vergi Yükümlülüğü Gideri (-)</aciklama></data>
+        <data><kod>9115</kod><sign>+</sign><aciklama>.   7. Diğer Gelir ve Karlar</aciklama></data>
+        <data><kod>9116</kod><sign>-</sign><aciklama>.   8. Diğer Gider ve Zararlar (-)</aciklama></data>
+        <data><kod>9117</kod><sign>+</sign><aciklama>.   9. Önceki Yıl Gelir ve Karları</aciklama></data>
+        <data><kod>9118</kod><sign>-</sign><aciklama>.   10. Önceki Yıl Gider ve Zararları (-)</aciklama></data>
+        <data><kod>9119</kod><sign>+</sign><aciklama>. N . Dönem Net Karı veya Zararı</aciklama></data>
+        <data><kod>9120</kod><sign>+</sign><aciklama>.   1. Dönem Karı ve Zararı</aciklama></data>
+        <data><kod>9121</kod><sign>+</sign><aciklama>.     1. Dönem Karı </aciklama></data>
+        <data><kod>9122</kod><sign>-</sign><aciklama>.     2. Dönem Zararı (-)</aciklama></data>
+        <data><kod>9123</kod><sign>-</sign><aciklama>.   2. Dönem Karı Vergi ve Diğer Yasal Yükümlülük Karşılıkları (-)</aciklama></data>
+        <data><kod>9125</kod><sign>+</sign><aciklama>.   3. Enflasyon Düzeltme Hesabı</aciklama></data>
+    </sigortaSoloGelirTablosu>
+
+    <tdhpGelirTablosu>
+        <data><sign>+</sign><kod>5001</kod><aciklama>A. Brüt Satışlar</aciklama></data>
+        <data><sign>+</sign><kod>5002</kod><aciklama>. 1. Yurtiçi Satışlar</aciklama></data>
+        <data><sign>+</sign><kod>5003</kod><aciklama>. 2. Yurtdışı Satışlar</aciklama></data>
+        <data><sign>+</sign><kod>5004</kod><aciklama>. 3. Diğer Gelirler</aciklama></data>
+        <data><sign>-</sign><kod>5005</kod><aciklama>B. Satış İndirimleri (-)</aciklama></data>
+        <data><sign>+</sign><kod>5006</kod><aciklama>. 1. Satıştan İadeler (-)</aciklama></data>
+        <data><sign>+</sign><kod>5007</kod><aciklama>. 2. Satış İskontoları (-)</aciklama></data>
+        <data><sign>+</sign><kod>5008</kod><aciklama>. 3. Diğer İndirimler (-)</aciklama></data>
+        <data><sign>+</sign><kod>5009</kod><aciklama>C.Net Satışlar</aciklama></data>
+        <data><sign>-</sign><kod>5010</kod><aciklama>D. Satışların Maliyeti (-)</aciklama></data>
+        <data><sign>+</sign><kod>5011</kod><aciklama>. 1. Satılan Mamuller Maliyeti (-)</aciklama></data>
+        <data><sign>+</sign><kod>5012</kod><aciklama>. 2. Satılan Ticari Mallar Maliyeti (-)</aciklama></data>
+        <data><sign>+</sign><kod>5013</kod><aciklama>. 3. Satılan Hizmet Maliyeti (-)</aciklama></data>
+        <data><sign>+</sign><kod>5014</kod><aciklama>. 4. Diğer Satışların Maliyeti (-)</aciklama></data>
+        <data><sign>+</sign><kod>5015</kod><aciklama>Brüt Satış Karı veya Zararı</aciklama></data>
+        <data><sign>-</sign><kod>5016</kod><aciklama>E. Faaliyet Giderleri (-)</aciklama></data>
+        <data><sign>+</sign><kod>5017</kod><aciklama>. 1. Araştırma ve Geliştirme Giderleri (-)</aciklama></data>
+        <data><sign>+</sign><kod>5018</kod><aciklama>. 2. Pazarlama, Satış ve Dağıtım Giderleri (-)</aciklama></data>
+        <data><sign>+</sign><kod>5019</kod><aciklama>. 3. Genel Yönetim Giderleri (-)</aciklama></data>
+        <data><sign>+</sign><kod>5020</kod><aciklama>Faaliyet Karı veya Zararı</aciklama></data>
+        <data><sign>+</sign><kod>5021</kod><aciklama>F. Diğer Faaliyetlerden Olağan Gelir ve Karlar</aciklama></data>
+        <data><sign>+</sign><kod>5022</kod><aciklama>. 1. İştiraklerden Temettü Gelirleri</aciklama></data>
+        <data><sign>+</sign><kod>5023</kod><aciklama>. 2. Bağlı Ortaklıklardan Temettü Gelirleri</aciklama></data>
+        <data><sign>+</sign><kod>5024</kod><aciklama>. 3. Faiz Gelirleri</aciklama></data>
+        <data><sign>+</sign><kod>5025</kod><aciklama>. 4. Komisyon Gelirleri</aciklama></data>
+        <data><sign>+</sign><kod>5026</kod><aciklama>. 5. Konusu Kalmayan Karşılıklar</aciklama></data>
+        <data><sign>+</sign><kod>5027</kod><aciklama>. 6. Menkul Kıymet Satış Karları</aciklama></data>
+        <data><sign>+</sign><kod>5028</kod><aciklama>. 7. Kambiyo Karları</aciklama></data>
+        <data><sign>+</sign><kod>5029</kod><aciklama>. 8. Reeskont Faiz Gelirleri</aciklama></data>
+        <data><sign>+</sign><kod>5030</kod><aciklama>. 9. Enflasyon Düzeltmesi Karları</aciklama></data>
+        <data><sign>+</sign><kod>5053</kod><aciklama>. 10. Diğer Olağan Gelir ve Karlar</aciklama></data>
+        <data><sign>-</sign><kod>5031</kod><aciklama>G. Diğer Faaliyetlerden Olağan Gider ve Zararlar (-)</aciklama></data>
+        <data><sign>+</sign><kod>5032</kod><aciklama>. 1. Komisyon Giderleri (-)</aciklama></data>
+        <data><sign>+</sign><kod>5033</kod><aciklama>. 2. Karşılık Giderleri (-)</aciklama></data>
+        <data><sign>+</sign><kod>5034</kod><aciklama>. 3. Menkul Kıymet Satış Zararları (-)</aciklama></data>
+        <data><sign>+</sign><kod>5035</kod><aciklama>. 4. Kambiyo Zararları (-)</aciklama></data>
+        <data><sign>+</sign><kod>5036</kod><aciklama>. 5. Reeskont Faiz Giderleri (-)</aciklama></data>
+        <data><sign>+</sign><kod>5037</kod><aciklama>. 6. Enflasyon Düzeltmesi Zararları (-)</aciklama></data>
+        <data><sign>+</sign><kod>5038</kod><aciklama>. 7. Diğer Olağan Gider ve Zararlar (-)</aciklama></data>
+        <data><sign>-</sign><kod>5039</kod><aciklama>H. Finansman Giderleri (-)</aciklama></data>
+        <data><sign>+</sign><kod>5040</kod><aciklama>. 1. Kısa Vadeli Borçlanma Giderleri (-)</aciklama></data>
+        <data><sign>+</sign><kod>5041</kod><aciklama>. 2. Uzun Vadeli Borçlanma Giderleri (-)</aciklama></data>
+        <data><sign>+</sign><kod>5042</kod><aciklama>Olağan Kar veya Zarar</aciklama></data>
+        <data><sign>+</sign><kod>5043</kod><aciklama>I. Olağan Dışı Gelir ve Karlar</aciklama></data>
+        <data><sign>+</sign><kod>5044</kod><aciklama>. 1. Önceki Dönem Gelir ve Karları</aciklama></data>
+        <data><sign>+</sign><kod>5045</kod><aciklama>. 2. Diğer Olağandışı Gelir ve Karlar</aciklama></data>
+        <data><sign>-</sign><kod>5046</kod><aciklama>J. Olağandışı Gider ve Zararlar (-)</aciklama></data>
+        <data><sign>+</sign><kod>5047</kod><aciklama>. 1. Çalışmayan Kısım Gider ve Zararları (-)</aciklama></data>
+        <data><sign>+</sign><kod>5048</kod><aciklama>. 2. Önceki Dönem Gider ve Zararları (-)</aciklama></data>
+        <data><sign>+</sign><kod>5049</kod><aciklama>. 3. Diğer Olağandışı Gider ve Zararlar (-)</aciklama></data>
+        <data><sign>+</sign><kod>5050</kod><aciklama>Dönem Karı veya Zararı</aciklama></data>
+        <data><sign>-</sign><kod>5051</kod><aciklama>K. Dönem Karı, Vergi ve Diğer Yasal Yükümlülük Karşılıkları (-)</aciklama></data>
+        <data><sign>+</sign><kod>5052</kod><aciklama>Dönem Net Karı veya Zararı</aciklama></data>
+    </tdhpGelirTablosu>
+
+    <ofkGelirTablosu>
+        <data><kod>4201</kod><sign>+</sign><aciklama>I. KÂR PAYI GELİRLERİ</aciklama></data>
+        <data><kod>4202</kod><sign>+</sign><aciklama>.  1.1 Kredilerden Alınan Kâr Payları</aciklama></data>
+        <data><kod>4203</kod><sign>+</sign><aciklama>.  1.2 Zorunlu Karşılıklardan Alınan Gelirler</aciklama></data>
+        <data><kod>4204</kod><sign>+</sign><aciklama>.  1.3 Bankalardan Alınan Gelirler</aciklama></data>
+        <data><kod>4205</kod><sign>+</sign><aciklama>.  1.4 Para Piyasası İşlemlerinden Alınan Gelirler</aciklama></data>
+        <data><kod>4206</kod><sign>+</sign><aciklama>.  1.5 Menkul Değerlerden Alınan Gelirler</aciklama></data>
+        <data><kod>4207</kod><sign>+</sign><aciklama>.    1.5.1 Gerçeğe Uygun Değer Farkı Kar Zarara Yansıtılanlar</aciklama></data>
+        <data><kod>4208</kod><sign>+</sign><aciklama>.    1.5.2 Gerçeğe Uygun Değer Farkı Diğer Kapsamlı Gelire Yansıtılanlar</aciklama></data>
+        <data><kod>4209</kod><sign>+</sign><aciklama>.    1.5.3 İtfa Edilmiş Maliyeti İle Ölçülenler</aciklama></data>
+        <data><kod>4210</kod><sign>+</sign><aciklama>.  1.6 Finansal Kiralama Gelirleri</aciklama></data>
+        <data><kod>4211</kod><sign>+</sign><aciklama>.  1.7 Diğer Kâr Payı Gelirleri</aciklama></data>
+        <data><kod>4212</kod><sign>-</sign><aciklama>II. KAR PAYI GİDERLERİ(-)</aciklama></data>
+        <data><kod>4213</kod><sign>+</sign><aciklama>.  2.1 Katılma Hesaplarına Verilen Kâr Payları</aciklama></data>
+        <data><kod>4214</kod><sign>+</sign><aciklama>.  2.2 Kullanılan Kredilere Verilen Kâr Payları</aciklama></data>
+        <data><kod>4215</kod><sign>+</sign><aciklama>.  2.3 Para Piyasası İşlemlerine Verilen Kâr Payları</aciklama></data>
+        <data><kod>4216</kod><sign>+</sign><aciklama>.  2.4 İhraç Edilen Menkul Kıymetlere Verilen Kâr Payları</aciklama></data>
+        <data><kod>4217</kod><sign>+</sign><aciklama>.  2.5 Kiralama Kâr Payı Giderleri</aciklama></data>
+        <data><kod>4218</kod><sign>+</sign><aciklama>.  2.6 Diğer Kâr Payı Giderleri</aciklama></data>
+        <data><kod>4219</kod><sign>+</sign><aciklama>III. NET KAR PAYI GELİRİ/GİDERİ (I - II)</aciklama></data>
+        <data><kod>4220</kod><sign>+</sign><aciklama>IV. NET ÜCRET VE KOMİSYON GELİRLERİ/GİDERLERİ</aciklama></data>
+        <data><kod>4221</kod><sign>+</sign><aciklama>.  4.1 Alınan Ücret ve Komisyonlar</aciklama></data>
+        <data><kod>4222</kod><sign>+</sign><aciklama>.    4.1.1 Gayri Nakdi Kredilerden</aciklama></data>
+        <data><kod>4223</kod><sign>+</sign><aciklama>.    4.1.2 Diğer</aciklama></data>
+        <data><kod>4224</kod><sign>-</sign><aciklama>.  4.2 Verilen Ücret ve Komisyonlar (-)</aciklama></data>
+        <data><kod>4225</kod><sign>+</sign><aciklama>.    4.2.1 Gayri Nakdi Kredilere</aciklama></data>
+        <data><kod>4226</kod><sign>+</sign><aciklama>.    4.2.2 Diğer</aciklama></data>
+        <data><kod>4227</kod><sign>+</sign><aciklama>V. TEMETTÜ GELİRLERİ</aciklama></data>
+        <data><kod>4228</kod><sign>+</sign><aciklama>VI. TİCARİ KÂR / ZARAR (Net)</aciklama></data>
+        <data><kod>4229</kod><sign>+</sign><aciklama>.  6.1 Sermaye Piyasası İşlemleri Kârı/Zararı</aciklama></data>
+        <data><kod>4306</kod><sign>+</sign><aciklama>.   6.1.1 Sermaye Piyasası İşlemleri Kârı (+)</aciklama></data>
+        <data><kod>4307</kod><sign>-</sign><aciklama>.   6.1.2 Sermaye Piyasası İşlemleri Zararı (-)</aciklama></data>
+        <data><kod>4230</kod><sign>+</sign><aciklama>.  6.2 Türev Finansal İşlemlerden Kar/Zarar</aciklama></data>
+        <data><kod>4308</kod><sign>+</sign><aciklama>.   6.2.1 Türev Finansal İşlemlerden Kâr (+)</aciklama></data>
+        <data><kod>4309</kod><sign>-</sign><aciklama>.   6.2.2 Türev Finansal İşlemlerden Zarar (-)</aciklama></data>
+        <data><kod>4231</kod><sign>+</sign><aciklama>.  6.3 Kambiyo İşlemleri Karı/Zararı</aciklama></data>
+        <data><kod>4310</kod><sign>+</sign><aciklama>.   6.3.1 Kambiyo İşlemleri Kârı (+)</aciklama></data>
+        <data><kod>4311</kod><sign>-</sign><aciklama>.   6.3.2 Kambiyo İşlemleri Zararı (-)</aciklama></data>
+        <data><kod>4232</kod><sign>+</sign><aciklama>VII. DİĞER FAALİYET GELİRLERİ</aciklama></data>
+        <data><kod>4233</kod><sign>+</sign><aciklama>VIII. FAALİYET BRÜT KÂRI (III+IV+V+VI+VII)</aciklama></data>
+        <data><kod>4234</kod><sign>-</sign><aciklama>IX. BEKLENEN ZARAR KARŞILIKLARI (-)</aciklama></data>
+        <data><kod>4235</kod><sign>-</sign><aciklama>X. DİĞER KARŞILIK GİDERLERİ (-)</aciklama></data>
+        <data><kod>4236</kod><sign>-</sign><aciklama>XI. PERSONEL GİDERLERİ (-)</aciklama></data>
+        <data><kod>4237</kod><sign>-</sign><aciklama>XII. DİĞER FAALİYET GİDERLERİ (-)</aciklama></data>
+        <data><kod>4238</kod><sign>+</sign><aciklama>XIII. NET FAALİYET KÂRI/ZARARI (VIII-IX-X-XI-XII)</aciklama></data>
+        <data><kod>4239</kod><sign>+</sign><aciklama>XIV. BİRLEŞME İŞLEMİ SONRASINDA GELİR OLARAK KAYDEDİLEN FAZLALIK TUTARI</aciklama></data>
+        <data><kod>4240</kod><sign>+</sign><aciklama>XV. ÖZKAYNAK YÖNTEMİ UYGULANAN ORTAKLIKLARDAN KÂR/ZARAR</aciklama></data>
+        <data><kod>4312</kod><sign>+</sign><aciklama>. 15.1 Özkaynak Yöntemi Uygulanan Ortaklıklardan Kâr (+)</aciklama></data>
+        <data><kod>4313</kod><sign>-</sign><aciklama>. 15.2 Özkaynak Yöntemi Uygulanan Ortaklıklardan Zarar (-)</aciklama></data>
+        <data><kod>4241</kod><sign>+</sign><aciklama>XVI. NET PARASAL POZİSYON KÂRI/ZARARI</aciklama></data>
+        <data><kod>4314</kod><sign>+</sign><aciklama>. 16.1 Net Parasal Pozisyon Kârı (+)</aciklama></data>
+        <data><kod>4315</kod><sign>-</sign><aciklama>. 16.2 Net Parasal Pozisyon Zararı (-)</aciklama></data>
+        <data><kod>4242</kod><sign>+</sign><aciklama>XVII. SÜRDÜRÜLEN FAALİYETLER VERGİ ÖNCESİ K/Z (XIII+...+XVI)</aciklama></data>
+        <data><kod>4243</kod><sign>+</sign><aciklama>XVIII.  SÜRDÜRÜLEN FAALİYETLER VERGİ KARŞILIĞI (±)</aciklama></data>
+        <data><kod>4244</kod><sign>+</sign><aciklama>.  18.1  Cari Vergi Karşılığı</aciklama></data>
+        <data><kod>4316</kod><sign>+</sign><aciklama>.   18.1.1. Cari Vergi Karşılığı (+)</aciklama></data>
+        <data><kod>4317</kod><sign>-</sign><aciklama>.   18.1.2. Cari Vergi Karşılığı (-)</aciklama></data>
+        <data><kod>4245</kod><sign>+</sign><aciklama>.  18.2  Ertelenmiş Vergi Gider Etkisi (+)</aciklama></data>
+        <data><kod>4246</kod><sign>-</sign><aciklama>.  18.3   Ertelenmiş Vergi Gelir Etkisi (-)</aciklama></data>
+        <data><kod>4247</kod><sign>+</sign><aciklama>XIX.  SÜRDÜRÜLEN FAALİYETLER DÖNEM NET K/Z (XVII±XVIII)</aciklama></data>
+        <data><kod>4248</kod><sign>+</sign><aciklama>XX.  DURDURULAN FAALİYETLERDEN GELİRLER</aciklama></data>
+        <data><kod>4249</kod><sign>+</sign><aciklama>.  20.1  Satış Amaçlı Elde Tutulan Duran Varlık Gelirleri</aciklama></data>
+        <data><kod>4250</kod><sign>+</sign><aciklama>.  20.2  İştirak, Bağlı Ortaklık ve Birlikte Kontrol Edilen Ortaklıklar (İş Ort.) Satış Karları</aciklama></data>
+        <data><kod>4251</kod><sign>+</sign><aciklama>.  20.3  Diğer Durdurulan Faaliyet Gelirleri</aciklama></data>
+        <data><kod>4252</kod><sign>-</sign><aciklama>XXI.  DURDURULAN FAALİYETLERDEN GİDERLER (-)</aciklama></data>
+        <data><kod>4253</kod><sign>+</sign><aciklama>.  21.1  Satış Amaçlı Elde Tutulan Duran Varlık Giderleri</aciklama></data>
+        <data><kod>4254</kod><sign>+</sign><aciklama>.  21.2  İştirak, Bağlı Ortaklık ve Birlikte Kontrol Edilen Ortaklıklar (İş Ort.) Satış Zararları</aciklama></data>
+        <data><kod>4255</kod><sign>+</sign><aciklama>.  21.3  Diğer Durdurulan Faaliyet Giderleri</aciklama></data>
+        <data><kod>4256</kod><sign>+</sign><aciklama>XXII.  DURDURULAN FAALİYETLER VERGİ ÖNCESİ K/Z (XX-XXI)</aciklama></data>
+        <data><kod>4257</kod><sign>+</sign><aciklama>XXIII.  DURDURULAN FAALİYETLER VERGİ KARŞILIĞI (±)</aciklama></data>
+        <data><kod>4258</kod><sign>+</sign><aciklama>.  23.1  Cari Vergi Karşılığı</aciklama></data>
+        <data><kod>4318</kod><sign>+</sign><aciklama>.   23.1.1. Cari Vergi Karşılığı (+)</aciklama></data>
+        <data><kod>4319</kod><sign>-</sign><aciklama>.   23.1.2. Cari Vergi Karşılığı (-)</aciklama></data>
+        <data><kod>4259</kod><sign>+</sign><aciklama>.  23.2  Ertelenmiş Vergi Gider Etkisi (+)</aciklama></data>
+        <data><kod>4260</kod><sign>-</sign><aciklama>.  23.3  Ertelenmiş Vergi Gelir Etkisi (-)</aciklama></data>
+        <data><kod>4261</kod><sign>+</sign><aciklama>XXIV.  DURDURULAN FAALİYETLER DÖNEM NET K/Z (XXII±XXIII)</aciklama></data>
+        <data><kod>4262</kod><sign>+</sign><aciklama>XXV.  DÖNEM NET KARI/ZARARI (XIX+XXIV)</aciklama></data>
+        <data><kod>4263</kod><sign>+</sign><aciklama>.  25.1  Grubun Karı / Zararı</aciklama></data>
+        <data><kod>4264</kod><sign>+</sign><aciklama>.    25.1.1  Grubun Karı</aciklama></data>
+        <data><kod>4265</kod><sign>-</sign><aciklama>.    25.1.2  Grubun Zararı (-)</aciklama></data>
+        <data><kod>4266</kod><sign>+</sign><aciklama>.  25.2  Azınlık Payları Karı/Zararı</aciklama></data>
+        <data><kod>4267</kod><sign>+</sign><aciklama>.    25.2.1  Azınlık Payları Karı (+)</aciklama></data>
+        <data><kod>4268</kod><sign>-</sign><aciklama>.    25.2.2  Azınlık Payları Zararı (-)</aciklama></data>
+        <data><kod>4269</kod><sign>+</sign><aciklama>Hisse Başına Kar / Zarar</aciklama></data>
+        <data><kod>4270</kod><sign>+</sign><aciklama>Hisse Başına Kar</aciklama></data>
+        <data><kod>4271</kod><sign>-</sign><aciklama>Hisse Başına Zarar(-)</aciklama></data>
+        <data><kod>4272</kod><sign>+</sign><aciklama>BANKACILIK VE VERGİ KANUNLARI ARASINDAKİ FARKLILIKLAR</aciklama></data>
+        <data><kod>4273</kod><sign>+</sign><aciklama>XXVI. İLAVELER (26.1+26.2+26.3+26.4+26.5)</aciklama></data>
+        <data><kod>4274</kod><sign>+</sign><aciklama>.  26.1 FİNANSAL KİRALAMA İŞLEMLERİ</aciklama></data>
+        <data><kod>4275</kod><sign>+</sign><aciklama>.    26.1.1 Anapara Gelirleri:</aciklama></data>
+        <data><kod>4276</kod><sign>+</sign><aciklama>.    26.1.2 F.K.Konusu İktisadi Kıymet Satış Geliri:</aciklama></data>
+        <data><kod>4277</kod><sign>+</sign><aciklama>.  26.2 SABİT KIYMET SATIŞ KAR/ZARAR AMORTİSMAN GİDER FARKLARI</aciklama></data>
+        <data><kod>4278</kod><sign>+</sign><aciklama>.    26.2.1 Aktiflerin Satışından Elde Edilen Gelir Farkları: </aciklama></data>
+        <data><kod>4279</kod><sign>+</sign><aciklama>.    26.2.2 Bankacılık Mevzuatına Göre Ayrılan Amortisman Gider</aciklama></data>
+        <data><kod>4280</kod><sign>+</sign><aciklama>.  26.3 ERTELENMİŞ VERGİ KARŞILIĞI GİDERİ</aciklama></data>
+        <data><kod>4281</kod><sign>+</sign><aciklama>.  26.4 KAZANILMAMIŞ GELİRLER (Dönem Sonu Bakiyesi)</aciklama></data>
+        <data><kod>4282</kod><sign>+</sign><aciklama>.  26.5 KREDİ VE DİĞER ALACAKLAR DEĞER DÜŞÜŞ KARŞILIĞI</aciklama></data>
+        <data><kod>4283</kod><sign>+</sign><aciklama>.    26.5.1 Genel Kredi Karşılıkları Banka Payı</aciklama></data>
+        <data><kod>4284</kod><sign>+</sign><aciklama>.    26.5.2 Muhtemel Riskler İçin Ayrılan Serbest Karşılık</aciklama></data>
+        <data><kod>4285</kod><sign>+</sign><aciklama>.    26.5.3 Değer Düşüş Karşılığı Giderleri:</aciklama></data>
+        <data><kod>4286</kod><sign>+</sign><aciklama>.    26.5.4 Çalışan Hakları Karşılığı:</aciklama></data>
+        <data><kod>4287</kod><sign>+</sign><aciklama>.    26.5.5 Diğer:</aciklama></data>
+        <data><kod>4288</kod><sign>+</sign><aciklama>.  26.6 DİĞER İLAVELER</aciklama></data>
+        <data><kod>4289</kod><sign>-</sign><aciklama>XXVII. İNDİRİMLER  (27.1+27.2+27.3+27.4+27.5+27.6)</aciklama></data>
+        <data><kod>4290</kod><sign>+</sign><aciklama>.  27.1 FİNANSAL KİRALAMA İŞLEMLERİ:</aciklama></data>
+        <data><kod>4291</kod><sign>+</sign><aciklama>.    27.1.1 Amortisman Giderleri</aciklama></data>
+        <data><kod>4292</kod><sign>+</sign><aciklama>.    27.1.2 F.K.Konu İktisadi Kıymet Satış Gideri:</aciklama></data>
+        <data><kod>4293</kod><sign>+</sign><aciklama>.  27.2 SABİT KIYMET SATIŞ KAR/ZARAR AMORTİSMAN GİDER FARKLARI:</aciklama></data>
+        <data><kod>4294</kod><sign>+</sign><aciklama>.    27.2.1 Aktiflerin Satışından Elde Edilen Gider Farkları:</aciklama></data>
+        <data><kod>4295</kod><sign>+</sign><aciklama>.    27.2.2 VUK Hükümlerine Göre Ayrılan Amortisman:</aciklama></data>
+        <data><kod>4296</kod><sign>+</sign><aciklama>.  27.3 KAZANILMAMIŞ GELİRLER (Dönem Başı Bakiyesi)</aciklama></data>
+        <data><kod>4297</kod><sign>+</sign><aciklama>.  27.4 VERGİYE TABİ OLMAYAN GELİRLER</aciklama></data>
+        <data><kod>4298</kod><sign>+</sign><aciklama>.  27.5 KREDİ VE DİĞER ALACAKLAR DEĞER DÜŞÜŞ KARŞILIĞI İPTALLER</aciklama></data>
+        <data><kod>4299</kod><sign>+</sign><aciklama>.    27.5.1 Genel Kredi Karşılıkları Banka Payı İptali</aciklama></data>
+        <data><kod>4300</kod><sign>+</sign><aciklama>.    27.5.2 Muhtemel Riskler İçin Ayrılan Serbest Karşılık İptali</aciklama></data>
+        <data><kod>4301</kod><sign>+</sign><aciklama>.    27.5.3 Değer Düşüş Karşılığı Giderleri İptali</aciklama></data>
+        <data><kod>4302</kod><sign>+</sign><aciklama>.    27.5.4 Çalışan Hakları Karşılığı İptali</aciklama></data>
+        <data><kod>4303</kod><sign>+</sign><aciklama>.    27.5.5 Diğer Karşılık İptalleri</aciklama></data>
+        <data><kod>4304</kod><sign>+</sign><aciklama>.  27.6 DİĞER İNDİRİMLER</aciklama></data>
+        <data><kod>4305</kod><sign>+</sign><aciklama>XXVIII. KURUMLAR VERGİSİNE ESAS TİCARİ KAR ZARAR</aciklama></data>
+    </ofkGelirTablosu>
+    <!-->15. versiyonda değişti<-->
+    <yatirimGelirTablosu>
+        <data><kod>2001</kod><sign>+</sign><aciklama>KAR VEYA ZARAR KISMI</aciklama></data>
+        <data><kod>2002</kod><sign>+</sign><aciklama>. A.1. Faiz Gelirleri</aciklama></data>
+        <data><kod>2003</kod><sign>+</sign><aciklama>. A.2. Temettü Gelirleri</aciklama></data>
+        <data><kod>2004</kod><sign>+</sign><aciklama>. A.3. Finansal Varlık ve Yükümlülüklere İlişkin Gerçekleşmiş Kar/Zarar</aciklama></data>
+        <data><kod>2027</kod><sign>+</sign><aciklama>. A.3.1 Finansal Varlık ve Yükümlülüklere İlişkin Gerçekleşmiş Kar</aciklama></data>
+        <data><kod>2028</kod><sign>-</sign><aciklama>. A.3.2 Finansal Varlık ve Yükümlülüklere İlişkin Gerçekleşmiş Zarar (-)</aciklama></data>
+        <data><kod>2005</kod><sign>+</sign><aciklama>. A.4. Finansal Varlık ve Yükümlülüklere İlişkin Gerçekleşmemiş Kar/Zarar</aciklama></data>
+        <data><kod>2029</kod><sign>+</sign><aciklama>. A.4.1 Finansal Varlık ve Yükümlülüklere İlişkin Gerçekleşmemiş Kar</aciklama></data>
+        <data><kod>2030</kod><sign>-</sign><aciklama>. A.4.2 Finansal Varlık ve Yükümlülüklere İlişkin Gerçekleşmemiş Zarar (-)</aciklama></data>
+        <data><kod>2006</kod><sign>+</sign><aciklama>. A.5. Net Yabancı Para Çevrim Farkı Gelirleri</aciklama></data>
+        <data><kod>2007</kod><sign>+</sign><aciklama>. A.6. Esas Faaliyetlerden Diğer Gelirler</aciklama></data>
+        <data><kod>2008</kod><sign>+</sign><aciklama>A. Esas Faaliyet Gelirleri</aciklama></data>
+        <data><kod>2009</kod><sign>+</sign><aciklama>. B.1. Yönetim Ücretleri</aciklama></data>
+        <data><kod>2010</kod><sign>+</sign><aciklama>. B.2. Performans Ücretleri</aciklama></data>
+        <data><kod>2011</kod><sign>+</sign><aciklama>. B.3. Saklama Ücretleri</aciklama></data>
+        <data><kod>2012</kod><sign>+</sign><aciklama>. B.4. MKK Ücretleri</aciklama></data>
+        <data><kod>2013</kod><sign>+</sign><aciklama>. B.5. Denetim Ücretleri</aciklama></data>
+        <data><kod>2014</kod><sign>+</sign><aciklama>. B.6. Danışmanlık Ücretleri</aciklama></data>
+        <data><kod>2015</kod><sign>+</sign><aciklama>. B.7. Kurul Ücretleri</aciklama></data>
+        <data><kod>2016</kod><sign>+</sign><aciklama>. B.8. Komisyon ve Diğer İşlem Ücretleri</aciklama></data>
+        <data><kod>2017</kod><sign>+</sign><aciklama>. B.9. Esas Faaliyetlerden Diğer Giderler</aciklama></data>
+        <data><kod>2018</kod><sign>+</sign><aciklama>B. Esas Faaliyet Giderleri</aciklama></data>
+        <data><kod>2019</kod><sign>+</sign><aciklama>C. Esas Faaliyet Kar/Zarar (A-B)</aciklama></data>
+        <data><kod>2020</kod><sign>+</sign><aciklama>D. Finansman Giderleri</aciklama></data>
+        <data><kod>2021</kod><sign>+</sign><aciklama>E. Net Dönem Karı/Zararı (C-D)</aciklama></data>
+        <data><kod>2022</kod><sign>+</sign><aciklama>DİĞER KAPSAMLI GELİR KISMI</aciklama></data>
+        <data><kod>2023</kod><sign>+</sign><aciklama>. F.1. Kar veya Zararda Yeniden Sınıflandırılmayacaklar</aciklama></data>
+        <data><kod>2024</kod><sign>+</sign><aciklama>. F.2. Kar veya Zararda Yeniden Sınıflandırılacaklar</aciklama></data>
+        <data><kod>2025</kod><sign>+</sign><aciklama>F. Diğer Kapsamlı Gelir</aciklama></data>
+        <data><kod>2026</kod><sign>+</sign><aciklama>TOPLAM DEĞERDE/NET VARLIK DEĞERİNDE ARTIŞ/AZALIŞ (E+F)</aciklama></data>
+    </yatirimGelirTablosu>
+    <!-->15. versiyonda değişti<-->
+    <transFytlndrIlisIslemler>
+        <data><kod>1002</kod><sign>+</sign><aciklama>. A- Varlıklar</aciklama></data>
+        <data><kod>1003</kod><sign>+</sign><aciklama>.   1- Hammadde-Yarı Mamul</aciklama></data>
+        <data><kod>1004</kod><sign>+</sign><aciklama>.   2- Mamul-Ticari Mallar</aciklama></data>
+        <data><kod>1005</kod><sign>+</sign><aciklama>.   3- Gayri Maddi Haklar/Varlıklar(Edinilen veya Kullanılan)</aciklama></data>
+        <data><kod>1006</kod><sign>+</sign><aciklama>.   4- Kiralamalar</aciklama></data>
+        <data><kod>1007</kod><sign>+</sign><aciklama>.   5- Diğer(Belirtiniz)</aciklama></data>
+        <data><kod>1008</kod><sign>+</sign><aciklama>. B- Hizmetler</aciklama></data>
+        <data><kod>1009</kod><sign>+</sign><aciklama>.   1- İnşaat-Onarım-Teknik</aciklama></data>
+        <data><kod>1010</kod><sign>+</sign><aciklama>.   2- Araştırma ve Geliştirme</aciklama></data>
+        <data><kod>1011</kod><sign>+</sign><aciklama>.   3- Komisyon</aciklama></data>
+        <data><kod>1012</kod><sign>+</sign><aciklama>.   4- Diğer(Belirtiniz)</aciklama></data>
+        <data><kod>1013</kod><sign>+</sign><aciklama>. C- Mali İşlemler</aciklama></data>
+        <data><kod>1014</kod><sign>+</sign><aciklama>.   1- Ödünç Para/Kredi-Faiz</aciklama></data>
+        <data><kod>1024</kod><sign>+</sign><aciklama>.   2- Gayri Nakdi Krediler</aciklama></data>
+        <data><kod>1025</kod><sign>+</sign><aciklama>.   3- Mevduat/Repo-Faiz</aciklama></data>
+        <data><kod>1015</kod><sign>+</sign><aciklama>.   4- Vadeli İşlemler(Türev Ürünler)</aciklama></data>
+        <data><kod>1023</kod><sign>+</sign><aciklama>.   5- Menkul Kıymetler</aciklama></data>
+        <data><kod>1016</kod><sign>+</sign><aciklama>.   6- Sigorta</aciklama></data>
+        <data><kod>1017</kod><sign>+</sign><aciklama>.   7- Diğer(Belirtiniz)</aciklama></data>
+        <data><kod>1018</kod><sign>+</sign><aciklama>. D- Diğer İşlemler</aciklama></data>
+        <data><kod>1019</kod><sign>+</sign><aciklama>.   1- İkramiye ve Benzeri Ödemeler</aciklama></data>
+        <data><kod>1020</kod><sign>+</sign><aciklama>.   2- Grup İçi Hizmetler</aciklama></data>
+        <data><kod>1022</kod><sign>+</sign><aciklama>.   3- Diğer(Belirtiniz)</aciklama></data>
+        <data><kod>1001</kod><sign>+</sign><aciklama>I- Yapılan İşlemlerin Toplamı</aciklama></data>
+    </transFytlndrIlisIslemler>
+
+    <transFytlndrIlisIslemlerMaliIslemler>
+        <data><kod>1001</kod><sign>+</sign><aciklama>.   1- Ödünç Para/Kredi-Faiz</aciklama></data>
+        <data><kod>1002</kod><sign>+</sign><aciklama>.   2- Gayri Nakdi Krediler</aciklama></data>
+        <data><kod>1003</kod><sign>+</sign><aciklama>.   3- Mevduat/Repo-Faiz</aciklama></data>
+        <data><kod>1004</kod><sign>+</sign><aciklama>.   4- Vadeli İşlemler(Türev Ürünler)</aciklama></data>
+        <data><kod>1041</kod><sign>+</sign><aciklama>.    4.1-Forward</aciklama></data>
+        <data><kod>1042</kod><sign>+</sign><aciklama>.    4.2-Futures</aciklama></data>
+        <data><kod>1043</kod><sign>+</sign><aciklama>.    4.3-Opsiyon</aciklama></data>
+        <data><kod>1044</kod><sign>+</sign><aciklama>.    4.4-Para Swapı</aciklama></data>
+        <data><kod>1045</kod><sign>+</sign><aciklama>.    4.5-Faiz Swapı</aciklama></data>
+        <data><kod>1005</kod><sign>+</sign><aciklama>.   5- Menkul Kıymetler</aciklama></data>
+    </transFytlndrIlisIslemlerMaliIslemler>
+
+    <ortuluSermayeUygIlisBilgiler>
+        <data><kod>2001</kod><sign>+</sign><aciklama>. Aktif Toplamı</aciklama></data>
+        <data><kod>2002</kod><sign>+</sign><aciklama>. Toplam Borçlar</aciklama></data>
+        <data><kod>2003</kod><sign>+</sign><aciklama>. Öz Sermaye Tutarı</aciklama></data>
+        <data><kod>2004</kod><sign>+</sign><aciklama>. Toplam Faiz Giderleri</aciklama></data>
+        <data><kod>2005</kod><sign>+</sign><aciklama>. Toplam Kur Farkı Giderleri</aciklama></data>
+        <data><kod>2006</kod><sign>+</sign><aciklama>. Ortak veya Ortakla İlişkili Kişilerden Temin Edilen Borçların En Yüksek Olduğu Tarihteki Toplam Tutarı</aciklama></data>
+
+    </ortuluSermayeUygIlisBilgiler>
+
+    <transFytKonuOlanIslKulYon>
+        <data><kod>3002</kod><sign>+</sign><aciklama>. Karşılaştırılabilir Fiyat Yöntemi</aciklama></data>
+        <data><kod>3003</kod><sign>+</sign><aciklama>. Maliyet Artı Yöntemi</aciklama></data>
+        <data><kod>3004</kod><sign>+</sign><aciklama>. Yeniden Satış Fiyatı Yöntemi</aciklama></data>
+        <data><kod>3005</kod><sign>+</sign><aciklama>. Kar Bölüşüm Yöntemi</aciklama></data>
+        <data><kod>3006</kod><sign>+</sign><aciklama>. İşleme Dayalı Net Kar Marjı Yöntemi</aciklama></data>
+        <data><kod>3007</kod><sign>+</sign><aciklama>. Mükellefçe Belirlenen Yöntem</aciklama></data>
+        <data><kod>3001</kod><sign>+</sign><aciklama>.Toplam İşlem Tutarı</aciklama></data>
+    </transFytKonuOlanIslKulYon>
+    <sirketGelirTablosu>
+        <data><kod>1001</kod><sign>+</sign><aciklama>I-ESAS FAALİYET GELİRLERİ</aciklama></data>
+        <data><kod>1002</kod><sign>+</sign><aciklama>. FAKTORİNG GELİRLERİ</aciklama></data>
+        <data><kod>1003</kod><sign>+</sign><aciklama>.    1.1-Faktoring Alacaklarından Alınan Faizler</aciklama></data>
+        <data><kod>1004</kod><sign>+</sign><aciklama>.      1.1.1-İskontolu</aciklama></data>
+        <data><kod>1005</kod><sign>+</sign><aciklama>.      1.1.2-Diğer</aciklama></data>
+        <data><kod>1006</kod><sign>+</sign><aciklama>.    1.2-Faktoring Alacaklarından Alınan Ücret ve Komisyonlar</aciklama></data>
+        <data><kod>1007</kod><sign>+</sign><aciklama>.      1.2.1-İskontolu</aciklama></data>
+        <data><kod>1008</kod><sign>+</sign><aciklama>.      1.2.2-Diğer</aciklama></data>
+        <data><kod>1009</kod><sign>+</sign><aciklama>. FİNANSMAN KREDİLERDEN GELİRLER</aciklama></data>
+        <data><kod>1010</kod><sign>+</sign><aciklama>.    1.3-Finansman Kredilerinden Alınan Faizler</aciklama></data>
+        <data><kod>1011</kod><sign>+</sign><aciklama>.    1.4-Finansman Kredilerinden Alınan Ücret ve Komisyonlar</aciklama></data>
+        <data><kod>1012</kod><sign>+</sign><aciklama>. KİRALAMA GELİRLERİ</aciklama></data>
+        <data><kod>1013</kod><sign>+</sign><aciklama>.    1.5-Finansal Kiralama Gelirleri</aciklama></data>
+        <data><kod>1014</kod><sign>+</sign><aciklama>.    1.6-Faaliyet Kiralaması Gelirleri</aciklama></data>
+        <data><kod>1015</kod><sign>+</sign><aciklama>.    1.7-Kiralama İşlemlerinden Alınan Ücret ve Komisyonlar</aciklama></data>
+        <data><kod>1110</kod><sign>+</sign><aciklama>. TASARRUF FİNANSMAN GELİRLERİ</aciklama></data>
+        <data><kod>1111</kod><sign>+</sign><aciklama>.    1.8-Tasarruf Finansman Alacaklarından Alınan Kâr Payları</aciklama></data>
+        <data><kod>1112</kod><sign>+</sign><aciklama>.    1.9-Tasarruf Finansman Faaliyetlerinden Alınan Ücret ve Komisyonlar</aciklama></data>
+        <data><kod>1036</kod><sign>-</sign><aciklama>II-FİNANSMAN GİDERLERİ (-)</aciklama></data>
+        <data><kod>1113</kod><sign>+</sign><aciklama>. 2.1-Tasarruf Fon Havuzuna Verilen Kâr Payları</aciklama></data>
+        <data><kod>1037</kod><sign>+</sign><aciklama>. 2.2-Kullanılan Kredilere Verilen Faizler</aciklama></data>
+        <data><kod>1038</kod><sign>+</sign><aciklama>. 2.3-Faktoring İşlemlerinden Borçlara Verilen Faizler</aciklama></data>
+        <data><kod>1121</kod><sign>+</sign><aciklama>. 2.4-Kiralama İşlemlerine İlişkin Faiz Giderleri</aciklama></data>
+        <data><kod>1040</kod><sign>+</sign><aciklama>. 2.5-İhraç Edilen Menkul Kıymetlere Verilen Faizler</aciklama></data>
+        <data><kod>1041</kod><sign>+</sign><aciklama>. 2.6-Diğer Faiz Giderleri</aciklama></data>
+        <data><kod>1042</kod><sign>+</sign><aciklama>. 2.7-Verilen Ücret ve Komisyonlar</aciklama></data>
+        <data><kod>1085</kod><sign>+</sign><aciklama>III-BRÜT K/Z (I+II)</aciklama></data>
+        <data><kod>1016</kod><sign>-</sign><aciklama>IV-ESAS FAALİYET GİDERLERİ (-)</aciklama></data>
+        <data><kod>1017</kod><sign>+</sign><aciklama>. 4.1-Personel Giderleri</aciklama></data>
+        <data><kod>1018</kod><sign>+</sign><aciklama>. 4.2-Kıdem Tazminatı Karşılığı Gideri</aciklama></data>
+        <data><kod>1019</kod><sign>+</sign><aciklama>. 4.3-Araştırma Geliştirme Giderleri</aciklama></data>
+        <data><kod>1020</kod><sign>+</sign><aciklama>. 4.4-Genel İşletme Giderleri</aciklama></data>
+        <data><kod>1021</kod><sign>+</sign><aciklama>. 4.5-Diğer</aciklama></data>
+        <data><kod>1086</kod><sign>+</sign><aciklama>V-BRÜT FAALİYET K/Z (III+IV)</aciklama></data>
+        <data><kod>1022</kod><sign>+</sign><aciklama>VI-DİĞER FAALİYET GELİRLERİ</aciklama></data>
+        <data><kod>1023</kod><sign>+</sign><aciklama>. 6.1-Bankalardan Alınan Faizler</aciklama></data>
+        <data><kod>1025</kod><sign>+</sign><aciklama>. 6.2-Menkul Değerlerden Alınan Faizler</aciklama></data>
+        <data><kod>1030</kod><sign>+</sign><aciklama>. 6.3-Temettü Gelirleri</aciklama></data>
+        <data><kod>1031</kod><sign>+</sign><aciklama>. 6.4-Sermaye Piyasası İşlemleri Kârı</aciklama></data>
+        <data><kod>1123</kod><sign>+</sign><aciklama>. 6.5-Türev Finansal İşlemler Kârı</aciklama></data>
+        <data><kod>1034</kod><sign>+</sign><aciklama>. 6.6-Kambiyo İşlemleri Kârı</aciklama></data>
+        <data><kod>1035</kod><sign>+</sign><aciklama>. 6.7-Diğer</aciklama></data>
+        <data><kod>1114</kod><sign>-</sign><aciklama>VII-KARŞILIK GİDERLERİ (-)</aciklama></data>
+        <data><kod>1115</kod><sign>+</sign><aciklama> 7.1-Özel Karşılıklar</aciklama></data>
+        <data><kod>1116</kod><sign>+</sign><aciklama> 7.2-Beklenen Zarar Karşılıkları</aciklama></data>
+        <data><kod>1117</kod><sign>+</sign><aciklama> 7.3-Genel Karşılıklar</aciklama></data>
+        <data><kod>1118</kod><sign>+</sign><aciklama> 7.4-Diğer</aciklama></data>
+        <data><kod>1044</kod><sign>-</sign><aciklama>VIII-DİĞER FAALİYET GİDERLERİ (-)</aciklama></data>
+        <data><kod>1045</kod><sign>+</sign><aciklama>. 8.1-Menkul Değerler Değer Düşüş Gideri</aciklama></data>
+        <data><kod>1049</kod><sign>+</sign><aciklama>. 8.2-Duran Varlıklar Değer Düşüş Giderleri</aciklama></data>
+        <data><kod>1119</kod><sign>+</sign><aciklama>. 8.3-Sermaye Piyasası İşlemleri Zararı</aciklama></data>
+        <data><kod>1055</kod><sign>+</sign><aciklama>. 8.4-Türev Finansal İşlemlerden Zarar</aciklama></data>
+        <data><kod>1056</kod><sign>+</sign><aciklama>. 8.5-Kambiyo İşlemleri Zararı</aciklama></data>
+        <data><kod>1057</kod><sign>+</sign><aciklama>. 8.6-Diğer</aciklama></data>
+        <data><kod>1058</kod><sign>+</sign><aciklama>IX-NET FAALİYET K/Z (V+.+VIII)</aciklama></data>
+        <data><kod>1059</kod><sign>+</sign><aciklama>X-BİRLEŞME İŞLEMİ SONRASINDA GELİR OLARAK KAYDEDİLEN FAZLALIK TUTARI</aciklama></data>
+        <data><kod>1120</kod><sign>+</sign><aciklama>XI-ÖZKAYNAK YÖNTEMİ UYGULANAN ORTAKLIKLARDAN KÂR/ZARAR</aciklama></data>
+        <data><kod>1124</kod><sign>+</sign><aciklama>. 11.1 Özkaynak Yöntemi Uygulanan Ortaklıklardan Kar (+)</aciklama></data>
+        <data><kod>1125</kod><sign>-</sign><aciklama>. 11.2 Özkaynak Yöntemi Uygulanan Ortaklıklardan Zarar (-)</aciklama></data>
+        <data><kod>1060</kod><sign>+</sign><aciklama>XII-NET PARASAL POZİSYON KÂRI/ZARARI</aciklama></data>
+        <data><kod>1126</kod><sign>+</sign><aciklama>. 12.1 Net Parasal Pozisyon Karı (+)</aciklama></data>
+        <data><kod>1127</kod><sign>-</sign><aciklama>. 12.2.Net Parasal Pozisyon Zararı (-)</aciklama></data>
+        <data><kod>1061</kod><sign>+</sign><aciklama>XIII-SÜRDÜRÜLEN FAALİYETLER VERGİ ÖNCESİ K/Z (IX+X+XI+XII)</aciklama></data>
+        <data><kod>1062</kod><sign>+</sign><aciklama>XIV-SÜRDÜRÜLEN FAALİYETLER VERGİ KARŞILIĞI (±)</aciklama></data>
+        <data><kod>1063</kod><sign>-</sign><aciklama>. 14.1-Cari Vergi Karşılığı (-)</aciklama></data>
+        <data><kod>1064</kod><sign>+</sign><aciklama>. 14.2-Ertelenmiş Vergi Gider Etkisi (+)</aciklama></data>
+        <data><kod>1065</kod><sign>-</sign><aciklama>. 14.3-Ertelenmiş Vergi Gelir Etkisi (-)</aciklama></data>
+        <data><kod>1066</kod><sign>+</sign><aciklama>XV.SÜRDÜRÜLEN FAALİYETLER DÖNEM NET K/Z (XIII±XIV)</aciklama></data>
+        <data><kod>1067</kod><sign>+</sign><aciklama>XVI-DURDURULAN FAALİYETLERDEN GELİRLER</aciklama></data>
+        <data><kod>1068</kod><sign>+</sign><aciklama>. 16.1-Satış Amaçlı Elde Tutulan Duran Varlık Gelirleri</aciklama></data>
+        <data><kod>1069</kod><sign>+</sign><aciklama>. 16.2-İştirak, Bağlı Ortaklık ve Birlikte Kontrol Edilen Ortaklıklar (İş Ort.) Satış Karları</aciklama></data>
+        <data><kod>1070</kod><sign>+</sign><aciklama>. 16.3-Diğer Durdurulan Faaliyet Gelirleri</aciklama></data>
+        <data><kod>1071</kod><sign>-</sign><aciklama>XVII-DURDURULAN FAALİYETLERDEN GİDERLER (-)</aciklama></data>
+        <data><kod>1072</kod><sign>+</sign><aciklama>. 17.1-Satış Amaçlı Elde Tutulan Duran Varlık Giderleri</aciklama></data>
+        <data><kod>1073</kod><sign>+</sign><aciklama>. 17.2-İştirak, Bağlı Ortaklık ve Birlikte Kontrol Edilen Ortaklıklar (İş Ort.) Satış Zararları</aciklama></data>
+        <data><kod>1074</kod><sign>+</sign><aciklama>. 17.3-Diğer Durdurulan Faaliyet Giderleri</aciklama></data>
+        <data><kod>1075</kod><sign>+</sign><aciklama>XVIII-DURDURULAN FAALİYETLER VERGİ ÖNCESİ K/Z (XVI-XVII)</aciklama></data>
+        <data><kod>1076</kod><sign>+</sign><aciklama>XIX-DURDURULAN FAALİYETLER VERGİ KARŞILIĞI (±)</aciklama></data>
+        <data><kod>1077</kod><sign>-</sign><aciklama>. 19.1-Cari Vergi Karşılığı (-)</aciklama></data>
+        <data><kod>1078</kod><sign>+</sign><aciklama>. 19.2-Ertelenmiş Vergi Gider Etkisi (+)</aciklama></data>
+        <data><kod>1079</kod><sign>-</sign><aciklama>. 19.3-Ertelenmiş Vergi Gelir Etkisi (-)</aciklama></data>
+        <data><kod>1080</kod><sign>+</sign><aciklama>XX-DURDURULAN FAALİYETLER DÖNEM NET K/Z (XVIII±XIX)</aciklama></data>
+        <data><kod>1081</kod><sign>+</sign><aciklama>XXI-DÖNEM NET KARI/ZARARI (XV+XX)</aciklama></data>
+        <data><kod>1122</kod><sign>+</sign><aciklama>  Hisse Başına Kâr/Zarar</aciklama></data>
+    </sirketGelirTablosu>
+    <kanunenKabulEdilmeyenGiderler>
+        <data>
+            <kod>1</kod>
+            <aciklama>KVK m.11 hükümlerine göre kabul edilmeyen indirimler (KVK m. 11/1-i finansman gider kısıtlaması hariç)</aciklama>
+        </data>
+        <data>
+            <kod>18</kod>
+            <aciklama>KVK m.11 hükümlerine göre kabul edilmeyen indirimler (KVK m. 11/1-i finansman gider kısıtlaması)</aciklama>
+        </data>
+        <data>
+            <kod>2</kod>
+            <aciklama>VUK hükümlerine aykırı olarak ayrılan karşılıklar</aciklama>
+        </data>
+        <data>
+            <kod>3</kod>
+            <aciklama>VUK hükümlerine aykırı olarak ayrılan reeskontlar</aciklama>
+        </data>
+        <data>
+            <kod>4</kod>
+            <aciklama>VUK hükümlerine aykırı olarak ayrılan amortismanlar</aciklama>
+        </data>
+        <data>
+            <kod>5</kod>
+            <aciklama>5510 sayılı Kanun m.88 kapsamındaki kanunen kabul edilmeyen giderler</aciklama>
+        </data>
+        <data>
+            <kod>7</kod>
+            <aciklama>Bağış ve yardımlar</aciklama>
+        </data>
+        <data>
+            <kod>8</kod>
+            <aciklama>GVK m.75 uyarınca yönetim kurulu üyelerine ödenen kar payları</aciklama>
+        </data>
+        <data>
+            <kod>9</kod>
+            <aciklama>KDV Kanunu m.30/d uyarınca indirilemeyen KDV tutarı</aciklama>
+        </data>
+        <data>
+            <kod>10</kod>
+            <aciklama>6802 sayılı Gider Vergileri Kanunu uyarınca gider yazılan özel iletişim vergisi</aciklama>
+        </data>
+        <data>
+            <kod>11</kod>
+            <aciklama>MTV Kanunu m.14 uyarınca gider kaydedilen MTV'ler</aciklama>
+        </data>
+        <data>
+            <kod>12</kod>
+            <aciklama>İstisna faaliyetlerden/işlemlerden doğan zararlar</aciklama>
+        </data>
+        <data>
+            <kod>15</kod>
+            <aciklama>6736 s. Kanun kapsamında oluşan KKEG</aciklama>
+        </data>
+        <data>
+            <kod>16</kod>
+            <aciklama>7143 s. Kanun kapsamında oluşan KKEG</aciklama>
+        </data>
+        <data>
+            <kod>17</kod>
+            <aciklama>G.V.K 40. Mad. gereği binek otomobil gider, amortisman ve kiralarının gider yazılmasına ilişkin sınırlama kapsamında oluşan KKEG</aciklama>
+        </data>
+        <data>
+            <kod>19</kod>
+            <aciklama>7326 sayılı Kanun kapsamında oluşan KKEG</aciklama>
+        </data>
+        <data>
+            <kod>20</kod>
+            <aciklama>7440 s.K. kapsamında oluşan KKEG</aciklama>
+        </data>
+        <data>
+            <kod>14</kod>
+            <aciklama>TOPLAM</aciklama>
+        </data>
+    </kanunenKabulEdilmeyenGiderler>
+    <kanunenKabulEdilmeyenGiderlerDiger>
+        <data>
+            <kod>13</kod>
+            <aciklama>Diğer</aciklama>
+        </data>
+    </kanunenKabulEdilmeyenGiderlerDiger>
+    <yatirimTurleri1>
+        <yatirimTuru>
+            <kod>601</kod>
+            <aciklama>Komple</aciklama>
+        </yatirimTuru>
+        <yatirimTuru>
+            <kod>602</kod>
+            <aciklama>Tevsi</aciklama>
+        </yatirimTuru>
+        <yatirimTuru>
+            <kod>603</kod>
+            <aciklama>Modernizasyon</aciklama>
+        </yatirimTuru>
+        <yatirimTuru>
+            <kod>604</kod>
+            <aciklama>Entegrasyon</aciklama>
+        </yatirimTuru>
+        <yatirimTuru>
+            <kod>605</kod>
+            <aciklama>Ürün Geliştirme</aciklama>
+        </yatirimTuru>
+        <yatirimTuru>
+            <kod>606</kod>
+            <aciklama>Diğer</aciklama>
+        </yatirimTuru>
+    </yatirimTurleri1>
+    <yatirimTurleri2>
+        <yatirimTuru>
+            <kod>607</kod>
+            <aciklama>Bölgesel</aciklama>
+        </yatirimTuru>
+        <yatirimTuru>
+            <kod>608</kod>
+            <aciklama>Büyük Ölçekli</aciklama>
+        </yatirimTuru>
+        <yatirimTuru>
+            <kod>609</kod>
+            <aciklama>Stratejik</aciklama>
+        </yatirimTuru>
+        <yatirimTuru>
+            <kod>610</kod>
+            <aciklama>Öncelikli Yatırım</aciklama>
+        </yatirimTuru>
+        <yatirimTuru>
+            <kod>611</kod>
+            <aciklama>Proje Bazında Desteklenen Yatırımlar (6745 sayılı kanun)</aciklama>
+        </yatirimTuru>
+    </yatirimTurleri2>
+    <bkkler>
+        <bkk>
+            <kod>901</kod>
+            <aciklama>2009/15199</aciklama>
+        </bkk>
+        <bkk>
+            <kod>902</kod>
+            <aciklama>2012/3305</aciklama>
+        </bkk>
+        <bkk>
+            <kod>903</kod>
+            <aciklama>2009/15199 (2012/3305 sayılı BKK Geçici 2. Md.)</aciklama>
+        </bkk>
+        <bkk>
+            <kod>904</kod>
+            <aciklama>2012/3305 (Geçici 8. Madde - 1950 sayılı Cumhurbaşkanı Kararı)</aciklama>
+        </bkk>
+        <bkk>
+            <kod>905</kod>
+            <aciklama>2016/9495</aciklama>
+        </bkk>
+    </bkkler>
+    <bolgeler>
+        <bolge>
+            <kod>801</kod>
+            <aciklama>1. Bölge</aciklama>
+        </bolge>
+        <bolge>
+            <kod>802</kod>
+            <aciklama>2. Bölge</aciklama>
+        </bolge>
+        <bolge>
+            <kod>803</kod>
+            <aciklama>3. Bölge</aciklama>
+        </bolge>
+        <bolge>
+            <kod>804</kod>
+            <aciklama>4. Bölge</aciklama>
+        </bolge>
+        <bolge>
+            <kod>805</kod>
+            <aciklama>5. Bölge</aciklama>
+        </bolge>
+        <bolge>
+            <kod>806</kod>
+            <aciklama>6. Bölge</aciklama>
+        </bolge>
+    </bolgeler>
+    <istisnadanYararlanmakIsteyenler>
+        <istisnadanYararlanmakIsteyen>
+            <kod>4</kod>
+            <aciklama> </aciklama>
+        </istisnadanYararlanmakIsteyen>
+        <istisnadanYararlanmakIsteyen>
+            <kod>1</kod>
+            <aciklama>Patentin sahibi (Asıl)</aciklama>
+        </istisnadanYararlanmakIsteyen>
+        <istisnadanYararlanmakIsteyen>
+            <kod>2</kod>
+            <aciklama>Patentin sahibi (Devir veya satın alan)</aciklama>
+        </istisnadanYararlanmakIsteyen>
+        <istisnadanYararlanmakIsteyen>
+            <kod>3</kod>
+            <aciklama>İnhisari lisans sahibi</aciklama>
+        </istisnadanYararlanmakIsteyen>
+    </istisnadanYararlanmakIsteyenler>
+    <patentModelBelgeler>
+        <patentModelBelge>
+            <kod>1</kod>
+            <aciklama>Patent</aciklama>
+        </patentModelBelge>
+        <patentModelBelge>
+            <kod>2</kod>
+            <aciklama>Faydalı Model Belgesi</aciklama>
+        </patentModelBelge>
+    </patentModelBelgeler>
+    <sinaiIstisnaKazancTurleri>
+        <sinaiIstisnaKazancTur>
+            <kod>1</kod>
+            <aciklama>Kiralama</aciklama>
+        </sinaiIstisnaKazancTur>
+        <sinaiIstisnaKazancTur>
+            <kod>2</kod>
+            <aciklama>Devir veya satış</aciklama>
+        </sinaiIstisnaKazancTur>
+        <sinaiIstisnaKazancTur>
+            <kod>3</kod>
+            <aciklama>Seri üretim</aciklama>
+        </sinaiIstisnaKazancTur>
+        <sinaiIstisnaKazancTur>
+            <kod>4</kod>
+            <aciklama>Üretim sürecinde kullanma</aciklama>
+        </sinaiIstisnaKazancTur>
+    </sinaiIstisnaKazancTurleri>
+    <istisnadanYararlanmaCesitleri>
+        <istisnadanYararlanmaCesidi>
+            <kod>1</kod>
+            <aciklama>Ön Değerleme Raporuna İstinaden</aciklama>
+        </istisnadanYararlanmaCesidi>
+        <istisnadanYararlanmaCesidi>
+            <kod>2</kod>
+            <aciklama>Değerleme Raporuna İstinaden</aciklama>
+        </istisnadanYararlanmaCesidi>
+    </istisnadanYararlanmaCesitleri>
+    <patentSahibiDurumlar>
+        <patentSahibiDurum>
+            <kod>4</kod>
+            <aciklama> </aciklama>
+        </patentSahibiDurum>
+        <patentSahibiDurum>
+            <kod>1</kod>
+            <aciklama>Patentin sahibi (Asıl)</aciklama>
+        </patentSahibiDurum>
+        <patentSahibiDurum>
+            <kod>2</kod>
+            <aciklama>Patentin sahibi (Devir veya satın alan)</aciklama>
+        </patentSahibiDurum>
+        <patentSahibiDurum>
+            <kod>3</kod>
+            <aciklama>İnhisari lisans sahibi</aciklama>
+        </patentSahibiDurum>
+    </patentSahibiDurumlar>
+    <zararIndirilecekIstisnalar>
+        <istisna>
+            <kod>297</kod>
+            <aciklama>İştirak Kazançları (K.V.K. Mad. 5/1-a-1-2) (Tam mükellef kurumlardan)</aciklama>
+        </istisna>
+        <istisna>
+            <kod>298</kod>
+            <aciklama>İştirak Kazançları (K.V.K. Mad. 5/1-a-3) (GSYF ve GSYO'lardan)</aciklama>
+        </istisna>
+        <istisna>
+            <kod>299</kod>
+            <aciklama>İştirak Kazançları (K.V.K. Mad. 5/1-a-4) (Diğer fonlardan)</aciklama>
+        </istisna>
+        <istisna>
+            <kod>386</kod>
+            <aciklama>İştirak Kazançları (K.V.K. Mad. 5/1-a-5) (GSYF, GYO'lar ve diğer yatırım fonlarına katılma paylarının değerlenmesinden kaynaklanan değer artış kazançları)</aciklama>
+        </istisna>
+        <istisna>
+            <kod>306</kod>
+            <aciklama>İştirak Kazançları İstisnası (K.V.K Mad. 5/1-a) /(K.V.K. Mad. 12'den kaynaklanan)</aciklama>
+        </istisna>
+        <istisna>
+            <kod>307</kod>
+            <aciklama>İştirak Kazançları İstisnası (K.V.K Mad. 5/1-a) /(K.V.K. Mad. 13'den kaynaklanan)</aciklama>
+        </istisna>
+        <istisna>
+            <kod>317</kod>
+            <aciklama>Yurtdışı İştirak Kazançları (K.V.K. Mad. 5/1-b)</aciklama>
+        </istisna>
+        <istisna>
+            <kod>318</kod>
+            <aciklama>Tam Mükellef Anonim Şirketlerin Yurtdışı İştirak Hisseleri Satış Kazançları (K.V.K. Mad. 5/1-c)</aciklama>
+        </istisna>
+        <istisna>
+            <kod>319</kod>
+            <aciklama>Emisyon Primi Kazancı (K.V.K. Mad. 5/1-ç)</aciklama>
+        </istisna>
+        <istisna>
+            <kod>302</kod>
+            <aciklama>Yatırım Fon ve Ortaklığı Portföy İşletmeciliği Kazancı (K.V.K. Mad. 5/1-d)</aciklama>
+        </istisna>
+        <istisna>
+            <kod>351</kod>
+            <aciklama>Taşınmaz Satış Kazancı İstisnası (K.V.K. Mad. 5/1-e)</aciklama>
+        </istisna>
+        <istisna>
+            <kod>352</kod>
+            <aciklama>İştirak Hissesi Satış Kazancı İstisnası (K.V.K. Mad. 5/1-e)</aciklama>
+        </istisna>
+        <istisna>
+            <kod>353</kod>
+            <aciklama>Kurucu Senetleri, İntifa Senetleri, Rüçhan Hakları ve Yatırım Fonlarının Katılma Paylarının Satışından Kaynaklanan İstisna (K.V.K. Mad. 5/1-e)</aciklama>
+        </istisna>
+        <istisna>
+            <kod>321</kod>
+            <aciklama>Bankl. Fin. Kir. ya da Fin. Şir. veya TMSF'ye Borçlu Durumda Olan Kurumların Taş. Ve İşt. His. İle Kur. Sen., İnt. Sen. ve R.Hakları Sat. Kaz. (K.V.K. Mad. 5/1-f)</aciklama>
+        </istisna>
+        <istisna>
+            <kod>322</kod>
+            <aciklama>Yurtdışı Şube Kazançları (K.V.K. Mad. 5/1-g)</aciklama>
+        </istisna>
+        <istisna>
+            <kod>304</kod>
+            <aciklama>Yurt Dışı İnşaat Onarma, Montaj ve Teknik Hizmetlerden Sağlanan Kazançlar (K.V.K. Mad. 5/1-h) </aciklama>
+        </istisna>
+        <istisna>
+            <kod>305</kod>
+            <aciklama>Eğ. ve Öğ. Kur. ile Rehabilitasyon Mrk. Kazançları (K.V.K. Mad. 5/1-ı) </aciklama>
+        </istisna>
+        <istisna>
+            <kod>360</kod>
+            <aciklama>Sat-Kirala-Geri Al İşlemlerinden Doğan Kazançlarda İstisna (KVK Mad. 5/1-j)(Taşınırlar) </aciklama>
+        </istisna>
+        <istisna>
+            <kod>355</kod>
+            <aciklama>Sat-Kirala-Geri Al İşlemlerinden Doğan Kazançlarda İstisna (KVK Mad. 5/1-j)(Taşınmazlar)</aciklama>
+        </istisna>
+        <istisna>
+            <kod>356</kod>
+            <aciklama>Sat-Kirala-Geri Al İşlemlerinden Doğan Kazançlarda İstisna(KVK Mad. 5/1-j) (Diğer) </aciklama>
+        </istisna>
+        <istisna>
+            <kod>357</kod>
+            <aciklama>Kira Sertifikası İhracı Amacıyla Varlık ve Hakların Satışından Doğan Kazançlarda İstisna (KVK Mad. 5/1-k) (Taşınırlar)</aciklama>
+        </istisna>
+        <istisna>
+            <kod>358</kod>
+            <aciklama>Kira Sertifikası İhracı Amacıyla Varlık ve Hakların Satışından Doğan Kazançlarda İstisna (KVK Mad. 5/1-k) (Taşınmazlar)</aciklama>
+        </istisna>
+
+        <istisna>
+            <kod>359</kod>
+            <aciklama>Kira Sertifikası İhracı Amacıyla Varlık ve Hakların Satışından Doğan Kazançlarda istisna (KVK Mad. 5/1-k) (Diğer)</aciklama>
+        </istisna>
+        <istisna>
+            <kod>308</kod>
+            <aciklama>Serbest Bölgelerde Elde Edilen Kazançlar</aciklama>
+        </istisna>
+        <istisna>
+            <kod>310</kod>
+            <aciklama>Teknoloji Geliştirme Bölgelerinde Elde Edilen Kazançlar</aciklama>
+        </istisna>
+        <istisna>
+            <kod>311</kod>
+            <aciklama>Teknoloji Geliştirme Bölgelerinde Elde Edilen Kazançlar(Yönetici Şirketler)</aciklama>
+        </istisna>
+        <istisna>
+            <kod>315</kod>
+            <aciklama>Türk Uluslararası Gemi Siciline Kayıtlı Gemilerin İşletilmesinden Ve Devrinden Sağlanan Kazançlar</aciklama>
+        </istisna>
+        <istisna>
+            <kod>323</kod>
+            <aciklama>Yabancı Fon Kazançlarının Vergilendirilmesinde yönetici şirketlere ilişkin istisna(KVK Mad.5/A/3)</aciklama>
+        </istisna>
+        <!-- 16. Versiyonda çıkarıldı. Bu kod başka bir yerde kullanılmayacak.
+		<istisna>
+	    	 	<kod>325</kod>
+	         	<aciklama>GVK geçici Mad. 85 Kapsamındaki Yurt Dışı İstisna Kazançlar</aciklama>
+		</istisna>
+		-->
+        <istisna>
+            <kod>354</kod>
+            <aciklama>Sınai mülkiyet haklarında istisna (K.V.K. Mad. 5/B)</aciklama>
+        </istisna>
+        <!--
+		<istisna>
+	    	 	<kod>365</kod>
+	         	<aciklama>6491 sayılı Türk Petrol Kanununun Mad. 12/5 kapsamında itfa payı olarak addolunan gelirler</aciklama>
+		</istisna>
+		-->
+        <istisna>
+            <kod>387</kod>
+            <aciklama>5300 sayılı Tarım Ürünleri Lisanslı Depoculuk Kanunu Kapsamında Düzenlenen Ürün Senetlerinin Elden Çıkarılmasından Doğan Kazanç İstisnası (193 s. Kanun Geçici Madde 76)</aciklama>
+        </istisna>
+        <istisna>
+            <kod>350</kod>
+            <aciklama>Diğer İndirimler ve İstisnalar</aciklama>
+        </istisna>
+        <istisna>
+            <kod>361</kod>
+            <aciklama>Yurt dışı iştirak hissesi satış kazancı (7143 sayılı Kanun 10/13 md.)</aciklama>
+        </istisna>
+        <istisna>
+            <kod>362</kod>
+            <aciklama>Yurt dışı iştirak kazançları (7143 saylı Kanun 10/13 md.)</aciklama>
+        </istisna>
+        <istisna>
+            <kod>363</kod>
+            <aciklama>Yurt dışı şube kazançları (7143 saylı Kanun 10/13 md.)</aciklama>
+        </istisna>
+        <istisna>
+            <kod>364</kod>
+            <aciklama>Yurt dışı tasfiye kazançları (7143 saylı Kanun 10/13 md.)</aciklama>
+        </istisna>
+        <istisna>
+            <kod>370</kod>
+            <aciklama>1-KVK Geçici Mad. 14/1-a kapsamında değerlemeden doğan kazanç istisnası</aciklama>
+        </istisna>
+        <istisna>
+            <kod>371</kod>
+            <aciklama>2-KVK Geçici Mad. 14/1-b kapsamında kur farkı kazanç istisnası </aciklama>
+        </istisna>
+        <istisna>
+            <kod>372</kod>
+            <aciklama>3-KVK Geçici Mad. 14/1-b kapsamında dönem sonu değerlemesinden doğan kar payı ve faiz istisnası</aciklama>
+        </istisna>
+        <istisna>
+            <kod>373</kod>
+            <aciklama>4-KVK Geçici Mad. 14/1-b kapsamında vade sonunda oluşan kar payı ve faiz istisnası</aciklama>
+        </istisna>
+        <istisna>
+            <kod>374</kod>
+            <aciklama>5-KVK Geçici Mad. 14/1-b kapsamında vade sonunda doğan diğer kazançlardan istisna</aciklama>
+        </istisna>
+        <istisna>
+            <kod>375</kod>
+            <aciklama>6-KVK Geçici Mad. 14/2 kapsamında kur farkı kazanç istisnası </aciklama>
+        </istisna>
+        <istisna>
+            <kod>376</kod>
+            <aciklama>7-KVK Geçici Mad. 14/2 kapsamında dönem sonu değerlemesinden doğan kar payı ve faiz istisnası</aciklama>
+        </istisna>
+        <istisna>
+            <kod>377</kod>
+            <aciklama>8-KVK Geçici Mad. 14/2 kapsamında vade sonunda oluşan kar payı ve faiz istisnası</aciklama>
+        </istisna>
+        <istisna>
+            <kod>378</kod>
+            <aciklama>9-KVK Geçici Mad. 14/2 kapsamında vade sonunda doğan diğer kazançlardan istisna </aciklama>
+        </istisna>
+        <istisna>
+            <kod>379</kod>
+            <aciklama>10-KVK Geçici Mad. 14/3 kapsamında altın hesaplarının dönüştürülmesinden doğan kazanç istisnası</aciklama>
+        </istisna>
+        <istisna>
+            <kod>380</kod>
+            <aciklama>11-KVK Geçici Mad. 14/3 kapsamında dönem sonu değerlemesinden doğan kar payı ve faiz istisnası</aciklama>
+        </istisna>
+        <istisna>
+            <kod>381</kod>
+            <aciklama>12-KVK Geçici Mad. 14/3 kapsamında vade sonunda oluşan kar payı ve faiz istisnası</aciklama>
+        </istisna>
+        <istisna>
+            <kod>382</kod>
+            <aciklama>13-KVK Geçici Mad. 14/3 kapsamında vade sonunda doğan diğer kazanç istisnası</aciklama>
+        </istisna>
+        <istisna>
+            <kod>383</kod>
+            <aciklama>14- KVK Geçici Mad. 14/4 kapsamında dönem sonu değerlemesinden doğan kar payı ve faiz istisnası</aciklama>
+        </istisna>
+        <istisna>
+            <kod>384</kod>
+            <aciklama>15- KVK Geçici Mad. 14/4 kapsamında vade sonunda oluşan kar payı ve faiz istisnası</aciklama>
+        </istisna>
+        <istisna>
+            <kod>385</kod>
+            <aciklama>16- KVK Geçici Mad. 14/4 kapsamında vade sonunda doğan diğer kazançlardan istisnası</aciklama>
+        </istisna>
+
+    </zararIndirilecekIstisnalar>
+    <genelIndirimOranlari>
+        <genelIndirimOran>
+            <kod>0</kod>
+            <aciklama>0</aciklama>
+        </genelIndirimOran>
+        <genelIndirimOran>
+            <kod>50</kod>
+            <aciklama>50</aciklama>
+        </genelIndirimOran>
+        <genelIndirimOran>
+            <kod>75</kod>
+            <aciklama>75</aciklama>
+        </genelIndirimOran>
+    </genelIndirimOranlari>
+    <sermayeSirketEkIndOranlari>
+        <sermayeSirketEkIndOran>
+            <kod>0</kod>
+            <aciklama>0</aciklama>
+        </sermayeSirketEkIndOran>
+        <sermayeSirketEkIndOran>
+            <kod>25</kod>
+            <aciklama>25</aciklama>
+        </sermayeSirketEkIndOran>
+        <sermayeSirketEkIndOran>
+            <kod>50</kod>
+            <aciklama>50</aciklama>
+        </sermayeSirketEkIndOran>
+    </sermayeSirketEkIndOranlari>
+    <yatirimTesvikBelgeEkIndOranlari>
+        <yatirimTesvikBelgeEkIndOran>
+            <kod>0</kod>
+            <aciklama>0</aciklama>
+        </yatirimTesvikBelgeEkIndOran>
+        <yatirimTesvikBelgeEkIndOran>
+            <kod>25</kod>
+            <aciklama>25</aciklama>
+        </yatirimTesvikBelgeEkIndOran>
+    </yatirimTesvikBelgeEkIndOranlari>
+    <nsaAciklamalar>
+        <aciklama>
+            <kod>1</kod>
+            <aciklama>Artırılan nakdi sermayenin başka şirketlere sermaye olarak konulan veya kredi olarak kullandırılan kısmı</aciklama>
+        </aciklama>
+        <aciklama>
+            <kod>2</kod>
+            <aciklama>Arsa ve arazi yatırımı yapan sermaye şirketlerinde arsa ve arazi yatırımına tekabül eden tutar</aciklama>
+        </aciklama>
+        <aciklama>
+            <kod>3</kod>
+            <aciklama>9/3/2015 tarihinden sonra yapılan sermaye azaltımına tekabül eden tutar</aciklama>
+        </aciklama>
+        <aciklama>
+            <kod>4</kod>
+            <aciklama>Gelirlerinin %25 veya daha fazlası pasif nitelikli gelirlerden oluşuyor</aciklama>
+        </aciklama>
+        <aciklama>
+            <kod>5</kod>
+            <aciklama>Aktif toplamının %50 veya daha fazlası bağlı menkul kıymetler, bağlı ortaklıklar ve iştirak paylarından oluşuyor</aciklama>
+        </aciklama>
+    </nsaAciklamalar>
+    <sureler>
+        <sure>
+            <kod>1</kod>
+            <aciklama>1/12</aciklama>
+        </sure>
+        <sure>
+            <kod>2</kod>
+            <aciklama>2/12</aciklama>
+        </sure>
+        <sure>
+            <kod>3</kod>
+            <aciklama>3/12</aciklama>
+        </sure>
+        <sure>
+            <kod>4</kod>
+            <aciklama>4/12</aciklama>
+        </sure>
+        <sure>
+            <kod>5</kod>
+            <aciklama>5/12</aciklama>
+        </sure>
+        <sure>
+            <kod>6</kod>
+            <aciklama>6/12</aciklama>
+        </sure>
+        <sure>
+            <kod>7</kod>
+            <aciklama>7/12</aciklama>
+        </sure>
+        <sure>
+            <kod>8</kod>
+            <aciklama>8/12</aciklama>
+        </sure>
+        <sure>
+            <kod>9</kod>
+            <aciklama>9/12</aciklama>
+        </sure>
+        <sure>
+            <kod>10</kod>
+            <aciklama>10/12</aciklama>
+        </sure>
+        <sure>
+            <kod>11</kod>
+            <aciklama>11/12</aciklama>
+        </sure>
+        <sure>
+            <kod>12</kod>
+            <aciklama>12/12</aciklama>
+        </sure>
+    </sureler>
+    <teknolojiBolgeleri>
+        <data>
+            <kod>101</kod>
+            <ad>ODTÜ Teknokent TGB</ad>
+            <il>Ankara</il>
+        </data>
+        <data>
+            <kod>102</kod>
+            <ad>TÜBİTAK - Marmara Araştırma Merkezi Teknopark TGB</ad>
+            <il>Kocaeli</il>
+        </data>
+        <data>
+            <kod>103</kod>
+            <ad>Ankara TGB</ad>
+            <il>Ankara</il>
+        </data>
+        <data>
+            <kod>104</kod>
+            <ad>GOSB Teknopark TGB</ad>
+            <il>Kocaeli</il>
+        </data>
+        <data>
+            <kod>105</kod>
+            <ad>İzmir TGB</ad>
+            <il>İzmir</il>
+        </data>
+        <data>
+            <kod>106</kod>
+            <ad>İstanbul Teknik Üniversitesi Arı Teknokent TGB</ad>
+            <il>İstanbul</il>
+        </data>
+        <data>
+            <kod>107</kod>
+            <ad>Hacettepe Üniversitesi TGB</ad>
+            <il>Ankara</il>
+        </data>
+        <data>
+            <kod>108</kod>
+            <ad>Yıldız Teknik Üniversitesi TGB</ad>
+            <il>İstanbul</il>
+        </data>
+        <data>
+            <kod>109</kod>
+            <ad>Kocaeli Üniversitesi TGB</ad>
+            <il>Kocaeli</il>
+        </data>
+        <data>
+            <kod>110</kod>
+            <ad>Eskişehir TGB</ad>
+            <il>Eskişehir</il>
+        </data>
+        <data>
+            <kod>111</kod>
+            <ad>İstanbul Üniversitesi TGB</ad>
+            <il>İstanbul</il>
+        </data>
+        <data>
+            <kod>112</kod>
+            <ad>Selçuk Üniversitesi TGB</ad>
+            <il>Konya</il>
+        </data>
+        <data>
+            <kod>113</kod>
+            <ad>Batı Akdeniz Teknokenti TGB</ad>
+            <il>Antalya</il>
+        </data>
+        <data>
+            <kod>114</kod>
+            <ad>Erciyes Üniversitesi TGB</ad>
+            <il>Kayseri</il>
+        </data>
+        <data>
+            <kod>115</kod>
+            <ad>Trabzon TGB</ad>
+            <il>Trabzon</il>
+        </data>
+        <data>
+            <kod>116</kod>
+            <ad>Çukurova TGB</ad>
+            <il>Adana</il>
+        </data>
+        <data>
+            <kod>117</kod>
+            <ad>Erzurum Ata Teknokent TGB</ad>
+            <il>Erzurum</il>
+        </data>
+        <data>
+            <kod>118</kod>
+            <ad>Mersin TGB</ad>
+            <il>Mersin</il>
+        </data>
+        <data>
+            <kod>119</kod>
+            <ad>Göller Bölgesi TGB</ad>
+            <il>Isparta</il>
+        </data>
+        <data>
+            <kod>120</kod>
+            <ad>Ulutek TGB</ad>
+            <il>Bursa</il>
+        </data>
+        <data>
+            <kod>121</kod>
+            <ad>Ankara Üniversitesi TGB</ad>
+            <il>Ankara</il>
+        </data>
+        <data>
+            <kod>122</kod>
+            <ad>Gaziantep Üniversitesi TGB</ad>
+            <il>Gaziantep</il>
+        </data>
+        <data>
+            <kod>123</kod>
+            <ad>Pamukkale Üniversitesi TGB</ad>
+            <il>Denizli</il>
+        </data>
+        <data>
+            <kod>124</kod>
+            <ad>Cumhuriyet TGB.</ad>
+            <il>Sivas</il>
+        </data>
+        <data>
+            <kod>125</kod>
+            <ad>Fırat TGB</ad>
+            <il>Elazığ</il>
+        </data>
+        <data>
+            <kod>126</kod>
+            <ad>Trakya Üniversitesi Edirne TGB</ad>
+            <il>Edirne</il>
+        </data>
+        <data>
+            <kod>127</kod>
+            <ad>Gazi Teknopark TGB</ad>
+            <il>Ankara</il>
+        </data>
+        <data>
+            <kod>128</kod>
+            <ad>Dicle Üniversitesi TGB</ad>
+            <il>Diyarbakır</il>
+        </data>
+        <data>
+            <kod>129</kod>
+            <ad>Sakarya Üniversitesi TGB</ad>
+            <il>Sakarya</il>
+        </data>
+        <data>
+            <kod>130</kod>
+            <ad>Boğaziçi Üniversitesi TGB</ad>
+            <il>İstanbul</il>
+        </data>
+        <data>
+            <kod>131</kod>
+            <ad>Bolu TGB</ad>
+            <il>Bolu</il>
+        </data>
+        <data>
+            <kod>132</kod>
+            <ad>Malatya TGB</ad>
+            <il>Malatya</il>
+        </data>
+        <data>
+            <kod>133</kod>
+            <ad>Düzce Teknopark TGB</ad>
+            <il>Düzce</il>
+        </data>
+        <data>
+            <kod>134</kod>
+            <ad>Kahramanmaraş TGB</ad>
+            <il>K.Maraş</il>
+        </data>
+        <data>
+            <kod>135</kod>
+            <ad>Dokuz Eylül Teknoloji Geliştirme Bölgesi</ad>
+            <il>İzmir</il>
+        </data>
+        <data>
+            <kod>136</kod>
+            <ad>Namık Kemal ÜniversitesiTeknoloji Geliştirme Bölgesi</ad>
+            <il>Tekirdağ</il>
+        </data>
+        <data>
+            <kod>137</kod>
+            <ad>Kütahya Dumlupınar Tasarım Teknoloji Geliştirme Bölgesi</ad>
+            <il>Kütahya</il>
+        </data>
+        <data>
+            <kod>138</kod>
+            <ad>Tokat Teknoloji Geliştirme Bölgesi</ad>
+            <il>Tokat</il>
+        </data>
+        <data>
+            <kod>139</kod>
+            <ad>İstanbul Teknoloji Geliştirme Bölgesi</ad>
+            <il>İstanbul</il>
+        </data>
+        <data>
+            <kod>140</kod>
+            <ad>Çanakkale Üniversitesi Teknoloji Geliştirme Bölgesi</ad>
+            <il>Çanakkale</il>
+        </data>
+        <data>
+            <kod>141</kod>
+            <ad>Samsun Teknoloji Geliştirme Bölgesi</ad>
+            <il>Samsun</il>
+        </data>
+        <data>
+            <kod>142</kod>
+            <ad>Marmara Üniversitesi Teknoloji Geliştirme Bölgesi</ad>
+            <il>İstanbul</il>
+        </data>
+        <data>
+            <kod>143</kod>
+            <ad>Ege Teknopark Teknoloji Geliştirme Bölgesi</ad>
+            <il>İzmir</il>
+        </data>
+        <data>
+            <kod>144</kod>
+            <ad>Harran Üniversitesi Teknoloji Geliştirme Bölgesi</ad>
+            <il>Şanlıurfa</il>
+        </data>
+        <data>
+            <kod>145</kod>
+            <ad>Yüzüncü Yıl Üniversitesi Teknokent</ad>
+            <il>Van</il>
+        </data>
+        <data>
+            <kod>146</kod>
+            <ad>Innopark Konya TGB</ad>
+            <il>Konya</il>
+        </data>
+        <data>
+            <kod>147</kod>
+            <ad>İzmir Bilim ve Teknoloji Parkı Teknoloji Geliştirme Bölgesi</ad>
+            <il>İzmir</il>
+        </data>
+        <data>
+            <kod>148</kod>
+            <ad>Çorum Teknoloji Geliştirme Bölgesi</ad>
+            <il>Çorum</il>
+        </data>
+        <data>
+            <kod>149</kod>
+            <ad>Bozok Teknoloji Geliştirme Bölgesi Bozok Üniversitesi</ad>
+            <il>Yozgat</il>
+        </data>
+        <data>
+            <kod>150</kod>
+            <ad>Kırıkkale Üniversitesi Teknoloji Geliştirme Bölgesi</ad>
+            <il>Kırıkkale</il>
+        </data>
+        <data>
+            <kod>151</kod>
+            <ad>Konya Teknoloji Geliştirme Bölgesi</ad>
+            <il>Konya</il>
+        </data>
+        <data>
+            <kod>152</kod>
+            <ad>Afyon-Uşak Zafer Teknoloji Geliştirme Bölgesi</ad>
+            <il>Afyon-Uşak</il>
+        </data>
+        <data>
+            <kod>153</kod>
+            <ad>Niğde Üniversitesi Teknoloji Geliştirme Bölgesi</ad>
+            <il>Niğde</il>
+        </data>
+        <data>
+            <kod>155</kod>
+            <ad>Kocaeli Muallimköy Teknoloji Geliştirme Bölgesi</ad>
+            <il>Kocaeli</il>
+        </data>
+        <data>
+            <kod>156</kod>
+            <ad>Celal Bayar Üniversitesi Teknoloji Geliştirme Bölgesi</ad>
+            <il>Manisa</il>
+        </data>
+        <data>
+            <kod>157</kod>
+            <ad>Ankara Teknopark Teknoloji Geliştirme Bölgesi</ad>
+            <il>Ankara</il>
+        </data>
+        <data>
+            <kod>158</kod>
+            <ad>Adnan Menderes Üniversite Teknoloji Geliştirme Bölgesi</ad>
+            <il>Aydın</il>
+        </data>
+
+        <data>
+            <kod>159</kod>
+            <ad>Kapadokya Teknoloji Geliştirme Bölgesi</ad>
+            <il>Nevşehir</il>
+        </data>
+        <data>
+            <kod>160</kod>
+            <ad>Mehmet Akif Ersoy Üniversitesi MAKÜ-BAKA Teknoloji Geliştirme</ad>
+            <il>Burdur</il>
+        </data>
+        <data>
+            <kod>161</kod>
+            <ad>Zonguldak Teknoloji Geliştirme Bölgesi</ad>
+            <il>Zonguldak</il>
+        </data>
+        <data>
+            <kod>162</kod>
+            <ad>OSTİM Ekopark Teknoloji Geliştirme Bölgesi</ad>
+            <il>Ankara</il>
+        </data>
+        <data>
+            <kod>163</kod>
+            <ad>Gaziantep OSB Teknoloji Geliştirme Bölgesi</ad>
+            <il>Gaziantep</il>
+        </data>
+        <data>
+            <kod>164</kod>
+            <ad>Hatay Teknoloji Geliştirme Bölgesi</ad>
+            <il>Hatay</il>
+        </data>
+        <data>
+            <kod>165</kod>
+            <ad>Gebze Teknik Üniversitesi Teknoloji Geliştirme Bölgesi</ad>
+            <il>Kocaeli</il>
+        </data>
+        <data>
+            <kod>166</kod>
+            <ad>Balıkesir Üniversitesi Teknoloji Gelişme Bölgesi</ad>
+            <il>Balıkesir</il>
+        </data>
+        <data>
+            <kod>167</kod>
+            <ad>Sağlık Bilimleri Üniversitesi TGB Sağlık Teknokenti</ad>
+            <il>İstanbul</il>
+        </data>
+        <data>
+            <kod>168</kod>
+            <ad>Dudullu OSB Boğaziçi Üniversitesi Teknoloji Geliştirme Bölgesi</ad>
+            <il>İstanbul</il>
+        </data>
+        <data>
+            <kod>169</kod>
+            <ad>ASO Teknopark Teknoloji Gelişme Bölgesi</ad>
+            <il>Ankara</il>
+        </data>
+        <data>
+            <kod>171</kod>
+            <ad>Kastamonu Üniversitesi Teknoloji Geliştirme Bölgesi</ad>
+            <il>Kastamonu</il>
+        </data>
+        <data>
+            <kod>172</kod>
+            <ad>Karaman Teknoloji Geliştirme Bölgesi</ad>
+            <il>Karaman</il>
+        </data>
+        <data>
+            <kod>173</kod>
+            <ad>Muğla Teknoloji Geliştirme Bölgesi</ad>
+            <il>Muğla</il>
+        </data>
+        <data>
+            <kod>174</kod>
+            <ad>İstanbul Medeniyet Üniversitesi Teknoloji Geliştirme Bölgesi</ad>
+            <il>İstanbul</il>
+        </data>
+        <data>
+            <kod>175</kod>
+            <ad>Recep Tayyip ERDOĞAN Üniversitesi ve Türk-Alman Üniversitesi Teknoloji Geliştirme Bölgesi</ad>
+            <il>Rize-İstanbul</il>
+        </data>
+        <data>
+            <kod>176</kod>
+            <ad>Karabük Üniversitesi TGB</ad>
+            <il>Karabük</il>
+        </data>
+        <data>
+            <kod>177</kod>
+            <ad>Osmaniye TGB</ad>
+            <il>Osmaniye</il>
+        </data>
+        <data>
+            <kod>178</kod>
+            <ad>İskenderun Teknik Üniversitesi TGB</ad>
+            <il>Hatay</il>
+        </data>
+        <data>
+            <kod>179</kod>
+            <ad>İstanbul Sebahattin Zaim İZU TGB</ad>
+            <il>İstanbul</il>
+        </data>
+        <data>
+            <kod>180</kod>
+            <ad>Bursa Teknik Üniversitesi TGB</ad>
+            <il>Bursa</il>
+        </data>
+        <data>
+            <kod>181</kod>
+            <ad>Biruni Üniversitesi Teknoloji Geliştirme Bölgesi</ad>
+            <il>İstanbul</il>
+        </data>
+        <data>
+            <kod>182</kod>
+            <ad>İstanbul Üniversitesi ve İstanbul Üniversitesi-Cerrahpaşa Teknoloji Geliştirme Bölgesi</ad>
+            <il>İstanbul</il>
+        </data>
+        <data>
+            <kod>183</kod>
+            <ad>Bilişim Vadisi Teknoloji Geliştirme Bölgesi</ad>
+            <il>Kocaeli</il>
+        </data>
+        <data>
+            <kod>184</kod>
+            <ad>Mersin Tarım Gıda İhtisas Teknoloji Geliştirme Bölgesi</ad>
+            <il>Mersin</il>
+        </data>
+        <data>
+            <kod>185</kod>
+            <ad>Batman Üniversitesi Teknoloji Geliştirme Bölgesi</ad>
+            <il>Batman</il>
+        </data>
+        <data>
+            <kod>186</kod>
+            <ad>Teknohab Teknoloji Geliştirme Bölgesi</ad>
+            <il>Ankara</il>
+        </data>
+        <data>
+            <kod>187</kod>
+            <ad>Antalya OSB Teknoloji Geliştirme Bölgesi</ad>
+            <il>Antalya</il>
+        </data>
+        <data>
+            <kod>188</kod>
+            <ad>Ankara Sosyal Bilimler Üniversitesi (ASBÜ) Sosyokent TGB</ad>
+            <il>Ankara</il>
+        </data>
+        <data>
+            <kod>189</kod>
+            <ad>Kırklareli Üniversitesi Teknoloji Geliştirme Bölgesi</ad>
+            <il>Kırklareli</il>
+        </data>
+		<data>
+            <kod>190</kod>
+            <ad>Iğdır Üniversitesi Serhat Teknoloji Geliştirme Bölgesi</ad>
+            <il>Iğdır</il>
+        </data>
+		
+        <data>
+            <kod>154</kod>
+            <ad>Diğer</ad>
+            <il></il>
+        </data>
+    </teknolojiBolgeleri>
+    <projeTurleri>
+        <projeTuru>
+            <kod>1</kod>
+            <aciklama>19.10.2017 tarihinden önce başlanılan projeler</aciklama>
+        </projeTuru>
+        <projeTuru>
+            <kod>2</kod>
+            <aciklama>19.10.2017 tarihinden sonra başlanılan projeler</aciklama>
+        </projeTuru>
+    </projeTurleri>
+    <kazancTurleri>
+        <kazancTuru>
+            <kod>1</kod>
+            <aciklama>Patent veya patente eşdeğer belgeye bağlanan Ar-Ge/Yazılım Faaliyetlerinden elde edilen kazançlar</aciklama>
+        </kazancTuru>
+        <kazancTuru>
+            <kod>2</kod>
+            <aciklama>Patent veya patente eşdeğer belgeye bağlanan tasarım faaliyetlerinden elde edilen kazançlar</aciklama>
+        </kazancTuru>
+        <kazancTuru>
+            <kod>3</kod>
+            <aciklama>Proje bitirme belgesine bağlanan Ar-Ge/Yazılım Faaliyetlerinden elde edilen kazançlar</aciklama>
+        </kazancTuru>
+        <kazancTuru>
+            <kod>4</kod>
+            <aciklama>Proje bitirme belgesine bağlanan tasarım faaliyetlerinden elde edilen kazançlar</aciklama>
+        </kazancTuru>
+        <kazancTuru>
+            <kod>5</kod>
+            <aciklama>BKK kapsamı dışında kalanlar</aciklama>
+        </kazancTuru>
+    </kazancTurleri>
+    <belgeTuru6491>
+        <belgeTuru>
+            <kod>1</kod>
+            <aciklama>Araştırma İzni</aciklama>
+        </belgeTuru>
+        <belgeTuru>
+            <kod>2</kod>
+            <aciklama>Arama Ruhsatı</aciklama>
+        </belgeTuru>
+        <belgeTuru>
+            <kod>3</kod>
+            <aciklama>İşletme Ruhsatı</aciklama>
+        </belgeTuru>
+        <belgeTuru>
+            <kod>4</kod>
+            <aciklama>Diğer Belgeler</aciklama>
+        </belgeTuru>
+    </belgeTuru6491>
+    <ortaklikSekli>
+        <ortaklik>
+            <kod>1</kod>
+            <aciklama>Doğrudan</aciklama>
+        </ortaklik>
+        <ortaklik>
+            <kod>2</kod>
+            <aciklama>Dolaylı</aciklama>
+        </ortaklik>
+        <ortaklik>
+            <kod>3</kod>
+            <aciklama>Doğrudan ve Dolaylı</aciklama>
+        </ortaklik>
+        <ortaklik>
+            <kod>4</kod>
+            <aciklama>---</aciklama>
+        </ortaklik>
+    </ortaklikSekli>
+    <kimlikTuru>
+        <kimlik>
+            <kod>1</kod>
+            <aciklama>T.C. Kimlik</aciklama>
+        </kimlik>
+        <kimlik>
+            <kod>2</kod>
+            <aciklama>Yabancı Kimlik</aciklama>
+        </kimlik>
+        <kimlik>
+            <kod>3</kod>
+            <aciklama>Pasaport</aciklama>
+        </kimlik>
+    </kimlikTuru>
+    <faydalaniciTuru>
+        <faydalanici>
+            <kod>1</kod>
+            <aciklama>Tüzel kişiliğin %25''i aşan hisseye sahip ortağı gerçek faydalanıcı olarak bildirilmektedir.</aciklama>
+        </faydalanici>
+        <faydalanici>
+            <kod>2</kod>
+            <aciklama>Tüzel kişiliği ya da tüzel kişiliği olmayan teşekkülü, nihai olarak kontrolünde tutan kişi olması nedeniyle gerçek faydalanıcı olarak bildirilmektedir. (örneğin tüzel kişinin %25''i aşan hissesine sahip bir başka tüzel kişinin gerçek faydalanıcısı, ilgili tüzel kişi için de gerçek faydalanıcı olarak değerlendirilebilir)</aciklama>
+        </faydalanici>
+        <faydalanici>
+            <kod>3</kod>
+            <aciklama>Tüzel kişiliğin ya da tüzel kişiliği olmayan teşekkülün en üst düzey icra yetkisine sahip gerçek kişisi olması nedeniyle gerçek faydalanıcı olarak bildirilmektedir.</aciklama>
+        </faydalanici>
+    </faydalaniciTuru>
+    <ulkekodlari>
+        <ulke>
+            <kod>1</kod>
+            <aciklama>Afganistan</aciklama>
+        </ulke>
+        <ulke>
+            <kod>2</kod>
+            <aciklama>Aland adaları</aciklama>
+        </ulke>
+        <ulke>
+            <kod>85</kod>
+            <aciklama>Almanya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>238</kod>
+            <aciklama>Amerika Birleşik Devletleri</aciklama>
+        </ulke>
+        <ulke>
+            <kod>237</kod>
+            <aciklama>Amerika Birleşik Devletleri Küçük Dış Adaları</aciklama>
+        </ulke>
+        <ulke>
+            <kod>5</kod>
+            <aciklama>Amerikan Samoası</aciklama>
+        </ulke>
+        <ulke>
+            <kod>6</kod>
+            <aciklama>Andorra</aciklama>
+        </ulke>
+        <ulke>
+            <kod>7</kod>
+            <aciklama>Angola</aciklama>
+        </ulke>
+        <ulke>
+            <kod>8</kod>
+            <aciklama>Anguilla</aciklama>
+        </ulke>
+        <ulke>
+            <kod>9</kod>
+            <aciklama>Antarktika</aciklama>
+        </ulke>
+        <ulke>
+            <kod>10</kod>
+            <aciklama>Antigua ve Barbuda</aciklama>
+        </ulke>
+        <ulke>
+            <kod>11</kod>
+            <aciklama>Arjantin</aciklama>
+        </ulke>
+        <ulke>
+            <kod>3</kod>
+            <aciklama>Arnavutluk</aciklama>
+        </ulke>
+        <ulke>
+            <kod>14</kod>
+            <aciklama>Aruba</aciklama>
+        </ulke>
+        <ulke>
+            <kod>15</kod>
+            <aciklama>Avustralya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>16</kod>
+            <aciklama>Avusturya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>17</kod>
+            <aciklama>Azerbeycan</aciklama>
+        </ulke>
+        <ulke>
+            <kod>18</kod>
+            <aciklama>Bahamalar</aciklama>
+        </ulke>
+        <ulke>
+            <kod>19</kod>
+            <aciklama>Bahreyn</aciklama>
+        </ulke>
+        <ulke>
+            <kod>20</kod>
+            <aciklama>Bangladeş</aciklama>
+        </ulke>
+        <ulke>
+            <kod>21</kod>
+            <aciklama>Barbados</aciklama>
+        </ulke>
+        <ulke>
+            <kod>247</kod>
+            <aciklama>Batı Sahra</aciklama>
+        </ulke>
+        <ulke>
+            <kod>22</kod>
+            <aciklama>Belarus</aciklama>
+        </ulke>
+        <ulke>
+            <kod>23</kod>
+            <aciklama>Belçika</aciklama>
+        </ulke>
+        <ulke>
+            <kod>24</kod>
+            <aciklama>Belize</aciklama>
+        </ulke>
+        <ulke>
+            <kod>25</kod>
+            <aciklama>Benin</aciklama>
+        </ulke>
+        <ulke>
+            <kod>26</kod>
+            <aciklama>Bermuda</aciklama>
+        </ulke>
+        <ulke>
+            <kod>235</kod>
+            <aciklama>Birleşik Arap Emirlikleri</aciklama>
+        </ulke>
+        <ulke>
+            <kod>28</kod>
+            <aciklama>Bolivya (Çokuluslu Devlet)</aciklama>
+        </ulke>
+        <ulke>
+            <kod>29</kod>
+            <aciklama>Bonaire, Sint Eustatius ve Saba</aciklama>
+        </ulke>
+        <ulke>
+            <kod>30</kod>
+            <aciklama>Bosna Hersek</aciklama>
+        </ulke>
+        <ulke>
+            <kod>31</kod>
+            <aciklama>Botsvana</aciklama>
+        </ulke>
+        <ulke>
+            <kod>32</kod>
+            <aciklama>Bouvet Adası</aciklama>
+        </ulke>
+        <ulke>
+            <kod>33</kod>
+            <aciklama>Brezilya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>34</kod>
+            <aciklama>Britanya Hint Okyanusu Toprakları</aciklama>
+        </ulke>
+        <ulke>
+            <kod>35</kod>
+            <aciklama>Brunei Sultanlığı</aciklama>
+        </ulke>
+        <ulke>
+            <kod>36</kod>
+            <aciklama>Bulgaristan</aciklama>
+        </ulke>
+        <ulke>
+            <kod>37</kod>
+            <aciklama>Burkina Faso</aciklama>
+        </ulke>
+        <ulke>
+            <kod>38</kod>
+            <aciklama>Burundi</aciklama>
+        </ulke>
+        <ulke>
+            <kod>27</kod>
+            <aciklama>Butan</aciklama>
+        </ulke>
+        <ulke>
+            <kod>236</kod>
+            <aciklama>Büyük Britanya ve Kuzey İrlanda Birleşik Krallığı</aciklama>
+        </ulke>
+        <ulke>
+            <kod>39</kod>
+            <aciklama>Cabo Verde</aciklama>
+        </ulke>
+        <ulke>
+            <kod>43</kod>
+            <aciklama>Cayman Adaları</aciklama>
+        </ulke>
+        <ulke>
+            <kod>87</kod>
+            <aciklama>Cebelitarık</aciklama>
+        </ulke>
+        <ulke>
+            <kod>4</kod>
+            <aciklama>Cezayir</aciklama>
+        </ulke>
+        <ulke>
+            <kod>63</kod>
+            <aciklama>Cibuti</aciklama>
+        </ulke>
+        <ulke>
+            <kod>49</kod>
+            <aciklama>Cocos (Keeling) Adaları</aciklama>
+        </ulke>
+        <ulke>
+            <kod>54</kod>
+            <aciklama>Cook Adaları</aciklama>
+        </ulke>
+        <ulke>
+            <kod>59</kod>
+            <aciklama>Curacao</aciklama>
+        </ulke>
+        <ulke>
+            <kod>45</kod>
+            <aciklama>Çad</aciklama>
+        </ulke>
+        <ulke>
+            <kod>61</kod>
+            <aciklama>Çekya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>47</kod>
+            <aciklama>Çin</aciklama>
+        </ulke>
+        <ulke>
+            <kod>62</kod>
+            <aciklama>Danimarka</aciklama>
+        </ulke>
+        <ulke>
+            <kod>64</kod>
+            <aciklama>Dominika</aciklama>
+        </ulke>
+        <ulke>
+            <kod>65</kod>
+            <aciklama>Dominik Cumhuriyeti</aciklama>
+        </ulke>
+        <ulke>
+            <kod>66</kod>
+            <aciklama>Ekvador</aciklama>
+        </ulke>
+        <ulke>
+            <kod>69</kod>
+            <aciklama>Ekvator Ginesi</aciklama>
+        </ulke>
+        <ulke>
+            <kod>68</kod>
+            <aciklama>El Salvador</aciklama>
+        </ulke>
+        <ulke>
+            <kod>106</kod>
+            <aciklama>Endonezya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>70</kod>
+            <aciklama>Eritre</aciklama>
+        </ulke>
+        <ulke>
+            <kod>12</kod>
+            <aciklama>Ermenistan</aciklama>
+        </ulke>
+        <ulke>
+            <kod>71</kod>
+            <aciklama>Estonya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>72</kod>
+            <aciklama>Eswatini</aciklama>
+        </ulke>
+        <ulke>
+            <kod>73</kod>
+            <aciklama>Etiyopya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>74</kod>
+            <aciklama>Falkland Adaları (Malvinas)</aciklama>
+        </ulke>
+        <ulke>
+            <kod>75</kod>
+            <aciklama>Faroe Adaları</aciklama>
+        </ulke>
+        <ulke>
+            <kod>152</kod>
+            <aciklama>Fas</aciklama>
+        </ulke>
+        <ulke>
+            <kod>76</kod>
+            <aciklama>Fiji</aciklama>
+        </ulke>
+        <ulke>
+            <kod>56</kod>
+            <aciklama>Fildişi Sahili</aciklama>
+        </ulke>
+        <ulke>
+            <kod>177</kod>
+            <aciklama>Filipinler</aciklama>
+        </ulke>
+        <ulke>
+            <kod>172</kod>
+            <aciklama>Filistin Devleti</aciklama>
+        </ulke>
+        <ulke>
+            <kod>77</kod>
+            <aciklama>Finlandiya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>78</kod>
+            <aciklama>Fransa</aciklama>
+        </ulke>
+        <ulke>
+            <kod>79</kod>
+            <aciklama>Fransız Guyanası</aciklama>
+        </ulke>
+        <ulke>
+            <kod>81</kod>
+            <aciklama>Fransız Güney Toprakları</aciklama>
+        </ulke>
+        <ulke>
+            <kod>80</kod>
+            <aciklama>Fransız Polinezyası</aciklama>
+        </ulke>
+        <ulke>
+            <kod>82</kod>
+            <aciklama>Gabon</aciklama>
+        </ulke>
+        <ulke>
+            <kod>83</kod>
+            <aciklama>Gambiya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>86</kod>
+            <aciklama>Gana</aciklama>
+        </ulke>
+        <ulke>
+            <kod>95</kod>
+            <aciklama>Gine</aciklama>
+        </ulke>
+        <ulke>
+            <kod>96</kod>
+            <aciklama>Gine-Bissau</aciklama>
+        </ulke>
+        <ulke>
+            <kod>90</kod>
+            <aciklama>Grenada</aciklama>
+        </ulke>
+        <ulke>
+            <kod>89</kod>
+            <aciklama>Grönland</aciklama>
+        </ulke>
+        <ulke>
+            <kod>91</kod>
+            <aciklama>Guadeloupe</aciklama>
+        </ulke>
+        <ulke>
+            <kod>92</kod>
+            <aciklama>Guam</aciklama>
+        </ulke>
+        <ulke>
+            <kod>94</kod>
+            <aciklama>Guatemala</aciklama>
+        </ulke>
+        <ulke>
+            <kod>93</kod>
+            <aciklama>Guernsey</aciklama>
+        </ulke>
+        <ulke>
+            <kod>97</kod>
+            <aciklama>Guyana</aciklama>
+        </ulke>
+        <ulke>
+            <kod>208</kod>
+            <aciklama>Güney Afrika</aciklama>
+        </ulke>
+        <ulke>
+            <kod>209</kod>
+            <aciklama>Güney Georgia ve Güney Sandwich Adaları</aciklama>
+        </ulke>
+        <ulke>
+            <kod>210</kod>
+            <aciklama>Güney Sudan</aciklama>
+        </ulke>
+        <ulke>
+            <kod>84</kod>
+            <aciklama>Gürcistan</aciklama>
+        </ulke>
+        <ulke>
+            <kod>98</kod>
+            <aciklama>Haiti</aciklama>
+        </ulke>
+        <ulke>
+            <kod>99</kod>
+            <aciklama>Heard Adası ve McDonald Adaları</aciklama>
+        </ulke>
+        <ulke>
+            <kod>57</kod>
+            <aciklama>Hırvatistan</aciklama>
+        </ulke>
+        <ulke>
+            <kod>105</kod>
+            <aciklama>Hindistan</aciklama>
+        </ulke>
+        <ulke>
+            <kod>158</kod>
+            <aciklama>Hollanda</aciklama>
+        </ulke>
+        <ulke>
+            <kod>13</kod>
+            <aciklama>Hollanda Antilleri</aciklama>
+        </ulke>
+        <ulke>
+            <kod>100</kod>
+            <aciklama>Holy See</aciklama>
+        </ulke>
+        <ulke>
+            <kod>101</kod>
+            <aciklama>Honduras</aciklama>
+        </ulke>
+        <ulke>
+            <kod>102</kod>
+            <aciklama>Hong Kong</aciklama>
+        </ulke>
+        <ulke>
+            <kod>108</kod>
+            <aciklama>Irak</aciklama>
+        </ulke>
+        <ulke>
+            <kod>107</kod>
+            <aciklama>İran (İslam Cumhuriyeti)</aciklama>
+        </ulke>
+        <ulke>
+            <kod>109</kod>
+            <aciklama>İrlanda</aciklama>
+        </ulke>
+        <ulke>
+            <kod>211</kod>
+            <aciklama>İspanya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>111</kod>
+            <aciklama>İsrail</aciklama>
+        </ulke>
+        <ulke>
+            <kod>216</kod>
+            <aciklama>İsveç</aciklama>
+        </ulke>
+        <ulke>
+            <kod>217</kod>
+            <aciklama>İsviçre</aciklama>
+        </ulke>
+        <ulke>
+            <kod>112</kod>
+            <aciklama>İtalya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>104</kod>
+            <aciklama>İzlanda</aciklama>
+        </ulke>
+        <ulke>
+            <kod>113</kod>
+            <aciklama>Jamaika</aciklama>
+        </ulke>
+        <ulke>
+            <kod>114</kod>
+            <aciklama>Japonya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>115</kod>
+            <aciklama>Jersey</aciklama>
+        </ulke>
+        <ulke>
+            <kod>40</kod>
+            <aciklama>Kamboçya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>41</kod>
+            <aciklama>Kamerun</aciklama>
+        </ulke>
+        <ulke>
+            <kod>42</kod>
+            <aciklama>Kanada</aciklama>
+        </ulke>
+        <ulke>
+            <kod>150</kod>
+            <aciklama>Karadağ</aciklama>
+        </ulke>
+        <ulke>
+            <kod>182</kod>
+            <aciklama>Katar</aciklama>
+        </ulke>
+        <ulke>
+            <kod>117</kod>
+            <aciklama>Kazakistan</aciklama>
+        </ulke>
+        <ulke>
+            <kod>118</kod>
+            <aciklama>Kenya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>60</kod>
+            <aciklama>(Kıbrıs) Güney Kıbrıs Rum Yönetimi</aciklama>
+        </ulke>
+        <ulke>
+            <kod>123</kod>
+            <aciklama>Kırgızistan</aciklama>
+        </ulke>
+        <ulke>
+            <kod>119</kod>
+            <aciklama>Kiribati</aciklama>
+        </ulke>
+        <ulke>
+            <kod>50</kod>
+            <aciklama>Kolombiya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>51</kod>
+            <aciklama>Komorlar</aciklama>
+        </ulke>
+        <ulke>
+            <kod>52</kod>
+            <aciklama>Kongo</aciklama>
+        </ulke>
+        <ulke>
+            <kod>53</kod>
+            <aciklama>Kongo, Demokratik Cumhuriyeti</aciklama>
+        </ulke>
+        <ulke>
+            <kod>121</kod>
+            <aciklama>Kore Cumhuriyeti</aciklama>
+        </ulke>
+        <ulke>
+            <kod>120</kod>
+            <aciklama>Kore Demokratik Halk Cumhuriyeti</aciklama>
+        </ulke>
+        <ulke>
+            <kod>248</kod>
+            <aciklama>Kosova</aciklama>
+        </ulke>
+        <ulke>
+            <kod>55</kod>
+            <aciklama>Kosta Rika</aciklama>
+        </ulke>
+        <ulke>
+            <kod>122</kod>
+            <aciklama>Kuveyt</aciklama>
+        </ulke>
+        <ulke>
+            <kod>249</kod>
+            <aciklama>Kuzey Kıbrıs Türk Cumhuriyeti</aciklama>
+        </ulke>
+        <ulke>
+            <kod>166</kod>
+            <aciklama>Kuzey Makedonya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>167</kod>
+            <aciklama>Kuzey Mariana Adaları</aciklama>
+        </ulke>
+        <ulke>
+            <kod>58</kod>
+            <aciklama>Küba</aciklama>
+        </ulke>
+        <ulke>
+            <kod>124</kod>
+            <aciklama>Lao Demokratik Halk Cumhuriyeti</aciklama>
+        </ulke>
+        <ulke>
+            <kod>127</kod>
+            <aciklama>Lesotho</aciklama>
+        </ulke>
+        <ulke>
+            <kod>125</kod>
+            <aciklama>Letonya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>128</kod>
+            <aciklama>Liberya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>129</kod>
+            <aciklama>Libya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>130</kod>
+            <aciklama>Lihtenştayn</aciklama>
+        </ulke>
+        <ulke>
+            <kod>131</kod>
+            <aciklama>Litvanya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>126</kod>
+            <aciklama>Lübnan</aciklama>
+        </ulke>
+        <ulke>
+            <kod>132</kod>
+            <aciklama>Lüksemburg</aciklama>
+        </ulke>
+        <ulke>
+            <kod>133</kod>
+            <aciklama>Macao</aciklama>
+        </ulke>
+        <ulke>
+            <kod>103</kod>
+            <aciklama>Macaristan</aciklama>
+        </ulke>
+        <ulke>
+            <kod>134</kod>
+            <aciklama>Madagaskar</aciklama>
+        </ulke>
+        <ulke>
+            <kod>135</kod>
+            <aciklama>Malawi</aciklama>
+        </ulke>
+        <ulke>
+            <kod>137</kod>
+            <aciklama>Maldivler</aciklama>
+        </ulke>
+        <ulke>
+            <kod>136</kod>
+            <aciklama>Malezya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>138</kod>
+            <aciklama>Mali</aciklama>
+        </ulke>
+        <ulke>
+            <kod>139</kod>
+            <aciklama>Malta</aciklama>
+        </ulke>
+        <ulke>
+            <kod>110</kod>
+            <aciklama>Man Adası</aciklama>
+        </ulke>
+        <ulke>
+            <kod>140</kod>
+            <aciklama>Marşal Adaları</aciklama>
+        </ulke>
+        <ulke>
+            <kod>141</kod>
+            <aciklama>Martinik</aciklama>
+        </ulke>
+        <ulke>
+            <kod>143</kod>
+            <aciklama>Mauritius</aciklama>
+        </ulke>
+        <ulke>
+            <kod>144</kod>
+            <aciklama>Mayotte</aciklama>
+        </ulke>
+        <ulke>
+            <kod>145</kod>
+            <aciklama>Meksika</aciklama>
+        </ulke>
+        <ulke>
+            <kod>67</kod>
+            <aciklama>Mısır</aciklama>
+        </ulke>
+        <ulke>
+            <kod>146</kod>
+            <aciklama>Mikronezya (Federe Devletleri)</aciklama>
+        </ulke>
+        <ulke>
+            <kod>149</kod>
+            <aciklama>Moğolistan</aciklama>
+        </ulke>
+        <ulke>
+            <kod>147</kod>
+            <aciklama>Moldova Cumhuriyeti</aciklama>
+        </ulke>
+        <ulke>
+            <kod>148</kod>
+            <aciklama>Monako</aciklama>
+        </ulke>
+        <ulke>
+            <kod>151</kod>
+            <aciklama>Montserrat</aciklama>
+        </ulke>
+        <ulke>
+            <kod>142</kod>
+            <aciklama>Moritanya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>153</kod>
+            <aciklama>Mozambik</aciklama>
+        </ulke>
+        <ulke>
+            <kod>154</kod>
+            <aciklama>Myanmar</aciklama>
+        </ulke>
+        <ulke>
+            <kod>155</kod>
+            <aciklama>Namibya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>156</kod>
+            <aciklama>Nauru</aciklama>
+        </ulke>
+        <ulke>
+            <kod>157</kod>
+            <aciklama>Nepal</aciklama>
+        </ulke>
+        <ulke>
+            <kod>162</kod>
+            <aciklama>Nijer</aciklama>
+        </ulke>
+        <ulke>
+            <kod>163</kod>
+            <aciklama>Nijerya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>161</kod>
+            <aciklama>Nikaragua</aciklama>
+        </ulke>
+        <ulke>
+            <kod>164</kod>
+            <aciklama>Niue</aciklama>
+        </ulke>
+        <ulke>
+            <kod>48</kod>
+            <aciklama>Noel Adası</aciklama>
+        </ulke>
+        <ulke>
+            <kod>165</kod>
+            <aciklama>Norfolk Adası</aciklama>
+        </ulke>
+        <ulke>
+            <kod>168</kod>
+            <aciklama>Norveç</aciklama>
+        </ulke>
+        <ulke>
+            <kod>44</kod>
+            <aciklama>Orta Afrika Cumhuriyeti</aciklama>
+        </ulke>
+        <ulke>
+            <kod>240</kod>
+            <aciklama>Özbekistan</aciklama>
+        </ulke>
+        <ulke>
+            <kod>170</kod>
+            <aciklama>Pakistan</aciklama>
+        </ulke>
+        <ulke>
+            <kod>171</kod>
+            <aciklama>Palau</aciklama>
+        </ulke>
+        <ulke>
+            <kod>173</kod>
+            <aciklama>Panama</aciklama>
+        </ulke>
+        <ulke>
+            <kod>174</kod>
+            <aciklama>Papua Yeni Gine</aciklama>
+        </ulke>
+        <ulke>
+            <kod>175</kod>
+            <aciklama>Paraguay</aciklama>
+        </ulke>
+        <ulke>
+            <kod>176</kod>
+            <aciklama>Peru</aciklama>
+        </ulke>
+        <ulke>
+            <kod>178</kod>
+            <aciklama>Pitcairn</aciklama>
+        </ulke>
+        <ulke>
+            <kod>179</kod>
+            <aciklama>Polonya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>180</kod>
+            <aciklama>Portekiz</aciklama>
+        </ulke>
+        <ulke>
+            <kod>181</kod>
+            <aciklama>Porto Riko</aciklama>
+        </ulke>
+        <ulke>
+            <kod>183</kod>
+            <aciklama>Réunion</aciklama>
+        </ulke>
+        <ulke>
+            <kod>184</kod>
+            <aciklama>Romanya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>186</kod>
+            <aciklama>Ruanda</aciklama>
+        </ulke>
+        <ulke>
+            <kod>185</kod>
+            <aciklama>Rusya Federasyonu</aciklama>
+        </ulke>
+        <ulke>
+            <kod>187</kod>
+            <aciklama>Saint Barthelemy</aciklama>
+        </ulke>
+        <ulke>
+            <kod>188</kod>
+            <aciklama>Saint Helena, Ascension ve Tristan da Cunha</aciklama>
+        </ulke>
+        <ulke>
+            <kod>189</kod>
+            <aciklama>Saint Kitts ve Nevis</aciklama>
+        </ulke>
+        <ulke>
+            <kod>190</kod>
+            <aciklama>Saint Lucia</aciklama>
+        </ulke>
+        <ulke>
+            <kod>191</kod>
+            <aciklama>Saint Martin (Fransız kısmı)</aciklama>
+        </ulke>
+        <ulke>
+            <kod>192</kod>
+            <aciklama>Saint Pierre ve Miquelon</aciklama>
+        </ulke>
+        <ulke>
+            <kod>193</kod>
+            <aciklama>Saint Vincent ve Grenadinler</aciklama>
+        </ulke>
+        <ulke>
+            <kod>194</kod>
+            <aciklama>Samoa</aciklama>
+        </ulke>
+        <ulke>
+            <kod>195</kod>
+            <aciklama>San Marino</aciklama>
+        </ulke>
+        <ulke>
+            <kod>196</kod>
+            <aciklama>Sao Tome ve Principe</aciklama>
+        </ulke>
+        <ulke>
+            <kod>198</kod>
+            <aciklama>Senegal</aciklama>
+        </ulke>
+        <ulke>
+            <kod>200</kod>
+            <aciklama>Seyşeller</aciklama>
+        </ulke>
+        <ulke>
+            <kod>199</kod>
+            <aciklama>Sırbistan</aciklama>
+        </ulke>
+        <ulke>
+            <kod>201</kod>
+            <aciklama>Sierra Leone</aciklama>
+        </ulke>
+        <ulke>
+            <kod>202</kod>
+            <aciklama>Singapur</aciklama>
+        </ulke>
+        <ulke>
+            <kod>203</kod>
+            <aciklama>Sint Maarten (Hollanda kısmı)</aciklama>
+        </ulke>
+        <ulke>
+            <kod>204</kod>
+            <aciklama>Slovakya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>205</kod>
+            <aciklama>Slovenya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>206</kod>
+            <aciklama>Solomon Adaları</aciklama>
+        </ulke>
+        <ulke>
+            <kod>207</kod>
+            <aciklama>Somali</aciklama>
+        </ulke>
+        <ulke>
+            <kod>212</kod>
+            <aciklama>Sri Lanka</aciklama>
+        </ulke>
+        <ulke>
+            <kod>213</kod>
+            <aciklama>Sudan</aciklama>
+        </ulke>
+        <ulke>
+            <kod>214</kod>
+            <aciklama>Surinam</aciklama>
+        </ulke>
+        <ulke>
+            <kod>218</kod>
+            <aciklama>Suriye Arap Cumhuriyeti</aciklama>
+        </ulke>
+        <ulke>
+            <kod>197</kod>
+            <aciklama>Suudi Arabistan</aciklama>
+        </ulke>
+        <ulke>
+            <kod>215</kod>
+            <aciklama>Svalbard ve Jan Mayen</aciklama>
+        </ulke>
+        <ulke>
+            <kod>46</kod>
+            <aciklama>Şili</aciklama>
+        </ulke>
+        <ulke>
+            <kod>220</kod>
+            <aciklama>Tacikistan</aciklama>
+        </ulke>
+        <ulke>
+            <kod>221</kod>
+            <aciklama>Tanzanya Birleşik Cumhuriyeti</aciklama>
+        </ulke>
+        <ulke>
+            <kod>222</kod>
+            <aciklama>Tayland</aciklama>
+        </ulke>
+        <ulke>
+            <kod>219</kod>
+            <aciklama>Tayvan, Çin'in bölgesi</aciklama>
+        </ulke>
+        <ulke>
+            <kod>223</kod>
+            <aciklama>Timor-Leste</aciklama>
+        </ulke>
+        <ulke>
+            <kod>224</kod>
+            <aciklama>Togo</aciklama>
+        </ulke>
+        <ulke>
+            <kod>225</kod>
+            <aciklama>Tokelau</aciklama>
+        </ulke>
+        <ulke>
+            <kod>226</kod>
+            <aciklama>Tonga</aciklama>
+        </ulke>
+        <ulke>
+            <kod>227</kod>
+            <aciklama>Trinidad ve Tobago</aciklama>
+        </ulke>
+        <ulke>
+            <kod>228</kod>
+            <aciklama>Tunus</aciklama>
+        </ulke>
+        <ulke>
+            <kod>231</kod>
+            <aciklama>Turks ve Caicos Adaları</aciklama>
+        </ulke>
+        <ulke>
+            <kod>232</kod>
+            <aciklama>Tuvalu</aciklama>
+        </ulke>
+        <ulke>
+            <kod>229</kod>
+            <aciklama>Türkiye</aciklama>
+        </ulke>
+        <ulke>
+            <kod>230</kod>
+            <aciklama>Türkmenistan</aciklama>
+        </ulke>
+        <ulke>
+            <kod>233</kod>
+            <aciklama>Uganda</aciklama>
+        </ulke>
+        <ulke>
+            <kod>234</kod>
+            <aciklama>Ukrayna</aciklama>
+        </ulke>
+        <ulke>
+            <kod>169</kod>
+            <aciklama>Umman</aciklama>
+        </ulke>
+        <ulke>
+            <kod>239</kod>
+            <aciklama>Uruguay</aciklama>
+        </ulke>
+        <ulke>
+            <kod>116</kod>
+            <aciklama>Ürdün</aciklama>
+        </ulke>
+        <ulke>
+            <kod>241</kod>
+            <aciklama>Vanuatu</aciklama>
+        </ulke>
+        <ulke>
+            <kod>242</kod>
+            <aciklama>Venezuela (Bolivarcı Cumhuriyeti)</aciklama>
+        </ulke>
+        <ulke>
+            <kod>243</kod>
+            <aciklama>Viet Nam</aciklama>
+        </ulke>
+        <ulke>
+            <kod>245</kod>
+            <aciklama>Virgin Adaları (ABD)</aciklama>
+        </ulke>
+        <ulke>
+            <kod>244</kod>
+            <aciklama>Virgin Adaları (İngiliz)</aciklama>
+        </ulke>
+        <ulke>
+            <kod>246</kod>
+            <aciklama>Wallis ve Futuna</aciklama>
+        </ulke>
+        <ulke>
+            <kod>250</kod>
+            <aciklama>Yemen</aciklama>
+        </ulke>
+        <ulke>
+            <kod>159</kod>
+            <aciklama>Yeni Kaledonya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>160</kod>
+            <aciklama>Yeni Zelanda</aciklama>
+        </ulke>
+        <ulke>
+            <kod>88</kod>
+            <aciklama>Yunanistan</aciklama>
+        </ulke>
+        <ulke>
+            <kod>251</kod>
+            <aciklama>Zambiya</aciklama>
+        </ulke>
+        <ulke>
+            <kod>252</kod>
+            <aciklama>Zimbabve</aciklama>
+        </ulke>
+    </ulkekodlari>
+</kodlar>
