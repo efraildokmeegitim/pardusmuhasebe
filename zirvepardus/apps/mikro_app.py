@@ -972,6 +972,7 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             "personel_bordro": "111100 - Personel & Bordro",
             "gib_ebelge": "181000 - e-Belge",
             "beyannameler": "191000 - Beyannameler",
+            "genel_raporlar": "085100 - Mali Tablolar & Mizan",
         }
         self._open_tabs[module_key] = w
         idx = self.workspace_tabs.addTab(w, titles.get(module_key, module_key))
@@ -1001,8 +1002,10 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             if baslangic_sekme == 0:
                 from zirvepardus.ui.erp_forms.mikro_modules import MikroMuhasebeBrowser
                 return MikroMuhasebeBrowser(self.repo, fid, close_cb, self)
-            from zirvepardus.ui.genel_muhasebe import GenelMuhasebeWidget
-            return GenelMuhasebeWidget(self.repo, fid, close_cb, baslangic_sekme=baslangic_sekme, parent=self)
+            from zirvepardus.ui.erp_forms.mali_raporlar_module import ErpMaliRaporlarWidget
+            return ErpMaliRaporlarWidget(
+                self.repo, fid, close_cb, profil="MIKRO", baslangic_sekme=max(0, baslangic_sekme - 1), parent=self
+            )
         if key == "isletme_defteri":
             from zirvepardus.ui.isletme_defteri import IsletmeDefteriWidget
             return IsletmeDefteriWidget(self.repo, fid, close_cb, self)
@@ -1015,6 +1018,11 @@ class MikroMainWindow(QtWidgets.QMainWindow):
         if key == "beyannameler":
             from zirvepardus.ui.bordro_beyanname import BeyannamelerModuleWidget
             return BeyannamelerModuleWidget(self.repo, fid, close_cb, self)
+        if key == "genel_raporlar":
+            from zirvepardus.ui.erp_forms.mali_raporlar_module import ErpMaliRaporlarWidget
+            return ErpMaliRaporlarWidget(
+                self.repo, fid, close_cb, profil="MIKRO", baslangic_sekme=0, parent=self
+            )
         raise ValueError(f"Desteklenmeyen Mikro modülü: {key}")
 
     def _switch_firma(self) -> None:

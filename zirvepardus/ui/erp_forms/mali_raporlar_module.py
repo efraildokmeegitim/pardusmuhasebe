@@ -1,0 +1,548 @@
+"""Logo Tiger 3 Enterprise ve Mikro Jump/Fly v17 için yerel Mali Tablolar & Raporlar modülü.
+
+Zirve Finansman bileşenlerini içermez; Mizan (085100), Muavin Defter (085200),
+Gelir Tablosu ve Bilanço (085300) ekranlarını aktif ERP temasına göre sunar.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Callable
+
+from PyQt5 import QtCore, QtGui, QtWidgets
+
+from zirvepardus.db.repository import Repository, fmt_money
+from zirvepardus.ui.erp_forms.irsaliye_cek_modules import _erp_btn, _erp_table_css
+from zirvepardus.ui.erp_forms.pickers import _theme_colors
+
+
+class ErpMaliRaporlarWidget(QtWidgets.QWidget):
+    """Logo Tiger 3 ve Mikro Jump için bağımsız Mizan, Muavin, Gelir Tablosu ve Bilanço ekranı."""
+
+    veri_degisti = QtCore.pyqtSignal()
+
+    def __init__(
+        self,
+        repo: Repository,
+        firma_id: int,
+        close_cb: Callable[[], None],
+        profil: str = "LOGO_TIGER",
+        baslangic_sekme: int = 0,
+        parent: QtWidgets.QWidget | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+        self.close_cb = close_cb
+        self.profil = profil
+        self.is_mikro = profil == "MIKRO"
+
+        hdr_bg, acc_col, _, light_bg = _theme_colors(profil)
+        self._hdr_bg = hdr_bg
+        self._acc_col = acc_col
+        self._light_bg = light_bg
+
+        firma = self.repo.get_firma(self.firma_id) or {}
+        self._yil = int(firma.get("donem_yili") or QtCore.QDate.currentDate().year())
+
+        root = QtWidgets.QVBoxLayout(self)
+        root.setContentsMargins(10, 10, 10, 10)
+        root.setSpacing(8)
+
+        # Üst ERP rozeti + başlık banner'ı
+        self.banner = QtWidgets.QFrame()
+        self.banner.setStyleSheet(
+            f"QFrame {{ background: {light_bg}; border: 1px solid #CBD5E1; "
+            f"border-left: 4px solid {acc_col}; border-radius: 3px; }} "
+            "QLabel { background: transparent; border: none; }"
+        )
+        bl = QtWidgets.QHBoxLayout(self.banner)
+        bl.setContentsMargins(10, 6, 10, 6)
+        self.lbl_badge = QtWidgets.QLabel("MİKRO 085100" if self.is_mikro else "LOGO TIGER 3")
+        self.lbl_badge.setStyleSheet(
+            f"background: {hdr_bg}; color: #FFFFFF; font-weight: bold; font-size: 10px; "
+            "padding: 3px 9px; border-radius: 3px;"
+        )
+        self.lbl_banner_title = QtWidgets.QLabel("Genel Muhasebe Mali Tablolar & Raporlar")
+        self.lbl_banner_title.setStyleSheet(f"color: {hdr_bg}; font-weight: bold; font-size: 12px;")
+        bl.addWidget(self.lbl_badge)
+        bl.addWidget(self.lbl_banner_title)
+        bl.addStretch(1)
+        root.addWidget(self.banner)
+
+        # 4 Sekmeli Mali Tablolar QTabWidget
+        self.tabs = QtWidgets.QTabWidget()
+        self.tabs.setStyleSheet(
+            "QTabBar::tab { background: #E2E8F0; color: #1E293B; padding: 7px 18px; "
+            "font-weight: bold; font-size: 11px; min-width: 125px; } "
+            f"QTabBar::tab:selected {{ background: #FFFFFF; color: {hdr_bg}; border-top: 3px solid {acc_col}; }}"
+        )
+
+        self.tab_mizan = self._build_mizan_tab()
+        self.tab_muavin = self._build_muavin_tab()
+        self.tab_gelir = self._build_gelir_tab()
+        self.tab_bilanco = self._build_bilanco_tab()
+
+        self.tabs.addTab(self.tab_mizan, "085100 • Mizan" if self.is_mikro else "Mizan")
+        self.tabs.addTab(self.tab_muavin, "085200 • Muavin Defter" if self.is_mikro else "Muavin Defter")
+        self.tabs.addTab(self.tab_gelir, "085300 • Gelir Tablosu" if self.is_mikro else "Gelir Tablosu")
+        self.tabs.addTab(self.tab_bilanco, "085300 • Bilanço" if self.is_mikro else "Bilanço")
+        self.tabs.currentChanged.connect(self._on_tab_changed)
+        root.addWidget(self.tabs, 1)
+
+        # Alt aksiyon çubuğu
+        bot = QtWidgets.QHBoxLayout()
+        hint_lbl = QtWidgets.QLabel("İpucu: Mizan satırına çift tıklayarak ilgili hesabın Muavin Defterine geçebilirsiniz.")
+        hint_lbl.setStyleSheet("color: #475569; font-size: 11px;")
+        bot.addWidget(hint_lbl)
+        bot.addStretch(1)
+
+        btn_yenile = _erp_btn("F5 • Yenile" if self.is_mikro else "Yenile [F5]", profil, accent=True)
+        btn_kapat = _erp_btn("ESC • Çıkış" if self.is_mikro else "Kapat [Esc]", profil)
+        btn_yenile.clicked.connect(self.refresh_all)
+        btn_kapat.clicked.connect(self.close_cb)
+        bot.addWidget(btn_yenile)
+        bot.addWidget(btn_kapat)
+        root.addLayout(bot)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("F5"), self, self.refresh_all)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, self.close_cb)
+
+        idx = max(0, min(3, int(baslangic_sekme)))
+        self.tabs.setCurrentIndex(idx)
+        self._on_tab_changed(idx)
+        self.refresh_all()
+
+    def _summary_label_css(self) -> str:
+        return (
+            f"background: {self._light_bg}; border: 1px solid #CBD5E1; "
+            f"border-left: 4px solid {self._acc_col}; padding: 6px 12px; "
+            f"font-weight: bold; font-size: 11px; color: {self._hdr_bg};"
+        )
+
+    def _on_tab_changed(self, idx: int) -> None:
+        if self.is_mikro:
+            kod_map = {
+                0: ("MİKRO 085100", "Genel / Detaylı Mizan"),
+                1: ("MİKRO 085200", "Muavin Defter Dökümü"),
+                2: ("MİKRO 085300", "Gelir Tablosu (VUK / TDHP)"),
+                3: ("MİKRO 085300", "Aktif / Pasif Bilanço"),
+            }
+            badge, title = kod_map.get(idx, ("MİKRO 085100", "Mali Tablolar"))
+            self.lbl_badge.setText(badge)
+            self.lbl_banner_title.setText(title)
+        else:
+            title_map = {
+                0: "Genel Muhasebe — Mizan",
+                1: "Genel Muhasebe — Muavin Defter",
+                2: "Genel Muhasebe — Gelir Tablosu",
+                3: "Genel Muhasebe — Bilanço",
+            }
+            self.lbl_badge.setText("LOGO TIGER 3")
+            self.lbl_banner_title.setText(title_map.get(idx, "Mali Tablolar & Raporlar"))
+
+    # --- Sekme 0: Mizan ---
+
+    def _build_mizan_tab(self) -> QtWidgets.QWidget:
+        w = QtWidgets.QWidget()
+        v = QtWidgets.QVBoxLayout(w)
+        v.setContentsMargins(8, 8, 8, 8)
+        v.setSpacing(8)
+
+        flt = QtWidgets.QHBoxLayout()
+        flt.addWidget(QtWidgets.QLabel("İlk Tarih:"))
+        self.dt_mizan_bas = QtWidgets.QDateEdit(QtCore.QDate(self._yil, 1, 1))
+        self.dt_mizan_bas.setCalendarPopup(True)
+        self.dt_mizan_bas.setDisplayFormat("dd.MM.yyyy")
+        flt.addWidget(self.dt_mizan_bas)
+
+        flt.addWidget(QtWidgets.QLabel("Son Tarih:"))
+        self.dt_mizan_bit = QtWidgets.QDateEdit(QtCore.QDate.currentDate())
+        self.dt_mizan_bit.setCalendarPopup(True)
+        self.dt_mizan_bit.setDisplayFormat("dd.MM.yyyy")
+        flt.addWidget(self.dt_mizan_bit)
+
+        self.chk_hareket = QtWidgets.QCheckBox("Sadece Hareket Görenler")
+        self.chk_hareket.setChecked(True)
+        self.chk_hareket.toggled.connect(self.refresh_mizan)
+        flt.addWidget(self.chk_hareket)
+
+        self.txt_mizan_ara = QtWidgets.QLineEdit()
+        self.txt_mizan_ara.setPlaceholderText("Hesap kodu veya adı ara...")
+        self.txt_mizan_ara.textChanged.connect(self.refresh_mizan)
+        flt.addWidget(self.txt_mizan_ara, 1)
+
+        btn_m = _erp_btn("F5 • Yenile" if self.is_mikro else "Yenile [F5]", self.profil)
+        btn_m.clicked.connect(self.refresh_mizan)
+        flt.addWidget(btn_m)
+        v.addLayout(flt)
+
+        self.tbl_mizan = QtWidgets.QTableWidget(0, 6)
+        self.tbl_mizan.setHorizontalHeaderLabels(
+            ["Hesap Kodu", "Hesap Adı", "Borç Toplamı", "Alacak Toplamı", "Borç Bakiye", "Alacak Bakiye"]
+        )
+        self.tbl_mizan.setStyleSheet(_erp_table_css(self.profil))
+        self.tbl_mizan.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl_mizan.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_mizan.setAlternatingRowColors(True)
+        self.tbl_mizan.verticalHeader().setVisible(False)
+        hh = self.tbl_mizan.horizontalHeader()
+        hh.setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
+        self.tbl_mizan.setColumnWidth(0, 120)
+        self.tbl_mizan.setColumnWidth(2, 130)
+        self.tbl_mizan.setColumnWidth(3, 130)
+        self.tbl_mizan.setColumnWidth(4, 130)
+        self.tbl_mizan.setColumnWidth(5, 130)
+        self.tbl_mizan.itemDoubleClicked.connect(self._open_muavin_for_item)
+        v.addWidget(self.tbl_mizan, 1)
+
+        self.lbl_mizan_ozet = QtWidgets.QLabel("Toplamlar yükleniyor...")
+        self.lbl_mizan_ozet.setStyleSheet(self._summary_label_css())
+        v.addWidget(self.lbl_mizan_ozet)
+        return w
+
+    def refresh_mizan(self) -> None:
+        bas = self.dt_mizan_bas.date().toString("yyyy-MM-dd")
+        bit = self.dt_mizan_bit.date().toString("yyyy-MM-dd")
+        rows = self.repo.get_mizan(
+            self.firma_id,
+            bas_tarih=bas,
+            bit_tarih=bit,
+            sadece_hareket_gorenler=self.chk_hareket.isChecked(),
+        )
+        q = self.txt_mizan_ara.text().strip().lower()
+        if q:
+            filtered = [r for r in rows if q in str(r["kod"]).lower() or q in str(r["ad"]).lower()]
+        else:
+            filtered = rows
+
+        bold_font = QtGui.QFont()
+        bold_font.setBold(True)
+        ana_bg = QtGui.QColor("#E8F4F5" if self.is_mikro else "#EEF2F6")
+
+        self.tbl_mizan.setRowCount(len(filtered))
+        tot_b = tot_a = tot_bb = tot_ab = 0.0
+        for i, r in enumerate(filtered):
+            kod = str(r["kod"])
+            is_ana = "." not in kod
+            if is_ana:
+                tot_b += float(r["borc"])
+                tot_a += float(r["alacak"])
+                tot_bb += float(r["borc_bakiye"])
+                tot_ab += float(r["alacak_bakiye"])
+
+            vals = [
+                kod,
+                str(r["ad"]),
+                fmt_money(r["borc"]),
+                fmt_money(r["alacak"]),
+                fmt_money(r["borc_bakiye"]),
+                fmt_money(r["alacak_bakiye"]),
+            ]
+            for j, val in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(val)
+                if j >= 2:
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                if is_ana:
+                    it.setFont(bold_font)
+                    it.setBackground(ana_bg)
+                self.tbl_mizan.setItem(i, j, it)
+
+        self.lbl_mizan_ozet.setText(
+            f"Hesap: {len(filtered)}  |  Ana Hesap Borç: {fmt_money(tot_b)} ₺  |  "
+            f"Alacak: {fmt_money(tot_a)} ₺  |  Borç Bakiye: {fmt_money(tot_bb)} ₺  |  "
+            f"Alacak Bakiye: {fmt_money(tot_ab)} ₺"
+        )
+
+    def _open_muavin_for_item(self, item: QtWidgets.QTableWidgetItem) -> None:
+        r = item.row()
+        kod_item = self.tbl_mizan.item(r, 0)
+        if not kod_item:
+            return
+        kod = kod_item.text().strip()
+        if kod:
+            self.open_muavin_for_kod(kod)
+
+    def open_muavin_for_kod(self, hesap_kodu: str) -> None:
+        self.txt_muavin_kod.setText(hesap_kodu.strip())
+        self.dt_muavin_bas.setDate(self.dt_mizan_bas.date())
+        self.dt_muavin_bit.setDate(self.dt_mizan_bit.date())
+        self.tabs.setCurrentIndex(1)
+        self.refresh_muavin()
+
+    # --- Sekme 1: Muavin Defter ---
+
+    def _build_muavin_tab(self) -> QtWidgets.QWidget:
+        w = QtWidgets.QWidget()
+        v = QtWidgets.QVBoxLayout(w)
+        v.setContentsMargins(8, 8, 8, 8)
+        v.setSpacing(8)
+
+        flt = QtWidgets.QHBoxLayout()
+        flt.addWidget(QtWidgets.QLabel("Hesap Kodu:"))
+        self.txt_muavin_kod = QtWidgets.QLineEdit("100")
+        self.txt_muavin_kod.setMaximumWidth(140)
+        self.txt_muavin_kod.returnPressed.connect(self.refresh_muavin)
+        flt.addWidget(self.txt_muavin_kod)
+
+        btn_pick = _erp_btn("[F10] Hesap Seç", self.profil)
+        btn_pick.clicked.connect(self._pick_muavin_hesap)
+        flt.addWidget(btn_pick)
+
+        flt.addWidget(QtWidgets.QLabel("İlk Tarih:"))
+        self.dt_muavin_bas = QtWidgets.QDateEdit(QtCore.QDate(self._yil, 1, 1))
+        self.dt_muavin_bas.setCalendarPopup(True)
+        self.dt_muavin_bas.setDisplayFormat("dd.MM.yyyy")
+        flt.addWidget(self.dt_muavin_bas)
+
+        flt.addWidget(QtWidgets.QLabel("Son Tarih:"))
+        self.dt_muavin_bit = QtWidgets.QDateEdit(QtCore.QDate.currentDate())
+        self.dt_muavin_bit.setCalendarPopup(True)
+        self.dt_muavin_bit.setDisplayFormat("dd.MM.yyyy")
+        flt.addWidget(self.dt_muavin_bit)
+
+        btn_list = _erp_btn("Listele", self.profil, accent=True)
+        btn_list.clicked.connect(self.refresh_muavin)
+        flt.addWidget(btn_list)
+        flt.addStretch(1)
+        v.addLayout(flt)
+
+        self.tbl_muavin = QtWidgets.QTableWidget(0, 9)
+        self.tbl_muavin.setHorizontalHeaderLabels(
+            ["Tarih", "Fiş No", "Yevmiye", "Fiş Türü", "Hesap Kodu", "Açıklama", "Borç", "Alacak", "Bakiye"]
+        )
+        self.tbl_muavin.setStyleSheet(_erp_table_css(self.profil))
+        self.tbl_muavin.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl_muavin.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_muavin.setAlternatingRowColors(True)
+        self.tbl_muavin.verticalHeader().setVisible(False)
+        hh = self.tbl_muavin.horizontalHeader()
+        hh.setSectionResizeMode(5, QtWidgets.QHeaderView.Stretch)
+        self.tbl_muavin.setColumnWidth(0, 88)
+        self.tbl_muavin.setColumnWidth(1, 95)
+        self.tbl_muavin.setColumnWidth(2, 72)
+        self.tbl_muavin.setColumnWidth(3, 86)
+        self.tbl_muavin.setColumnWidth(4, 96)
+        self.tbl_muavin.setColumnWidth(6, 108)
+        self.tbl_muavin.setColumnWidth(7, 108)
+        self.tbl_muavin.setColumnWidth(8, 122)
+        v.addWidget(self.tbl_muavin, 1)
+
+        self.lbl_muavin_ozet = QtWidgets.QLabel("Hareket: 0")
+        self.lbl_muavin_ozet.setStyleSheet(self._summary_label_css())
+        v.addWidget(self.lbl_muavin_ozet)
+        return w
+
+    def _pick_muavin_hesap(self) -> None:
+        from zirvepardus.ui.widgets import HesapRehberiDialog
+
+        dlg = HesapRehberiDialog(
+            self.repo,
+            self.firma_id,
+            baslangic_arama=self.txt_muavin_kod.text().strip(),
+            sadece_detay_secilebilir=False,
+            parent=self,
+        )
+        if dlg.exec_() == QtWidgets.QDialog.Accepted and dlg.secilen_hesap:
+            self.txt_muavin_kod.setText(str(dlg.secilen_hesap.get("kod") or ""))
+            self.refresh_muavin()
+
+    def refresh_muavin(self) -> None:
+        kod = self.txt_muavin_kod.text().strip()
+        if not kod:
+            self.tbl_muavin.setRowCount(0)
+            self.lbl_muavin_ozet.setText("Hesap kodu giriniz veya [F10] ile seçiniz.")
+            return
+        bas = self.dt_muavin_bas.date().toString("yyyy-MM-dd")
+        bit = self.dt_muavin_bit.date().toString("yyyy-MM-dd")
+        rows = self.repo.get_muavin(self.firma_id, kod, bas_tarih=bas, bit_tarih=bit)
+        self.tbl_muavin.setRowCount(len(rows))
+        tot_b = tot_a = 0.0
+        for i, r in enumerate(rows):
+            borc = float(r.get("borc") or 0.0)
+            alacak = float(r.get("alacak") or 0.0)
+            tot_b += borc
+            tot_a += alacak
+            bak_str = f"{fmt_money(r.get('bakiye', 0.0))} ({r.get('bakiye_yonu', '-')})"
+            vals = [
+                str(r.get("tarih") or ""),
+                str(r.get("fis_no") or ""),
+                str(r.get("yevmiye_no") or ""),
+                str(r.get("fis_turu") or ""),
+                str(r.get("hesap_kodu") or ""),
+                str(r.get("aciklama") or ""),
+                fmt_money(borc),
+                fmt_money(alacak),
+                bak_str,
+            ]
+            for j, val in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(val)
+                if j >= 6:
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.tbl_muavin.setItem(i, j, it)
+
+        fark = round(tot_b - tot_a, 2)
+        yon = "B" if fark > 0.004 else ("A" if fark < -0.004 else "-")
+        self.lbl_muavin_ozet.setText(
+            f"Hesap: {kod}  |  Hareket: {len(rows)}  |  Toplam Borç: {fmt_money(tot_b)} ₺  |  "
+            f"Toplam Alacak: {fmt_money(tot_a)} ₺  |  Kalan Bakiye: {fmt_money(abs(fark))} ₺ ({yon})"
+        )
+
+    # --- Sekme 2: Gelir Tablosu ---
+
+    def _build_gelir_tab(self) -> QtWidgets.QWidget:
+        w = QtWidgets.QWidget()
+        v = QtWidgets.QVBoxLayout(w)
+        v.setContentsMargins(8, 8, 8, 8)
+        v.setSpacing(8)
+
+        self.tbl_gelir = QtWidgets.QTableWidget(0, 2)
+        self.tbl_gelir.setHorizontalHeaderLabels(["Gelir Tablosu Kalemi (TDHP)", "Tutar (TL)"])
+        self.tbl_gelir.setStyleSheet(_erp_table_css(self.profil))
+        self.tbl_gelir.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl_gelir.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_gelir.verticalHeader().setVisible(False)
+        hh = self.tbl_gelir.horizontalHeader()
+        hh.setSectionResizeMode(0, QtWidgets.QHeaderView.Stretch)
+        self.tbl_gelir.setColumnWidth(1, 180)
+        v.addWidget(self.tbl_gelir, 1)
+
+        self.lbl_gelir_ozet = QtWidgets.QLabel("Gelir tablosu yükleniyor...")
+        self.lbl_gelir_ozet.setStyleSheet(self._summary_label_css())
+        v.addWidget(self.lbl_gelir_ozet)
+        return w
+
+    def refresh_gelir_tablosu(self) -> None:
+        gt = self.repo.get_gelir_tablosu(self.firma_id)
+        satirlar = gt.get("satirlar") or []
+        bold_font = QtGui.QFont()
+        bold_font.setBold(True)
+        ozet_bg = QtGui.QColor(self._light_bg)
+
+        self.tbl_gelir.setRowCount(len(satirlar))
+        for i, (kalem, tutar, ozet_mi) in enumerate(satirlar):
+            it0 = QtWidgets.QTableWidgetItem(str(kalem))
+            t_val = float(tutar or 0.0)
+            t_str = f"-{fmt_money(abs(t_val))}" if t_val < -0.004 else fmt_money(t_val)
+            it1 = QtWidgets.QTableWidgetItem(t_str)
+            it1.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+            if ozet_mi:
+                it0.setFont(bold_font)
+                it1.setFont(bold_font)
+                it0.setBackground(ozet_bg)
+                it1.setBackground(ozet_bg)
+            self.tbl_gelir.setItem(i, 0, it0)
+            self.tbl_gelir.setItem(i, 1, it1)
+
+        self.lbl_gelir_ozet.setText(
+            f"Brüt Satışlar: {fmt_money(gt.get('brut_satislar', 0.0))} ₺  |  "
+            f"Net Satışlar: {fmt_money(gt.get('net_satislar', 0.0))} ₺  |  "
+            f"Faaliyet Kârı: {fmt_money(gt.get('faaliyet_kari', 0.0))} ₺  |  "
+            f"Dönem Net Kârı: {fmt_money(gt.get('donem_net_kari', 0.0))} ₺"
+        )
+
+    # --- Sekme 3: Bilanço ---
+
+    def _build_bilanco_tab(self) -> QtWidgets.QWidget:
+        w = QtWidgets.QWidget()
+        v = QtWidgets.QVBoxLayout(w)
+        v.setContentsMargins(8, 8, 8, 8)
+        v.setSpacing(8)
+
+        splitter = QtWidgets.QSplitter(QtCore.Qt.Horizontal)
+
+        self.tbl_aktif = QtWidgets.QTableWidget(0, 2)
+        self.tbl_aktif.setHorizontalHeaderLabels(["AKTİF (Varlıklar)", "Tutar (TL)"])
+        self.tbl_aktif.setStyleSheet(_erp_table_css(self.profil))
+        self.tbl_aktif.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl_aktif.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_aktif.verticalHeader().setVisible(False)
+        self.tbl_aktif.horizontalHeader().setSectionResizeMode(0, QtWidgets.QHeaderView.Stretch)
+        self.tbl_aktif.setColumnWidth(1, 145)
+
+        self.tbl_pasif = QtWidgets.QTableWidget(0, 2)
+        self.tbl_pasif.setHorizontalHeaderLabels(["PASİF (Kaynaklar)", "Tutar (TL)"])
+        self.tbl_pasif.setStyleSheet(_erp_table_css(self.profil))
+        self.tbl_pasif.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl_pasif.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_pasif.verticalHeader().setVisible(False)
+        self.tbl_pasif.horizontalHeader().setSectionResizeMode(0, QtWidgets.QHeaderView.Stretch)
+        self.tbl_pasif.setColumnWidth(1, 145)
+
+        splitter.addWidget(self.tbl_aktif)
+        splitter.addWidget(self.tbl_pasif)
+        splitter.setSizes([500, 500])
+        v.addWidget(splitter, 1)
+
+        self.lbl_bilanco_ozet = QtWidgets.QLabel("Bilanço yükleniyor...")
+        self.lbl_bilanco_ozet.setStyleSheet(self._summary_label_css())
+        v.addWidget(self.lbl_bilanco_ozet)
+        return w
+
+    def _fill_bilanco_side(
+        self,
+        table: QtWidgets.QTableWidget,
+        sections: list[tuple[str, float, list[tuple[str, float]]]],
+        total_label: str,
+        total_value: float,
+    ) -> None:
+        satirlar: list[tuple[str, float, str]] = []
+        for grp_name, grp_tot, items in sections:
+            satirlar.append((grp_name, grp_tot, "GRP"))
+            for kalem, val in items:
+                satirlar.append((f"   {kalem}", float(val), "ITEM"))
+        satirlar.append((total_label, float(total_value), "TOT"))
+
+        bold_font = QtGui.QFont()
+        bold_font.setBold(True)
+        grp_bg = QtGui.QColor(self._light_bg)
+        tot_bg = QtGui.QColor("#DCE8EC" if self.is_mikro else "#E2E8F0")
+
+        table.setRowCount(len(satirlar))
+        for i, (ad, tutar, kind) in enumerate(satirlar):
+            it0 = QtWidgets.QTableWidgetItem(ad)
+            t_str = f"-{fmt_money(abs(tutar))}" if tutar < -0.004 else fmt_money(tutar)
+            it1 = QtWidgets.QTableWidgetItem(t_str)
+            it1.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+            if kind in ("GRP", "TOT"):
+                it0.setFont(bold_font)
+                it1.setFont(bold_font)
+                bg = tot_bg if kind == "TOT" else grp_bg
+                it0.setBackground(bg)
+                it1.setBackground(bg)
+            table.setItem(i, 0, it0)
+            table.setItem(i, 1, it1)
+
+    def refresh_bilanco(self) -> None:
+        bil = self.repo.get_bilanco(self.firma_id)
+        self._fill_bilanco_side(
+            self.tbl_aktif,
+            [
+                ("I. DÖNEN VARLIKLAR", float(bil.get("top_donen", 0.0)), bil.get("donen") or []),
+                ("II. DURAN VARLIKLAR", float(bil.get("top_duran", 0.0)), bil.get("duran") or []),
+            ],
+            "AKTİF TOPLAMI",
+            float(bil.get("aktif_toplam", 0.0)),
+        )
+        self._fill_bilanco_side(
+            self.tbl_pasif,
+            [
+                ("III. KISA VADELİ YABANCI KAYNAKLAR", float(bil.get("top_kvyk", 0.0)), bil.get("kvyk") or []),
+                ("IV. UZUN VADELİ YABANCI KAYNAKLAR", float(bil.get("top_uvyk", 0.0)), bil.get("uvyk") or []),
+                ("V. ÖZKAYNAKLAR", float(bil.get("top_ozkaynak", 0.0)), bil.get("ozkaynak") or []),
+            ],
+            "PASİF TOPLAMI",
+            float(bil.get("pasif_toplam", 0.0)),
+        )
+        akt = float(bil.get("aktif_toplam", 0.0))
+        pas = float(bil.get("pasif_toplam", 0.0))
+        fark = round(akt - pas, 2)
+        self.lbl_bilanco_ozet.setText(
+            f"Aktif Toplamı: {fmt_money(akt)} ₺  |  Pasif Toplamı: {fmt_money(pas)} ₺  |  "
+            f"Denge Farkı: {fmt_money(abs(fark))} ₺"
+        )
+
+    def refresh_all(self) -> None:
+        self.refresh_mizan()
+        self.refresh_muavin()
+        self.refresh_gelir_tablosu()
+        self.refresh_bilanco()

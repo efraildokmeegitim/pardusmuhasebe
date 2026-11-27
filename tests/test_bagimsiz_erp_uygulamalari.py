@@ -97,6 +97,7 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
 
         from zirvepardus.ui.erp_forms.logo_modules import LogoFaturaBrowser, LogoMuhasebeBrowser
         from zirvepardus.ui.erp_forms.irsaliye_cek_modules import ErpCekSenetBrowser, ErpIrsaliyeBrowser
+        from zirvepardus.ui.erp_forms.mali_raporlar_module import ErpMaliRaporlarWidget
         fat_w = win.open_module("fatura")
         self.assertIsInstance(fat_w, LogoFaturaBrowser)
         muh_w = win.open_module("genel_muhasebe")
@@ -105,6 +106,18 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertIsInstance(irs_w, ErpIrsaliyeBrowser)
         cek_w = win.open_module("cek_senet")
         self.assertIsInstance(cek_w, ErpCekSenetBrowser)
+
+        rap_w = win.open_module("genel_raporlar")
+        self.assertIsInstance(rap_w, ErpMaliRaporlarWidget)
+        self.assertGreater(rap_w.tbl_gelir.rowCount(), 0)
+        self.assertGreater(rap_w.tbl_aktif.rowCount(), 0)
+        self.assertGreater(rap_w.tbl_pasif.rowCount(), 0)
+        if rap_w.tbl_mizan.rowCount() > 0:
+            rap_w._open_muavin_for_item(rap_w.tbl_mizan.item(0, 0))
+            self.assertEqual(rap_w.tabs.currentIndex(), 1)
+        mizan_w = win._instantiate_module("genel_muhasebe", lambda: None, baslangic_sekme=1)
+        self.assertIsInstance(mizan_w, ErpMaliRaporlarWidget)
+        self.assertEqual(mizan_w.tabs.currentIndex(), 0)
         win.close()
 
     def test_mikro_jump_bagimsiz_uygulama_ve_kodlu_navigasyon(self) -> None:
@@ -148,6 +161,7 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
 
         from zirvepardus.ui.erp_forms.mikro_modules import MikroFaturaBrowser, MikroMuhasebeBrowser
         from zirvepardus.ui.erp_forms.irsaliye_cek_modules import ErpCekSenetBrowser, ErpIrsaliyeBrowser
+        from zirvepardus.ui.erp_forms.mali_raporlar_module import ErpMaliRaporlarWidget
         win.txt_mikro_kod.setText("061100")
         win._on_code_entered()
         self.assertIsInstance(win._open_tabs.get("fatura"), MikroFaturaBrowser)
@@ -163,6 +177,18 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         win.txt_mikro_kod.setText("074100")
         win._on_code_entered()
         self.assertIsInstance(win._open_tabs.get("cek_senet"), ErpCekSenetBrowser)
+
+        m_rap = win.open_module("genel_raporlar")
+        self.assertIsInstance(m_rap, ErpMaliRaporlarWidget)
+        self.assertGreater(m_rap.tbl_gelir.rowCount(), 0)
+        self.assertGreater(m_rap.tbl_aktif.rowCount(), 0)
+        self.assertGreater(m_rap.tbl_pasif.rowCount(), 0)
+        if m_rap.tbl_mizan.rowCount() > 0:
+            m_rap._open_muavin_for_item(m_rap.tbl_mizan.item(0, 0))
+            self.assertEqual(m_rap.tabs.currentIndex(), 1)
+        m_sub = win._instantiate_module("genel_muhasebe", lambda: None, baslangic_sekme=1)
+        self.assertIsInstance(m_sub, ErpMaliRaporlarWidget)
+        self.assertEqual(m_sub.tabs.currentIndex(), 0)
         win.close()
 
     def test_paket_baslatici_ve_zirve_uygulamasi(self) -> None:

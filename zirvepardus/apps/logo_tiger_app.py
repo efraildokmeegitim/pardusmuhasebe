@@ -1021,8 +1021,10 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
             if baslangic_sekme == 0:
                 from zirvepardus.ui.erp_forms.logo_modules import LogoMuhasebeBrowser
                 return LogoMuhasebeBrowser(self.repo, fid, close_cb, self)
-            from zirvepardus.ui.genel_muhasebe import GenelMuhasebeWidget
-            return GenelMuhasebeWidget(self.repo, fid, close_cb, baslangic_sekme=baslangic_sekme, parent=self)
+            from zirvepardus.ui.erp_forms.mali_raporlar_module import ErpMaliRaporlarWidget
+            return ErpMaliRaporlarWidget(
+                self.repo, fid, close_cb, profil="LOGO_TIGER", baslangic_sekme=max(0, baslangic_sekme - 1), parent=self
+            )
         if key == "isletme_defteri":
             from zirvepardus.ui.isletme_defteri import IsletmeDefteriWidget
             return IsletmeDefteriWidget(self.repo, fid, close_cb, self)
@@ -1039,8 +1041,10 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
             from zirvepardus.ui.bordro_beyanname import BeyannamelerModuleWidget
             return BeyannamelerModuleWidget(self.repo, fid, close_cb, self)
         if key == "genel_raporlar":
-            from zirvepardus.ui.raporlar import GenelRaporlarWidget
-            return GenelRaporlarWidget(self.repo, fid, close_cb, self)
+            from zirvepardus.ui.erp_forms.mali_raporlar_module import ErpMaliRaporlarWidget
+            return ErpMaliRaporlarWidget(
+                self.repo, fid, close_cb, profil="LOGO_TIGER", baslangic_sekme=0, parent=self
+            )
         if key == "firma_bilgileri":
             from zirvepardus.ui.login_firma import FirmaBilgileriWidget
             return FirmaBilgileriWidget(self.repo, fid, close_cb, self)
