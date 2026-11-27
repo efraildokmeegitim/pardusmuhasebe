@@ -118,6 +118,12 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         mizan_w = win._instantiate_module("genel_muhasebe", lambda: None, baslangic_sekme=1)
         self.assertIsInstance(mizan_w, ErpMaliRaporlarWidget)
         self.assertEqual(mizan_w.tabs.currentIndex(), 0)
+
+        from zirvepardus.ui.erp_forms.isletme_demirbas_modules import ErpIsletmeDefteriWidget, ErpSabitKiymetBrowser
+        isl_w = win.open_module("isletme_defteri")
+        self.assertIsInstance(isl_w, ErpIsletmeDefteriWidget)
+        dem_w = win.open_module("demirbas")
+        self.assertIsInstance(dem_w, ErpSabitKiymetBrowser)
         win.close()
 
     def test_mikro_jump_bagimsiz_uygulama_ve_kodlu_navigasyon(self) -> None:
@@ -189,6 +195,15 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         m_sub = win._instantiate_module("genel_muhasebe", lambda: None, baslangic_sekme=1)
         self.assertIsInstance(m_sub, ErpMaliRaporlarWidget)
         self.assertEqual(m_sub.tabs.currentIndex(), 0)
+
+        from zirvepardus.ui.erp_forms.isletme_demirbas_modules import ErpIsletmeDefteriWidget, ErpSabitKiymetBrowser
+        win.txt_mikro_kod.setText("084000")
+        win._on_code_entered()
+        self.assertIsInstance(win._open_tabs.get("isletme_defteri"), ErpIsletmeDefteriWidget)
+
+        win.txt_mikro_kod.setText("087000")
+        win._on_code_entered()
+        self.assertIsInstance(win._open_tabs.get("demirbas"), ErpSabitKiymetBrowser)
         win.close()
 
     def test_paket_baslatici_ve_zirve_uygulamasi(self) -> None:

@@ -908,6 +908,7 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             "081000": "genel_muhasebe",
             "083000": "mizan_mali",
             "084000": "isletme_defteri",
+            "087000": "demirbas",
             "111100": "personel_bordro",
             "181000": "gib_ebelge",
             "191000": "beyannameler",
@@ -969,6 +970,7 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             "cek_senet": "074100 - Çek / Senet",
             "genel_muhasebe": "081000 - Muhasebe Fişleri",
             "isletme_defteri": "084000 - İşletme Defteri",
+            "demirbas": "087000 - Sabit Kıymetler",
             "personel_bordro": "111100 - Personel & Bordro",
             "gib_ebelge": "181000 - e-Belge",
             "beyannameler": "191000 - Beyannameler",
@@ -1007,8 +1009,11 @@ class MikroMainWindow(QtWidgets.QMainWindow):
                 self.repo, fid, close_cb, profil="MIKRO", baslangic_sekme=max(0, baslangic_sekme - 1), parent=self
             )
         if key == "isletme_defteri":
-            from zirvepardus.ui.isletme_defteri import IsletmeDefteriWidget
-            return IsletmeDefteriWidget(self.repo, fid, close_cb, self)
+            from zirvepardus.ui.erp_forms.isletme_demirbas_modules import ErpIsletmeDefteriWidget
+            return ErpIsletmeDefteriWidget(self.repo, fid, close_cb, profil="MIKRO", parent=self)
+        if key == "demirbas":
+            from zirvepardus.ui.erp_forms.isletme_demirbas_modules import ErpSabitKiymetBrowser
+            return ErpSabitKiymetBrowser(self.repo, fid, close_cb, profil="MIKRO", parent=self)
         if key == "personel_bordro":
             from zirvepardus.ui.bordro_beyanname import PersonelBordroWidget
             return PersonelBordroWidget(self.repo, fid, close_cb, self)

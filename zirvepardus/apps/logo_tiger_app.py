@@ -1026,11 +1026,11 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
                 self.repo, fid, close_cb, profil="LOGO_TIGER", baslangic_sekme=max(0, baslangic_sekme - 1), parent=self
             )
         if key == "isletme_defteri":
-            from zirvepardus.ui.isletme_defteri import IsletmeDefteriWidget
-            return IsletmeDefteriWidget(self.repo, fid, close_cb, self)
+            from zirvepardus.ui.erp_forms.isletme_demirbas_modules import ErpIsletmeDefteriWidget
+            return ErpIsletmeDefteriWidget(self.repo, fid, close_cb, profil="LOGO_TIGER", parent=self)
         if key == "demirbas":
-            from zirvepardus.ui.demirbas import DemirbasModuleWidget
-            return DemirbasModuleWidget(self.repo, fid, close_cb, self)
+            from zirvepardus.ui.erp_forms.isletme_demirbas_modules import ErpSabitKiymetBrowser
+            return ErpSabitKiymetBrowser(self.repo, fid, close_cb, profil="LOGO_TIGER", parent=self)
         if key == "personel_bordro":
             from zirvepardus.ui.bordro_beyanname import PersonelBordroWidget
             return PersonelBordroWidget(self.repo, fid, close_cb, self)
