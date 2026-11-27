@@ -696,13 +696,20 @@ def _table_rows_html(table: QtWidgets.QTableWidget, light_bg: str) -> tuple[str,
     trs: list[str] = []
     for r in range(table.rowCount()):
         tds: list[str] = []
-        bg = light_bg if r % 2 == 1 else "#FFFFFF"
+        first_it = table.item(r, 0)
+        if first_it and first_it.background().style() != QtCore.Qt.NoBrush:
+            bg = first_it.background().color().name()
+        else:
+            bg = light_bg if r % 2 == 1 else "#FFFFFF"
         for c in range(table.columnCount()):
             it = table.item(r, c)
             txt = _html.escape(it.text() if it else "")
             align = "right" if it and (int(it.textAlignment()) & int(QtCore.Qt.AlignRight)) else "left"
             bold = "font-weight:bold;" if it and it.font().bold() else ""
-            tds.append(f'<td style="text-align:{align};{bold}">{txt}</td>')
+            fg_css = ""
+            if it and it.foreground().style() != QtCore.Qt.NoBrush:
+                fg_css = f"color:{it.foreground().color().name()};"
+            tds.append(f'<td style="text-align:{align};{bold}{fg_css}">{txt}</td>')
         trs.append(f'<tr style="background:{bg};">{"".join(tds)}</tr>')
     return "".join(ths), "".join(trs)
 
@@ -714,10 +721,11 @@ def export_bilanco_to_pdf(
     firma_info: dict[str, Any] | None = None,
     profil: str = "LOGO_TIGER",
     summary_text: str = "",
+    kpis: list[tuple[str, str]] | None = None,
     parent: QtWidgets.QWidget | None = None,
     file_path: str | None = None,
 ) -> str | None:
-    """Aktif ve Pasif tablolarını yan yana tek resmi A4 yatay PDF Bilanço olarak üretir."""
+    """Aktif ve Pasif tablolarını yan yana tam sayfa resmi A4 yatay PDF Bilanço olarak üretir."""
     target = file_path
     if not target:
         selected, _ = QtWidgets.QFileDialog.getSaveFileName(
@@ -735,43 +743,81 @@ def export_bilanco_to_pdf(
     unvan = _html.escape(str(f.get("unvan") or "ZİRVE PARDUS ERP"))
     vkn = _html.escape(str(f.get("vergi_no") or f.get("tc_kimlik_no") or "-"))
     yil = _html.escape(str(f.get("donem_yili") or datetime.now().year))
+    smmm = _html.escape(str(f.get("smmm_ad_soyad") or "SMMM / Mali Müşavir"))
+    yetkili = _html.escape(str(f.get("yetkili_ad_soyad") or "Firma Yetkilisi"))
+    yetkili_unv = _html.escape(str(f.get("yetkili_unvan") or "Şirket Yetkilisi"))
     tarih_str = datetime.now().strftime("%d.%m.%Y %H:%M")
 
     ah, ab = _table_rows_html(tbl_aktif, light_bg)
     ph, pb = _table_rows_html(tbl_pasif, light_bg)
+
+    kpi_html = ""
+    if kpis:
+        kpi_cells = []
+        w_pct = int(100 // max(len(kpis), 1))
+        for k_lbl, k_val in kpis:
+            kpi_cells.append(
+                f'<td width="{w_pct}%" style="border:1px solid #CBD5E1;border-top:3px solid {acc_col};'
+                f'background:#F8FAFC;padding:6px 8px;">'
+                f'<div style="font-size:7pt;color:#475569;font-weight:bold;">{_html.escape(k_lbl)}</div>'
+                f'<div style="font-size:10.5pt;color:{hdr_bg};font-weight:bold;margin-top:2px;">{_html.escape(k_val)}</div>'
+                f"</td>"
+            )
+        kpi_html = f'<table class="kpi" width="100%" cellspacing="6" cellpadding="0"><tr>{"".join(kpi_cells)}</tr></table>'
+
     ozet_html = (
         f'<div style="margin-top:10px;padding:7px 10px;background:{light_bg};'
-        f'border-left:4px solid {acc_col};font-weight:bold;color:{hdr_bg};font-size:9.5pt;">'
+        f'border-left:4px solid {acc_col};font-weight:bold;color:{hdr_bg};font-size:9pt;">'
         f"{_html.escape(summary_text)}</div>"
         if summary_text
         else ""
     )
 
+    sig_html = f"""
+    <table class="sig" width="100%" cellspacing="0" cellpadding="6" style="margin-top:14px;">
+      <tr>
+        <td width="50%" style="border:1px solid #CBD5E1;vertical-align:top;padding:8px 12px;">
+          <div style="font-size:7.5pt;color:#475569;font-weight:bold;">DÜZENLEYEN / SMMM</div>
+          <div style="font-size:9pt;color:#0F172A;font-weight:bold;margin-top:4px;">{smmm}</div>
+          <div style="font-size:7.5pt;color:#64748B;margin-top:16px;">Tarih / Kaşe / İmza</div>
+        </td>
+        <td width="50%" style="border:1px solid #CBD5E1;vertical-align:top;padding:8px 12px;">
+          <div style="font-size:7.5pt;color:#475569;font-weight:bold;">FİRMA YETKİLİSİ ({yetkili_unv})</div>
+          <div style="font-size:9pt;color:#0F172A;font-weight:bold;margin-top:4px;">{yetkili}</div>
+          <div style="font-size:7.5pt;color:#64748B;margin-top:16px;">Tarih / Kaşe / İmza</div>
+        </td>
+      </tr>
+    </table>
+    """
+
     html_doc = f"""
     <html><head><meta charset="utf-8" />
     <style>
       body {{ font-family: 'DejaVu Sans', sans-serif; font-size: 8.5pt; color: #0F172A; }}
-      .hdr {{ border-bottom: 3px solid {acc_col}; padding-bottom: 6px; margin-bottom: 10px; }}
+      .hdr {{ border-bottom: 3px solid {acc_col}; padding-bottom: 6px; margin-bottom: 8px; }}
       .ttl {{ font-size: 13pt; font-weight: bold; color: {hdr_bg}; }}
       .meta {{ font-size: 8.5pt; color: #475569; margin-top: 2px; }}
-      table.outer {{ width: 100%; border: none; }}
+      table.outer, table.kpi, table.sig {{ width: 100%; border: none; }}
       table.side {{ width: 100%; border-collapse: collapse; }}
       table.side th {{ background: {hdr_bg}; color: #FFFFFF; padding: 5px 6px; font-size: 8.5pt; border: 1px solid #334155; text-align: left; }}
       table.side td {{ padding: 4px 6px; border: 1px solid #CBD5E1; font-size: 8pt; }}
     </style></head><body>
       <div class="hdr">
-        <div class="ttl">{unvan} — {_html.escape(title)}</div>
+        <div class="ttl">{unvan} — {_html.escape(title)} (TDHP / VUK)</div>
         <div class="meta">VKN/TCKN: {vkn} &nbsp;|&nbsp; Mali Dönem: {yil} &nbsp;|&nbsp; Rapor Tarihi: {tarih_str}</div>
       </div>
-      <table class="outer" cellspacing="0" cellpadding="0"><tr>
-        <td style="width:49%;vertical-align:top;padding-right:8px;">
-          <table class="side"><thead><tr>{ah}</tr></thead><tbody>{ab}</tbody></table>
+      {kpi_html}
+      <table class="outer" width="100%" cellspacing="0" cellpadding="0"><tr>
+        <td width="49%" valign="top" style="padding-right:6px;">
+          <table class="side" width="100%"><thead><tr>{ah}</tr></thead><tbody>{ab}</tbody></table>
         </td>
-        <td style="width:49%;vertical-align:top;padding-left:8px;">
-          <table class="side"><thead><tr>{ph}</tr></thead><tbody>{pb}</tbody></table>
+        <td width="2%"></td>
+        <td width="49%" valign="top" style="padding-left:6px;">
+          <table class="side" width="100%"><thead><tr>{ph}</tr></thead><tbody>{pb}</tbody></table>
         </td>
       </tr></table>
       {ozet_html}
+      {sig_html}
     </body></html>
     """
 

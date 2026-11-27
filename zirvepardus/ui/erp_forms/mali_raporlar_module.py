@@ -459,25 +459,60 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
         v.setContentsMargins(8, 8, 8, 8)
         v.setSpacing(8)
 
+        # Finansal Analiz KPI Şeridi
+        kpi_row = QtWidgets.QHBoxLayout()
+        kpi_row.setSpacing(8)
+        self._bil_kpi: dict[str, QtWidgets.QLabel] = {}
+        kpi_specs = [
+            ("aktif", "TOPLAM AKTİF (VARLIKLAR)", self._hdr_bg),
+            ("pasif", "TOPLAM PASİF (KAYNAKLAR)", self._acc_col),
+            ("cari_oran", "CARİ ORAN (LİKİDİTE)", "#0F766E"),
+            ("ozkaynak_oran", "ÖZKAYNAK ORANI (%)", "#1D4ED8"),
+        ]
+        for key, baslik, border_col in kpi_specs:
+            card = QtWidgets.QFrame()
+            card.setStyleSheet(
+                f"QFrame {{ background: #FFFFFF; border: 1px solid #CBD5E1; "
+                f"border-left: 4px solid {border_col}; border-radius: 4px; }}"
+            )
+            cv = QtWidgets.QVBoxLayout(card)
+            cv.setContentsMargins(10, 6, 10, 6)
+            cv.setSpacing(2)
+            lbl_t = QtWidgets.QLabel(baslik)
+            lbl_t.setStyleSheet(
+                "font-size: 8pt; font-weight: bold; color: #475569; border: none; background: transparent;"
+            )
+            lbl_v = QtWidgets.QLabel("0,00 ₺")
+            lbl_v.setStyleSheet(
+                f"font-size: 12pt; font-weight: bold; color: {border_col}; border: none; background: transparent;"
+            )
+            cv.addWidget(lbl_t)
+            cv.addWidget(lbl_v)
+            self._bil_kpi[key] = lbl_v
+            kpi_row.addWidget(card, 1)
+        v.addLayout(kpi_row)
+
         splitter = QtWidgets.QSplitter(QtCore.Qt.Horizontal)
 
-        self.tbl_aktif = QtWidgets.QTableWidget(0, 2)
-        self.tbl_aktif.setHorizontalHeaderLabels(["AKTİF (Varlıklar)", "Tutar (TL)"])
+        self.tbl_aktif = QtWidgets.QTableWidget(0, 3)
+        self.tbl_aktif.setHorizontalHeaderLabels(["AKTİF (Varlıklar)", "Tutar (TL)", "Pay %"])
         self.tbl_aktif.setStyleSheet(_erp_table_css(self.profil))
         self.tbl_aktif.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
         self.tbl_aktif.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
         self.tbl_aktif.verticalHeader().setVisible(False)
         self.tbl_aktif.horizontalHeader().setSectionResizeMode(0, QtWidgets.QHeaderView.Stretch)
-        self.tbl_aktif.setColumnWidth(1, 145)
+        self.tbl_aktif.setColumnWidth(1, 135)
+        self.tbl_aktif.setColumnWidth(2, 72)
 
-        self.tbl_pasif = QtWidgets.QTableWidget(0, 2)
-        self.tbl_pasif.setHorizontalHeaderLabels(["PASİF (Kaynaklar)", "Tutar (TL)"])
+        self.tbl_pasif = QtWidgets.QTableWidget(0, 3)
+        self.tbl_pasif.setHorizontalHeaderLabels(["PASİF (Kaynaklar)", "Tutar (TL)", "Pay %"])
         self.tbl_pasif.setStyleSheet(_erp_table_css(self.profil))
         self.tbl_pasif.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
         self.tbl_pasif.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
         self.tbl_pasif.verticalHeader().setVisible(False)
         self.tbl_pasif.horizontalHeader().setSectionResizeMode(0, QtWidgets.QHeaderView.Stretch)
-        self.tbl_pasif.setColumnWidth(1, 145)
+        self.tbl_pasif.setColumnWidth(1, 135)
+        self.tbl_pasif.setColumnWidth(2, 72)
 
         splitter.addWidget(self.tbl_aktif)
         splitter.addWidget(self.tbl_pasif)
@@ -495,6 +530,7 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
         sections: list[tuple[str, float, list[tuple[str, float]]]],
         total_label: str,
         total_value: float,
+        grand_total: float = 0.0,
     ) -> None:
         satirlar: list[tuple[str, float, str]] = []
         for grp_name, grp_tot, items in sections:
@@ -506,7 +542,10 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
         bold_font = QtGui.QFont()
         bold_font.setBold(True)
         grp_bg = QtGui.QColor(self._light_bg)
-        tot_bg = QtGui.QColor("#DCE8EC" if self.is_mikro else "#E2E8F0")
+        grp_fg = QtGui.QColor(self._hdr_bg)
+        tot_bg = QtGui.QColor(self._hdr_bg)
+        tot_fg = QtGui.QColor("#FFFFFF")
+        neg_fg = QtGui.QColor("#B91C1C")
 
         table.setRowCount(len(satirlar))
         for i, (ad, tutar, kind) in enumerate(satirlar):
@@ -514,42 +553,76 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
             t_str = f"-{fmt_money(abs(tutar))}" if tutar < -0.004 else fmt_money(tutar)
             it1 = QtWidgets.QTableWidgetItem(t_str)
             it1.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
-            if kind in ("GRP", "TOT"):
-                it0.setFont(bold_font)
-                it1.setFont(bold_font)
-                bg = tot_bg if kind == "TOT" else grp_bg
-                it0.setBackground(bg)
-                it1.setBackground(bg)
+            pay = (tutar / grand_total * 100.0) if abs(grand_total) > 0.004 else 0.0
+            pay_str = f"-%{abs(pay):.1f}" if pay < -0.04 else f"%{pay:.1f}"
+            it2 = QtWidgets.QTableWidgetItem(pay_str)
+            it2.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+
+            if kind == "GRP":
+                for it in (it0, it1, it2):
+                    it.setFont(bold_font)
+                    it.setBackground(grp_bg)
+                    it.setForeground(grp_fg)
+            elif kind == "TOT":
+                for it in (it0, it1, it2):
+                    it.setFont(bold_font)
+                    it.setBackground(tot_bg)
+                    it.setForeground(tot_fg)
+            elif tutar < -0.004:
+                it1.setForeground(neg_fg)
+                it2.setForeground(neg_fg)
+
             table.setItem(i, 0, it0)
             table.setItem(i, 1, it1)
+            table.setItem(i, 2, it2)
 
     def refresh_bilanco(self) -> None:
         bil = self.repo.get_bilanco(self.firma_id)
+        akt = float(bil.get("aktif_toplam", 0.0))
+        pas = float(bil.get("pasif_toplam", 0.0))
+        top_donen = float(bil.get("top_donen", 0.0))
+        top_kvyk = float(bil.get("top_kvyk", 0.0))
+        top_ozkaynak = float(bil.get("top_ozkaynak", 0.0))
+
         self._fill_bilanco_side(
             self.tbl_aktif,
             [
-                ("I. DÖNEN VARLIKLAR", float(bil.get("top_donen", 0.0)), bil.get("donen") or []),
+                ("I. DÖNEN VARLIKLAR", top_donen, bil.get("donen") or []),
                 ("II. DURAN VARLIKLAR", float(bil.get("top_duran", 0.0)), bil.get("duran") or []),
             ],
             "AKTİF TOPLAMI",
-            float(bil.get("aktif_toplam", 0.0)),
+            akt,
+            grand_total=akt,
         )
         self._fill_bilanco_side(
             self.tbl_pasif,
             [
-                ("III. KISA VADELİ YABANCI KAYNAKLAR", float(bil.get("top_kvyk", 0.0)), bil.get("kvyk") or []),
+                ("III. KISA VADELİ YABANCI KAYNAKLAR", top_kvyk, bil.get("kvyk") or []),
                 ("IV. UZUN VADELİ YABANCI KAYNAKLAR", float(bil.get("top_uvyk", 0.0)), bil.get("uvyk") or []),
-                ("V. ÖZKAYNAKLAR", float(bil.get("top_ozkaynak", 0.0)), bil.get("ozkaynak") or []),
+                ("V. ÖZKAYNAKLAR", top_ozkaynak, bil.get("ozkaynak") or []),
             ],
             "PASİF TOPLAMI",
-            float(bil.get("pasif_toplam", 0.0)),
+            pas,
+            grand_total=pas,
         )
-        akt = float(bil.get("aktif_toplam", 0.0))
-        pas = float(bil.get("pasif_toplam", 0.0))
+
+        self._bil_kpi["aktif"].setText(f"{fmt_money(akt)} ₺")
+        self._bil_kpi["pasif"].setText(f"{fmt_money(pas)} ₺")
+        if abs(top_kvyk) > 0.004:
+            cari_str = f"{(top_donen / top_kvyk):.2f}x"
+        elif top_donen > 0.004:
+            cari_str = "∞ (Borç Yok)"
+        else:
+            cari_str = "0.00x"
+        ozk_oran = (top_ozkaynak / pas * 100.0) if abs(pas) > 0.004 else 0.0
+        self._bil_kpi["cari_oran"].setText(cari_str)
+        self._bil_kpi["ozkaynak_oran"].setText(f"%{ozk_oran:.1f}")
+
         fark = round(akt - pas, 2)
+        denge_durumu = "DENK" if abs(fark) < 0.01 else "FARK VAR"
         self.lbl_bilanco_ozet.setText(
             f"Aktif Toplamı: {fmt_money(akt)} ₺  |  Pasif Toplamı: {fmt_money(pas)} ₺  |  "
-            f"Denge Farkı: {fmt_money(abs(fark))} ₺"
+            f"Denge Farkı: {fmt_money(abs(fark))} ₺ ({denge_durumu})"
         )
 
     # --- Sekme 4: Resmi Yevmiye Defteri ---
@@ -669,6 +742,12 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
 
         firma = self.repo.get_firma(self.firma_id) or {}
         if self.tabs.currentIndex() == 3:
+            kpis = [
+                ("Toplam Aktif", self._bil_kpi["aktif"].text()),
+                ("Toplam Pasif", self._bil_kpi["pasif"].text()),
+                ("Cari Oran (Likidite)", self._bil_kpi["cari_oran"].text()),
+                ("Özkaynak Oranı", self._bil_kpi["ozkaynak_oran"].text()),
+            ]
             return export_bilanco_to_pdf(
                 self.tbl_aktif,
                 self.tbl_pasif,
@@ -676,6 +755,7 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
                 firma_info=firma,
                 profil=self.profil,
                 summary_text=self.lbl_bilanco_ozet.text(),
+                kpis=kpis,
                 parent=self,
                 file_path=file_path,
             )
