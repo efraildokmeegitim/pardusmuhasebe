@@ -13,7 +13,8 @@ from PyQt5 import QtCore, QtGui, QtWidgets
 
 from zirvepardus.db.repository import Repository, fmt_money
 from zirvepardus.ui.erp_forms.logo_tiger_forms import _LOGO_STYLE, _build_logo_header
-from zirvepardus.ui.widgets import HesapRehberiDialog, attach_combo_picker
+from zirvepardus.ui.erp_forms.pickers import ErpCariPickerDialog, ErpStokPickerDialog
+from zirvepardus.ui.widgets import HesapRehberiDialog
 
 _LOGO_TABLE_CSS = """
 QTableWidget {
@@ -77,7 +78,7 @@ def _logo_btn(text: str, accent: bool = False) -> QtWidgets.QPushButton:
 
 
 class LogoFaturaFisiDialog(QtWidgets.QDialog):
-    """Logo Tiger 3 Enterprise Satış / Alış Fatura Fişi Formu."""
+    """Logo Tiger 3 Enterprise Satış / Alış Fatura Fişi Formu (Profesyonel 8 Sütunlu Fatura Izgarası)."""
 
     def __init__(
         self,
@@ -90,30 +91,32 @@ class LogoFaturaFisiDialog(QtWidgets.QDialog):
         self.repo = repo
         self.firma_id = firma_id
         self.saved_fatura_id: int | None = None
+        self._secili_cari: dict[str, Any] | None = None
+        self._updating_grid = False
 
         self.setModal(True)
-        self.setMinimumSize(860, 560)
+        self.setMinimumSize(940, 600)
         self.setStyleSheet(_LOGO_STYLE)
         self.setWindowTitle("Fatura Fişi — Logo Tiger 3 Enterprise")
 
         root = QtWidgets.QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(0)
-        root.addWidget(_build_logo_header("SATIŞ / ALIŞ FATURASI", "F2 Kaydet  •  ESC Vazgeç"))
+        root.addWidget(_build_logo_header("SATIŞ / ALIŞ FATURASI", "F1/F10 Malzeme Rehberi  •  F2 Kaydet  •  ESC Vazgeç"))
 
         body = QtWidgets.QWidget()
         bv = QtWidgets.QVBoxLayout(body)
         bv.setContentsMargins(14, 10, 14, 12)
         bv.setSpacing(10)
 
-        # Başlık Bilgileri Kartı
+        # Başlık Bilgileri Kartı (Logo tarzı Cari Kodu [...] + Ünvanı)
         grp_hdr = QtWidgets.QGroupBox("Fatura Başlık Bilgileri")
         hg = QtWidgets.QGridLayout(grp_hdr)
         hg.setContentsMargins(12, 12, 12, 10)
         hg.setSpacing(8)
 
         self.cmb_tur = QtWidgets.QComboBox()
-        self.cmb_tur.addItem("(08) Toptan / Perakende Satış Faturası", "SATIS")
+        self.cmb_tur.addItem("(08) Toptan Satış Faturası", "SATIS")
         self.cmb_tur.addItem("(01) Satınalma Faturası", "ALIS")
         self.cmb_tur.addItem("(03) Satıştan İade Faturası", "SATIS_IADE")
         self.cmb_tur.addItem("(06) Satınalma İade Faturası", "ALIS_IADE")
@@ -126,9 +129,30 @@ class LogoFaturaFisiDialog(QtWidgets.QDialog):
         self.dt_tarih.setCalendarPopup(True)
         self.dt_tarih.setDisplayFormat("dd.MM.yyyy")
 
-        self.cmb_cari = QtWidgets.QComboBox()
-        for c in self.repo.list_cariler(self.firma_id):
-            self.cmb_cari.addItem(f"[{c['kod']}] {c['unvan']}", int(c["id"]))
+        self.txt_cari_kod = QtWidgets.QLineEdit()
+        self.txt_cari_kod.setPlaceholderText("Cari Kodu [F10]")
+        self.txt_cari_kod.setFixedWidth(105)
+        self.txt_cari_kod.returnPressed.connect(self._resolve_cari_by_code)
+        self.txt_cari_kod.installEventFilter(self)
+
+        btn_cari_pick = QtWidgets.QPushButton("F10")
+        btn_cari_pick.setFixedWidth(40)
+        btn_cari_pick.setStyleSheet("padding: 3px 4px; font-weight: bold;")
+        btn_cari_pick.setToolTip("Cari Hesap Seç [F10]")
+        btn_cari_pick.clicked.connect(self._open_cari_picker)
+
+        self.txt_cari_unvan = QtWidgets.QLineEdit()
+        self.txt_cari_unvan.setReadOnly(True)
+        self.txt_cari_unvan.setPlaceholderText("Cari hesap ünvanı...")
+        self.txt_cari_unvan.setStyleSheet("background: #F8FAFC; color: #1B365D; font-weight: bold;")
+
+        w_cari = QtWidgets.QWidget()
+        hl_c = QtWidgets.QHBoxLayout(w_cari)
+        hl_c.setContentsMargins(0, 0, 0, 0)
+        hl_c.setSpacing(4)
+        hl_c.addWidget(self.txt_cari_kod)
+        hl_c.addWidget(btn_cari_pick)
+        hl_c.addWidget(self.txt_cari_unvan, 1)
 
         self.txt_ambar = QtWidgets.QLineEdit("MERKEZ")
         self.txt_ozel_kod = QtWidgets.QLineEdit()
@@ -144,13 +168,7 @@ class LogoFaturaFisiDialog(QtWidgets.QDialog):
         hg.addWidget(self.dt_tarih, 0, 5)
 
         hg.addWidget(QtWidgets.QLabel("Cari Hesap (*):"), 1, 0)
-        hg.addWidget(
-            attach_combo_picker(self.cmb_cari, "Cari Hesap Seçimi", ["Kod", "Ünvan"], parent=self),
-            1,
-            1,
-            1,
-            3,
-        )
+        hg.addWidget(w_cari, 1, 1, 1, 3)
         hg.addWidget(QtWidgets.QLabel("Ambar / Özel Kod:"), 1, 4)
         w_ao = QtWidgets.QWidget()
         hl_ao = QtWidgets.QHBoxLayout(w_ao)
@@ -163,30 +181,78 @@ class LogoFaturaFisiDialog(QtWidgets.QDialog):
         hg.addWidget(self.txt_aciklama, 2, 1, 1, 5)
         bv.addWidget(grp_hdr)
 
-        # Satırlar Tablosu
-        self._stoklar = self.repo.list_stoklar(self.firma_id)
-        self.tbl = QtWidgets.QTableWidget(0, 6)
-        self.tbl.setHorizontalHeaderLabels(["Malzeme / Stok", "Miktar", "Birim", "Birim Fiyat (TL)", "KDV %", "Satır Tutarı"])
+        # İlk cariyi varsayılan yükle
+        cariler = self.repo.list_cariler(self.firma_id)
+        if cariler:
+            self._apply_cari(cariler[0])
+
+        # Saf ERP Fatura Satır Izgarası (QComboBox / SpinBox yok!)
+        self.tbl = QtWidgets.QTableWidget(0, 8)
+        self.tbl.setHorizontalHeaderLabels(
+            ["Malzeme Kodu [F10]", "Malzeme Açıklaması", "Miktar", "Birim", "Birim Fiyat", "İsk. %", "KDV %", "Satır Tutarı"]
+        )
         self.tbl.setStyleSheet(_LOGO_TABLE_CSS)
         self.tbl.verticalHeader().setVisible(False)
-        self.tbl.horizontalHeader().setSectionResizeMode(0, QtWidgets.QHeaderView.Stretch)
+        self.tbl.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
+        self.tbl.setColumnWidth(0, 140)
+        self.tbl.setColumnWidth(2, 75)
+        self.tbl.setColumnWidth(3, 65)
+        self.tbl.setColumnWidth(4, 105)
+        self.tbl.setColumnWidth(5, 65)
+        self.tbl.setColumnWidth(6, 65)
+        self.tbl.setColumnWidth(7, 115)
+        self.tbl.itemChanged.connect(self._on_cell_changed)
+        self.tbl.installEventFilter(self)
         bv.addWidget(self.tbl, 1)
 
-        sat_act = QtWidgets.QHBoxLayout()
+        # Alt Aksiyonlar + Sağ Alt Profesyonel Toplam Kartı
+        bottom_row = QtWidgets.QHBoxLayout()
+        left_acts = QtWidgets.QVBoxLayout()
+        act_btns = QtWidgets.QHBoxLayout()
+        btn_pick = _logo_btn("[F10] Malzeme Seç", accent=True)
         btn_add = _logo_btn("+ Satır Ekle")
         btn_del = _logo_btn("- Satır Sil")
-        btn_add.clicked.connect(self._add_row)
-        btn_del.clicked.connect(self._remove_row)
-        sat_act.addWidget(btn_add)
-        sat_act.addWidget(btn_del)
-        sat_act.addStretch(1)
-        self.lbl_totals = QtWidgets.QLabel("Ara Toplam: 0,00 ₺  |  KDV: 0,00 ₺  |  Genel Toplam: 0,00 ₺")
-        self.lbl_totals.setStyleSheet(
-            "background: #EEF3FA; border: 1px solid #9FB6D4; border-left: 4px solid #E65100; "
-            "padding: 6px 12px; font-weight: bold; font-size: 11.5px; color: #1B365D;"
+        btn_pick.clicked.connect(self._open_stok_picker_for_current)
+        btn_add.clicked.connect(self._append_empty_row)
+        btn_del.clicked.connect(self._remove_current_row)
+        act_btns.addWidget(btn_pick)
+        act_btns.addWidget(btn_add)
+        act_btns.addWidget(btn_del)
+        act_btns.addStretch(1)
+        left_acts.addLayout(act_btns)
+
+        lbl_hint = QtWidgets.QLabel(
+            "İpucu: Malzeme Kodu hücresine doğrudan kod/barkod yazıp Enter'a basın veya F1/F10 ile rehberden seçin."
         )
-        sat_act.addWidget(self.lbl_totals)
-        bv.addLayout(sat_act)
+        lbl_hint.setWordWrap(True)
+        lbl_hint.setStyleSheet("font-size: 10.5px; color: #475569; font-style: italic;")
+        left_acts.addWidget(lbl_hint)
+        left_acts.addStretch(1)
+        bottom_row.addLayout(left_acts, 1)
+
+        # Sağ Alt Toplam Özeti (Brüt / İskonto / KDV / Net Toplam)
+        tot_card = QtWidgets.QFrame()
+        tot_card.setFixedWidth(340)
+        tot_card.setStyleSheet(
+            "QFrame { background: #FFFFFF; border: 1px solid #9FB6D4; border-left: 4px solid #E65100; border-radius: 4px; }"
+            "QLabel { background: transparent; border: none; font-size: 11px; color: #1E293B; }"
+        )
+        tfl = QtWidgets.QFormLayout(tot_card)
+        tfl.setContentsMargins(12, 8, 12, 8)
+        tfl.setSpacing(4)
+        self.lbl_brut = QtWidgets.QLabel("0,00 ₺")
+        self.lbl_isk = QtWidgets.QLabel("0,00 ₺")
+        self.lbl_kdv = QtWidgets.QLabel("0,00 ₺")
+        self.lbl_net = QtWidgets.QLabel("0,00 ₺")
+        for l_v in (self.lbl_brut, self.lbl_isk, self.lbl_kdv, self.lbl_net):
+            l_v.setAlignment(QtCore.Qt.AlignRight)
+        self.lbl_net.setStyleSheet("font-size: 13px; font-weight: bold; color: #E65100;")
+        tfl.addRow("Brüt Toplam:", self.lbl_brut)
+        tfl.addRow("Toplam İskonto:", self.lbl_isk)
+        tfl.addRow("KDV Toplamı:", self.lbl_kdv)
+        tfl.addRow("NET GENEL TOPLAM:", self.lbl_net)
+        bottom_row.addWidget(tot_card)
+        bv.addLayout(bottom_row)
 
         btn_row = QtWidgets.QHBoxLayout()
         btn_row.addStretch(1)
@@ -200,104 +266,203 @@ class LogoFaturaFisiDialog(QtWidgets.QDialog):
         root.addWidget(body, 1)
 
         QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, self._on_save)
-        self._add_row()
+        QtWidgets.QShortcut(QtGui.QKeySequence("F10"), self, self._open_stok_picker_for_current)
+        for _ in range(4):
+            self._append_empty_row()
+        self.tbl.setCurrentCell(0, 0)
 
-    def _add_row(self) -> None:
+    def eventFilter(self, obj: QtCore.QObject, event: QtCore.QEvent) -> bool:
+        if obj is getattr(self, "txt_cari_kod", None) and event.type() == QtCore.QEvent.KeyPress:
+            if event.key() in (QtCore.Qt.Key_F1, QtCore.Qt.Key_F10):  # type: ignore[attr-defined]
+                self._open_cari_picker()
+                return True
+        if obj is getattr(self, "tbl", None) and event.type() == QtCore.QEvent.KeyPress:
+            k = event.key()  # type: ignore[attr-defined]
+            if k in (QtCore.Qt.Key_F1, QtCore.Qt.Key_F10):
+                self._open_stok_picker_for_current()
+                return True
+            if k in (QtCore.Qt.Key_Return, QtCore.Qt.Key_Enter):
+                r = self.tbl.currentRow()
+                c = self.tbl.currentColumn()
+                if r == self.tbl.rowCount() - 1 and c >= 2:
+                    self._append_empty_row()
+                    self.tbl.setCurrentCell(r + 1, 0)
+                    return True
+        return super().eventFilter(obj, event)
+
+    def _apply_cari(self, c: dict[str, Any]) -> None:
+        self._secili_cari = c
+        self.txt_cari_kod.setText(str(c.get("kod") or ""))
+        self.txt_cari_unvan.setText(str(c.get("unvan") or ""))
+        self.txt_cari_unvan.setCursorPosition(0)
+
+    def _resolve_cari_by_code(self) -> None:
+        q = self.txt_cari_kod.text().strip().upper()
+        if not q:
+            self._open_cari_picker()
+            return
+        match = next((c for c in self.repo.list_cariler(self.firma_id) if str(c["kod"]).upper() == q), None)
+        if match:
+            self._apply_cari(match)
+        else:
+            self._open_cari_picker(q)
+
+    def _open_cari_picker(self, initial_q: str = "") -> None:
+        dlg = ErpCariPickerDialog(self.repo, self.firma_id, profil="LOGO_TIGER", initial_query=initial_q, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted and dlg.secilen_cari:
+            self._apply_cari(dlg.secilen_cari)
+
+    def _open_stok_picker_for_current(self) -> None:
+        r = max(0, self.tbl.currentRow())
+        cur_txt = self.tbl.item(r, 0).text().strip() if self.tbl.item(r, 0) else ""
+        dlg = ErpStokPickerDialog(self.repo, self.firma_id, profil="LOGO_TIGER", initial_query=cur_txt, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted and dlg.secilen_stok:
+            self._apply_stok_to_row(r, dlg.secilen_stok)
+            self.tbl.setCurrentCell(r, 2)
+
+    def _append_empty_row(self) -> None:
+        self._updating_grid = True
         r = self.tbl.rowCount()
         self.tbl.insertRow(r)
-        cmb_s = QtWidgets.QComboBox()
-        for s in self._stoklar:
-            cmb_s.addItem(f"[{s['kod']}] {s['ad']}", s)
-        spn_m = QtWidgets.QDoubleSpinBox()
-        spn_m.setRange(0.01, 999_999.0)
-        spn_m.setValue(1.0)
-        lbl_b = QtWidgets.QLabel("Adet")
-        lbl_b.setAlignment(QtCore.Qt.AlignCenter)
-        spn_f = QtWidgets.QDoubleSpinBox()
-        spn_f.setRange(0.0, 999_999_999.0)
-        spn_f.setDecimals(2)
-        cmb_k = QtWidgets.QComboBox()
-        for k in (20.0, 10.0, 1.0, 0.0):
-            cmb_k.addItem(f"%{k:.0f}", k)
-        lbl_t = QtWidgets.QLabel("0,00 ₺")
-        lbl_t.setAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+        for c_i in range(8):
+            it = QtWidgets.QTableWidgetItem("")
+            if c_i in (2, 4, 5, 6, 7):
+                it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+            if c_i in (1, 3, 7):
+                it.setFlags(it.flags() & ~QtCore.Qt.ItemIsEditable)
+            self.tbl.setItem(r, c_i, it)
+        self._updating_grid = False
 
-        def _sync_stok() -> None:
-            st = cmb_s.currentData()
-            if isinstance(st, dict):
-                lbl_b.setText(str(st.get("birim") or "Adet"))
-                tur = self.cmb_tur.currentData()
-                fiyat = st.get("alis_fiyati", 0.0) if tur in ("ALIS", "SATIS_IADE") else st.get("satis_fiyati", 0.0)
-                spn_f.setValue(float(fiyat or 0.0))
-                k_idx = cmb_k.findData(float(st.get("kdv_orani", 20.0)))
-                if k_idx >= 0:
-                    cmb_k.setCurrentIndex(k_idx)
-            self._recalc()
-
-        cmb_s.currentIndexChanged.connect(_sync_stok)
-        spn_m.valueChanged.connect(self._recalc)
-        spn_f.valueChanged.connect(self._recalc)
-        cmb_k.currentIndexChanged.connect(self._recalc)
-
-        self.tbl.setCellWidget(r, 0, cmb_s)
-        self.tbl.setCellWidget(r, 1, spn_m)
-        self.tbl.setCellWidget(r, 2, lbl_b)
-        self.tbl.setCellWidget(r, 3, spn_f)
-        self.tbl.setCellWidget(r, 4, cmb_k)
-        self.tbl.setCellWidget(r, 5, lbl_t)
-        _sync_stok()
-
-    def _remove_row(self) -> None:
+    def _remove_current_row(self) -> None:
         r = self.tbl.currentRow()
         if r >= 0 and self.tbl.rowCount() > 1:
             self.tbl.removeRow(r)
-            self._recalc()
+            self._recalc_totals()
 
-    def _recalc(self) -> None:
-        ara = 0.0
-        kdv = 0.0
+    def _apply_stok_to_row(self, r: int, st: dict[str, Any]) -> None:
+        self._updating_grid = True
+        try:
+            tur = self.cmb_tur.currentData()
+            fiyat = float(st.get("alis_fiyati", 0.0) if tur in ("ALIS", "SATIS_IADE") else st.get("satis_fiyati", 0.0) or 0.0)
+            kdv = float(st.get("kdv_orani", 20.0) or 20.0)
+            mevcut_mik = self.tbl.item(r, 2).text().strip() if self.tbl.item(r, 2) else ""
+            mik = mevcut_mik or "1"
+
+            it_kod = self.tbl.item(r, 0)
+            if it_kod is None:
+                it_kod = QtWidgets.QTableWidgetItem()
+                self.tbl.setItem(r, 0, it_kod)
+            it_kod.setText(str(st["kod"]))
+            it_kod.setData(QtCore.Qt.UserRole, st)
+            self.tbl.item(r, 1).setText(str(st["ad"]))
+            self.tbl.item(r, 2).setText(mik)
+            self.tbl.item(r, 3).setText(str(st.get("birim") or "Adet"))
+            self.tbl.item(r, 4).setText(f"{fiyat:.2f}")
+            if not self.tbl.item(r, 5).text().strip():
+                self.tbl.item(r, 5).setText("0")
+            self.tbl.item(r, 6).setText(f"{kdv:.0f}")
+        finally:
+            self._updating_grid = False
+        self._recalc_row(r)
+
+    def _on_cell_changed(self, item: QtWidgets.QTableWidgetItem) -> None:
+        if self._updating_grid:
+            return
+        r = item.row()
+        c = item.column()
+        if c == 0:
+            q = item.text().strip().upper()
+            if q:
+                st = next(
+                    (
+                        s
+                        for s in self.repo.list_stoklar(self.firma_id)
+                        if str(s["kod"]).upper() == q or str(s.get("barkod") or "").upper() == q
+                    ),
+                    None,
+                )
+                if st:
+                    self._apply_stok_to_row(r, st)
+                    return
+        if c in (2, 4, 5, 6):
+            self._recalc_row(r)
+
+    @staticmethod
+    def _num(item: QtWidgets.QTableWidgetItem | None, default: float = 0.0) -> float:
+        if not item:
+            return default
+        txt = item.text().strip().replace("₺", "").replace("%", "").replace(",", ".")
+        try:
+            return float(txt) if txt else default
+        except ValueError:
+            return default
+
+    def _recalc_row(self, r: int) -> None:
+        self._updating_grid = True
+        try:
+            m = self._num(self.tbl.item(r, 2), 0.0)
+            f = self._num(self.tbl.item(r, 4), 0.0)
+            isk = self._num(self.tbl.item(r, 5), 0.0)
+            kdv = self._num(self.tbl.item(r, 6), 20.0)
+            brut = round(m * f, 2)
+            isk_t = round(brut * isk / 100.0, 2)
+            matrah = round(brut - isk_t, 2)
+            kt = round(matrah * kdv / 100.0, 2)
+            if self.tbl.item(r, 7):
+                self.tbl.item(r, 7).setText(fmt_money(matrah + kt) if m > 0 or f > 0 else "")
+        finally:
+            self._updating_grid = False
+        self._recalc_totals()
+
+    def _recalc_totals(self) -> None:
+        brut_sum = 0.0
+        isk_sum = 0.0
+        kdv_sum = 0.0
         for r in range(self.tbl.rowCount()):
-            spn_m = self.tbl.cellWidget(r, 1)
-            spn_f = self.tbl.cellWidget(r, 3)
-            cmb_k = self.tbl.cellWidget(r, 4)
-            lbl_t = self.tbl.cellWidget(r, 5)
-            if not isinstance(spn_m, QtWidgets.QDoubleSpinBox) or not isinstance(spn_f, QtWidgets.QDoubleSpinBox):
+            st = self.tbl.item(r, 0).data(QtCore.Qt.UserRole) if self.tbl.item(r, 0) else None
+            m = self._num(self.tbl.item(r, 2), 0.0)
+            f = self._num(self.tbl.item(r, 4), 0.0)
+            if not st and m <= 0 and f <= 0:
                 continue
-            m = spn_m.value()
-            f = spn_f.value()
-            ko = float(cmb_k.currentData() or 0.0) if isinstance(cmb_k, QtWidgets.QComboBox) else 20.0
-            matrah = round(m * f, 2)
-            kt = round(matrah * ko / 100.0, 2)
-            ara += matrah
-            kdv += kt
-            if isinstance(lbl_t, QtWidgets.QLabel):
-                lbl_t.setText(f"{fmt_money(matrah + kt)} ₺")
-        self.lbl_totals.setText(
-            f"Ara Toplam: {fmt_money(ara)} ₺  |  KDV: {fmt_money(kdv)} ₺  |  Genel Toplam: {fmt_money(ara + kdv)} ₺"
-        )
+            isk = self._num(self.tbl.item(r, 5), 0.0)
+            kdv = self._num(self.tbl.item(r, 6), 20.0)
+            b = round(m * f, 2)
+            it = round(b * isk / 100.0, 2)
+            mt = round(b - it, 2)
+            kt = round(mt * kdv / 100.0, 2)
+            brut_sum += b
+            isk_sum += it
+            kdv_sum += kt
+        net = round(brut_sum - isk_sum + kdv_sum, 2)
+        self.lbl_brut.setText(f"{fmt_money(brut_sum)} ₺")
+        self.lbl_isk.setText(f"{fmt_money(isk_sum)} ₺")
+        self.lbl_kdv.setText(f"{fmt_money(kdv_sum)} ₺")
+        self.lbl_net.setText(f"{fmt_money(net)} ₺")
 
     def _on_save(self) -> None:
-        cid = self.cmb_cari.currentData()
-        if not cid:
+        if not self._secili_cari:
+            self._resolve_cari_by_code()
+        if not self._secili_cari:
+            if QtWidgets.QApplication.platformName() != "offscreen":
+                QtWidgets.QMessageBox.warning(self, "Cari Seçilmedi", "Lütfen geçerli bir Cari Hesap seçiniz.")
             return
         kalemler: list[dict[str, Any]] = []
         for r in range(self.tbl.rowCount()):
-            cmb_s = self.tbl.cellWidget(r, 0)
-            spn_m = self.tbl.cellWidget(r, 1)
-            spn_f = self.tbl.cellWidget(r, 3)
-            cmb_k = self.tbl.cellWidget(r, 4)
-            st = cmb_s.currentData() if isinstance(cmb_s, QtWidgets.QComboBox) else None
-            if not isinstance(st, dict):
+            kod = self.tbl.item(r, 0).text().strip() if self.tbl.item(r, 0) else ""
+            st = self.tbl.item(r, 0).data(QtCore.Qt.UserRole) if self.tbl.item(r, 0) else None
+            m = self._num(self.tbl.item(r, 2), 0.0)
+            if not kod or m <= 0:
                 continue
             kalemler.append(
                 {
-                    "stok_id": int(st["id"]),
-                    "stok_kodu": st["kod"],
-                    "stok_adi": st["ad"],
-                    "miktar": spn_m.value(),
-                    "birim": st.get("birim") or "Adet",
-                    "birim_fiyat": spn_f.value(),
-                    "kdv_orani": float(cmb_k.currentData() or 20.0),
+                    "stok_id": int(st["id"]) if isinstance(st, dict) else None,
+                    "stok_kodu": kod,
+                    "stok_adi": (self.tbl.item(r, 1).text().strip() if self.tbl.item(r, 1) else "") or kod,
+                    "miktar": m,
+                    "birim": (self.tbl.item(r, 3).text().strip() if self.tbl.item(r, 3) else "") or "Adet",
+                    "birim_fiyat": self._num(self.tbl.item(r, 4), 0.0),
+                    "iskonto_orani": self._num(self.tbl.item(r, 5), 0.0),
+                    "kdv_orani": self._num(self.tbl.item(r, 6), 20.0),
                 }
             )
         try:
@@ -306,7 +471,7 @@ class LogoFaturaFisiDialog(QtWidgets.QDialog):
                 fatura_no=self.txt_fis_no.text().strip() or self.repo.next_fatura_no(self.firma_id, "LGT2026"),
                 fatura_turu=self.cmb_tur.currentData(),
                 tarih=self.dt_tarih.date().toString("yyyy-MM-dd"),
-                cari_id=int(cid),
+                cari_id=int(self._secili_cari["id"]),
                 kalemler=kalemler,
                 aciklama=self.txt_aciklama.text().strip() or "Logo Fatura Fişi",
                 depo_kodu=self.txt_ambar.text().strip() or "MERKEZ",
