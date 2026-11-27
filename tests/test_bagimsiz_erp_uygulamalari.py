@@ -96,10 +96,15 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertIsInstance(banka_w, LogoBankaBrowser)
 
         from zirvepardus.ui.erp_forms.logo_modules import LogoFaturaBrowser, LogoMuhasebeBrowser
+        from zirvepardus.ui.erp_forms.irsaliye_cek_modules import ErpCekSenetBrowser, ErpIrsaliyeBrowser
         fat_w = win.open_module("fatura")
         self.assertIsInstance(fat_w, LogoFaturaBrowser)
         muh_w = win.open_module("genel_muhasebe")
         self.assertIsInstance(muh_w, LogoMuhasebeBrowser)
+        irs_w = win.open_module("irsaliye")
+        self.assertIsInstance(irs_w, ErpIrsaliyeBrowser)
+        cek_w = win.open_module("cek_senet")
+        self.assertIsInstance(cek_w, ErpCekSenetBrowser)
         win.close()
 
     def test_mikro_jump_bagimsiz_uygulama_ve_kodlu_navigasyon(self) -> None:
@@ -142,6 +147,7 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertIsInstance(win._open_tabs.get("banka"), MikroBankaBrowser)
 
         from zirvepardus.ui.erp_forms.mikro_modules import MikroFaturaBrowser, MikroMuhasebeBrowser
+        from zirvepardus.ui.erp_forms.irsaliye_cek_modules import ErpCekSenetBrowser, ErpIrsaliyeBrowser
         win.txt_mikro_kod.setText("061100")
         win._on_code_entered()
         self.assertIsInstance(win._open_tabs.get("fatura"), MikroFaturaBrowser)
@@ -149,6 +155,14 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         win.txt_mikro_kod.setText("081000")
         win._on_code_entered()
         self.assertIsInstance(win._open_tabs.get("genel_muhasebe"), MikroMuhasebeBrowser)
+
+        win.txt_mikro_kod.setText("062100")
+        win._on_code_entered()
+        self.assertIsInstance(win._open_tabs.get("irsaliye"), ErpIrsaliyeBrowser)
+
+        win.txt_mikro_kod.setText("074100")
+        win._on_code_entered()
+        self.assertIsInstance(win._open_tabs.get("cek_senet"), ErpCekSenetBrowser)
         win.close()
 
     def test_paket_baslatici_ve_zirve_uygulamasi(self) -> None:

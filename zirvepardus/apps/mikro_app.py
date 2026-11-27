@@ -992,11 +992,11 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             from zirvepardus.ui.erp_forms.mikro_modules import MikroFaturaBrowser
             return MikroFaturaBrowser(self.repo, fid, close_cb, self)
         if key == "irsaliye":
-            from zirvepardus.ui.fatura_irsaliye import IrsaliyeSiparisWidget
-            return IrsaliyeSiparisWidget(self.repo, fid, close_cb, self)
+            from zirvepardus.ui.erp_forms.irsaliye_cek_modules import ErpIrsaliyeBrowser
+            return ErpIrsaliyeBrowser(self.repo, fid, close_cb, profil="MIKRO", parent=self)
         if key == "cek_senet":
-            from zirvepardus.ui.cek_senet import CekSenetModuleWidget
-            return CekSenetModuleWidget(self.repo, fid, close_cb, self)
+            from zirvepardus.ui.erp_forms.irsaliye_cek_modules import ErpCekSenetBrowser
+            return ErpCekSenetBrowser(self.repo, fid, close_cb, profil="MIKRO", parent=self)
         if key == "genel_muhasebe":
             if baslangic_sekme == 0:
                 from zirvepardus.ui.erp_forms.mikro_modules import MikroMuhasebeBrowser
