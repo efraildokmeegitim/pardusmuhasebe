@@ -317,6 +317,18 @@ class MikroCariBrowser(QtWidgets.QWidget):
         self.txt_ara.textChanged.connect(self.refresh_all)
         vbox.addWidget(_mikro_browser_banner("041110", "Cari Hesap Tanıtım Kartları", self.txt_ara))
 
+        from zirvepardus.ui.erp_forms.irsaliye_cek_modules import _erp_kpi_strip
+
+        kpi_row, self._cari_kpi = _erp_kpi_strip(
+            [
+                ("kart_adedi", "TOPLAM CARİ KART", "#263238"),
+                ("borc_toplam", "TOPLAM BORÇ", "#0F766E"),
+                ("alacak_toplam", "TOPLAM ALACAK", "#00838F"),
+                ("net_bakiye", "NET CARİ BAKİYE", "#1D4ED8"),
+            ]
+        )
+        vbox.addLayout(kpi_row)
+
         self.table = QtWidgets.QTableWidget(0, 7)
         self.table.setHorizontalHeaderLabels(["Cari Kodu", "Cari Ünvanı", "Tipi", "VKN / TCKN", "Borç", "Alacak", "Bakiye"])
         self.table.setStyleSheet(_MIKRO_TABLE_CSS)
@@ -330,11 +342,20 @@ class MikroCariBrowser(QtWidgets.QWidget):
         self.table.customContextMenuRequested.connect(self._on_context_menu)
         vbox.addWidget(self.table, 1)
 
+        self.lbl_ozet = QtWidgets.QLabel("Cari özetleri yükleniyor...")
+        self.lbl_ozet.setStyleSheet(
+            "background: #E0F2F1; border: 1px solid #CBD5E1; border-left: 4px solid #00838F; "
+            "padding: 6px 12px; font-weight: bold; font-size: 11px; color: #263238;"
+        )
+        vbox.addWidget(self.lbl_ozet)
+
         act = QtWidgets.QHBoxLayout()
         btn_new = _mikro_btn("F4 • Yeni Kart", accent=True)
         btn_edit = _mikro_btn("F2 • Değiştir")
         btn_insp = _mikro_btn("İncele")
         btn_foy = _mikro_btn("F8 • Hareket Föyü")
+        btn_pdf = _mikro_btn("PDF / Yazdır [Ctrl+P]")
+        btn_csv = _mikro_btn("Excel / CSV [Ctrl+E]")
         btn_del = _mikro_btn("Sil")
         btn_cls = _mikro_btn("ESC • Çıkış")
 
@@ -342,15 +363,19 @@ class MikroCariBrowser(QtWidgets.QWidget):
         btn_edit.clicked.connect(lambda: self._open_card("EDIT"))
         btn_insp.clicked.connect(lambda: self._open_card("INSPECT"))
         btn_foy.clicked.connect(self.open_foy)
+        btn_pdf.clicked.connect(lambda: self.export_pdf())
+        btn_csv.clicked.connect(lambda: self.export_csv())
         btn_del.clicked.connect(self._delete_selected)
         btn_cls.clicked.connect(self.close_cb)
 
-        for b in (btn_new, btn_edit, btn_insp, btn_foy, btn_del):
+        for b in (btn_new, btn_edit, btn_insp, btn_foy, btn_pdf, btn_csv, btn_del):
             act.addWidget(b)
         act.addStretch(1)
         act.addWidget(btn_cls)
         vbox.addLayout(act)
         QtWidgets.QShortcut(QtGui.QKeySequence("F8"), self, self.open_foy)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+P"), self, self.export_pdf)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+E"), self, self.export_csv)
         self.refresh_all()
 
     def _on_context_menu(self, pos: QtCore.QPoint) -> None:
@@ -369,6 +394,29 @@ class MikroCariBrowser(QtWidgets.QWidget):
         from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
 
         return export_table_to_csv(self.table, "mikro_cariler_041110", parent=self, file_path=file_path)
+
+    def export_pdf(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_pdf
+
+        firma = self.repo.get_firma(self.firma_id) or {}
+        kpis = [
+            ("Cari Kartı", self._cari_kpi["kart_adedi"].text()),
+            ("Toplam Borç", self._cari_kpi["borc_toplam"].text()),
+            ("Toplam Alacak", self._cari_kpi["alacak_toplam"].text()),
+            ("Net Bakiye", self._cari_kpi["net_bakiye"].text()),
+        ]
+        return export_table_to_pdf(
+            self.table,
+            "041110 - Cari Hesap Tanıtım Kartları",
+            default_name="mikro_cariler_041110",
+            firma_info=firma,
+            profil="MIKRO",
+            summary_text=self.lbl_ozet.text(),
+            kpis=kpis,
+            include_signature=True,
+            parent=self,
+            file_path=file_path,
+        )
 
     def open_foy(self) -> None:
         c = self._selected_cari()
@@ -408,14 +456,19 @@ class MikroCariBrowser(QtWidgets.QWidget):
     def refresh_all(self) -> None:
         rows = self.repo.list_cariler(self.firma_id, self.txt_ara.text().strip())
         self.table.setRowCount(len(rows))
+        tot_b = tot_a = 0.0
         for i, c in enumerate(rows):
+            b_val = float(c.get("toplam_borc", 0.0))
+            a_val = float(c.get("toplam_alacak", 0.0))
+            tot_b += b_val
+            tot_a += a_val
             vals = [
                 c["kod"],
                 c["unvan"],
                 c["cari_tipi"],
                 c.get("vergi_no") or "",
-                fmt_money(c.get("toplam_borc", 0.0)),
-                fmt_money(c.get("toplam_alacak", 0.0)),
+                fmt_money(b_val),
+                fmt_money(a_val),
                 f"{fmt_money(c.get('bakiye', 0.0))} {c.get('bakiye_yonu', '')}",
             ]
             for j, v in enumerate(vals):
@@ -425,6 +478,16 @@ class MikroCariBrowser(QtWidgets.QWidget):
                 if j >= 4:
                     it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
                 self.table.setItem(i, j, it)
+        net = round(tot_b - tot_a, 2)
+        yon = "(B)" if net > 0.004 else ("(A)" if net < -0.004 else "")
+        self._cari_kpi["kart_adedi"].setText(f"{len(rows)} Kart")
+        self._cari_kpi["borc_toplam"].setText(f"{fmt_money(tot_b)} ₺")
+        self._cari_kpi["alacak_toplam"].setText(f"{fmt_money(tot_a)} ₺")
+        self._cari_kpi["net_bakiye"].setText(f"{fmt_money(abs(net))} ₺ {yon}".strip())
+        self.lbl_ozet.setText(
+            f"Cari Kartı: {len(rows)}  |  Toplam Borç: {fmt_money(tot_b)} ₺  |  "
+            f"Toplam Alacak: {fmt_money(tot_a)} ₺  |  Net Bakiye: {self._cari_kpi['net_bakiye'].text()}"
+        )
 
 
 class MikroStokBrowser(QtWidgets.QWidget):

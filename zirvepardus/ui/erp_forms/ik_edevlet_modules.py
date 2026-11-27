@@ -50,8 +50,11 @@ class ErpGibEBelgeWidget(QtWidgets.QWidget):
         self.firma_id = firma_id
         self.close_cb = close_cb
         self.profil = profil
-        is_mikro = profil == "MIKRO"
+        self.is_mikro = profil == "MIKRO"
         hdr_bg, acc_col, _, light_bg = _theme_colors(profil)
+        self._hdr_bg = hdr_bg
+        self._acc_col = acc_col
+        self._light_bg = light_bg
 
         root = QtWidgets.QVBoxLayout(self)
         root.setContentsMargins(10, 10, 10, 10)
@@ -61,6 +64,10 @@ class ErpGibEBelgeWidget(QtWidgets.QWidget):
         fl = QtWidgets.QHBoxLayout(flt_w)
         fl.setContentsMargins(0, 0, 0, 0)
         fl.setSpacing(6)
+        self.txt_ara = QtWidgets.QLineEdit()
+        self.txt_ara.setPlaceholderText("Belge no, VKN veya ünvan ara...")
+        self.txt_ara.setMinimumWidth(185)
+        self.txt_ara.textChanged.connect(self.refresh_all)
         self.cmb_yon = QtWidgets.QComboBox()
         for t, d in (("Tümü", "TUMU"), ("Gelen", "GELEN"), ("Giden", "GIDEN")):
             self.cmb_yon.addItem(t, d)
@@ -69,12 +76,23 @@ class ErpGibEBelgeWidget(QtWidgets.QWidget):
             self.cmb_durum.addItem(t, d)
         self.cmb_yon.currentIndexChanged.connect(self.refresh_all)
         self.cmb_durum.currentIndexChanged.connect(self.refresh_all)
+        fl.addWidget(self.txt_ara)
         fl.addWidget(QtWidgets.QLabel("Yön:"))
         fl.addWidget(self.cmb_yon)
         fl.addWidget(QtWidgets.QLabel("Durum:"))
         fl.addWidget(self.cmb_durum)
 
         root.addWidget(_erp_browser_banner(profil, "181000", "GİB e-Fatura / e-Arşiv / e-Belge Merkezi", flt_w))
+
+        kpi_row, self._gib_kpi = _erp_kpi_strip(
+            [
+                ("adet", "TOPLAM e-BELGE", self._hdr_bg),
+                ("matrah", "MATRAH TOPLAMI", self._acc_col),
+                ("kdv", "TOPLAM KDV", "#0F766E"),
+                ("genel", "GENEL TOPLAM", "#1D4ED8"),
+            ]
+        )
+        root.addLayout(kpi_row)
 
         self.table = QtWidgets.QTableWidget(0, 8)
         self.table.setHorizontalHeaderLabels(
@@ -105,20 +123,26 @@ class ErpGibEBelgeWidget(QtWidgets.QWidget):
 
         act = QtWidgets.QHBoxLayout()
         btn_muh = _erp_btn("Seçili e-Belgeyi Muhasebeleştir", profil, accent=True)
+        btn_pdf = _erp_btn("PDF / Yazdır [Ctrl+P]", profil)
+        btn_csv = _erp_btn("Excel / CSV [Ctrl+E]", profil)
         btn_yenile = _erp_btn("Yenile [F5]", profil)
-        btn_kapat = _erp_btn("ESC • Çıkış" if is_mikro else "Kapat [Esc]", profil)
+        btn_kapat = _erp_btn("ESC • Çıkış" if self.is_mikro else "Kapat [Esc]", profil)
 
         btn_muh.clicked.connect(self._muhasebelestir)
+        btn_pdf.clicked.connect(lambda: self.export_pdf())
+        btn_csv.clicked.connect(lambda: self.export_csv())
         btn_yenile.clicked.connect(self.refresh_all)
         btn_kapat.clicked.connect(self.close_cb)
 
-        act.addWidget(btn_muh)
-        act.addWidget(btn_yenile)
+        for b in (btn_muh, btn_pdf, btn_csv, btn_yenile):
+            act.addWidget(b)
         act.addStretch(1)
         act.addWidget(btn_kapat)
         root.addLayout(act)
 
         QtWidgets.QShortcut(QtGui.QKeySequence("F5"), self, self.refresh_all)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+P"), self, self.export_pdf)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+E"), self, self.export_csv)
         QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, self.close_cb)
         self.refresh_all()
 
@@ -142,6 +166,15 @@ class ErpGibEBelgeWidget(QtWidgets.QWidget):
         yon = str(self.cmb_yon.currentData())
         durum = str(self.cmb_durum.currentData())
         rows = self.repo.list_gib_ebelgeler(self.firma_id, durum=durum, yon=yon)
+        q = self.txt_ara.text().strip().lower()
+        if q:
+            rows = [
+                r
+                for r in rows
+                if q in str(r.get("belge_no") or "").lower()
+                or q in str(r.get("vkn_tckn") or "").lower()
+                or q in str(r.get("unvan") or "").lower()
+            ]
         self.table.setRowCount(len(rows))
         tot_matrah = tot_kdv = tot_genel = 0.0
         for i, row in enumerate(rows):
@@ -167,10 +200,43 @@ class ErpGibEBelgeWidget(QtWidgets.QWidget):
                     it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
                 self.table.setItem(i, j, it)
 
+        self._gib_kpi["adet"].setText(f"{len(rows)} Adet")
+        self._gib_kpi["matrah"].setText(f"{fmt_money(tot_matrah)} ₺")
+        self._gib_kpi["kdv"].setText(f"{fmt_money(tot_kdv)} ₺")
+        self._gib_kpi["genel"].setText(f"{fmt_money(tot_genel)} ₺")
+
         self.lbl_ozet.setText(
             f"e-Belge Adedi: {len(rows)}  |  Matrah Toplamı: {fmt_money(tot_matrah)} ₺  |  "
             f"KDV Toplamı: {fmt_money(tot_kdv)} ₺  |  Genel Toplam: {fmt_money(tot_genel)} ₺"
         )
+
+    def export_pdf(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_pdf
+
+        firma = self.repo.get_firma(self.firma_id) or {}
+        kpis = [
+            ("e-Belge Adedi", self._gib_kpi["adet"].text()),
+            ("Matrah Toplamı", self._gib_kpi["matrah"].text()),
+            ("KDV Toplamı", self._gib_kpi["kdv"].text()),
+            ("Genel Toplam", self._gib_kpi["genel"].text()),
+        ]
+        return export_table_to_pdf(
+            self.table,
+            "GİB e-Fatura / e-Arşiv / e-Belge Listesi",
+            default_name="gib_ebelge_listesi",
+            firma_info=firma,
+            profil=self.profil,
+            summary_text=self.lbl_ozet.text(),
+            kpis=kpis,
+            include_signature=True,
+            parent=self,
+            file_path=file_path,
+        )
+
+    def export_csv(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
+
+        return export_table_to_csv(self.table, default_name="gib_ebelge", parent=self, file_path=file_path)
 
 
 class ErpBeyannameMerkeziWidget(QtWidgets.QWidget):

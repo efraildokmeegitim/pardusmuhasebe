@@ -89,7 +89,11 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
 
         cari_w = win.open_module("cari")
         self.assertIsInstance(cari_w, LogoCariBrowser)
+        self.assertTrue({"kart_adedi", "borc_toplam", "alacak_toplam", "net_bakiye"}.issubset(cari_w._cari_kpi.keys()))
         self.assertGreater(cari_w.table.rowCount(), 0)
+        c_pdf = str(Path(self.tmp.name) / "logo_cari.pdf")
+        self.assertEqual(cari_w.export_pdf(file_path=c_pdf), c_pdf)
+        self.assertTrue(Path(c_pdf).read_bytes().startswith(b"%PDF-"))
 
         from zirvepardus.ui.erp_forms.stok_depo_module import ErpStokYonetimWidget
 
@@ -140,6 +144,10 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertIsInstance(per_w, ErpPersonelBordroWidget)
         gib_w = win.open_module("gib_ebelge")
         self.assertIsInstance(gib_w, ErpGibEBelgeWidget)
+        self.assertTrue({"adet", "matrah", "kdv", "genel"}.issubset(gib_w._gib_kpi.keys()))
+        g_pdf = str(Path(self.tmp.name) / "gib_ebelge.pdf")
+        self.assertEqual(gib_w.export_pdf(file_path=g_pdf), g_pdf)
+        self.assertTrue(Path(g_pdf).read_bytes().startswith(b"%PDF-"))
         bey_w = win.open_module("beyannameler")
         self.assertIsInstance(bey_w, ErpBeyannameMerkeziWidget)
         self.assertGreater(bey_w.tbl_kdv.rowCount(), 0)

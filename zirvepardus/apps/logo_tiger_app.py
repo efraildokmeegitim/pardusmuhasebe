@@ -317,6 +317,18 @@ class LogoCariBrowser(QtWidgets.QWidget):
         self.txt_ara.textChanged.connect(self.refresh_all)
         vbox.addWidget(_logo_browser_banner("Cari Hesaplar (Alıcılar & Satıcılar)", self.txt_ara))
 
+        from zirvepardus.ui.erp_forms.irsaliye_cek_modules import _erp_kpi_strip
+
+        kpi_row, self._cari_kpi = _erp_kpi_strip(
+            [
+                ("kart_adedi", "TOPLAM CARİ KART", "#1B365D"),
+                ("borc_toplam", "TOPLAM BORÇ (ALACAKLARIMIZ)", "#0F766E"),
+                ("alacak_toplam", "TOPLAM ALACAK (BORÇLARIMIZ)", "#E65100"),
+                ("net_bakiye", "NET CARİ BAKİYE", "#1D4ED8"),
+            ]
+        )
+        vbox.addLayout(kpi_row)
+
         self.table = QtWidgets.QTableWidget(0, 7)
         self.table.setHorizontalHeaderLabels(["Kod", "Ünvan", "Tür", "VKN / TCKN", "Borç", "Alacak", "Bakiye"])
         self.table.setStyleSheet(_LOGO_TABLE_CSS)
@@ -330,11 +342,20 @@ class LogoCariBrowser(QtWidgets.QWidget):
         self.table.customContextMenuRequested.connect(self._on_context_menu)
         vbox.addWidget(self.table, 1)
 
+        self.lbl_ozet = QtWidgets.QLabel("Cari özetleri yükleniyor...")
+        self.lbl_ozet.setStyleSheet(
+            "background: #EEF2F6; border: 1px solid #CBD5E1; border-left: 4px solid #E65100; "
+            "padding: 6px 12px; font-weight: bold; font-size: 11px; color: #1B365D;"
+        )
+        vbox.addWidget(self.lbl_ozet)
+
         act = QtWidgets.QHBoxLayout()
         btn_new = _logo_btn("Ekle [Ins]", accent=True)
         btn_edit = _logo_btn("Değiştir [F2]")
         btn_insp = _logo_btn("İncele")
         btn_ext = _logo_btn("Ekstre [F8]")
+        btn_pdf = _logo_btn("PDF / Yazdır [Ctrl+P]")
+        btn_csv = _logo_btn("Excel / CSV [Ctrl+E]")
         btn_del = _logo_btn("Çıkar")
         btn_f9 = _logo_btn("F9 • İşlemler ▾")
         f9_menu = QtWidgets.QMenu(btn_f9)
@@ -352,10 +373,12 @@ class LogoCariBrowser(QtWidgets.QWidget):
         btn_edit.clicked.connect(lambda: self._open_card("EDIT"))
         btn_insp.clicked.connect(lambda: self._open_card("INSPECT"))
         btn_ext.clicked.connect(self.open_ekstre)
+        btn_pdf.clicked.connect(lambda: self.export_pdf())
+        btn_csv.clicked.connect(lambda: self.export_csv())
         btn_del.clicked.connect(self._delete_selected)
         btn_cls.clicked.connect(self.close_cb)
 
-        for b in (btn_new, btn_edit, btn_insp, btn_ext, btn_del, btn_f9):
+        for b in (btn_new, btn_edit, btn_insp, btn_ext, btn_pdf, btn_csv, btn_del, btn_f9):
             act.addWidget(b)
         act.addStretch(1)
         act.addWidget(btn_cls)
@@ -363,6 +386,8 @@ class LogoCariBrowser(QtWidgets.QWidget):
 
         QtWidgets.QShortcut(QtGui.QKeySequence("Insert"), self, lambda: self._open_card("NEW"))
         QtWidgets.QShortcut(QtGui.QKeySequence("F8"), self, self.open_ekstre)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+P"), self, self.export_pdf)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+E"), self, self.export_csv)
         self.refresh_all()
 
     def _selected_cari(self) -> dict[str, Any] | None:
@@ -387,6 +412,29 @@ class LogoCariBrowser(QtWidgets.QWidget):
         from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
 
         return export_table_to_csv(self.table, "logo_cari_hesaplar", parent=self, file_path=file_path)
+
+    def export_pdf(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_pdf
+
+        firma = self.repo.get_firma(self.firma_id) or {}
+        kpis = [
+            ("Cari Kartı", self._cari_kpi["kart_adedi"].text()),
+            ("Toplam Borç", self._cari_kpi["borc_toplam"].text()),
+            ("Toplam Alacak", self._cari_kpi["alacak_toplam"].text()),
+            ("Net Bakiye", self._cari_kpi["net_bakiye"].text()),
+        ]
+        return export_table_to_pdf(
+            self.table,
+            "Cari Hesaplar Bakiye Listesi",
+            default_name="logo_cari_hesaplar",
+            firma_info=firma,
+            profil="LOGO_TIGER",
+            summary_text=self.lbl_ozet.text(),
+            kpis=kpis,
+            include_signature=True,
+            parent=self,
+            file_path=file_path,
+        )
 
     def open_ekstre(self) -> None:
         c = self._selected_cari()
@@ -426,14 +474,19 @@ class LogoCariBrowser(QtWidgets.QWidget):
     def refresh_all(self) -> None:
         rows = self.repo.list_cariler(self.firma_id, self.txt_ara.text().strip())
         self.table.setRowCount(len(rows))
+        tot_b = tot_a = 0.0
         for i, c in enumerate(rows):
+            b_val = float(c.get("toplam_borc", 0.0))
+            a_val = float(c.get("toplam_alacak", 0.0))
+            tot_b += b_val
+            tot_a += a_val
             vals = [
                 c["kod"],
                 c["unvan"],
                 c["cari_tipi"],
                 c.get("vergi_no") or "",
-                fmt_money(c.get("toplam_borc", 0.0)),
-                fmt_money(c.get("toplam_alacak", 0.0)),
+                fmt_money(b_val),
+                fmt_money(a_val),
                 f"{fmt_money(c.get('bakiye', 0.0))} {c.get('bakiye_yonu', '')}",
             ]
             for j, v in enumerate(vals):
@@ -443,6 +496,16 @@ class LogoCariBrowser(QtWidgets.QWidget):
                 if j >= 4:
                     it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
                 self.table.setItem(i, j, it)
+        net = round(tot_b - tot_a, 2)
+        yon = "(B)" if net > 0.004 else ("(A)" if net < -0.004 else "")
+        self._cari_kpi["kart_adedi"].setText(f"{len(rows)} Kart")
+        self._cari_kpi["borc_toplam"].setText(f"{fmt_money(tot_b)} ₺")
+        self._cari_kpi["alacak_toplam"].setText(f"{fmt_money(tot_a)} ₺")
+        self._cari_kpi["net_bakiye"].setText(f"{fmt_money(abs(net))} ₺ {yon}".strip())
+        self.lbl_ozet.setText(
+            f"Cari Kartı: {len(rows)}  |  Toplam Borç: {fmt_money(tot_b)} ₺  |  "
+            f"Toplam Alacak: {fmt_money(tot_a)} ₺  |  Net Bakiye: {self._cari_kpi['net_bakiye'].text()}"
+        )
 
 
 class LogoMalzemeBrowser(QtWidgets.QWidget):
