@@ -582,6 +582,8 @@ class MikroKasaBrowser(QtWidgets.QWidget):
         self.table.setAlternatingRowColors(True)
         self.table.verticalHeader().setVisible(False)
         self.table.horizontalHeader().setSectionResizeMode(4, QtWidgets.QHeaderView.Stretch)
+        self.table.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
+        self.table.customContextMenuRequested.connect(self._on_context_menu)
         vbox.addWidget(self.table, 1)
 
         act = QtWidgets.QHBoxLayout()
@@ -600,6 +602,21 @@ class MikroKasaBrowser(QtWidgets.QWidget):
         act.addWidget(btn_c)
         vbox.addLayout(act)
         self.refresh_all()
+
+    def export_csv(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
+
+        return export_table_to_csv(self.table, "mikro_kasa_072100", parent=self, file_path=file_path)
+
+    def _on_context_menu(self, pos: QtCore.QPoint) -> None:
+        m = QtWidgets.QMenu(self)
+        m.addAction("F4 • Tahsilat Makbuzu (+)", lambda: self._open_fis("TAHSILAT"))
+        m.addAction("Tediye Makbuzu (-)", lambda: self._open_fis("TEDIYE"))
+        m.addSeparator()
+        m.addAction("Yenile [F5]", self.refresh_all)
+        m.addAction("Excel / CSV Dışa Aktar [Ctrl+E]", self.export_csv)
+        m.addAction("Evrakı Sil", self._delete_selected)
+        m.exec_(self.table.viewport().mapToGlobal(pos))
 
     def _open_fis(self, tur: str) -> None:
         dlg = MikroKasaFisiForm(self.repo, self.firma_id, parent=self, default_tur=tur)
@@ -663,6 +680,8 @@ class MikroBankaBrowser(QtWidgets.QWidget):
         self.table.setAlternatingRowColors(True)
         self.table.verticalHeader().setVisible(False)
         self.table.horizontalHeader().setSectionResizeMode(4, QtWidgets.QHeaderView.Stretch)
+        self.table.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
+        self.table.customContextMenuRequested.connect(self._on_context_menu)
         vbox.addWidget(self.table, 1)
 
         act = QtWidgets.QHBoxLayout()
@@ -681,6 +700,21 @@ class MikroBankaBrowser(QtWidgets.QWidget):
         act.addWidget(btn_c)
         vbox.addLayout(act)
         self.refresh_all()
+
+    def export_csv(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
+
+        return export_table_to_csv(self.table, "mikro_banka_082100", parent=self, file_path=file_path)
+
+    def _on_context_menu(self, pos: QtCore.QPoint) -> None:
+        m = QtWidgets.QMenu(self)
+        m.addAction("F4 • Gelen Havale (+)", lambda: self._open_fis("GIRIS"))
+        m.addAction("Giden Havale (-)", lambda: self._open_fis("CIKIS"))
+        m.addSeparator()
+        m.addAction("Yenile [F5]", self.refresh_all)
+        m.addAction("Excel / CSV Dışa Aktar [Ctrl+E]", self.export_csv)
+        m.addAction("Evrakı Sil", self._delete_selected)
+        m.exec_(self.table.viewport().mapToGlobal(pos))
 
     def _open_fis(self, tur: str) -> None:
         dlg = MikroBankaFisiForm(self.repo, self.firma_id, parent=self, default_tur=tur)
@@ -966,6 +1000,14 @@ class MikroMainWindow(QtWidgets.QMainWindow):
         m_dev = mb.addMenu("18-19 e-Devlet")
         m_dev.addAction("181000 - GİB e-Belge Merkezi", lambda: self.open_module("gib_ebelge"))
         m_dev.addAction("191000 - Vergi Beyannameleri", lambda: self.open_module("beyannameler"))
+
+        m_yrd = mb.addMenu("Yardım")
+        m_yrd.addAction("Kısayollar ve Menü Kodları Rehberi", self._open_kisayol_rehberi)
+
+    def _open_kisayol_rehberi(self) -> None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import ErpKisayolRehberiDialog
+
+        ErpKisayolRehberiDialog(profil="MIKRO", parent=self).exec_()
 
     def _dispatch_active(self, action: str) -> None:
         w = self.workspace_tabs.currentWidget()

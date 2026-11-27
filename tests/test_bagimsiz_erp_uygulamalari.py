@@ -362,6 +362,52 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertTrue(Path(sf_pdf).read_bytes().startswith(b"%PDF-"))
         sf_dlg.close()
 
+    def test_kurumsal_evrak_detay_kisayol_ve_cok_sekmeli_kartlar(self) -> None:
+        from zirvepardus.apps.logo_tiger_app import LogoKasaBrowser
+        from zirvepardus.apps.mikro_app import MikroBankaBrowser
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import ErpEvrakDetayDialog, ErpKisayolRehberiDialog
+        from zirvepardus.ui.erp_forms.mikro_forms import MikroCariKartForm, MikroStokKartForm
+
+        fats = self.repo.list_faturalar(self.firma_id)
+        fisler = self.repo.list_muhasebe_fisleri(self.firma_id)
+        self.assertGreater(len(fats), 0)
+        self.assertGreater(len(fisler), 0)
+
+        d_fat = ErpEvrakDetayDialog(self.repo, self.firma_id, "FATURA", int(fats[0]["id"]), profil="LOGO_TIGER")
+        self.assertGreater(d_fat.table.rowCount(), 0)
+        f_pdf = str(Path(self.tmp.name) / "evrak_fat.pdf")
+        self.assertEqual(d_fat.export_pdf(file_path=f_pdf), f_pdf)
+        self.assertTrue(Path(f_pdf).read_bytes().startswith(b"%PDF-"))
+        d_fat.close()
+
+        d_muh = ErpEvrakDetayDialog(self.repo, self.firma_id, "MUHASEBE", int(fisler[0]["id"]), profil="MIKRO")
+        self.assertGreater(d_muh.table.rowCount(), 0)
+        d_muh.close()
+
+        k_logo = ErpKisayolRehberiDialog(profil="LOGO_TIGER")
+        k_mikro = ErpKisayolRehberiDialog(profil="MIKRO")
+        self.assertGreaterEqual(k_logo.table.rowCount(), 10)
+        self.assertGreater(k_mikro.table.rowCount(), k_logo.table.rowCount())
+        k_logo.close()
+        k_mikro.close()
+
+        mc = MikroCariKartForm(self.repo, self.firma_id)
+        ms = MikroStokKartForm(self.repo, self.firma_id)
+        self.assertEqual(mc.tabs.count(), 3)
+        self.assertEqual(ms.tabs.count(), 3)
+        mc.close()
+        ms.close()
+
+        lk = LogoKasaBrowser(self.repo, self.firma_id, lambda: None)
+        mb = MikroBankaBrowser(self.repo, self.firma_id, lambda: None)
+        k_csv = str(Path(self.tmp.name) / "kasa.csv")
+        b_csv = str(Path(self.tmp.name) / "banka.csv")
+        self.assertEqual(lk.export_csv(file_path=k_csv), k_csv)
+        self.assertEqual(mb.export_csv(file_path=b_csv), b_csv)
+        self.assertTrue(Path(k_csv).exists() and Path(b_csv).exists())
+        lk.close()
+        mb.close()
+
 
 if __name__ == "__main__":
     unittest.main()

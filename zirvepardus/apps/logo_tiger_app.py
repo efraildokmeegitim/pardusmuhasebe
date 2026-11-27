@@ -600,6 +600,8 @@ class LogoKasaBrowser(QtWidgets.QWidget):
         self.table.setAlternatingRowColors(True)
         self.table.verticalHeader().setVisible(False)
         self.table.horizontalHeader().setSectionResizeMode(4, QtWidgets.QHeaderView.Stretch)
+        self.table.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
+        self.table.customContextMenuRequested.connect(self._on_context_menu)
         vbox.addWidget(self.table, 1)
 
         act = QtWidgets.QHBoxLayout()
@@ -619,6 +621,21 @@ class LogoKasaBrowser(QtWidgets.QWidget):
         act.addWidget(btn_cls)
         vbox.addLayout(act)
         self.refresh_all()
+
+    def export_csv(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
+
+        return export_table_to_csv(self.table, "logo_kasa_islemleri", parent=self, file_path=file_path)
+
+    def _on_context_menu(self, pos: QtCore.QPoint) -> None:
+        m = QtWidgets.QMenu(self)
+        m.addAction("Yeni Tahsilat Fişi (+)", lambda: self._open_fis("TAHSILAT"))
+        m.addAction("Yeni Ödeme Fişi (-)", lambda: self._open_fis("TEDIYE"))
+        m.addSeparator()
+        m.addAction("Yenile [F5]", self.refresh_all)
+        m.addAction("Excel / CSV Dışa Aktar [Ctrl+E]", self.export_csv)
+        m.addAction("Fişi Çıkar", self._delete_selected)
+        m.exec_(self.table.viewport().mapToGlobal(pos))
 
     def _open_fis(self, tur: str) -> None:
         dlg = LogoKasaFisiForm(self.repo, self.firma_id, parent=self, default_tur=tur)
@@ -682,6 +699,8 @@ class LogoBankaBrowser(QtWidgets.QWidget):
         self.table.setAlternatingRowColors(True)
         self.table.verticalHeader().setVisible(False)
         self.table.horizontalHeader().setSectionResizeMode(4, QtWidgets.QHeaderView.Stretch)
+        self.table.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
+        self.table.customContextMenuRequested.connect(self._on_context_menu)
         vbox.addWidget(self.table, 1)
 
         act = QtWidgets.QHBoxLayout()
@@ -701,6 +720,21 @@ class LogoBankaBrowser(QtWidgets.QWidget):
         act.addWidget(btn_cls)
         vbox.addLayout(act)
         self.refresh_all()
+
+    def export_csv(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
+
+        return export_table_to_csv(self.table, "logo_banka_fisleri", parent=self, file_path=file_path)
+
+    def _on_context_menu(self, pos: QtCore.QPoint) -> None:
+        m = QtWidgets.QMenu(self)
+        m.addAction("Gelen Havale/EFT (+)", lambda: self._open_fis("GIRIS"))
+        m.addAction("Gönderilen Havale/EFT (-)", lambda: self._open_fis("CIKIS"))
+        m.addSeparator()
+        m.addAction("Yenile [F5]", self.refresh_all)
+        m.addAction("Excel / CSV Dışa Aktar [Ctrl+E]", self.export_csv)
+        m.addAction("Dekontu Çıkar", self._delete_selected)
+        m.exec_(self.table.viewport().mapToGlobal(pos))
 
     def _open_fis(self, tur: str) -> None:
         dlg = LogoBankaFisiForm(self.repo, self.firma_id, parent=self, default_tur=tur)
@@ -934,6 +968,14 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
         m_dev.addAction("Personel & Bordro", lambda: self.open_module("personel_bordro"))
         m_dev.addAction("e-Fatura / e-Arşiv GİB", lambda: self.open_module("gib_ebelge"))
         m_dev.addAction("Vergi Beyannameleri", lambda: self.open_module("beyannameler"))
+
+        m_yrd = mb.addMenu("Yardım")
+        m_yrd.addAction("Klavye Kısayolları Rehberi", self._open_kisayol_rehberi)
+
+    def _open_kisayol_rehberi(self) -> None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import ErpKisayolRehberiDialog
+
+        ErpKisayolRehberiDialog(profil="LOGO_TIGER", parent=self).exec_()
 
     def _dispatch_active(self, action: str) -> None:
         w = self.workspace_tabs.currentWidget()

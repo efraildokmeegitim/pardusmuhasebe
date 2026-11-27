@@ -493,12 +493,22 @@ class MikroFaturaBrowser(QtWidgets.QWidget):
         vbox = QtWidgets.QVBoxLayout(self)
         vbox.setContentsMargins(8, 8, 8, 8)
         vbox.setSpacing(6)
+        flt_w = QtWidgets.QWidget()
+        fl = QtWidgets.QHBoxLayout(flt_w)
+        fl.setContentsMargins(0, 0, 0, 0)
+        fl.setSpacing(6)
+        self.txt_ara = QtWidgets.QLineEdit()
+        self.txt_ara.setPlaceholderText("Seri/Sıra veya Cari ara...")
+        self.txt_ara.setFixedWidth(210)
+        self.txt_ara.textChanged.connect(self.refresh_all)
         self.cmb_filtre = QtWidgets.QComboBox()
         self.cmb_filtre.addItem("Tüm Evraklar", "TUMU")
         self.cmb_filtre.addItem("Satış Faturaları", "SATIS")
         self.cmb_filtre.addItem("Alış Faturaları", "ALIS")
         self.cmb_filtre.currentIndexChanged.connect(self.refresh_all)
-        vbox.addWidget(_mikro_banner("061100", "Alış / Satış Fatura Evrakları", self.cmb_filtre))
+        fl.addWidget(self.txt_ara)
+        fl.addWidget(self.cmb_filtre)
+        vbox.addWidget(_mikro_banner("061100", "Alış / Satış Fatura Evrakları", flt_w))
 
         self.table = QtWidgets.QTableWidget(0, 7)
         self.table.setHorizontalHeaderLabels(["Tarih", "Seri/Sıra", "Evrak Cinsi", "Cari Ünvanı", "Matrah", "KDV", "Meblağ"])
@@ -508,6 +518,7 @@ class MikroFaturaBrowser(QtWidgets.QWidget):
         self.table.setAlternatingRowColors(True)
         self.table.verticalHeader().setVisible(False)
         self.table.horizontalHeader().setSectionResizeMode(3, QtWidgets.QHeaderView.Stretch)
+        self.table.doubleClicked.connect(self._inspect_selected)
         self.table.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
         self.table.customContextMenuRequested.connect(self._on_context_menu)
         vbox.addWidget(self.table, 1)
@@ -534,8 +545,20 @@ class MikroFaturaBrowser(QtWidgets.QWidget):
 
         return export_table_to_csv(self.table, "mikro_faturalar_061100", parent=self, file_path=file_path)
 
+    def _inspect_selected(self) -> None:
+        r = self.table.currentRow()
+        if r < 0 or not self.table.item(r, 0):
+            return
+        fid = self.table.item(r, 0).data(QtCore.Qt.UserRole)
+        if not fid:
+            return
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import ErpEvrakDetayDialog
+
+        ErpEvrakDetayDialog(self.repo, self.firma_id, "FATURA", int(fid), profil="MIKRO", parent=self).exec_()
+
     def _on_context_menu(self, pos: QtCore.QPoint) -> None:
         m = QtWidgets.QMenu(self)
+        m.addAction("Evrak İncele / Detay Göster", self._inspect_selected)
         m.addAction("F4 • Yeni Satış Evrakı", lambda: self._open_fis("SATIS"))
         m.addAction("Alış Evrakı", lambda: self._open_fis("ALIS"))
         m.addSeparator()
@@ -562,6 +585,15 @@ class MikroFaturaBrowser(QtWidgets.QWidget):
 
     def refresh_all(self) -> None:
         rows = self.repo.list_faturalar(self.firma_id, fatura_turu=self.cmb_filtre.currentData())
+        q = self.txt_ara.text().strip().lower()
+        if q:
+            rows = [
+                f for f in rows
+                if q in str(f.get("fatura_no") or "").lower()
+                or q in str(f.get("cari_kodu") or "").lower()
+                or q in str(f.get("cari_unvan") or "").lower()
+            ]
+        self.table.setSortingEnabled(False)
         self.table.setRowCount(len(rows))
         for i, f in enumerate(rows):
             vals = [
@@ -580,6 +612,7 @@ class MikroFaturaBrowser(QtWidgets.QWidget):
                 if j >= 4:
                     it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
                 self.table.setItem(i, j, it)
+        self.table.setSortingEnabled(True)
 
 
 class MikroMuhasebeFisiDialog(QtWidgets.QDialog):
@@ -798,7 +831,11 @@ class MikroMuhasebeBrowser(QtWidgets.QWidget):
         vbox = QtWidgets.QVBoxLayout(self)
         vbox.setContentsMargins(8, 8, 8, 8)
         vbox.setSpacing(6)
-        vbox.addWidget(_mikro_banner("081000", "Genel Muhasebe Fişleri"))
+        self.txt_ara = QtWidgets.QLineEdit()
+        self.txt_ara.setPlaceholderText("Fiş No / Açıklama ara...")
+        self.txt_ara.setFixedWidth(220)
+        self.txt_ara.textChanged.connect(self.refresh_all)
+        vbox.addWidget(_mikro_banner("081000", "Genel Muhasebe Fişleri", self.txt_ara))
 
         self.table = QtWidgets.QTableWidget(0, 6)
         self.table.setHorizontalHeaderLabels(["Tarih", "Fiş No", "Tip", "Açıklama", "Borç Toplamı", "Alacak Toplamı"])
@@ -808,6 +845,7 @@ class MikroMuhasebeBrowser(QtWidgets.QWidget):
         self.table.setAlternatingRowColors(True)
         self.table.verticalHeader().setVisible(False)
         self.table.horizontalHeader().setSectionResizeMode(3, QtWidgets.QHeaderView.Stretch)
+        self.table.doubleClicked.connect(self._inspect_selected)
         self.table.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
         self.table.customContextMenuRequested.connect(self._on_context_menu)
         vbox.addWidget(self.table, 1)
@@ -833,8 +871,20 @@ class MikroMuhasebeBrowser(QtWidgets.QWidget):
 
         return export_table_to_csv(self.table, "mikro_muhasebe_081000", parent=self, file_path=file_path)
 
+    def _inspect_selected(self) -> None:
+        r = self.table.currentRow()
+        if r < 0 or not self.table.item(r, 0):
+            return
+        fid = self.table.item(r, 0).data(QtCore.Qt.UserRole)
+        if not fid:
+            return
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import ErpEvrakDetayDialog
+
+        ErpEvrakDetayDialog(self.repo, self.firma_id, "MUHASEBE", int(fid), profil="MIKRO", parent=self).exec_()
+
     def _on_context_menu(self, pos: QtCore.QPoint) -> None:
         m = QtWidgets.QMenu(self)
+        m.addAction("Fişi İncele / Detay Göster", self._inspect_selected)
         m.addAction("F4 • Yeni Mahsup Fişi", lambda: self._open_fis("MAHSUP"))
         m.addAction("Tahsil Fişi", lambda: self._open_fis("TAHSIL"))
         m.addSeparator()
@@ -860,7 +910,8 @@ class MikroMuhasebeBrowser(QtWidgets.QWidget):
             self.veri_degisti.emit()
 
     def refresh_all(self) -> None:
-        rows = self.repo.list_muhasebe_fisleri(self.firma_id)
+        rows = self.repo.list_muhasebe_fisleri(self.firma_id, arama=self.txt_ara.text().strip())
+        self.table.setSortingEnabled(False)
         self.table.setRowCount(len(rows))
         for i, f in enumerate(rows):
             vals = [
@@ -878,3 +929,4 @@ class MikroMuhasebeBrowser(QtWidgets.QWidget):
                 if j >= 4:
                     it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
                 self.table.setItem(i, j, it)
+        self.table.setSortingEnabled(True)

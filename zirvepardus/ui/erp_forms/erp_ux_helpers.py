@@ -427,3 +427,262 @@ class ErpFirmaBilgileriWidget(QtWidgets.QWidget):
         self.repo.update_firma(self.firma_id, data)
         self.lbl_info.setText(f"Kaydedildi: [{data['kisa_kod']}] {data['unvan']} ({data['donem_yili']})")
         self.veri_degisti.emit()
+
+
+class ErpEvrakDetayDialog(QtWidgets.QDialog):
+    """Fatura veya Muhasebe Fişini tüm kalem/satır detaylarıyla inceleme ve PDF yazdırma penceresi."""
+
+    def __init__(
+        self,
+        repo: Any,
+        firma_id: int,
+        evrak_tipi: str,
+        evrak_id: int,
+        profil: str = "LOGO_TIGER",
+        parent: QtWidgets.QWidget | None = None,
+    ) -> None:
+        super().__init__(parent)
+        from zirvepardus.db.repository import fmt_money
+        from zirvepardus.ui.erp_forms.irsaliye_cek_modules import _erp_btn, _erp_header, _erp_table_css
+
+        self.repo = repo
+        self.firma_id = firma_id
+        self.evrak_tipi = evrak_tipi.upper()
+        self.evrak_id = evrak_id
+        self.profil = profil
+        self._fmt_money = fmt_money
+
+        is_mikro = profil == "MIKRO"
+        hdr_bg, acc_col, _, light_bg = _theme_colors(profil)
+        self.setModal(True)
+        self.resize(940, 560)
+
+        root = QtWidgets.QVBoxLayout(self)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(0)
+
+        if self.evrak_tipi == "FATURA":
+            data = self.repo.get_fatura_detay(evrak_id) or {}
+            evrak_no = str(data.get("fatura_no") or f"#{evrak_id}")
+            self._title = f"Fatura Evrak Detayı — {evrak_no}"
+            badge_kod = "061100"
+            info_text = (
+                f"<b>Belge No:</b> {evrak_no}  |  <b>Tarih:</b> {data.get('tarih', '')}  |  "
+                f"<b>Tür:</b> {data.get('fatura_turu', '')}  |  <b>Cari:</b> [{data.get('cari_kodu', '')}] {data.get('cari_unvan', '')}  |  "
+                f"<b>Ödeme:</b> {data.get('odeme_tipi', 'ACIK')}"
+            )
+            cols = ["Stok Kodu", "Açıklama", "Miktar", "Birim", "Birim Fiyat", "KDV %", "Satır Toplamı"]
+            satirlar = data.get("kalemler") or []
+            summary_txt = (
+                f"Kalem: {len(satirlar)}  |  Ara Toplam: {fmt_money(data.get('ara_toplam', 0.0))} ₺  |  "
+                f"KDV: {fmt_money(data.get('kdv_toplam', 0.0))} ₺  |  Genel Toplam: {fmt_money(data.get('genel_toplam', 0.0))} ₺"
+            )
+        else:
+            data = self.repo.get_muhasebe_fisi(evrak_id) or {}
+            evrak_no = str(data.get("fis_no") or evrak_id)
+            self._title = f"Muhasebe Fiş Detayı — Fiş #{evrak_no}"
+            badge_kod = "081000"
+            info_text = (
+                f"<b>Fiş No:</b> #{evrak_no}  |  <b>Yevmiye No:</b> {data.get('yevmiye_no', 0)}  |  "
+                f"<b>Tarih:</b> {data.get('tarih', '')}  |  <b>Tür:</b> {data.get('fis_turu', '')}  |  "
+                f"<b>Açıklama:</b> {data.get('aciklama', '')}"
+            )
+            cols = ["Hesap Kodu", "Hesap Adı", "Satır Açıklaması", "Borç (TL)", "Alacak (TL)"]
+            satirlar = data.get("satirlar") or []
+            summary_txt = (
+                f"Satır: {len(satirlar)}  |  Borç Toplamı: {fmt_money(data.get('toplam_borc', 0.0))} ₺  |  "
+                f"Alacak Toplamı: {fmt_money(data.get('toplam_alacak', 0.0))} ₺"
+            )
+
+        self.setWindowTitle(self._title)
+        root.addWidget(_erp_header(profil, badge_kod, self._title, "Ctrl+P PDF / Yazdır  •  Ctrl+E Excel/CSV  •  ESC Kapat"))
+
+        body = QtWidgets.QWidget()
+        body.setStyleSheet("background: #F4F6F9;")
+        bv = QtWidgets.QVBoxLayout(body)
+        bv.setContentsMargins(14, 10, 14, 12)
+        bv.setSpacing(8)
+
+        hdr_card = QtWidgets.QFrame()
+        hdr_card.setStyleSheet(
+            f"QFrame {{ background: #FFFFFF; border: 1px solid #CBD5E1; border-left: 4px solid {acc_col}; border-radius: 4px; }}"
+            "QLabel { background: transparent; border: none; }"
+        )
+        hl = QtWidgets.QHBoxLayout(hdr_card)
+        hl.setContentsMargins(12, 8, 12, 8)
+        lbl_info = QtWidgets.QLabel(info_text)
+        lbl_info.setStyleSheet(f"color: {hdr_bg}; font-size: 11.5px;")
+        lbl_info.setWordWrap(True)
+        hl.addWidget(lbl_info)
+        bv.addWidget(hdr_card)
+
+        self.table = QtWidgets.QTableWidget(len(satirlar), len(cols))
+        self.table.setHorizontalHeaderLabels(cols)
+        self.table.setStyleSheet(_erp_table_css(profil))
+        self.table.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.table.setAlternatingRowColors(True)
+        self.table.verticalHeader().setVisible(False)
+
+        hh = self.table.horizontalHeader()
+        if self.evrak_tipi == "FATURA":
+            hh.setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
+            self.table.setColumnWidth(0, 120)
+            self.table.setColumnWidth(2, 80)
+            self.table.setColumnWidth(3, 68)
+            self.table.setColumnWidth(4, 105)
+            self.table.setColumnWidth(5, 65)
+            self.table.setColumnWidth(6, 120)
+            for i, k in enumerate(satirlar):
+                vals = [
+                    str(k.get("stok_kodu") or ""),
+                    str(k.get("stok_adi") or k.get("aciklama") or ""),
+                    f"{float(k.get('miktar') or 0.0):,.2f}",
+                    str(k.get("birim") or "Adet"),
+                    fmt_money(k.get("birim_fiyat") or 0.0),
+                    f"% {float(k.get('kdv_orani') or 0.0):.0f}",
+                    fmt_money(k.get("toplam_tutar") or k.get("genel_toplam") or k.get("matrah") or 0.0),
+                ]
+                for j, val in enumerate(vals):
+                    it = QtWidgets.QTableWidgetItem(val)
+                    if j in (2, 4, 5, 6):
+                        it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                    self.table.setItem(i, j, it)
+        else:
+            hh.setSectionResizeMode(2, QtWidgets.QHeaderView.Stretch)
+            self.table.setColumnWidth(0, 120)
+            self.table.setColumnWidth(1, 210)
+            self.table.setColumnWidth(3, 125)
+            self.table.setColumnWidth(4, 125)
+            for i, s in enumerate(satirlar):
+                vals = [
+                    str(s.get("hesap_kodu") or ""),
+                    str(s.get("hesap_adi") or ""),
+                    str(s.get("aciklama") or ""),
+                    fmt_money(s.get("borc") or 0.0),
+                    fmt_money(s.get("alacak") or 0.0),
+                ]
+                for j, val in enumerate(vals):
+                    it = QtWidgets.QTableWidgetItem(val)
+                    if j >= 3:
+                        it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                    self.table.setItem(i, j, it)
+        bv.addWidget(self.table, 1)
+
+        self.lbl_ozet = QtWidgets.QLabel(summary_txt)
+        self.lbl_ozet.setStyleSheet(
+            f"background: {light_bg}; border: 1px solid #CBD5E1; border-left: 4px solid {acc_col}; "
+            f"padding: 7px 12px; font-weight: bold; color: {hdr_bg};"
+        )
+        bv.addWidget(self.lbl_ozet)
+
+        act = QtWidgets.QHBoxLayout()
+        act.addStretch(1)
+        btn_pdf = _erp_btn("PDF / Yazdır [Ctrl+P]", profil, accent=True)
+        btn_csv = _erp_btn("Excel / CSV [Ctrl+E]", profil)
+        btn_cls = _erp_btn("ESC • Kapat" if is_mikro else "Kapat [Esc]", profil)
+        btn_pdf.clicked.connect(self.preview_pdf)
+        btn_csv.clicked.connect(lambda: self.export_csv())
+        btn_cls.clicked.connect(self.reject)
+        act.addWidget(btn_pdf)
+        act.addWidget(btn_csv)
+        act.addWidget(btn_cls)
+        bv.addLayout(act)
+        root.addWidget(body, 1)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+P"), self, self.preview_pdf)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+E"), self, self.export_csv)
+
+    def export_csv(self, file_path: str | None = None) -> str | None:
+        return export_table_to_csv(self.table, f"evrak_{self.evrak_tipi.lower()}_{self.evrak_id}", parent=self, file_path=file_path)
+
+    def export_pdf(self, file_path: str | None = None) -> str | None:
+        firma = self.repo.get_firma(self.firma_id) or {}
+        return export_table_to_pdf(
+            self.table,
+            self._title,
+            default_name=f"evrak_{self.evrak_tipi.lower()}_{self.evrak_id}",
+            firma_info=firma,
+            profil=self.profil,
+            summary_text=self.lbl_ozet.text(),
+            parent=self,
+            file_path=file_path,
+        )
+
+    def preview_pdf(self) -> None:
+        firma = self.repo.get_firma(self.firma_id) or {}
+        preview_table_print(
+            self.table, self._title, firma_info=firma, profil=self.profil, summary_text=self.lbl_ozet.text(), parent=self
+        )
+
+
+class ErpKisayolRehberiDialog(QtWidgets.QDialog):
+    """Öğrenciler için Logo Tiger 3 ve Mikro Jump klavye kısayolları ve menü kodları rehberi."""
+
+    def __init__(self, profil: str = "LOGO_TIGER", parent: QtWidgets.QWidget | None = None) -> None:
+        super().__init__(parent)
+        from zirvepardus.ui.erp_forms.irsaliye_cek_modules import _erp_btn, _erp_header, _erp_table_css
+
+        is_mikro = profil == "MIKRO"
+        title = "Mikro Jump / Fly v17 — Kısayol ve Menü Kodları Rehberi" if is_mikro else "Logo Tiger 3 Enterprise — Klavye Kısayolları Rehberi"
+        self.setModal(True)
+        self.resize(780, 520)
+        self.setWindowTitle(title)
+
+        root = QtWidgets.QVBoxLayout(self)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(0)
+        root.addWidget(_erp_header(profil, "YARDIM", title, "ESC Kapat"))
+
+        body = QtWidgets.QWidget()
+        bv = QtWidgets.QVBoxLayout(body)
+        bv.setContentsMargins(14, 12, 14, 12)
+        bv.setSpacing(8)
+
+        rows: list[tuple[str, str, str]] = [
+            ("F1", "Tekdüzen Hesap Planı Rehberi", "Muhasebe fişi içinde hesap kodu seçimi açar."),
+            ("F2" if not is_mikro else "Alt+S / F2", "Kaydet / Değiştir", "Açık kart veya fişi veritabanına kaydeder."),
+            ("Ins" if not is_mikro else "F4", "Yeni Kart / Evrak Ekle", "Aktif tarayıcıda yeni kart veya evrak açar."),
+            ("F5", "Listeyi Yenile", "Aktif ekran verilerini günceller."),
+            ("F8", "Ekstre / Hareket Föyü", "Seçili Cari (041210) veya Stok (012100) hareket föyünü açar."),
+            ("F10", "Stok / Cari Rehberi" if not is_mikro else "Menü Kodu / Rehber", "Fatura ve evraklarda kod arama veya menü kodu odağı."),
+            ("Alt+D", "Fişi Otomatik Dengele", "Muhasebe fişinde Borç/Alacak farkını aktif satıra yazar."),
+            ("Ctrl+E", "Excel / CSV Dışa Aktar", "Aktif tabloyu UTF-8 BOM + ';' formatında Excel CSV yapar."),
+            ("Ctrl+P", "Baskı Önizleme / PDF", "Aktif listeyi veya raporu firma başlığıyla PDF/yazıcıya döker."),
+            ("Esc", "Vazgeç / Sekmeyi Kapat", "Açık diyalogu veya aktif çalışma sekmesini kapatır."),
+        ]
+        if is_mikro:
+            rows.extend([
+                ("011100 / 041110", "Stok & Cari Kartları", "Stok tanıtım ve Cari hesap kartı browser'ları."),
+                ("061100 / 062100", "Fatura & İrsaliye", "Alış/Satış faturaları ve irsaliye evrakları."),
+                ("072100 / 074100 / 082100", "Kasa, Çek/Senet, Banka", "Finans evrakları ve bordro işlemleri."),
+                ("081000 / 085100 / 087000", "Muhasebe, Mizan, Demirbaş", "Fişler, Mizan/Bilanço/Gelir Tablosu ve Sabit Kıymetler."),
+                ("111100 / 181000 / 191000 / 501100", "Bordro, e-Belge, Beyanname, Firma", "İK, GİB e-Belge, Beyanname Merkezi ve Firma Tanıtım."),
+            ])
+
+        self.table = QtWidgets.QTableWidget(len(rows), 3)
+        self.table.setHorizontalHeaderLabels(["Tuş / Menü Kodu", "İşlem / Modül", "Kullanım Açıklaması"])
+        self.table.setStyleSheet(_erp_table_css(profil))
+        self.table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.table.setAlternatingRowColors(True)
+        self.table.verticalHeader().setVisible(False)
+        self.table.horizontalHeader().setSectionResizeMode(2, QtWidgets.QHeaderView.Stretch)
+        self.table.setColumnWidth(0, 175)
+        self.table.setColumnWidth(1, 215)
+        bold_f = QtGui.QFont()
+        bold_f.setBold(True)
+        for i, (k, m, d) in enumerate(rows):
+            it0 = QtWidgets.QTableWidgetItem(k)
+            it0.setFont(bold_f)
+            self.table.setItem(i, 0, it0)
+            self.table.setItem(i, 1, QtWidgets.QTableWidgetItem(m))
+            self.table.setItem(i, 2, QtWidgets.QTableWidgetItem(d))
+        bv.addWidget(self.table, 1)
+
+        btn_row = QtWidgets.QHBoxLayout()
+        btn_row.addStretch(1)
+        btn_cls = _erp_btn("Kapat [Esc]", profil, accent=True)
+        btn_cls.clicked.connect(self.accept)
+        btn_row.addWidget(btn_cls)
+        bv.addLayout(btn_row)
+        root.addWidget(body, 1)

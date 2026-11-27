@@ -496,12 +496,22 @@ class LogoFaturaBrowser(QtWidgets.QWidget):
         vbox = QtWidgets.QVBoxLayout(self)
         vbox.setContentsMargins(8, 8, 8, 8)
         vbox.setSpacing(6)
+        flt_w = QtWidgets.QWidget()
+        fl = QtWidgets.QHBoxLayout(flt_w)
+        fl.setContentsMargins(0, 0, 0, 0)
+        fl.setSpacing(6)
+        self.txt_ara = QtWidgets.QLineEdit()
+        self.txt_ara.setPlaceholderText("Fatura No / Cari ara...")
+        self.txt_ara.setFixedWidth(210)
+        self.txt_ara.textChanged.connect(self.refresh_all)
         self.cmb_filtre = QtWidgets.QComboBox()
         self.cmb_filtre.addItem("Tüm Faturalar", "TUMU")
         self.cmb_filtre.addItem("Satış Faturaları", "SATIS")
         self.cmb_filtre.addItem("Satınalma Faturaları", "ALIS")
         self.cmb_filtre.currentIndexChanged.connect(self.refresh_all)
-        vbox.addWidget(_logo_banner("Faturalar (Satınalma & Satış)", self.cmb_filtre))
+        fl.addWidget(self.txt_ara)
+        fl.addWidget(self.cmb_filtre)
+        vbox.addWidget(_logo_banner("Faturalar (Satınalma & Satış)", flt_w))
 
         self.table = QtWidgets.QTableWidget(0, 7)
         self.table.setHorizontalHeaderLabels(["Tarih", "Fiş No", "Fatura Türü", "Cari Ünvanı", "Ara Toplam", "KDV", "Net Toplam"])
@@ -511,6 +521,7 @@ class LogoFaturaBrowser(QtWidgets.QWidget):
         self.table.setAlternatingRowColors(True)
         self.table.verticalHeader().setVisible(False)
         self.table.horizontalHeader().setSectionResizeMode(3, QtWidgets.QHeaderView.Stretch)
+        self.table.doubleClicked.connect(self._inspect_selected)
         self.table.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
         self.table.customContextMenuRequested.connect(self._on_context_menu)
         vbox.addWidget(self.table, 1)
@@ -537,8 +548,20 @@ class LogoFaturaBrowser(QtWidgets.QWidget):
 
         return export_table_to_csv(self.table, "logo_faturalar", parent=self, file_path=file_path)
 
+    def _inspect_selected(self) -> None:
+        r = self.table.currentRow()
+        if r < 0 or not self.table.item(r, 0):
+            return
+        fid = self.table.item(r, 0).data(QtCore.Qt.UserRole)
+        if not fid:
+            return
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import ErpEvrakDetayDialog
+
+        ErpEvrakDetayDialog(self.repo, self.firma_id, "FATURA", int(fid), profil="LOGO_TIGER", parent=self).exec_()
+
     def _on_context_menu(self, pos: QtCore.QPoint) -> None:
         m = QtWidgets.QMenu(self)
+        m.addAction("İncele / Detay Göster", self._inspect_selected)
         m.addAction("Yeni Satış Faturası [Ins]", lambda: self._open_fis("SATIS"))
         m.addAction("Yeni Alış Faturası", lambda: self._open_fis("ALIS"))
         m.addSeparator()
@@ -565,6 +588,15 @@ class LogoFaturaBrowser(QtWidgets.QWidget):
 
     def refresh_all(self) -> None:
         rows = self.repo.list_faturalar(self.firma_id, fatura_turu=self.cmb_filtre.currentData())
+        q = self.txt_ara.text().strip().lower()
+        if q:
+            rows = [
+                f for f in rows
+                if q in str(f.get("fatura_no") or "").lower()
+                or q in str(f.get("cari_kodu") or "").lower()
+                or q in str(f.get("cari_unvan") or "").lower()
+            ]
+        self.table.setSortingEnabled(False)
         self.table.setRowCount(len(rows))
         for i, f in enumerate(rows):
             vals = [
@@ -583,6 +615,7 @@ class LogoFaturaBrowser(QtWidgets.QWidget):
                 if j >= 4:
                     it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
                 self.table.setItem(i, j, it)
+        self.table.setSortingEnabled(True)
 
 
 class LogoMuhasebeFisiDialog(QtWidgets.QDialog):
@@ -800,7 +833,11 @@ class LogoMuhasebeBrowser(QtWidgets.QWidget):
         vbox = QtWidgets.QVBoxLayout(self)
         vbox.setContentsMargins(8, 8, 8, 8)
         vbox.setSpacing(6)
-        vbox.addWidget(_logo_banner("Muhasebe Fişleri (Mahsup / Tahsil / Tediye / Açılış)"))
+        self.txt_ara = QtWidgets.QLineEdit()
+        self.txt_ara.setPlaceholderText("Fiş No / Açıklama ara...")
+        self.txt_ara.setFixedWidth(220)
+        self.txt_ara.textChanged.connect(self.refresh_all)
+        vbox.addWidget(_logo_banner("Muhasebe Fişleri (Mahsup / Tahsil / Tediye / Açılış)", self.txt_ara))
 
         self.table = QtWidgets.QTableWidget(0, 6)
         self.table.setHorizontalHeaderLabels(["Tarih", "Fiş No", "Fiş Türü", "Açıklama", "Borç Toplamı", "Alacak Toplamı"])
@@ -810,6 +847,7 @@ class LogoMuhasebeBrowser(QtWidgets.QWidget):
         self.table.setAlternatingRowColors(True)
         self.table.verticalHeader().setVisible(False)
         self.table.horizontalHeader().setSectionResizeMode(3, QtWidgets.QHeaderView.Stretch)
+        self.table.doubleClicked.connect(self._inspect_selected)
         self.table.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
         self.table.customContextMenuRequested.connect(self._on_context_menu)
         vbox.addWidget(self.table, 1)
@@ -835,8 +873,20 @@ class LogoMuhasebeBrowser(QtWidgets.QWidget):
 
         return export_table_to_csv(self.table, "logo_muhasebe_fisleri", parent=self, file_path=file_path)
 
+    def _inspect_selected(self) -> None:
+        r = self.table.currentRow()
+        if r < 0 or not self.table.item(r, 0):
+            return
+        fid = self.table.item(r, 0).data(QtCore.Qt.UserRole)
+        if not fid:
+            return
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import ErpEvrakDetayDialog
+
+        ErpEvrakDetayDialog(self.repo, self.firma_id, "MUHASEBE", int(fid), profil="LOGO_TIGER", parent=self).exec_()
+
     def _on_context_menu(self, pos: QtCore.QPoint) -> None:
         m = QtWidgets.QMenu(self)
+        m.addAction("Fişi İncele / Detay Göster", self._inspect_selected)
         m.addAction("Yeni Mahsup Fişi [Ins]", lambda: self._open_fis("MAHSUP"))
         m.addAction("Yeni Tahsil Fişi", lambda: self._open_fis("TAHSIL"))
         m.addSeparator()
@@ -862,7 +912,8 @@ class LogoMuhasebeBrowser(QtWidgets.QWidget):
             self.veri_degisti.emit()
 
     def refresh_all(self) -> None:
-        rows = self.repo.list_muhasebe_fisleri(self.firma_id)
+        rows = self.repo.list_muhasebe_fisleri(self.firma_id, arama=self.txt_ara.text().strip())
+        self.table.setSortingEnabled(False)
         self.table.setRowCount(len(rows))
         for i, f in enumerate(rows):
             vals = [
@@ -880,3 +931,4 @@ class LogoMuhasebeBrowser(QtWidgets.QWidget):
                 if j >= 4:
                     it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
                 self.table.setItem(i, j, it)
+        self.table.setSortingEnabled(True)
