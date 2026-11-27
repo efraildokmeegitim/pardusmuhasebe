@@ -1673,6 +1673,14 @@ class GenelMuhasebeWidget(QtWidgets.QWidget):
                 self._apply_account_to_row(r, dlg.secilen_hesap)
                 self._updating_grid = False
                 self.fis_grid.setCurrentCell(r, 6)
+        elif hasattr(self, "hizli_fis_tab") and self.tabs.currentWidget() is self.hizli_fis_tab:
+            focus_w = QtWidgets.QApplication.focusWidget()
+            target_le = (
+                self.hizli_fis_tab.txt_karsi_hesap
+                if focus_w is self.hizli_fis_tab.txt_karsi_hesap
+                else self.hizli_fis_tab.txt_ana_hesap
+            )
+            self.hizli_fis_tab._pick_account(target_le)
         elif self.tabs.currentWidget() is self.ustad_fis_tab:
             self.ustad_fis_tab.pick_account_for_current_cell()
         else:

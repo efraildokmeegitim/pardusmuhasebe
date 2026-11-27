@@ -112,12 +112,14 @@ class HizliFisWidget(QtWidgets.QWidget):
 
         self.txt_ana_hesap = QtWidgets.QLineEdit("153.01")
         self.txt_ana_hesap.textChanged.connect(self._update_preview)
+        self.txt_ana_hesap.installEventFilter(self)
         btn_ana_f1 = QtWidgets.QPushButton("F1")
         btn_ana_f1.setFixedWidth(34)
         btn_ana_f1.clicked.connect(lambda: self._pick_account(self.txt_ana_hesap))
 
         self.txt_karsi_hesap = QtWidgets.QLineEdit("320.01")
         self.txt_karsi_hesap.textChanged.connect(self._update_preview)
+        self.txt_karsi_hesap.installEventFilter(self)
         btn_karsi_f1 = QtWidgets.QPushButton("F1")
         btn_karsi_f1.setFixedWidth(34)
         btn_karsi_f1.clicked.connect(lambda: self._pick_account(self.txt_karsi_hesap))
@@ -257,10 +259,22 @@ class HizliFisWidget(QtWidgets.QWidget):
         splitter.setSizes([580, 420])
         root.addWidget(splitter, 1)
 
+    def eventFilter(self, obj: QtCore.QObject, event: QtCore.QEvent) -> bool:
+        if obj in (self.txt_ana_hesap, self.txt_karsi_hesap):
+            if event.type() == QtCore.QEvent.ShortcutOverride and event.key() == QtCore.Qt.Key_F1:  # type: ignore[attr-defined]
+                event.accept()
+                return True
+            if event.type() == QtCore.QEvent.KeyPress and event.key() == QtCore.Qt.Key_F1:  # type: ignore[attr-defined]
+                self._pick_account(obj)  # type: ignore[arg-type]
+                return True
+        return super().eventFilter(obj, event)
+
     def _pick_account(self, line_edit: QtWidgets.QLineEdit) -> None:
         dlg = HesapRehberiDialog(self.repo, self.firma_id, baslangic_arama=line_edit.text().strip(), parent=self)
         if dlg.exec_() == QtWidgets.QDialog.Accepted and dlg.secilen_hesap:
             line_edit.setText(dlg.secilen_hesap["kod"])
+            self._update_preview()
+        line_edit.setFocus()
 
     def refresh_sablonlar(self) -> None:
         self._sablonlar = self.repo.list_fis_sablonlari(self.firma_id, "HIZLI")

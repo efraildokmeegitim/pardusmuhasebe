@@ -163,7 +163,9 @@ class HesapRehberiDialog(QtWidgets.QDialog):
         self.table.horizontalHeader().setStretchLastSection(False)
         self.table.horizontalHeader().setSectionResizeMode(0, QtWidgets.QHeaderView.ResizeToContents)
         self.table.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
-        self.table.doubleClicked.connect(self.accept_selection)
+        self.table.doubleClicked.connect(self._on_double_clicked)
+        self.txt_ara.installEventFilter(self)
+        self.table.installEventFilter(self)
         vbox.addWidget(self.table, 1)
 
         # Hızlı Alt Hesap Açma Kutusu (Zirve F3 pratikliği)
@@ -181,6 +183,7 @@ class HesapRehberiDialog(QtWidgets.QDialog):
             self.cmb_yeni_kdv.addItem(f"%{o}", o)
         btn_ekle = QtWidgets.QPushButton("Alt Hesap Aç ve Seç")
         btn_ekle.setObjectName("SuccessBtn")
+        btn_ekle.setAutoDefault(False)
         btn_ekle.clicked.connect(self.quick_create_subaccount)
 
         gl.addWidget(QtWidgets.QLabel("Kod:"))
@@ -195,20 +198,62 @@ class HesapRehberiDialog(QtWidgets.QDialog):
         vbox.addWidget(grp)
 
         btns = QtWidgets.QHBoxLayout()
-        info = QtWidgets.QLabel("İpucu: Sarı satırlar (Detay: Evet) fiş girişine uygun alt hesaplardır. Çift tıklayarak veya Enter ile seçin.")
+        info = QtWidgets.QLabel("İpucu: Sarı satırlar (Detay: Evet) fiş girişine uygun alt hesaplardır. Yukarı/Aşağı ok + Enter veya çift tıkla seçin.")
         info.setStyleSheet("color: #37474F; font-style: italic;")
         btns.addWidget(info, 1)
-        btn_sec = QtWidgets.QPushButton("Seç ve Aktar [Enter]")
-        btn_sec.setObjectName("PrimaryBtn")
-        btn_sec.clicked.connect(self.accept_selection)
+        self.btn_sec = QtWidgets.QPushButton("Seç ve Aktar [Enter]")
+        self.btn_sec.setObjectName("PrimaryBtn")
+        self.btn_sec.setDefault(True)
+        self.btn_sec.setAutoDefault(True)
+        self.btn_sec.clicked.connect(self.accept_selection)
         btn_kapat = QtWidgets.QPushButton("Vazgeç [ESC]")
+        btn_kapat.setAutoDefault(False)
         btn_kapat.clicked.connect(self.reject)
-        btns.addWidget(btn_sec)
+        btns.addWidget(self.btn_sec)
         btns.addWidget(btn_kapat)
         vbox.addLayout(btns)
 
         QtWidgets.QShortcut(QtGui.QKeySequence("F3"), self, activated=lambda: self.txt_yeni_kod.setFocus())
         self.refresh_table()
+        self.txt_ara.setFocus()
+        self.txt_ara.selectAll()
+
+    def eventFilter(self, obj: QtCore.QObject, event: QtCore.QEvent) -> bool:
+        if event.type() == QtCore.QEvent.KeyPress and obj in (self.txt_ara, self.table):
+            key = event.key()  # type: ignore[attr-defined]
+            if key in (QtCore.Qt.Key_Return, QtCore.Qt.Key_Enter):
+                self.accept_selection()
+                return True
+            if obj is self.txt_ara and key in (
+                QtCore.Qt.Key_Down,
+                QtCore.Qt.Key_Up,
+                QtCore.Qt.Key_PageDown,
+                QtCore.Qt.Key_PageUp,
+            ):
+                rc = self.table.rowCount()
+                if rc > 0:
+                    cur = self.table.currentRow()
+                    if cur < 0:
+                        nxt = 0
+                    elif key == QtCore.Qt.Key_Down:
+                        nxt = min(rc - 1, cur + 1)
+                    elif key == QtCore.Qt.Key_Up:
+                        nxt = max(0, cur - 1)
+                    elif key == QtCore.Qt.Key_PageDown:
+                        nxt = min(rc - 1, cur + 10)
+                    else:
+                        nxt = max(0, cur - 10)
+                    self.table.selectRow(nxt)
+                    it = self.table.item(nxt, 0)
+                    if it:
+                        self.table.scrollToItem(it)
+                return True
+        return super().eventFilter(obj, event)
+
+    def _on_double_clicked(self, index: QtCore.QModelIndex) -> None:
+        if index.isValid():
+            self.table.selectRow(index.row())
+        self.accept_selection()
 
     def refresh_table(self) -> None:
         rows = self.repo.list_hesap_plani(
