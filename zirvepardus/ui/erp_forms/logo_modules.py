@@ -511,6 +511,8 @@ class LogoFaturaBrowser(QtWidgets.QWidget):
         self.table.setAlternatingRowColors(True)
         self.table.verticalHeader().setVisible(False)
         self.table.horizontalHeader().setSectionResizeMode(3, QtWidgets.QHeaderView.Stretch)
+        self.table.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
+        self.table.customContextMenuRequested.connect(self._on_context_menu)
         vbox.addWidget(self.table, 1)
 
         act = QtWidgets.QHBoxLayout()
@@ -529,6 +531,21 @@ class LogoFaturaBrowser(QtWidgets.QWidget):
         act.addWidget(btn_c)
         vbox.addLayout(act)
         self.refresh_all()
+
+    def export_csv(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
+
+        return export_table_to_csv(self.table, "logo_faturalar", parent=self, file_path=file_path)
+
+    def _on_context_menu(self, pos: QtCore.QPoint) -> None:
+        m = QtWidgets.QMenu(self)
+        m.addAction("Yeni Satış Faturası [Ins]", lambda: self._open_fis("SATIS"))
+        m.addAction("Yeni Alış Faturası", lambda: self._open_fis("ALIS"))
+        m.addSeparator()
+        m.addAction("Yenile [F5]", self.refresh_all)
+        m.addAction("Excel / CSV Dışa Aktar [Ctrl+E]", self.export_csv)
+        m.addAction("Faturayı Çıkar", self._delete_selected)
+        m.exec_(self.table.viewport().mapToGlobal(pos))
 
     def _open_fis(self, tur: str) -> None:
         dlg = LogoFaturaFisiDialog(self.repo, self.firma_id, default_tur=tur, parent=self)
@@ -793,6 +810,8 @@ class LogoMuhasebeBrowser(QtWidgets.QWidget):
         self.table.setAlternatingRowColors(True)
         self.table.verticalHeader().setVisible(False)
         self.table.horizontalHeader().setSectionResizeMode(3, QtWidgets.QHeaderView.Stretch)
+        self.table.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
+        self.table.customContextMenuRequested.connect(self._on_context_menu)
         vbox.addWidget(self.table, 1)
 
         act = QtWidgets.QHBoxLayout()
@@ -810,6 +829,21 @@ class LogoMuhasebeBrowser(QtWidgets.QWidget):
         act.addWidget(btn_c)
         vbox.addLayout(act)
         self.refresh_all()
+
+    def export_csv(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
+
+        return export_table_to_csv(self.table, "logo_muhasebe_fisleri", parent=self, file_path=file_path)
+
+    def _on_context_menu(self, pos: QtCore.QPoint) -> None:
+        m = QtWidgets.QMenu(self)
+        m.addAction("Yeni Mahsup Fişi [Ins]", lambda: self._open_fis("MAHSUP"))
+        m.addAction("Yeni Tahsil Fişi", lambda: self._open_fis("TAHSIL"))
+        m.addSeparator()
+        m.addAction("Yenile [F5]", self.refresh_all)
+        m.addAction("Excel / CSV Dışa Aktar [Ctrl+E]", self.export_csv)
+        m.addAction("Fişi Çıkar", self._delete_selected)
+        m.exec_(self.table.viewport().mapToGlobal(pos))
 
     def _open_fis(self, tur: str) -> None:
         dlg = LogoMuhasebeFisiDialog(self.repo, self.firma_id, default_tur=tur, parent=self)

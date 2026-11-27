@@ -787,6 +787,7 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             "111100 - Personel & Bordro",
             "181000 - GİB e-Belge Merkezi",
             "191000 - Beyannameler",
+            "501100 - Firma Tanıtım Kartı",
         ]
         comp = QtWidgets.QCompleter(_mikro_kod_liste, self)
         comp.setCaseSensitivity(QtCore.Qt.CaseInsensitive)
@@ -929,6 +930,7 @@ class MikroMainWindow(QtWidgets.QMainWindow):
         )
         m_sis = mb.addMenu("Sistem")
         m_sis.addAction("Veri Tabanı Değiştir", self._switch_firma)
+        m_sis.addAction("501100 - Firma Tanıtım Kartı", lambda: self.open_module("firma_bilgileri"))
         m_sis.addAction("Excel / CSV Dışa Aktar [Ctrl+E]", self._export_active_table)
         m_sis.addSeparator()
         m_sis.addAction("Çıkış", self.close)
@@ -1179,6 +1181,7 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             "111100": "personel_bordro",
             "181000": "gib_ebelge",
             "191000": "beyannameler",
+            "501100": "firma_bilgileri",
         }
         key = local_map.get(kod) or find_module_by_mikro_code(kod) or kod.lower()
         self.open_module(key)
@@ -1242,6 +1245,7 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             "gib_ebelge": "181000 - e-Belge",
             "beyannameler": "191000 - Beyannameler",
             "genel_raporlar": "085100 - Mali Tablolar & Mizan",
+            "firma_bilgileri": "501100 - Firma Tanıtım Kartı",
         }
         self._open_tabs[module_key] = w
         idx = self.workspace_tabs.addTab(w, titles.get(module_key, module_key))
@@ -1295,6 +1299,9 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             return ErpMaliRaporlarWidget(
                 self.repo, fid, close_cb, profil="MIKRO", baslangic_sekme=0, parent=self
             )
+        if key == "firma_bilgileri":
+            from zirvepardus.ui.erp_forms.erp_ux_helpers import ErpFirmaBilgileriWidget
+            return ErpFirmaBilgileriWidget(self.repo, fid, close_cb, profil="MIKRO", parent=self)
         raise ValueError(f"Desteklenmeyen Mikro modülü: {key}")
 
     def _switch_firma(self) -> None:

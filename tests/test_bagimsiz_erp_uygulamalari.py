@@ -294,6 +294,35 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         txt = raw.decode("utf-8-sig")
         self.assertIn(";", txt)
         self.assertIn("Kod;Ünvan;", txt)
+
+        fat_w = win.open_module("fatura")
+        fat_csv = str(Path(self.tmp.name) / "logo_fatura.csv")
+        self.assertEqual(fat_w.export_csv(file_path=fat_csv), fat_csv)
+        self.assertTrue(Path(fat_csv).exists())
+
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import ErpFirmaBilgileriWidget
+        frm_w = win.open_module("firma_bilgileri")
+        self.assertIsInstance(frm_w, ErpFirmaBilgileriWidget)
+        frm_w.txt_vd.setText("ÇANKAYA VD TEST")
+        frm_w._on_save()
+        self.assertEqual((self.repo.get_firma(self.firma_id) or {}).get("vergi_dairesi"), "ÇANKAYA VD TEST")
+        win.close()
+
+    def test_mikro_firma_ve_muhasebe_csv_parite(self) -> None:
+        from zirvepardus.apps.mikro_app import launch_mikro_app
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import ErpFirmaBilgileriWidget
+
+        win = launch_mikro_app(self.repo, quick=True)
+        assert win is not None
+        win.txt_mikro_kod.setText("501100")
+        win._on_code_entered()
+        frm = win._open_tabs.get("firma_bilgileri")
+        self.assertIsInstance(frm, ErpFirmaBilgileriWidget)
+
+        muh = win.open_module("genel_muhasebe")
+        muh_csv = str(Path(self.tmp.name) / "mikro_muh.csv")
+        self.assertEqual(muh.export_csv(file_path=muh_csv), muh_csv)
+        self.assertTrue(Path(muh_csv).exists())
         win.close()
 
 

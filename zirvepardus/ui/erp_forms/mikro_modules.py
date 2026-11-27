@@ -508,6 +508,8 @@ class MikroFaturaBrowser(QtWidgets.QWidget):
         self.table.setAlternatingRowColors(True)
         self.table.verticalHeader().setVisible(False)
         self.table.horizontalHeader().setSectionResizeMode(3, QtWidgets.QHeaderView.Stretch)
+        self.table.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
+        self.table.customContextMenuRequested.connect(self._on_context_menu)
         vbox.addWidget(self.table, 1)
 
         act = QtWidgets.QHBoxLayout()
@@ -526,6 +528,21 @@ class MikroFaturaBrowser(QtWidgets.QWidget):
         act.addWidget(btn_c)
         vbox.addLayout(act)
         self.refresh_all()
+
+    def export_csv(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
+
+        return export_table_to_csv(self.table, "mikro_faturalar_061100", parent=self, file_path=file_path)
+
+    def _on_context_menu(self, pos: QtCore.QPoint) -> None:
+        m = QtWidgets.QMenu(self)
+        m.addAction("F4 • Yeni Satış Evrakı", lambda: self._open_fis("SATIS"))
+        m.addAction("Alış Evrakı", lambda: self._open_fis("ALIS"))
+        m.addSeparator()
+        m.addAction("Yenile [F5]", self.refresh_all)
+        m.addAction("Excel / CSV Dışa Aktar [Ctrl+E]", self.export_csv)
+        m.addAction("Evrakı Sil", self._delete_selected)
+        m.exec_(self.table.viewport().mapToGlobal(pos))
 
     def _open_fis(self, tur: str) -> None:
         dlg = MikroFaturaEvrakDialog(self.repo, self.firma_id, default_tur=tur, parent=self)
@@ -791,6 +808,8 @@ class MikroMuhasebeBrowser(QtWidgets.QWidget):
         self.table.setAlternatingRowColors(True)
         self.table.verticalHeader().setVisible(False)
         self.table.horizontalHeader().setSectionResizeMode(3, QtWidgets.QHeaderView.Stretch)
+        self.table.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
+        self.table.customContextMenuRequested.connect(self._on_context_menu)
         vbox.addWidget(self.table, 1)
 
         act = QtWidgets.QHBoxLayout()
@@ -808,6 +827,21 @@ class MikroMuhasebeBrowser(QtWidgets.QWidget):
         act.addWidget(btn_c)
         vbox.addLayout(act)
         self.refresh_all()
+
+    def export_csv(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
+
+        return export_table_to_csv(self.table, "mikro_muhasebe_081000", parent=self, file_path=file_path)
+
+    def _on_context_menu(self, pos: QtCore.QPoint) -> None:
+        m = QtWidgets.QMenu(self)
+        m.addAction("F4 • Yeni Mahsup Fişi", lambda: self._open_fis("MAHSUP"))
+        m.addAction("Tahsil Fişi", lambda: self._open_fis("TAHSIL"))
+        m.addSeparator()
+        m.addAction("Yenile [F5]", self.refresh_all)
+        m.addAction("Excel / CSV Dışa Aktar [Ctrl+E]", self.export_csv)
+        m.addAction("Fişi Sil", self._delete_selected)
+        m.exec_(self.table.viewport().mapToGlobal(pos))
 
     def _open_fis(self, tur: str) -> None:
         dlg = MikroMuhasebeFisiDialog(self.repo, self.firma_id, default_tur=tur, parent=self)

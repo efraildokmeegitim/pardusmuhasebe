@@ -1255,8 +1255,8 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
                 self.repo, fid, close_cb, profil="LOGO_TIGER", baslangic_sekme=0, parent=self
             )
         if key == "firma_bilgileri":
-            from zirvepardus.ui.login_firma import FirmaBilgileriWidget
-            return FirmaBilgileriWidget(self.repo, fid, close_cb, self)
+            from zirvepardus.ui.erp_forms.erp_ux_helpers import ErpFirmaBilgileriWidget
+            return ErpFirmaBilgileriWidget(self.repo, fid, close_cb, profil="LOGO_TIGER", parent=self)
         raise ValueError(f"Desteklenmeyen Logo modülü: {key}")
 
     def _switch_firma(self) -> None:
