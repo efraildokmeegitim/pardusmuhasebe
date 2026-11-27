@@ -2306,9 +2306,12 @@ class StokModuleWidget(QtWidgets.QWidget):
             on_guide=lambda: self.tabs.setCurrentIndex(1),
             f9_actions=[
                 ("Malzeme Hareketleri (Ekstre)", lambda: self.tabs.setCurrentIndex(1)),
-                ("Depo Durumu", self.show_depo_durumu_dialog),
-                ("Depo Transfer", lambda: self.tabs.setCurrentIndex(3)),
-                ("Envanter Yazdır", self.print_envanter),
+                ("Depo Durumu (Tüm Depolar) [F7]", self.show_depo_durumu_dialog),
+                ("Seri No / Lot / Parti Takibi", self.show_seri_no_takip_dialog),
+                ("Depo Transfer Fişi", lambda: self.tabs.setCurrentIndex(3)),
+                ("Sayım Fazlası / Eksiği Fişi", lambda: self.tabs.setCurrentIndex(4)),
+                ("Birim Değiştir / Çevrim Katsayıları", self.show_birim_degisikligi_dialog),
+                ("Envanter Raporu Yazdır (PDF)", self.print_envanter),
             ],
         )
 
@@ -3540,6 +3543,16 @@ class StokModuleWidget(QtWidgets.QWidget):
 
         act_git = menu.addAction("🔍 Stok Hareketlerine Git")
         act_git.triggered.connect(lambda: self.tabs.setCurrentIndex(1))
+
+        menu.addSeparator()
+        act_depo = menu.addAction("🏢 Depo Durumu (Tüm Depolardaki Envanter Dağılımı) [F7]")
+        act_depo.triggered.connect(self.show_depo_durumu_dialog)
+
+        act_seri = menu.addAction("🔢 Seri No / Lot / Parti Takibi [Ctrl+S]")
+        act_seri.triggered.connect(self.show_seri_no_takip_dialog)
+
+        act_sayim = menu.addAction("📋 Sayım Fazlası / Eksiği Fişine Git")
+        act_sayim.triggered.connect(lambda: self.tabs.setCurrentIndex(4))
 
         menu.addSeparator()
         act_yeni = menu.addAction("➕ Yeni Stok Kartı Aç [F3]")

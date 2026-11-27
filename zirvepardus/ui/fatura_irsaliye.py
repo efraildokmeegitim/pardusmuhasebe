@@ -342,7 +342,10 @@ class FaturaModuleWidget(QtWidgets.QWidget):
             f9_actions=[
                 ("Faturayı Kaydet ve Muhasebeleştir", self.save_fatura),
                 ("Fatura Listesi", lambda: self.tabs.setCurrentIndex(1)),
-                ("e-Fatura / e-Arşiv Önizle", self.preview_efatura),
+                ("e-Fatura / e-Arşiv Görsel Önizleme", self.preview_efatura),
+                ("KDV Tevkifatı Uygula / Hesapla", self.open_tevkifat_dialog),
+                ("İrsaliyeden Faturaya Aktar", self.irsaliyeden_fatura_aktar),
+                ("Yazdır / PDF Rapor Al", self.print_fatura_rapor),
             ],
             show_evrak_seri=True,
         )
@@ -1885,6 +1888,13 @@ class FaturaModuleWidget(QtWidgets.QWidget):
         act_edit.triggered.connect(self.edit_selected_fatura)
 
         menu.addSeparator()
+        act_muh = menu.addAction("⚡ Faturayı Genel Muhasebeye Aktar / Yeniden Muhasebeleştir")
+        act_muh.triggered.connect(self.muhasebelestir_selected_fatura)
+
+        act_print = menu.addAction("🖨️ Faturayı Yazdır / PDF İndir")
+        act_print.triggered.connect(self.print_fatura_rapor)
+
+        menu.addSeparator()
         act_satis = menu.addAction("➕ Yeni Satış Faturası Kes [F2]")
         act_satis.triggered.connect(self.yeni_satis_faturasi)
 
@@ -1918,11 +1928,18 @@ class FaturaModuleWidget(QtWidgets.QWidget):
         act_ekle = menu.addAction("➕ Yeni Kalem Satırı Ekle [F3 / Ins]")
         act_ekle.triggered.connect(self.add_empty_row)
 
+        act_tevkifat = menu.addAction("📑 KDV Tevkifatı Hesapla (Tebliğ Oranları)")
+        act_tevkifat.triggered.connect(self.open_tevkifat_dialog)
+
         act_kdv = menu.addAction("🔄 KDV Dahil / Hariç Değiştir [F7]")
         act_kdv.triggered.connect(self.toggle_kdv_mode)
 
         act_kopya = menu.addAction("📋 Seçili Satırı Kopyala / Çoğalt")
         act_kopya.triggered.connect(self.kopyala_secili_kalem)
+
+        menu.addSeparator()
+        act_irs = menu.addAction("📥 Açık İrsaliyeden Satır Çek")
+        act_irs.triggered.connect(self.irsaliyeden_fatura_aktar)
 
         menu.addSeparator()
         act_sil = menu.addAction("🗑️ Seçili Satırı Sil [Del]")
@@ -1931,6 +1948,183 @@ class FaturaModuleWidget(QtWidgets.QWidget):
         if QtWidgets.QApplication.platformName() != "offscreen":
             menu.exec_(self.tbl_kalemler.viewport().mapToGlobal(pos))
         return menu
+
+    def muhasebelestir_selected_fatura(self) -> None:
+        """Seçili faturayı genel muhasebe veya işletme defterine yeniden entegre eder."""
+        r = self.tbl_faturalar.currentRow()
+        if r < 0 or not self.tbl_faturalar.item(r, 0):
+            QtWidgets.QMessageBox.information(self, "Seçim Yapın", "Lütfen muhasebeleştirilecek faturayı seçiniz.")
+            return
+        fatura_id = int(self.tbl_faturalar.item(r, 0).data(QtCore.Qt.UserRole))
+        ft = self.repo.get_fatura_detay(fatura_id)
+        if not ft:
+            return
+        try:
+            # Önce eski entegrasyon fişi varsa sil
+            self.repo.delete_kaynak_fisi(self.firma_id, "FATURA", fatura_id)
+            cari = self.repo.get_cari(int(ft["cari_id"])) or {"unvan": ft.get("cari_unvan", "Cari"), "muhasebe_kodu": "120.01"}
+            self.repo._entegre_fatura(
+                firma_id=self.firma_id,
+                fatura_id=fatura_id,
+                fatura_no=ft["fatura_no"],
+                fatura_turu=ft["fatura_turu"],
+                tarih=ft["tarih"],
+                cari=cari,
+                kalemler=ft["kalemler"],
+                genel_toplam=float(ft["genel_toplam"]),
+                kapatma_hesap_kodu="100.01" if ft.get("odeme_tipi") == "KASA" else "",
+            )
+            self.veri_degisti.emit()
+            QtWidgets.QMessageBox.information(
+                self,
+                "Muhasebeleştirme Tamamlandı",
+                f"'{ft['fatura_no']}' numaralı fatura muhasebeye başarıyla aktarıldı.",
+            )
+        except Exception as exc:
+            QtWidgets.QMessageBox.critical(self, "Entegrasyon Hatası", f"Muhasebeleştirme sırasında hata:\n{exc}")
+
+    def print_fatura_rapor(self) -> None:
+        """Fatura önizlemesini doğrudan açar."""
+        if self.tabs.currentIndex() == 0:
+            self.preview_current_invoice()
+        else:
+            self.preview_efatura()
+
+    def open_tevkifat_dialog(self) -> None:
+        """KDV Genel Uygulama Tebliği Tevkifat Oranı Seçimi ve Hesaplama"""
+        oranlar = [
+            ("2/10 - Temizlik Hizmetleri", 2, 10),
+            ("3/10 - Yapım İşleri ve Bakım Onarım", 3, 10),
+            ("5/10 - Özel Güvenlik ve Koruma", 5, 10),
+            ("7/10 - Servis Taşımacılığı Hizmeti", 7, 10),
+            ("9/10 - İşgücü Temin Hizmetleri", 9, 10),
+            ("4/10 - Fason Tekstil ve Konfeksiyon", 4, 10),
+            ("5/10 - Makine / Teçhizat Onarım", 5, 10),
+            ("Tevkifat Yok / Sıfırla (0/10)", 0, 10),
+        ]
+        items = [f"{o[0]}" for o in oranlar]
+        secim, ok = QtWidgets.QInputDialog.getItem(
+            self,
+            "KDV Tevkifatı Seçimi (VUK 117 Seri Nolu Tebliğ)",
+            "Uygulamak istediğiniz tevkifat türünü ve oranını seçiniz:",
+            items,
+            0,
+            False,
+        )
+        if not ok or not secim:
+            return
+        pay, payda = 0, 10
+        for ad, p, pd in oranlar:
+            if secim == ad:
+                pay, payda = p, pd
+                break
+        
+        # Seçili satır veya tüm satırlara uygula
+        r = self.tbl_kalemler.currentRow()
+        hedef_satirlar = [r] if r >= 0 else list(range(self.tbl_kalemler.rowCount()))
+        for row_idx in hedef_satirlar:
+            it_ad = self.tbl_kalemler.item(row_idx, self.COL_STOK_ADI)
+            if it_ad:
+                cur_text = it_ad.text()
+                if " [Tevkifat " in cur_text:
+                    cur_text = cur_text.split(" [Tevkifat ")[0]
+                if pay > 0:
+                    it_ad.setText(f"{cur_text} [Tevkifat {pay}/{payda}]")
+                else:
+                    it_ad.setText(cur_text)
+        QtWidgets.QMessageBox.information(
+            self,
+            "Tevkifat Bilgisi Eklendi",
+            f"KDV Tevkifatı ({pay}/{payda}) fatura kalemlerine başarıyla uygulandı.",
+        )
+
+    def irsaliyeden_fatura_aktar(self) -> None:
+        """Açık (faturalanmamış) irsaliye ve siparişleri listeler ve faturaya aktarır."""
+        rows = self.repo.conn.execute(
+            "SELECT * FROM irsaliye_siparis WHERE firma_id = ? AND durum != 'FATURALANDI' ORDER BY tarih DESC",
+            (self.firma_id,),
+        ).fetchall()
+        if not rows:
+            QtWidgets.QMessageBox.information(
+                self, "Bilgi", "Faturalanmayı bekleyen açık sipariş veya irsaliye bulunamadı."
+            )
+            return
+
+        items = [
+            f"ID:{r['id']} | {r['tarih']} | {r['belge_kategorisi']} | No:{r['belge_no']} | Toplam:{float(r['genel_toplam']):.2f} TL"
+            for r in rows
+        ]
+        secim, ok = QtWidgets.QInputDialog.getItem(
+            self,
+            "İrsaliye / Sipariş Seçimi",
+            "Faturaya aktarmak istediğiniz açık irsaliye veya siparişi seçiniz:",
+            items,
+            0,
+            False,
+        )
+        if not ok or not secim:
+            return
+        belge_id = int(secim.split("|")[0].replace("ID:", "").strip())
+        belge = self.repo.conn.execute("SELECT * FROM irsaliye_siparis WHERE id = ?", (belge_id,)).fetchone()
+        if not belge:
+            return
+
+        kalemler = [
+            dict(k)
+            for k in self.repo.conn.execute(
+                "SELECT * FROM irsaliye_siparis_kalemleri WHERE belge_id = ?", (belge_id,)
+            ).fetchall()
+        ]
+        if not kalemler:
+            QtWidgets.QMessageBox.warning(self, "Uyarı", "Seçilen belgede kalem kaydı bulunamadı.")
+            return
+
+        # Cariyi seç
+        for i in range(self.cmb_cari.count()):
+            c_data = self.cmb_cari.itemData(i)
+            if c_data and int(c_data["id"]) == int(belge["cari_id"]):
+                self.cmb_cari.setCurrentIndex(i)
+                break
+
+        # Kalemleri ekle
+        self._updating_cells = True
+        try:
+            self.tbl_kalemler.setRowCount(0)
+            for k in kalemler:
+                r_idx = self.add_empty_row()
+                self._updating_cells = True
+                it_kod = self.tbl_kalemler.item(r_idx, self.COL_STOK_KODU)
+                it_ad = self.tbl_kalemler.item(r_idx, self.COL_STOK_ADI)
+                it_mik = self.tbl_kalemler.item(r_idx, self.COL_MIKTAR)
+                it_bir = self.tbl_kalemler.item(r_idx, self.COL_BIRIM)
+                it_fiy = self.tbl_kalemler.item(r_idx, self.COL_FIYAT)
+                it_kdv = self.tbl_kalemler.item(r_idx, self.COL_KDV_ORAN)
+                if it_kod:
+                    it_kod.setText(str(k.get("stok_kodu") or ""))
+                    if k.get("stok_id"):
+                        it_kod.setData(QtCore.Qt.UserRole, int(k["stok_id"]))
+                if it_ad:
+                    it_ad.setText(str(k.get("stok_adi") or ""))
+                if it_mik:
+                    it_mik.setText(f"{float(k.get('miktar', 1.0)):.2f}")
+                if it_bir:
+                    it_bir.setText(str(k.get("birim") or "Adet"))
+                if it_fiy:
+                    it_fiy.setText(f"{float(k.get('birim_fiyat', 0.0)):.2f}")
+                if it_kdv:
+                    it_kdv.setText(f"{float(k.get('kdv_orani', 20.0)):.0f}")
+                self._calculate_row(r_idx)
+        finally:
+            self._updating_cells = False
+
+        self.txt_aciklama.setText(f"{belge['belge_no']} nolu irsaliyeden aktarıldı.")
+        self._recalculate_totals()
+        self.tabs.setCurrentIndex(0)
+        QtWidgets.QMessageBox.information(
+            self,
+            "İrsaliye Aktarıldı",
+            f"{belge['belge_no']} nolu irsaliyenin tüm kalemleri fatura tablosuna aktarıldı.\nFaturayı kontrol edip [F2] ile kaydedebilirsiniz.",
+        )
 
     # ------------------------------------------------------------------
     # TAKSİTLENDİRME PLANI VE VADE TAKİBİ SEKMESİ
@@ -3151,6 +3345,9 @@ class IrsaliyeSiparisWidget(QtWidgets.QWidget):
         act_faturala = menu.addAction("🧾 Seçili İrsaliye / Siparişi Faturalaştır")
         act_faturala.triggered.connect(self.convert_to_invoice)
 
+        act_print = menu.addAction("🖨️ İrsaliye Formu / Sevk İrsaliyesi Yazdır (PDF)")
+        act_print.triggered.connect(self.print_selected_irsaliye)
+
         menu.addSeparator()
         act_kaydet = menu.addAction("💾 Belgeyi Kaydet [F2]")
         act_kaydet.triggered.connect(self.save_belge)
@@ -3165,4 +3362,73 @@ class IrsaliyeSiparisWidget(QtWidgets.QWidget):
         if QtWidgets.QApplication.platformName() != "offscreen":
             menu.exec_(self.table.viewport().mapToGlobal(pos))
         return menu
+
+    def print_selected_irsaliye(self) -> None:
+        """Seçili irsaliye/sipariş için resmi sevk irsaliyesi raporu üretir."""
+        r = self.table.currentRow()
+        if r < 0 or not self.table.item(r, 0):
+            QtWidgets.QMessageBox.information(self, "Seçim Yapın", "Lütfen yazdırılacak irsaliyeyi seçiniz.")
+            return
+        bid = int(self.table.item(r, 0).data(QtCore.Qt.UserRole))
+        detay = self.repo.get_irsaliye_siparis_detay(bid)
+        if not detay:
+            return
+        firma = self.repo.get_firma(self.firma_id) or {}
+        kalem_rows = [
+            f"""
+            <tr>
+              <td style="text-align:center;">{idx+1}</td>
+              <td><b>{k.get('stok_kodu', '')}</b></td>
+              <td>{k.get('stok_adi', '')}</td>
+              <td style="text-align:right;">{float(k.get('miktar', 1.0)):.2f}</td>
+              <td style="text-align:center;">{k.get('birim', 'Adet')}</td>
+              <td style="text-align:right;">{fmt_money(float(k.get('birim_fiyat', 0.0)))} TL</td>
+              <td style="text-align:right; font-weight:bold;">{fmt_money(float(k.get('satir_toplami', 0.0)))} TL</td>
+            </tr>
+            """
+            for idx, k in enumerate(detay.get("kalemler", []))
+        ]
+        govde = f"""
+        <div style="font-family:'DejaVu Sans',Arial,sans-serif; color:#1C2833; font-size:11px;">
+          <table style="width:100%; border-bottom:2px solid #00838F; padding-bottom:8px; margin-bottom:12px;">
+            <tr>
+              <td style="width:60%;">
+                <h2 style="margin:0; color:#006064;">{firma.get('unvan', 'ŞİRKET')}</h2>
+                <div style="color:#546E7A; font-size:10px;">{firma.get('adres', '')} {firma.get('ilce', '')} / {firma.get('il', '')}</div>
+                <div style="color:#546E7A; font-size:10px;">VKN/TCKN: {firma.get('vergi_no', '')}</div>
+              </td>
+              <td style="width:40%; text-align:right;">
+                <div style="background:#00838F; color:#FFFFFF; padding:4px 12px; border-radius:3px; font-weight:bold; font-size:13px; display:inline-block;">
+                  SEVK İRSALİYESİ
+                </div>
+                <div style="font-size:11px; margin-top:4px;"><b>İrsaliye No:</b> {detay['belge_no']}</div>
+                <div style="font-size:11px;"><b>Tarih:</b> {detay['tarih']}</div>
+              </td>
+            </tr>
+          </table>
+          <div style="background:#E0F2F1; border:1px solid #80CBC4; padding:8px; border-radius:4px; margin-bottom:12px;">
+            <b>SEVK EDİLEN CARİ:</b> {detay.get('cari_unvan', '')}<br/>
+            <b>Açıklama:</b> {detay.get('aciklama', '')}
+          </div>
+          <table style="width:100%; border-collapse:collapse; margin-bottom:12px;" border="1" bordercolor="#CBD5E1">
+            <thead>
+              <tr style="background:#ECEFF1; font-weight:bold; text-align:center;">
+                <th>#</th><th>Stok Kodu</th><th>Mal / Hizmet Cinsi</th><th>Miktar</th><th>Birim</th><th>Birim Fiyat</th><th>Toplam</th>
+              </tr>
+            </thead>
+            <tbody>{''.join(kalem_rows)}</tbody>
+          </table>
+          <div style="text-align:right; font-size:13px; font-weight:bold; color:#006064;">
+            GENEL TOPLAM: {fmt_money(float(detay['genel_toplam']))} TL
+          </div>
+        </div>
+        """
+        html = build_report_html(firma, f"SEVK İRSALİYESİ — {detay['belge_no']}", f"Belge No: {detay['belge_no']}", govde)
+        HtmlReportDialog(
+            f"İrsaliye Yazdır — {detay['belge_no']}",
+            html,
+            f"irsaliye_{detay['belge_no']}.pdf",
+            parent=self,
+        ).exec_()
+
 

@@ -1879,6 +1879,10 @@ class GenelMuhasebeWidget(QtWidgets.QWidget):
         act_csv.triggered.connect(lambda: export_table_to_csv(self, self.tbl_fis_listesi, "muhasebe_fis_listesi.csv"))
 
         menu.addSeparator()
+        act_renum = menu.addAction("🔢 Müteselsil Yevmiye Numarası Ver (Mevzuata Uygun Sırala)")
+        act_renum.triggered.connect(self._renumber_yevmiye_ui)
+
+        menu.addSeparator()
         act_sil = menu.addAction("🗑️ Seçili Fişi Sil [Del]")
         act_sil.triggered.connect(self.handle_delete)
 
@@ -1901,8 +1905,25 @@ class GenelMuhasebeWidget(QtWidgets.QWidget):
         act_bal = menu.addAction("⚖️ Bakiyeyi Kapat / Borç-Alacak Eşitle [Ctrl+B]")
         act_bal.triggered.connect(self.kapat_fis_bakiyesi)
 
-        act_kdv = menu.addAction("💰 KDV Ayır [Ctrl+K]")
-        act_kdv.triggered.connect(lambda: self.ayir_kdv(ic_yuzde=False))
+        menu.addSeparator()
+        # KDV Ayırma Alt Menüsü
+        m_kdv = menu.addMenu("💰 KDV Ayrıştır (İç Yüzde / Dış Yüzde)")
+        act_kdv20 = m_kdv.addAction("%20 KDV Ayır (Hariç) [Ctrl+K]")
+        act_kdv20.triggered.connect(lambda: self.ayir_kdv(ic_yuzde=False, kdv_orani=20))
+        act_kdv10 = m_kdv.addAction("%10 KDV Ayır (Hariç)")
+        act_kdv10.triggered.connect(lambda: self.ayir_kdv(ic_yuzde=False, kdv_orani=10))
+        act_kdv1 = m_kdv.addAction("%1 KDV Ayır (Hariç)")
+        act_kdv1.triggered.connect(lambda: self.ayir_kdv(ic_yuzde=False, kdv_orani=1))
+        m_kdv.addSeparator()
+        act_kdv20_ic = m_kdv.addAction("%20 KDV Ayır (Dahil / İç Yüzde) [Alt+3]")
+        act_kdv20_ic.triggered.connect(lambda: self.ayir_kdv(ic_yuzde=True, kdv_orani=20))
+        act_kdv10_ic = m_kdv.addAction("%10 KDV Ayır (Dahil / İç Yüzde) [Alt+2]")
+        act_kdv10_ic.triggered.connect(lambda: self.ayir_kdv(ic_yuzde=True, kdv_orani=10))
+        act_kdv1_ic = m_kdv.addAction("%1 KDV Ayır (Dahil / İç Yüzde) [Alt+1]")
+        act_kdv1_ic.triggered.connect(lambda: self.ayir_kdv(ic_yuzde=True, kdv_orani=1))
+
+        act_sablon = menu.addAction("📋 Fiş Şablonu / Üstad Fiş Uygula [F8]")
+        act_sablon.triggered.connect(self.uygula_fis_sablonu_dialog)
 
         menu.addSeparator()
         act_ins = menu.addAction("➕ Araya Yeni Satır Ekle [Ins]")
@@ -1974,4 +1995,70 @@ class GenelMuhasebeWidget(QtWidgets.QWidget):
         if QtWidgets.QApplication.platformName() != "offscreen":
             menu.exec_(self.tbl_mizan.viewport().mapToGlobal(pos))
         return menu
+
+    def uygula_fis_sablonu_dialog(self) -> None:
+        """Kayıtlı fiş şablonlarından seçilen bir şablonu geçerli fiş gridine uygular."""
+        sablonlar = self.repo.list_fis_sablonlari(self.firma_id)
+        if not sablonlar:
+            QtWidgets.QMessageBox.information(self, "Bilgi", "Kayıtlı fiş şablonu bulunamadı.")
+            return
+
+        items = [f"{s['ad']} ({s['kategori']})" for s in sablonlar]
+        secim, ok = QtWidgets.QInputDialog.getItem(
+            self,
+            "Fiş Şablonu / Üstad Fiş Uygula",
+            "Kullanmak istediğiniz şablonu seçiniz:",
+            items,
+            0,
+            False,
+        )
+        if not ok or not secim:
+            return
+        secilen_ad = secim.split(" (")[0]
+        sablon = next((s for s in sablonlar if s["ad"] == secilen_ad), None)
+        if not sablon or not sablon.get("kurallar"):
+            return
+
+        # Kullanıcıdan tutar al
+        tutar, t_ok = QtWidgets.QInputDialog.getDouble(
+            self,
+            "Şablon İşlem Tutarı",
+            f"'{secilen_ad}' için işlem tutarını giriniz (TL):",
+            1000.0,
+            0.01,
+            999_999_999.0,
+            2,
+        )
+        if not t_ok or tutar <= 0:
+            return
+
+        k = sablon["kurallar"]
+        evrak_no = self.txt_fis_no.text().strip() or "SBL-001"
+        evrak_tarih = self.dt_fis_tarihi.date().toString("yyyy-MM-dd")
+        payload = {
+            "islem_yonu": k.get("islem_yonu", "ALIS_GIDER"),
+            "ana_hesap": k.get("ana_hesap", "153.01"),
+            "karsi_hesap": k.get("karsi_hesap", "320.01"),
+            "tutar": tutar,
+            "kdv_orani": float(k.get("kdv_orani", 20.0)),
+            "kdv_dahil": bool(k.get("kdv_dahil", False)),
+            "stopaj_orani": float(k.get("stopaj_orani", 0.0)),
+            "evrak_no": evrak_no,
+            "evrak_tarihi": evrak_tarih,
+            "belge_turu": k.get("belge_turu", "FT"),
+            "aciklama": f"{secilen_ad} Şablon Kaydı",
+        }
+        res = self.repo.build_hizli_ustad_satirlari(self.firma_id, payload)
+        if not res or not res.get("satirlar"):
+            QtWidgets.QMessageBox.warning(self, "Hata", "Şablon satırları hesaplanamadı.")
+            return
+
+        # Fiş gridine aktar
+        self._load_satirlar_into_fis_grid(res["satirlar"])
+        self.recalc_fis_totals()
+        QtWidgets.QMessageBox.information(
+            self,
+            "Şablon Uygulandı",
+            f"'{secilen_ad}' şablonundan {len(res['satirlar'])} satırlık yevmiye maddesi başarıyla fişe işlendi.",
+        )
 
