@@ -778,7 +778,7 @@ def attach_hesap_picker(
             parent=parent or line_edit.window(),
         )
         if dlg.exec_() == QtWidgets.QDialog.Accepted and dlg.secilen_hesap:
-            line_edit.setText(str(dlg.secilen_hesap["hesap_kodu"]))
+            line_edit.setText(str(dlg.secilen_hesap.get("kod") or dlg.secilen_hesap.get("hesap_kodu") or ""))
 
     btn.clicked.connect(_pick)
     QtWidgets.QShortcut(QtGui.QKeySequence("F1"), line_edit, _pick, context=QtCore.Qt.WidgetShortcut)
