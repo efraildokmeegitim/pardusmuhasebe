@@ -1015,14 +1015,14 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             from zirvepardus.ui.erp_forms.isletme_demirbas_modules import ErpSabitKiymetBrowser
             return ErpSabitKiymetBrowser(self.repo, fid, close_cb, profil="MIKRO", parent=self)
         if key == "personel_bordro":
-            from zirvepardus.ui.bordro_beyanname import PersonelBordroWidget
-            return PersonelBordroWidget(self.repo, fid, close_cb, self)
+            from zirvepardus.ui.erp_forms.ik_edevlet_modules import ErpPersonelBordroWidget
+            return ErpPersonelBordroWidget(self.repo, fid, close_cb, profil="MIKRO", parent=self)
         if key == "gib_ebelge":
-            from zirvepardus.ui.gib_ebelge import ZirveGibEBelgeWidget
-            return ZirveGibEBelgeWidget(self.repo, fid, close_cb, self)
+            from zirvepardus.ui.erp_forms.ik_edevlet_modules import ErpGibEBelgeWidget
+            return ErpGibEBelgeWidget(self.repo, fid, close_cb, profil="MIKRO", parent=self)
         if key == "beyannameler":
-            from zirvepardus.ui.bordro_beyanname import BeyannamelerModuleWidget
-            return BeyannamelerModuleWidget(self.repo, fid, close_cb, self)
+            from zirvepardus.ui.erp_forms.ik_edevlet_modules import ErpBeyannameMerkeziWidget
+            return ErpBeyannameMerkeziWidget(self.repo, fid, close_cb, profil="MIKRO", parent=self)
         if key == "genel_raporlar":
             from zirvepardus.ui.erp_forms.mali_raporlar_module import ErpMaliRaporlarWidget
             return ErpMaliRaporlarWidget(

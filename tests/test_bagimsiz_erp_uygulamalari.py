@@ -120,10 +120,22 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertEqual(mizan_w.tabs.currentIndex(), 0)
 
         from zirvepardus.ui.erp_forms.isletme_demirbas_modules import ErpIsletmeDefteriWidget, ErpSabitKiymetBrowser
+        from zirvepardus.ui.erp_forms.ik_edevlet_modules import (
+            ErpBeyannameMerkeziWidget,
+            ErpGibEBelgeWidget,
+            ErpPersonelBordroWidget,
+        )
         isl_w = win.open_module("isletme_defteri")
         self.assertIsInstance(isl_w, ErpIsletmeDefteriWidget)
         dem_w = win.open_module("demirbas")
         self.assertIsInstance(dem_w, ErpSabitKiymetBrowser)
+        per_w = win.open_module("personel_bordro")
+        self.assertIsInstance(per_w, ErpPersonelBordroWidget)
+        gib_w = win.open_module("gib_ebelge")
+        self.assertIsInstance(gib_w, ErpGibEBelgeWidget)
+        bey_w = win.open_module("beyannameler")
+        self.assertIsInstance(bey_w, ErpBeyannameMerkeziWidget)
+        self.assertGreater(bey_w.tbl_kdv.rowCount(), 0)
         win.close()
 
     def test_mikro_jump_bagimsiz_uygulama_ve_kodlu_navigasyon(self) -> None:
@@ -197,6 +209,11 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertEqual(m_sub.tabs.currentIndex(), 0)
 
         from zirvepardus.ui.erp_forms.isletme_demirbas_modules import ErpIsletmeDefteriWidget, ErpSabitKiymetBrowser
+        from zirvepardus.ui.erp_forms.ik_edevlet_modules import (
+            ErpBeyannameMerkeziWidget,
+            ErpGibEBelgeWidget,
+            ErpPersonelBordroWidget,
+        )
         win.txt_mikro_kod.setText("084000")
         win._on_code_entered()
         self.assertIsInstance(win._open_tabs.get("isletme_defteri"), ErpIsletmeDefteriWidget)
@@ -204,6 +221,18 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         win.txt_mikro_kod.setText("087000")
         win._on_code_entered()
         self.assertIsInstance(win._open_tabs.get("demirbas"), ErpSabitKiymetBrowser)
+
+        win.txt_mikro_kod.setText("111100")
+        win._on_code_entered()
+        self.assertIsInstance(win._open_tabs.get("personel_bordro"), ErpPersonelBordroWidget)
+
+        win.txt_mikro_kod.setText("181000")
+        win._on_code_entered()
+        self.assertIsInstance(win._open_tabs.get("gib_ebelge"), ErpGibEBelgeWidget)
+
+        win.txt_mikro_kod.setText("191000")
+        win._on_code_entered()
+        self.assertIsInstance(win._open_tabs.get("beyannameler"), ErpBeyannameMerkeziWidget)
         win.close()
 
     def test_paket_baslatici_ve_zirve_uygulamasi(self) -> None:
