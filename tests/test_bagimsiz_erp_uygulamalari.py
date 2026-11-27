@@ -442,6 +442,14 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         bil_pdf = str(Path(self.tmp.name) / "tam_bilanco.pdf")
         self.assertEqual(rap.export_pdf(file_path=bil_pdf), bil_pdf)
         self.assertTrue(Path(bil_pdf).read_bytes().startswith(b"%PDF-"))
+
+        isl = w.open_module("isletme_defteri")
+        self.assertEqual(isl.tabs.count(), 3)
+        self.assertTrue({"gelir", "gider", "sonuc", "kdv_denge"}.issubset(isl._isl_kpi.keys()))
+        isl.tabs.setCurrentIndex(2)  # İşletme Hesabı Özeti (VUK Md. 194)
+        isl_pdf = str(Path(self.tmp.name) / "isletme_ozeti.pdf")
+        self.assertEqual(isl.export_pdf(file_path=isl_pdf), isl_pdf)
+        self.assertTrue(Path(isl_pdf).read_bytes().startswith(b"%PDF-"))
         w.close()
 
         yd = ErpYeniFirmaDialog(self.repo, profil="MIKRO")

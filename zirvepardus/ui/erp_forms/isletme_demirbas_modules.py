@@ -213,18 +213,53 @@ class ErpIsletmeDefteriWidget(QtWidgets.QWidget):
         self.firma_id = firma_id
         self.close_cb = close_cb
         self.profil = profil
-        is_mikro = profil == "MIKRO"
+        self.is_mikro = profil == "MIKRO"
         hdr_bg, acc_col, _, light_bg = _theme_colors(profil)
+        self._hdr_bg = hdr_bg
+        self._acc_col = acc_col
+        self._light_bg = light_bg
 
         root = QtWidgets.QVBoxLayout(self)
         root.setContentsMargins(10, 10, 10, 10)
         root.setSpacing(8)
-        root.addWidget(_erp_browser_banner(profil, "084000", "İşletme Defteri (Gelir / Gider & VUK 194 Özeti)"))
+        root.addWidget(_erp_browser_banner(profil, "084000", "İşletme Defteri (Gelir / Gider & VUK Md. 194 Özeti)"))
+
+        # Canlı KPI şeridi
+        kpi_row = QtWidgets.QHBoxLayout()
+        kpi_row.setSpacing(8)
+        self._isl_kpi: dict[str, QtWidgets.QLabel] = {}
+        for key, baslik, border_col in (
+            ("gelir", "TOPLAM GELİR", self._hdr_bg),
+            ("gider", "TOPLAM GİDER", self._acc_col),
+            ("sonuc", "DÖNEM KÂRI / ZARARI", "#0F766E"),
+            ("kdv_denge", "KDV DENGESİ", "#1D4ED8"),
+        ):
+            card = QtWidgets.QFrame()
+            card.setStyleSheet(
+                f"QFrame {{ background: #FFFFFF; border: 1px solid #CBD5E1; "
+                f"border-left: 4px solid {border_col}; border-radius: 4px; }}"
+            )
+            cv = QtWidgets.QVBoxLayout(card)
+            cv.setContentsMargins(10, 6, 10, 6)
+            cv.setSpacing(2)
+            lbl_t = QtWidgets.QLabel(baslik)
+            lbl_t.setStyleSheet(
+                "font-size: 8pt; font-weight: bold; color: #475569; border: none; background: transparent;"
+            )
+            lbl_v = QtWidgets.QLabel("0,00 ₺")
+            lbl_v.setStyleSheet(
+                f"font-size: 12pt; font-weight: bold; color: {border_col}; border: none; background: transparent;"
+            )
+            cv.addWidget(lbl_t)
+            cv.addWidget(lbl_v)
+            self._isl_kpi[key] = lbl_v
+            kpi_row.addWidget(card, 1)
+        root.addLayout(kpi_row)
 
         self.tabs = QtWidgets.QTabWidget()
         self.tabs.setStyleSheet(
             "QTabBar::tab { background: #E2E8F0; color: #1E293B; padding: 7px 18px; "
-            "font-weight: bold; font-size: 11px; min-width: 140px; } "
+            "font-weight: bold; font-size: 11px; min-width: 150px; } "
             f"QTabBar::tab:selected {{ background: #FFFFFF; color: {hdr_bg}; border-top: 3px solid {acc_col}; }}"
         )
 
@@ -232,6 +267,7 @@ class ErpIsletmeDefteriWidget(QtWidgets.QWidget):
         self.tbl_gelir = self._create_isletme_table(profil)
         self.tabs.addTab(self.tbl_gider, "Gider Sayfası")
         self.tabs.addTab(self.tbl_gelir, "Gelir Sayfası")
+        self.tabs.addTab(self._build_ozet_tab(), "İşletme Hesabı Özeti (VUK 194)")
         root.addWidget(self.tabs, 1)
 
         self.lbl_ozet = QtWidgets.QLabel("VUK 194 Özeti yükleniyor...")
@@ -245,24 +281,96 @@ class ErpIsletmeDefteriWidget(QtWidgets.QWidget):
         btn_gider = _erp_btn("+ Yeni Gider Kaydı", profil, accent=True)
         btn_gelir = _erp_btn("+ Yeni Gelir Kaydı", profil)
         btn_sil = _erp_btn("Seçili Kaydı Sil", profil)
+        btn_pdf = _erp_btn("PDF / Yazdır [Ctrl+P]", profil)
+        btn_csv = _erp_btn("Excel / CSV [Ctrl+E]", profil)
         btn_yenile = _erp_btn("Yenile [F5]", profil)
-        btn_kapat = _erp_btn("ESC • Çıkış" if is_mikro else "Kapat [Esc]", profil)
+        btn_kapat = _erp_btn("ESC • Çıkış" if self.is_mikro else "Kapat [Esc]", profil)
 
         btn_gider.clicked.connect(lambda: self._open_kayit("GIDER"))
         btn_gelir.clicked.connect(lambda: self._open_kayit("GELIR"))
         btn_sil.clicked.connect(self._delete_selected)
+        btn_pdf.clicked.connect(lambda: self.export_pdf())
+        btn_csv.clicked.connect(lambda: self.export_csv())
         btn_yenile.clicked.connect(self.refresh_all)
         btn_kapat.clicked.connect(self.close_cb)
 
-        for b in (btn_gider, btn_gelir, btn_sil, btn_yenile):
+        for b in (btn_gider, btn_gelir, btn_sil, btn_pdf, btn_csv, btn_yenile):
             act.addWidget(b)
         act.addStretch(1)
         act.addWidget(btn_kapat)
         root.addLayout(act)
 
         QtWidgets.QShortcut(QtGui.QKeySequence("F5"), self, self.refresh_all)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+P"), self, self.export_pdf)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+E"), self, self.export_csv)
         QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, self.close_cb)
         self.refresh_all()
+
+    def _build_ozet_tab(self) -> QtWidgets.QWidget:
+        w = QtWidgets.QWidget()
+        v = QtWidgets.QVBoxLayout(w)
+        v.setContentsMargins(8, 8, 8, 8)
+        v.setSpacing(8)
+
+        env_bar = QtWidgets.QHBoxLayout()
+        env_bar.addWidget(QtWidgets.QLabel("Dönem Başı Emtia:"))
+        self.spn_db_emtia = QtWidgets.QDoubleSpinBox()
+        self.spn_db_emtia.setRange(0.0, 999_999_999.99)
+        self.spn_db_emtia.setDecimals(2)
+        self.spn_db_emtia.setSuffix(" ₺")
+        self.spn_db_emtia.setMinimumWidth(145)
+        env_bar.addWidget(self.spn_db_emtia)
+
+        env_bar.addWidget(QtWidgets.QLabel("Dönem Sonu Emtia:"))
+        self.spn_ds_emtia = QtWidgets.QDoubleSpinBox()
+        self.spn_ds_emtia.setRange(0.0, 999_999_999.99)
+        self.spn_ds_emtia.setDecimals(2)
+        self.spn_ds_emtia.setSuffix(" ₺")
+        self.spn_ds_emtia.setMinimumWidth(145)
+        env_bar.addWidget(self.spn_ds_emtia)
+
+        btn_env = _erp_btn("Envanter Güncelle", self.profil, accent=True)
+        btn_env.clicked.connect(self._save_emtia)
+        env_bar.addWidget(btn_env)
+        env_bar.addStretch(1)
+        v.addLayout(env_bar)
+
+        splitter = QtWidgets.QSplitter(QtCore.Qt.Horizontal)
+
+        self.tbl_ozet_gider = QtWidgets.QTableWidget(0, 2)
+        self.tbl_ozet_gider.setHorizontalHeaderLabels(["GİDER (VUK Md. 194)", "Tutar (TL)"])
+        self.tbl_ozet_gider.setStyleSheet(_erp_table_css(self.profil))
+        self.tbl_ozet_gider.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl_ozet_gider.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_ozet_gider.verticalHeader().setVisible(False)
+        self.tbl_ozet_gider.horizontalHeader().setSectionResizeMode(0, QtWidgets.QHeaderView.Stretch)
+        self.tbl_ozet_gider.setColumnWidth(1, 160)
+
+        self.tbl_ozet_gelir = QtWidgets.QTableWidget(0, 2)
+        self.tbl_ozet_gelir.setHorizontalHeaderLabels(["GELİR (VUK Md. 194)", "Tutar (TL)"])
+        self.tbl_ozet_gelir.setStyleSheet(_erp_table_css(self.profil))
+        self.tbl_ozet_gelir.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl_ozet_gelir.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_ozet_gelir.verticalHeader().setVisible(False)
+        self.tbl_ozet_gelir.horizontalHeader().setSectionResizeMode(0, QtWidgets.QHeaderView.Stretch)
+        self.tbl_ozet_gelir.setColumnWidth(1, 160)
+
+        splitter.addWidget(self.tbl_ozet_gider)
+        splitter.addWidget(self.tbl_ozet_gelir)
+        splitter.setSizes([500, 500])
+        v.addWidget(splitter, 1)
+        return w
+
+    def _save_emtia(self) -> None:
+        firma = self.repo.get_firma(self.firma_id)
+        if not firma:
+            return
+        updated = dict(firma)
+        updated["donem_basi_emtia"] = float(self.spn_db_emtia.value())
+        updated["donem_sonu_emtia"] = float(self.spn_ds_emtia.value())
+        self.repo.update_firma(self.firma_id, updated)
+        self.refresh_all()
+        self.veri_degisti.emit()
 
     def _create_isletme_table(self, profil: str) -> QtWidgets.QTableWidget:
         tbl = QtWidgets.QTableWidget(0, 8)
@@ -291,6 +399,8 @@ class ErpIsletmeDefteriWidget(QtWidgets.QWidget):
             self.veri_degisti.emit()
 
     def _delete_selected(self) -> None:
+        if self.tabs.currentIndex() not in (0, 1):
+            return
         tbl = self.tbl_gider if self.tabs.currentIndex() == 0 else self.tbl_gelir
         r = tbl.currentRow()
         if r < 0 or not tbl.item(r, 0):
@@ -322,6 +432,38 @@ class ErpIsletmeDefteriWidget(QtWidgets.QWidget):
                     it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
                 tbl.setItem(i, j, it)
 
+    def _fill_ozet_side(
+        self,
+        tbl: QtWidgets.QTableWidget,
+        items: list[tuple[str, float, str]],
+    ) -> None:
+        bold_font = QtGui.QFont()
+        bold_font.setBold(True)
+        tot_bg = QtGui.QColor(self._hdr_bg)
+        tot_fg = QtGui.QColor("#FFFFFF")
+        kar_fg = QtGui.QColor("#0F766E")
+        zar_fg = QtGui.QColor("#B91C1C")
+        soft_bg = QtGui.QColor(self._light_bg)
+
+        tbl.setRowCount(len(items))
+        for i, (ad, tutar, kind) in enumerate(items):
+            it0 = QtWidgets.QTableWidgetItem(ad)
+            it1 = QtWidgets.QTableWidgetItem(fmt_money(float(tutar or 0.0)))
+            it1.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+            if kind == "TOT":
+                for it in (it0, it1):
+                    it.setFont(bold_font)
+                    it.setBackground(tot_bg)
+                    it.setForeground(tot_fg)
+            elif kind in ("KAR", "ZAR"):
+                fg = kar_fg if kind == "KAR" else zar_fg
+                for it in (it0, it1):
+                    it.setFont(bold_font)
+                    it.setBackground(soft_bg)
+                    it.setForeground(fg)
+            tbl.setItem(i, 0, it0)
+            tbl.setItem(i, 1, it1)
+
     def refresh_all(self) -> None:
         giderler = self.repo.list_isletme_kayitlari(self.firma_id, "GIDER")
         gelirler = self.repo.list_isletme_kayitlari(self.firma_id, "GELIR")
@@ -329,15 +471,117 @@ class ErpIsletmeDefteriWidget(QtWidgets.QWidget):
         self._fill_side(self.tbl_gelir, gelirler)
 
         ozet = self.repo.get_isletme_hesabi_ozeti(self.firma_id)
+        db_emtia = float(ozet.get("donem_basi_emtia", 0.0))
+        ds_emtia = float(ozet.get("donem_sonu_emtia", 0.0))
+        self.spn_db_emtia.blockSignals(True)
+        self.spn_ds_emtia.blockSignals(True)
+        self.spn_db_emtia.setValue(db_emtia)
+        self.spn_ds_emtia.setValue(ds_emtia)
+        self.spn_db_emtia.blockSignals(False)
+        self.spn_ds_emtia.blockSignals(False)
+
         gider_top = float(ozet.get("gider_toplam", 0.0))
         gelir_top = float(ozet.get("gelir_toplam", 0.0))
         kar = float(ozet.get("donem_kari", 0.0))
         zarar = float(ozet.get("donem_zarari", 0.0))
+        genel_top = float(ozet.get("genel_toplam", 0.0))
+        ind_kdv = float(ozet.get("indirilecek_kdv", 0.0))
+        hes_kdv = float(ozet.get("hesaplanan_kdv", 0.0))
+        kdv_fark = round(hes_kdv - ind_kdv, 2)
+
+        self._fill_ozet_side(
+            self.tbl_ozet_gider,
+            [
+                ("Dönem Başı Emtia Mevcudu", db_emtia, "ITEM"),
+                ("Dönem İçinde Satın Alınan Emtia", float(ozet.get("alinan_emtia", 0.0)), "ITEM"),
+                ("Dönem Giderleri", float(ozet.get("donem_giderleri", 0.0)), "ITEM"),
+                ("DÖNEM KÂRI", kar, "KAR" if kar > 0.004 else "ITEM"),
+                ("GİDER TOPLAMI (VUK 194)", genel_top, "TOT"),
+            ],
+        )
+        self._fill_ozet_side(
+            self.tbl_ozet_gelir,
+            [
+                ("Dönem İçinde Satılan Emtia", float(ozet.get("satilan_emtia", 0.0)), "ITEM"),
+                ("Diğer Hasılat ve Hizmet Gelirleri", float(ozet.get("diger_hasilat", 0.0)), "ITEM"),
+                ("Dönem Sonu Emtia Mevcudu", ds_emtia, "ITEM"),
+                ("DÖNEM ZARARI", zarar, "ZAR" if zarar > 0.004 else "ITEM"),
+                ("GELİR TOPLAMI (VUK 194)", genel_top, "TOT"),
+            ],
+        )
+
+        self._isl_kpi["gelir"].setText(f"{fmt_money(gelir_top)} ₺")
+        self._isl_kpi["gider"].setText(f"{fmt_money(gider_top)} ₺")
+        self._isl_kpi["sonuc"].setText(
+            f"{fmt_money(kar)} ₺ (Kâr)" if kar >= zarar else f"-{fmt_money(zarar)} ₺ (Zarar)"
+        )
+        self._isl_kpi["kdv_denge"].setText(
+            f"{fmt_money(kdv_fark)} ₺ (Ödenecek)" if kdv_fark >= 0 else f"{fmt_money(abs(kdv_fark))} ₺ (Devreden)"
+        )
+
         sonuc_lbl = f"Dönem Kârı: {fmt_money(kar)} ₺" if kar >= zarar else f"Dönem Zararı: {fmt_money(zarar)} ₺"
         self.lbl_ozet.setText(
             f"Gider Kaydı: {len(giderler)}  |  Gelir Kaydı: {len(gelirler)}  |  "
-            f"Toplam Gider: {fmt_money(gider_top)} ₺  |  Toplam Gelir: {fmt_money(gelir_top)} ₺  |  {sonuc_lbl}"
+            f"Toplam Gider: {fmt_money(gider_top)} ₺  |  Toplam Gelir: {fmt_money(gelir_top)} ₺  |  "
+            f"İnd. KDV: {fmt_money(ind_kdv)} ₺  |  Hes. KDV: {fmt_money(hes_kdv)} ₺  |  {sonuc_lbl}"
         )
+
+    def _current_kpis(self) -> list[tuple[str, str]]:
+        return [
+            ("Toplam Gelir", self._isl_kpi["gelir"].text()),
+            ("Toplam Gider", self._isl_kpi["gider"].text()),
+            ("Dönem Kârı / Zararı", self._isl_kpi["sonuc"].text()),
+            ("KDV Dengesi", self._isl_kpi["kdv_denge"].text()),
+        ]
+
+    def export_pdf(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_bilanco_to_pdf, export_table_to_pdf
+
+        firma = self.repo.get_firma(self.firma_id) or {}
+        idx = self.tabs.currentIndex()
+        kpis = self._current_kpis()
+        if idx == 2:
+            return export_bilanco_to_pdf(
+                self.tbl_ozet_gider,
+                self.tbl_ozet_gelir,
+                title="İşletme Hesabı Özeti (VUK Md. 194)",
+                firma_info=firma,
+                profil=self.profil,
+                summary_text=self.lbl_ozet.text(),
+                kpis=kpis,
+                parent=self,
+                file_path=file_path,
+            )
+
+        tbl, baslik = (
+            (self.tbl_gider, "İşletme Defteri — Gider Sayfası")
+            if idx == 0
+            else (self.tbl_gelir, "İşletme Defteri — Gelir Sayfası")
+        )
+        return export_table_to_pdf(
+            tbl,
+            baslik,
+            default_name="isletme_defteri",
+            firma_info=firma,
+            profil=self.profil,
+            summary_text=self.lbl_ozet.text(),
+            kpis=kpis,
+            include_signature=True,
+            parent=self,
+            file_path=file_path,
+        )
+
+    def export_csv(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
+
+        idx = self.tabs.currentIndex()
+        tbl_map = {
+            0: (self.tbl_gider, "isletme_gider"),
+            1: (self.tbl_gelir, "isletme_gelir"),
+            2: (self.tbl_ozet_gider, "isletme_hesabi_ozeti"),
+        }
+        tbl, ad = tbl_map.get(idx, (self.tbl_gider, "isletme_defteri"))
+        return export_table_to_csv(tbl, default_name=ad, parent=self, file_path=file_path)
 
 
 class ErpSabitKiymetDialog(QtWidgets.QDialog):

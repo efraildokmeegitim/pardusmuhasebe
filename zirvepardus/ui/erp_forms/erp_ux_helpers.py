@@ -849,7 +849,7 @@ def export_bilanco_to_pdf(
       table.side td {{ padding: 4px 6px; border: 1px solid #CBD5E1; font-size: 8pt; }}
     </style></head><body>
       <div class="hdr">
-        <div class="ttl">{unvan} — {_html.escape(title)} (TDHP / VUK)</div>
+        <div class="ttl">{unvan} — {_html.escape(title)}{"" if "VUK" in title.upper() else " (TDHP / VUK)"}</div>
         <div class="meta">VKN/TCKN: {vkn} &nbsp;|&nbsp; Mali Dönem: {yil} &nbsp;|&nbsp; Rapor Tarihi: {tarih_str}</div>
       </div>
       {kpi_html}
