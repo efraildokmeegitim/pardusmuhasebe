@@ -541,6 +541,21 @@ class CariKartDialog(QtWidgets.QDialog):
         vbox.setContentsMargins(12, 10, 12, 10)
         vbox.setSpacing(8)
 
+        from zirvepardus.ui.erp_adapter import attach_erp_dialog_header, get_active_erp_profile
+
+        self._profil = get_active_erp_profile(module)
+        self.erp_header = attach_erp_dialog_header(
+            self,
+            vbox,
+            module_key="cari",
+            title_klasik="Cari Hesap Kartı",
+            title_logo="CARİ HESAP KARTI (Alıcı / Satıcı)",
+            title_mikro="Cari Hesap Tanıtım Kartı",
+            mikro_kod="041110",
+            on_save=self._on_save,
+            profil=self._profil,
+        )
+
         # Mod Bilgi Şeridi
         self.mode_banner = QtWidgets.QFrame()
         mb_l = QtWidgets.QHBoxLayout(self.mode_banner)
@@ -818,7 +833,8 @@ class CariKartDialog(QtWidgets.QDialog):
 
         btn_bar = QtWidgets.QHBoxLayout()
         btn_bar.setSpacing(6)
-        self.btn_save = QtWidgets.QPushButton("💾 Kaydet [F2]")
+        save_label = "💾 Sakla [Alt+S]" if getattr(self, "_profil", "KLASIK") == "MIKRO" else "💾 Kaydet [F2]"
+        self.btn_save = QtWidgets.QPushButton(save_label)
         self.btn_save.setObjectName("PrimaryBtn")
         self.btn_save.clicked.connect(self._on_save)
         btn_close = QtWidgets.QPushButton("Kapat [Esc]")
@@ -849,17 +865,32 @@ class CariKartDialog(QtWidgets.QDialog):
         self.btn_switch_edit.setVisible(is_inspect)
 
         if mode == "NEW":
-            self.setWindowTitle("Yeni Cari Hesap Kartı Tanımlama")
+            if self._profil == "LOGO_TIGER":
+                self.setWindowTitle("CARİ HESAP KARTI — Yeni Kayıt")
+            elif self._profil == "MIKRO":
+                self.setWindowTitle("041110 - Cari Hesap Tanıtım Kartı (Yeni)")
+            else:
+                self.setWindowTitle("Yeni Cari Hesap Kartı Tanımlama")
             self.mode_banner.setStyleSheet("QFrame { background: #ECFDF5; border: 1px solid #10B981; border-radius: 3px; }")
             self.lbl_mode.setText("➕ YENİ CARİ KARTI TANIMLAMA")
             self.lbl_mode.setStyleSheet("font-weight: bold; color: #065F46; border: none;")
         elif is_inspect:
-            self.setWindowTitle(f"Cari Kart İnceleme — {self.txt_kod.text()}")
+            if self._profil == "LOGO_TIGER":
+                self.setWindowTitle(f"CARİ HESAP KARTI İncele — {self.txt_kod.text()}")
+            elif self._profil == "MIKRO":
+                self.setWindowTitle(f"041110 - Cari Hesap İnceleme — {self.txt_kod.text()}")
+            else:
+                self.setWindowTitle(f"Cari Kart İnceleme — {self.txt_kod.text()}")
             self.mode_banner.setStyleSheet("QFrame { background: #E0F2FE; border: 1px solid #0284C7; border-radius: 3px; }")
             self.lbl_mode.setText(f"👁 İNCELEME MODU (Salt Okunur) — {self.txt_kod.text()} | {self.txt_unvan.text()}")
             self.lbl_mode.setStyleSheet("font-weight: bold; color: #0369A1; border: none;")
         else:
-            self.setWindowTitle(f"Cari Kart Değiştirme — {self.txt_kod.text()}")
+            if self._profil == "LOGO_TIGER":
+                self.setWindowTitle(f"CARİ HESAP KARTI Değiştir — {self.txt_kod.text()}")
+            elif self._profil == "MIKRO":
+                self.setWindowTitle(f"041110 - Cari Hesap Değişiklik — {self.txt_kod.text()}")
+            else:
+                self.setWindowTitle(f"Cari Kart Değiştirme — {self.txt_kod.text()}")
             self.mode_banner.setStyleSheet("QFrame { background: #FEF3C7; border: 1px solid #D97706; border-radius: 3px; }")
             self.lbl_mode.setText(f"✏️ DEĞİŞTİRME MODU — {self.txt_kod.text()} | {self.txt_unvan.text()}")
             self.lbl_mode.setStyleSheet("font-weight: bold; color: #92400E; border: none;")
@@ -1959,6 +1990,21 @@ class StokKartDialog(QtWidgets.QDialog):
         vbox.setContentsMargins(12, 10, 12, 10)
         vbox.setSpacing(8)
 
+        from zirvepardus.ui.erp_adapter import attach_erp_dialog_header, get_active_erp_profile
+
+        self._profil = get_active_erp_profile(module)
+        self.erp_header = attach_erp_dialog_header(
+            self,
+            vbox,
+            module_key="stok",
+            title_klasik="Stok Tanıtım Kartı",
+            title_logo="MALZEME KARTI (Ticari Mal)",
+            title_mikro="Stok Tanıtım Kartı",
+            mikro_kod="011100",
+            on_save=self._on_save,
+            profil=self._profil,
+        )
+
         # Mod Bilgi Şeridi
         self.mode_banner = QtWidgets.QFrame()
         mb_l = QtWidgets.QHBoxLayout(self.mode_banner)
@@ -2182,7 +2228,8 @@ class StokKartDialog(QtWidgets.QDialog):
 
         btn_bar = QtWidgets.QHBoxLayout()
         btn_bar.setSpacing(6)
-        self.btn_save = QtWidgets.QPushButton("💾 Kaydet [F2]")
+        save_label = "💾 Sakla [Alt+S]" if getattr(self, "_profil", "KLASIK") == "MIKRO" else "💾 Kaydet [F2]"
+        self.btn_save = QtWidgets.QPushButton(save_label)
         self.btn_save.setObjectName("PrimaryBtn")
         self.btn_save.clicked.connect(self._on_save)
         btn_close = QtWidgets.QPushButton("Kapat [Esc]")
@@ -2210,17 +2257,32 @@ class StokKartDialog(QtWidgets.QDialog):
         self.btn_switch_edit.setVisible(is_inspect)
 
         if mode == "NEW":
-            self.setWindowTitle("Yeni Stok Kartı Tanımlama")
+            if self._profil == "LOGO_TIGER":
+                self.setWindowTitle("MALZEME KARTI (Ticari Mal) — Yeni")
+            elif self._profil == "MIKRO":
+                self.setWindowTitle("011100 - Stok Tanıtım Kartı (Yeni)")
+            else:
+                self.setWindowTitle("Yeni Stok Kartı Tanımlama")
             self.mode_banner.setStyleSheet("QFrame { background: #ECFDF5; border: 1px solid #10B981; border-radius: 3px; }")
             self.lbl_mode.setText("➕ YENİ STOK KARTI TANIMLAMA")
             self.lbl_mode.setStyleSheet("font-weight: bold; color: #065F46; border: none;")
         elif is_inspect:
-            self.setWindowTitle(f"Stok Kartı İnceleme — {self.txt_kod.text()}")
+            if self._profil == "LOGO_TIGER":
+                self.setWindowTitle(f"MALZEME KARTI İncele — {self.txt_kod.text()}")
+            elif self._profil == "MIKRO":
+                self.setWindowTitle(f"011100 - Stok Kartı İnceleme — {self.txt_kod.text()}")
+            else:
+                self.setWindowTitle(f"Stok Kartı İnceleme — {self.txt_kod.text()}")
             self.mode_banner.setStyleSheet("QFrame { background: #E0F2FE; border: 1px solid #0284C7; border-radius: 3px; }")
             self.lbl_mode.setText(f"👁 İNCELEME MODU (Salt Okunur) — {self.txt_kod.text()} | {self.txt_ad.text()}")
             self.lbl_mode.setStyleSheet("font-weight: bold; color: #0369A1; border: none;")
         else:
-            self.setWindowTitle(f"Stok Kartı Değiştirme — {self.txt_kod.text()}")
+            if self._profil == "LOGO_TIGER":
+                self.setWindowTitle(f"MALZEME KARTI Değiştir — {self.txt_kod.text()}")
+            elif self._profil == "MIKRO":
+                self.setWindowTitle(f"011100 - Stok Kartı Değişiklik — {self.txt_kod.text()}")
+            else:
+                self.setWindowTitle(f"Stok Kartı Değiştirme — {self.txt_kod.text()}")
             self.mode_banner.setStyleSheet("QFrame { background: #FEF3C7; border: 1px solid #D97706; border-radius: 3px; }")
             self.lbl_mode.setText(f"✏️ DEĞİŞTİRME MODU — {self.txt_kod.text()} | {self.txt_ad.text()}")
             self.lbl_mode.setStyleSheet("font-weight: bold; color: #92400E; border: none;")

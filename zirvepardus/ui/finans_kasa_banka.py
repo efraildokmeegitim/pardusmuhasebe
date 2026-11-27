@@ -84,6 +84,22 @@ class _KartFormDialog(QtWidgets.QDialog):
         root.setContentsMargins(10, 10, 10, 10)
         root.setSpacing(8)
 
+        from zirvepardus.ui.erp_adapter import attach_erp_dialog_header, get_active_erp_profile
+
+        self._profil = get_active_erp_profile(parent)
+        is_banka = "Banka" in title_prefix
+        attach_erp_dialog_header(
+            self,
+            root,
+            module_key="banka" if is_banka else "kasa",
+            title_klasik=title_prefix,
+            title_logo=f"{'BANKA HESAP KARTI' if is_banka else 'KASA KARTI'} (Tanımlama)",
+            title_mikro=f"{'Banka Tanıtım Kartı' if is_banka else 'Kasa Tanıtım Kartı'}",
+            mikro_kod="081100" if is_banka else "071100",
+            on_save=self._on_save,
+            profil=self._profil,
+        )
+
         self.lbl_mode = QtWidgets.QLabel("")
         root.addWidget(self.lbl_mode)
         root.addWidget(self._form_group, 1)
@@ -95,7 +111,8 @@ class _KartFormDialog(QtWidgets.QDialog):
         btn_row.addWidget(self.btn_switch_edit)
         btn_row.addStretch()
 
-        self.btn_save = QtWidgets.QPushButton("💾 Kaydet [F2]")
+        save_txt = "💾 Sakla [Alt+S]" if self._profil == "MIKRO" else "💾 Kaydet [F2]"
+        self.btn_save = QtWidgets.QPushButton(save_txt)
         self.btn_save.setObjectName("PrimaryBtn")
         self.btn_save.clicked.connect(self._on_save)
         btn_row.addWidget(self.btn_save)
@@ -232,6 +249,12 @@ class KasaModuleWidget(QtWidgets.QWidget):
         btn_listele.setObjectName("PrimaryBtn")
         btn_listele.clicked.connect(self.refresh_defter)
         flt_row.addWidget(btn_listele)
+
+        btn_yeni_fis = QtWidgets.QPushButton("🧾 Yeni Kasa Fişi (Ayrı Form)")
+        btn_yeni_fis.setObjectName("PrimaryBtn")
+        btn_yeni_fis.setCursor(QtCore.Qt.PointingHandCursor)
+        btn_yeni_fis.clicked.connect(lambda: self.open_yeni_fis_dialog("TAHSILAT"))
+        flt_row.addWidget(btn_yeni_fis)
 
         self.txt_ara_kasa = QtWidgets.QLineEdit()
         self.txt_ara_kasa.setPlaceholderText("Açıklama / Makbuz ara [F3]...")
@@ -496,10 +519,11 @@ class KasaModuleWidget(QtWidgets.QWidget):
             self,
             vbox,
             "kasa",
-            on_new=lambda: self.txt_ara_kasa.setFocus(),
+            on_new=lambda: self.open_yeni_fis_dialog("TAHSILAT"),
             on_save=self.save_hareket,
             on_guide=lambda: self.tabs.setCurrentIndex(1),
             f9_actions=[
+                ("🧾 Yeni Kasa Fişi (Ayrı Pencere)", lambda: self.open_yeni_fis_dialog("TAHSILAT")),
                 ("Kasa Fişini Kaydet", self.save_hareket),
                 ("Kasa Kartları", lambda: self.tabs.setCurrentIndex(1)),
                 ("Günlük Kasa Defteri", self.print_kasa_defteri),
@@ -510,6 +534,21 @@ class KasaModuleWidget(QtWidgets.QWidget):
         self.secili_kasa_id: int | None = None
         self._current_kasa_rows: list[dict[str, Any]] = []
         self.refresh_all()
+
+    def open_yeni_fis_dialog(self, default_tur: str = "TAHSILAT") -> None:
+        from zirvepardus.ui.erp_fis_dialogs import KasaFisiDialog
+
+        default_kasa_id = self.cmb_islem_kasa.currentData()
+        dlg = KasaFisiDialog(
+            self.repo,
+            self.firma_id,
+            parent=self,
+            default_tur=default_tur,
+            default_kasa_id=default_kasa_id,
+        )
+        if dlg.exec_() == QtWidgets.QDialog.Accepted:
+            self.refresh_all()
+            self.veri_degisti.emit()
 
     # Tarih Hızlı Filtreleri
     def _set_today(self) -> None:
@@ -1058,6 +1097,12 @@ class BankaModuleWidget(QtWidgets.QWidget):
         btn_listele.clicked.connect(self.refresh_ekstre)
         flt_row.addWidget(btn_listele)
 
+        btn_yeni_bfis = QtWidgets.QPushButton("🏦 Yeni Banka Fişi (Ayrı Form)")
+        btn_yeni_bfis.setObjectName("PrimaryBtn")
+        btn_yeni_bfis.setCursor(QtCore.Qt.PointingHandCursor)
+        btn_yeni_bfis.clicked.connect(lambda: self.open_yeni_fis_dialog("GIRIS"))
+        flt_row.addWidget(btn_yeni_bfis)
+
         self.txt_ara_banka = QtWidgets.QLineEdit()
         self.txt_ara_banka.setPlaceholderText("Dekont / Cari / Açıklama ara [F3]...")
         self.txt_ara_banka.textChanged.connect(self._apply_banka_search)
@@ -1327,10 +1372,11 @@ class BankaModuleWidget(QtWidgets.QWidget):
             self,
             vbox,
             "banka",
-            on_new=lambda: self.txt_ara_banka.setFocus(),
+            on_new=lambda: self.open_yeni_fis_dialog("GIRIS"),
             on_save=self.save_hareket,
             on_guide=lambda: self.tabs.setCurrentIndex(1),
             f9_actions=[
+                ("🏦 Yeni Banka Fişi (Ayrı Pencere)", lambda: self.open_yeni_fis_dialog("GIRIS")),
                 ("Banka Dekontunu Kaydet", self.save_hareket),
                 ("Banka Hesapları", lambda: self.tabs.setCurrentIndex(1)),
                 ("Resmi Banka Ekstresi", self.print_banka_ekstresi),
@@ -1341,6 +1387,21 @@ class BankaModuleWidget(QtWidgets.QWidget):
         self.secili_banka_id: int | None = None
         self._current_banka_rows: list[dict[str, Any]] = []
         self.refresh_all()
+
+    def open_yeni_fis_dialog(self, default_tur: str = "GIRIS") -> None:
+        from zirvepardus.ui.erp_fis_dialogs import BankaFisiDialog
+
+        default_banka_id = self.cmb_banka.currentData()
+        dlg = BankaFisiDialog(
+            self.repo,
+            self.firma_id,
+            parent=self,
+            default_tur=default_tur,
+            default_banka_id=default_banka_id,
+        )
+        if dlg.exec_() == QtWidgets.QDialog.Accepted:
+            self.refresh_all()
+            self.veri_degisti.emit()
 
     # Tarih Hızlı Filtreleri
     def _set_banka_today(self) -> None:

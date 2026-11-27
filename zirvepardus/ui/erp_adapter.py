@@ -223,3 +223,173 @@ def attach_erp_strip(
     widget.erp_strip = strip  # type: ignore[attr-defined]
     widget.apply_erp_profile = strip.apply_profile  # type: ignore[attr-defined]
     return strip
+
+
+def get_active_erp_profile(widget: QtWidgets.QWidget | None) -> str:
+    """Widget veya parent zinciri üzerinden aktif ERP görünüm profilini ('KLASIK', 'LOGO_TIGER', 'MIKRO') döndürür."""
+    cur = widget
+    while cur is not None:
+        strip = getattr(cur, "erp_strip", None)
+        if strip is not None:
+            prof = getattr(strip, "_profil", None)
+            if prof:
+                return normalize_profile_code(prof)
+        prof_attr = getattr(cur, "arayuz_profili", None)
+        if prof_attr:
+            return normalize_profile_code(prof_attr)
+        cur = cur.parentWidget() if isinstance(cur, QtWidgets.QWidget) else None
+    app = QtWidgets.QApplication.instance()
+    if app is not None:
+        for tl in app.topLevelWidgets():
+            prof_attr = getattr(tl, "arayuz_profili", None)
+            if prof_attr:
+                return normalize_profile_code(prof_attr)
+    return "KLASIK"
+
+
+class ErpDialogHeader(QtWidgets.QFrame):
+    """Ayrı açılan kart ve fiş formlarının üstünde aktif ERP görünümüne uygun başlık şeridi."""
+
+    def __init__(
+        self,
+        parent: QtWidgets.QWidget,
+        profil: str,
+        title_klasik: str,
+        title_logo: str,
+        title_mikro: str,
+        mikro_kod: str = "",
+        show_evrak_seri: bool = False,
+        on_save: Callable[[], None] | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self._profil = normalize_profile_code(profil)
+        self._title_klasik = title_klasik
+        self._title_logo = title_logo
+        self._title_mikro = title_mikro
+        self._mikro_kod = mikro_kod
+        self._show_evrak_seri = show_evrak_seri
+        self._shortcuts: list[QtWidgets.QShortcut] = []
+
+        self.setObjectName("ErpDialogHeader")
+        hl = QtWidgets.QHBoxLayout(self)
+        hl.setContentsMargins(10, 6, 10, 6)
+        hl.setSpacing(8)
+
+        self.lbl_badge = QtWidgets.QLabel("")
+        hl.addWidget(self.lbl_badge)
+
+        self.lbl_title = QtWidgets.QLabel("")
+        self.lbl_title.setMinimumWidth(180)
+        hl.addWidget(self.lbl_title, 1)
+
+        self.evrak_box = QtWidgets.QWidget()
+        self.evrak_box.setSizePolicy(QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Preferred)
+        el = QtWidgets.QHBoxLayout(self.evrak_box)
+        el.setContentsMargins(4, 0, 4, 0)
+        el.setSpacing(4)
+        lbl_sr = QtWidgets.QLabel("Evrak Seri:")
+        lbl_sr.setStyleSheet("font-size: 10.5px; font-weight: bold; color: #006064;")
+        self.txt_seri = QtWidgets.QLineEdit("A")
+        self.txt_seri.setFixedWidth(34)
+        self.txt_seri.setAlignment(QtCore.Qt.AlignCenter)
+        lbl_no = QtWidgets.QLabel("Sıra:")
+        lbl_no.setStyleSheet("font-size: 10.5px; font-weight: bold; color: #006064;")
+        self.txt_sira = QtWidgets.QLineEdit("000001")
+        self.txt_sira.setFixedWidth(64)
+        self.txt_sira.setAlignment(QtCore.Qt.AlignRight)
+        el.addWidget(lbl_sr)
+        el.addWidget(self.txt_seri)
+        el.addWidget(lbl_no)
+        el.addWidget(self.txt_sira)
+        hl.addWidget(self.evrak_box)
+
+        self.lbl_hint = QtWidgets.QLabel("")
+        hl.addWidget(self.lbl_hint)
+
+        if on_save is not None:
+            for seq in ("F2", "Alt+S"):
+                sc = QtWidgets.QShortcut(QtGui.QKeySequence(seq), parent)
+                sc.setContext(QtCore.Qt.WidgetWithChildrenShortcut)
+                sc.activated.connect(on_save)
+                self._shortcuts.append(sc)
+
+        self._apply_style()
+
+    def _apply_style(self) -> None:
+        if self._profil == "LOGO_TIGER":
+            self.setStyleSheet(
+                "QFrame#ErpDialogHeader { background: #EEF3FA; border: 1px solid #9FB6D4; "
+                "border-left: 4px solid #E65100; border-radius: 3px; }"
+            )
+            self.lbl_badge.setText("LOGO TIGER 3")
+            self.lbl_badge.setStyleSheet(
+                "background: #1B365D; color: #FFFFFF; font-weight: bold; font-size: 10px; "
+                "padding: 2px 8px; border-radius: 3px;"
+            )
+            self.lbl_title.setText(self._title_logo)
+            self.lbl_title.setStyleSheet("color: #1B365D; font-weight: bold; font-size: 12px;")
+            self.evrak_box.setVisible(False)
+            self.lbl_hint.setText("F2 Kaydet • ESC Vazgeç")
+            self.lbl_hint.setStyleSheet("color: #475569; font-size: 10.5px; font-weight: bold;")
+        elif self._profil == "MIKRO":
+            self.setStyleSheet(
+                "QFrame#ErpDialogHeader { background: #E0F2F1; border: 1px solid #80CBC4; "
+                "border-left: 4px solid #00838F; border-radius: 3px; }"
+            )
+            kod_txt = f"MİKRO {self._mikro_kod}".strip()
+            self.lbl_badge.setText(kod_txt)
+            self.lbl_badge.setStyleSheet(
+                "background: #263238; color: #80DEEA; font-weight: bold; font-size: 10px; "
+                "padding: 2px 8px; border-radius: 3px;"
+            )
+            self.lbl_title.setText(self._title_mikro)
+            self.lbl_title.setStyleSheet("color: #006064; font-weight: bold; font-size: 12px;")
+            self.evrak_box.setVisible(self._show_evrak_seri)
+            self.lbl_hint.setText("Alt+S Sakla • ESC Çıkış")
+            self.lbl_hint.setStyleSheet("color: #006064; font-size: 10.5px; font-weight: bold;")
+        else:
+            self.setStyleSheet(
+                "QFrame#ErpDialogHeader { background: #EFF6FF; border: 1px solid #BFDBFE; "
+                "border-left: 4px solid #1E3A8A; border-radius: 3px; }"
+            )
+            self.lbl_badge.setText("ZİRVE FİNANSMAN")
+            self.lbl_badge.setStyleSheet(
+                "background: #1E3A8A; color: #FFFFFF; font-weight: bold; font-size: 10px; "
+                "padding: 2px 8px; border-radius: 3px;"
+            )
+            self.lbl_title.setText(self._title_klasik)
+            self.lbl_title.setStyleSheet("color: #1E3A8A; font-weight: bold; font-size: 12px;")
+            self.evrak_box.setVisible(False)
+            self.lbl_hint.setText("F2 Kaydet • ESC Kapat")
+            self.lbl_hint.setStyleSheet("color: #475569; font-size: 10.5px; font-weight: bold;")
+
+
+def attach_erp_dialog_header(
+    dialog: QtWidgets.QDialog,
+    layout: QtWidgets.QVBoxLayout,
+    module_key: str,
+    title_klasik: str,
+    title_logo: str,
+    title_mikro: str,
+    mikro_kod: str = "",
+    show_evrak_seri: bool = False,
+    on_save: Callable[[], None] | None = None,
+    profil: str | None = None,
+) -> ErpDialogHeader:
+    """Modal kart veya fiş penceresinin en üstüne aktif ERP profiline göre ErpDialogHeader ekler."""
+    aktif_profil = normalize_profile_code(profil) if profil else get_active_erp_profile(dialog.parentWidget())
+    if not mikro_kod:
+        mikro_kod = str((MODULE_PROFILE_META.get(module_key) or {}).get("mikro_kod", ""))
+    header = ErpDialogHeader(
+        parent=dialog,
+        profil=aktif_profil,
+        title_klasik=title_klasik,
+        title_logo=title_logo,
+        title_mikro=title_mikro,
+        mikro_kod=mikro_kod,
+        show_evrak_seri=show_evrak_seri,
+        on_save=on_save,
+    )
+    layout.insertWidget(0, header)
+    dialog.erp_header = header  # type: ignore[attr-defined]
+    return header
