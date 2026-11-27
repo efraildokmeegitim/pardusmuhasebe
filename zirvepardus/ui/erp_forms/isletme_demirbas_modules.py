@@ -13,6 +13,7 @@ from zirvepardus.ui.erp_forms.irsaliye_cek_modules import (
     _erp_browser_banner,
     _erp_btn,
     _erp_header,
+    _erp_kpi_strip,
     _erp_table_css,
 )
 from zirvepardus.ui.erp_forms.pickers import ErpCariKodWidget, _theme_colors
@@ -761,13 +762,31 @@ class ErpSabitKiymetBrowser(QtWidgets.QWidget):
         self.firma_id = firma_id
         self.close_cb = close_cb
         self.profil = profil
-        is_mikro = profil == "MIKRO"
+        self.is_mikro = profil == "MIKRO"
         hdr_bg, acc_col, _, light_bg = _theme_colors(profil)
+        self._hdr_bg = hdr_bg
+        self._acc_col = acc_col
+        self._light_bg = light_bg
 
         root = QtWidgets.QVBoxLayout(self)
         root.setContentsMargins(10, 10, 10, 10)
         root.setSpacing(8)
-        root.addWidget(_erp_browser_banner(profil, "087000", "Sabit Kıymetler (Demirbaşlar & Amortisman)"))
+
+        self.txt_ara = QtWidgets.QLineEdit()
+        self.txt_ara.setPlaceholderText("Kod veya sabit kıymet adı ara...")
+        self.txt_ara.setMinimumWidth(220)
+        self.txt_ara.textChanged.connect(self.refresh_all)
+        root.addWidget(_erp_browser_banner(profil, "087000", "Sabit Kıymetler (Demirbaşlar & Amortisman)", self.txt_ara))
+
+        kpi_row, self._sk_kpi = _erp_kpi_strip(
+            [
+                ("adet", "SABİT KIYMET ADEDİ", self._hdr_bg),
+                ("bedel", "TOPLAM ALIŞ BEDELİ", self._acc_col),
+                ("yillik_amort", "YILLIK AMORTİSMAN", "#0F766E"),
+                ("net_deger", "NET DEFTER DEĞERİ (1. YIL)", "#1D4ED8"),
+            ]
+        )
+        root.addLayout(kpi_row)
 
         self.table = QtWidgets.QTableWidget(0, 7)
         self.table.setHorizontalHeaderLabels(
@@ -796,23 +815,29 @@ class ErpSabitKiymetBrowser(QtWidgets.QWidget):
         root.addWidget(self.lbl_ozet)
 
         act = QtWidgets.QHBoxLayout()
-        btn_yeni = _erp_btn("F4 • Yeni Sabit Kıymet" if is_mikro else "Yeni Sabit Kıymet [Ins]", profil, accent=True)
+        btn_yeni = _erp_btn("F4 • Yeni Sabit Kıymet" if self.is_mikro else "Yeni Sabit Kıymet [Ins]", profil, accent=True)
         btn_amort = _erp_btn("Amortisman Muhasebeleştir", profil)
+        btn_pdf = _erp_btn("PDF / Yazdır [Ctrl+P]", profil)
+        btn_csv = _erp_btn("Excel / CSV [Ctrl+E]", profil)
         btn_yenile = _erp_btn("Yenile [F5]", profil)
-        btn_kapat = _erp_btn("ESC • Çıkış" if is_mikro else "Kapat [Esc]", profil)
+        btn_kapat = _erp_btn("ESC • Çıkış" if self.is_mikro else "Kapat [Esc]", profil)
 
         btn_yeni.clicked.connect(self._new_demirbas)
         btn_amort.clicked.connect(self._muhasebelestir)
+        btn_pdf.clicked.connect(lambda: self.export_pdf())
+        btn_csv.clicked.connect(lambda: self.export_csv())
         btn_yenile.clicked.connect(self.refresh_all)
         btn_kapat.clicked.connect(self.close_cb)
 
-        for b in (btn_yeni, btn_amort, btn_yenile):
+        for b in (btn_yeni, btn_amort, btn_pdf, btn_csv, btn_yenile):
             act.addWidget(b)
         act.addStretch(1)
         act.addWidget(btn_kapat)
         root.addLayout(act)
 
         QtWidgets.QShortcut(QtGui.QKeySequence("F5"), self, self.refresh_all)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+P"), self, self.export_pdf)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+E"), self, self.export_csv)
         QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, self.close_cb)
         self.refresh_all()
 
@@ -834,6 +859,13 @@ class ErpSabitKiymetBrowser(QtWidgets.QWidget):
 
     def refresh_all(self) -> None:
         rows = self.repo.list_demirbaslar(self.firma_id)
+        q = self.txt_ara.text().strip().lower()
+        if q:
+            rows = [
+                d
+                for d in rows
+                if q in str(d.get("kod") or "").lower() or q in str(d.get("ad") or "").lower()
+            ]
         self.table.setRowCount(len(rows))
         tot_bedel = tot_amort = 0.0
         for i, d in enumerate(rows):
@@ -857,7 +889,41 @@ class ErpSabitKiymetBrowser(QtWidgets.QWidget):
                     it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
                 self.table.setItem(i, j, it)
 
+        net_deger = max(0.0, round(tot_bedel - tot_amort, 2))
+        self._sk_kpi["adet"].setText(f"{len(rows)} Adet")
+        self._sk_kpi["bedel"].setText(f"{fmt_money(tot_bedel)} ₺")
+        self._sk_kpi["yillik_amort"].setText(f"{fmt_money(tot_amort)} ₺")
+        self._sk_kpi["net_deger"].setText(f"{fmt_money(net_deger)} ₺")
+
         self.lbl_ozet.setText(
             f"Toplam Sabit Kıymet Adedi: {len(rows)}  |  Toplam Alış Bedeli: {fmt_money(tot_bedel)} ₺  |  "
-            f"Yıllık Amortisman Toplamı: {fmt_money(tot_amort)} ₺"
+            f"Yıllık Amortisman: {fmt_money(tot_amort)} ₺  |  Net Defter Değeri: {fmt_money(net_deger)} ₺"
         )
+
+    def export_pdf(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_pdf
+
+        firma = self.repo.get_firma(self.firma_id) or {}
+        kpis = [
+            ("Sabit Kıymet Adedi", self._sk_kpi["adet"].text()),
+            ("Toplam Alış Bedeli", self._sk_kpi["bedel"].text()),
+            ("Yıllık Amortisman", self._sk_kpi["yillik_amort"].text()),
+            ("Net Defter Değeri", self._sk_kpi["net_deger"].text()),
+        ]
+        return export_table_to_pdf(
+            self.table,
+            "Sabit Kıymetler (Demirbaşlar ve Amortisman)",
+            default_name="sabit_kiymetler",
+            firma_info=firma,
+            profil=self.profil,
+            summary_text=self.lbl_ozet.text(),
+            kpis=kpis,
+            include_signature=True,
+            parent=self,
+            file_path=file_path,
+        )
+
+    def export_csv(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
+
+        return export_table_to_csv(self.table, default_name="sabit_kiymetler", parent=self, file_path=file_path)

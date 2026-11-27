@@ -472,6 +472,18 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         cek_pdf = str(Path(self.tmp.name) / "cek_senet.pdf")
         self.assertEqual(cek.export_pdf(file_path=cek_pdf), cek_pdf)
         self.assertTrue(Path(cek_pdf).read_bytes().startswith(b"%PDF-"))
+
+        dem = w.open_module("demirbas")
+        self.assertTrue({"adet", "bedel", "yillik_amort", "net_deger"}.issubset(dem._sk_kpi.keys()))
+        dem_pdf = str(Path(self.tmp.name) / "sabit_kiymet.pdf")
+        self.assertEqual(dem.export_pdf(file_path=dem_pdf), dem_pdf)
+        self.assertTrue(Path(dem_pdf).read_bytes().startswith(b"%PDF-"))
+
+        per = w.open_module("personel_bordro")
+        self.assertTrue({"personel", "brut", "sgk_vergi", "net"}.issubset(per._per_kpi.keys()))
+        per_pdf = str(Path(self.tmp.name) / "bordro.pdf")
+        self.assertEqual(per.export_pdf(file_path=per_pdf), per_pdf)
+        self.assertTrue(Path(per_pdf).read_bytes().startswith(b"%PDF-"))
         w.close()
 
         yd = ErpYeniFirmaDialog(self.repo, profil="MIKRO")

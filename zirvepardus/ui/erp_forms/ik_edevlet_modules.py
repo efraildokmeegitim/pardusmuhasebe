@@ -13,6 +13,7 @@ from zirvepardus.ui.erp_forms.irsaliye_cek_modules import (
     _erp_browser_banner,
     _erp_btn,
     _erp_header,
+    _erp_kpi_strip,
     _erp_table_css,
 )
 from zirvepardus.ui.erp_forms.pickers import _theme_colors
@@ -182,8 +183,11 @@ class ErpPersonelBordroWidget(QtWidgets.QWidget):
         self.firma_id = firma_id
         self.close_cb = close_cb
         self.profil = profil
-        is_mikro = profil == "MIKRO"
+        self.is_mikro = profil == "MIKRO"
         hdr_bg, acc_col, _, light_bg = _theme_colors(profil)
+        self._hdr_bg = hdr_bg
+        self._acc_col = acc_col
+        self._light_bg = light_bg
 
         firma = self.repo.get_firma(self.firma_id) or {}
         yil = int(firma.get("donem_yili") or QtCore.QDate.currentDate().year())
@@ -192,7 +196,22 @@ class ErpPersonelBordroWidget(QtWidgets.QWidget):
         root = QtWidgets.QVBoxLayout(self)
         root.setContentsMargins(10, 10, 10, 10)
         root.setSpacing(8)
-        root.addWidget(_erp_browser_banner(profil, "111100", "Personel Sicil Kartları ve Aylık Bordro Tahakkuku"))
+
+        self.txt_ara = QtWidgets.QLineEdit()
+        self.txt_ara.setPlaceholderText("Sicil, T.C. veya ad soyad ara...")
+        self.txt_ara.setMinimumWidth(220)
+        self.txt_ara.textChanged.connect(self.refresh_all)
+        root.addWidget(_erp_browser_banner(profil, "111100", "Personel Sicil Kartları ve Aylık Bordro Tahakkuku", self.txt_ara))
+
+        kpi_row, self._per_kpi = _erp_kpi_strip(
+            [
+                ("personel", "AKTİF PERSONEL", self._hdr_bg),
+                ("brut", "DÖNEM BRÜT ÜCRET", self._acc_col),
+                ("sgk_vergi", "SGK + VERGİ KESİNTİSİ", "#0F766E"),
+                ("net", "TOPLAM NET ÖDENEN", "#1D4ED8"),
+            ]
+        )
+        root.addLayout(kpi_row)
 
         self.tabs = QtWidgets.QTabWidget()
         self.tabs.setStyleSheet(
@@ -275,23 +294,29 @@ class ErpPersonelBordroWidget(QtWidgets.QWidget):
         root.addWidget(self.lbl_ozet)
 
         act = QtWidgets.QHBoxLayout()
-        btn_yeni = _erp_btn("F4 • Yeni Personel" if is_mikro else "Yeni Personel [Ins]", profil, accent=True)
+        btn_yeni = _erp_btn("F4 • Yeni Personel" if self.is_mikro else "Yeni Personel [Ins]", profil, accent=True)
         btn_hesapla = _erp_btn("Seçili Personel İçin Bordro Hesapla", profil)
+        btn_pdf = _erp_btn("PDF / Yazdır [Ctrl+P]", profil)
+        btn_csv = _erp_btn("Excel / CSV [Ctrl+E]", profil)
         btn_yenile = _erp_btn("Yenile [F5]", profil)
-        btn_kapat = _erp_btn("ESC • Çıkış" if is_mikro else "Kapat [Esc]", profil)
+        btn_kapat = _erp_btn("ESC • Çıkış" if self.is_mikro else "Kapat [Esc]", profil)
 
         btn_yeni.clicked.connect(self._new_personel)
         btn_hesapla.clicked.connect(self._hesapla_secili)
+        btn_pdf.clicked.connect(lambda: self.export_pdf())
+        btn_csv.clicked.connect(lambda: self.export_csv())
         btn_yenile.clicked.connect(self.refresh_all)
         btn_kapat.clicked.connect(self.close_cb)
 
-        for b in (btn_yeni, btn_hesapla, btn_yenile):
+        for b in (btn_yeni, btn_hesapla, btn_pdf, btn_csv, btn_yenile):
             act.addWidget(b)
         act.addStretch(1)
         act.addWidget(btn_kapat)
         root.addLayout(act)
 
         QtWidgets.QShortcut(QtGui.QKeySequence("F5"), self, self.refresh_all)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+P"), self, self.export_pdf)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+E"), self, self.export_csv)
         QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, self.close_cb)
         self.refresh_all()
 
@@ -331,14 +356,22 @@ class ErpPersonelBordroWidget(QtWidgets.QWidget):
         ay = int(self.cmb_ay.currentData())
         yil = int(self.spn_yil.value())
         b_rows = self.repo.list_bordrolar(self.firma_id, donem_ay=ay, donem_yil=yil)
+        q = self.txt_ara.text().strip().lower()
+        if q:
+            b_rows = [
+                b
+                for b in b_rows
+                if q in str(b.get("sicil_no") or "").lower() or q in str(b.get("ad_soyad") or "").lower()
+            ]
         self.tbl_bordro.setRowCount(len(b_rows))
-        tot_brut = tot_net = 0.0
+        tot_brut = tot_kesinti = tot_net = 0.0
         for i, b in enumerate(b_rows):
             brut = float(b.get("brut_kazanc") or 0.0)
             net = float(b.get("net_odenen") or 0.0)
             sgk_isci = float(b.get("sgk_isci_payi") or 0.0) + float(b.get("issizlik_isci_payi") or 0.0)
             vergi = float(b.get("odenecek_gv") or 0.0) + float(b.get("odenecek_dv") or 0.0)
             tot_brut += brut
+            tot_kesinti += sgk_isci + vergi
             tot_net += net
             vals = [
                 str(b.get("sicil_no") or ""),
@@ -357,13 +390,28 @@ class ErpPersonelBordroWidget(QtWidgets.QWidget):
                 self.tbl_bordro.setItem(i, j, it)
 
         p_count = self.tbl_personel.rowCount()
+        self._per_kpi["personel"].setText(f"{p_count} Kişi")
+        self._per_kpi["brut"].setText(f"{fmt_money(tot_brut)} ₺")
+        self._per_kpi["sgk_vergi"].setText(f"{fmt_money(tot_kesinti)} ₺")
+        self._per_kpi["net"].setText(f"{fmt_money(tot_net)} ₺")
+
         self.lbl_ozet.setText(
             f"Aktif Personel: {p_count}  |  Dönem ({ay:02d}/{yil}) Bordro: {len(b_rows)}  |  "
-            f"Toplam Brüt: {fmt_money(tot_brut)} ₺  |  Toplam Net Ödenen: {fmt_money(tot_net)} ₺"
+            f"Toplam Brüt: {fmt_money(tot_brut)} ₺  |  SGK+Vergi: {fmt_money(tot_kesinti)} ₺  |  "
+            f"Toplam Net Ödenen: {fmt_money(tot_net)} ₺"
         )
 
     def refresh_all(self) -> None:
         pers = self.repo.list_personeller(self.firma_id)
+        q = self.txt_ara.text().strip().lower()
+        if q:
+            pers = [
+                p
+                for p in pers
+                if q in str(p.get("sicil_no") or "").lower()
+                or q in str(p.get("tc_no") or "").lower()
+                or q in str(p.get("ad_soyad") or "").lower()
+            ]
         self.tbl_personel.setRowCount(len(pers))
         for i, p in enumerate(pers):
             vals = [
@@ -384,6 +432,42 @@ class ErpPersonelBordroWidget(QtWidgets.QWidget):
                 self.tbl_personel.setItem(i, j, it)
         self.tbl_personel.resizeRowsToContents()
         self.refresh_bordrolar()
+
+    def export_pdf(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_pdf
+
+        firma = self.repo.get_firma(self.firma_id) or {}
+        idx = self.tabs.currentIndex()
+        tbl, baslik = (
+            (self.tbl_personel, "Personel Sicil Listesi")
+            if idx == 0
+            else (self.tbl_bordro, f"Aylık Ücret Bordrosu ({int(self.cmb_ay.currentData()):02d}/{self.spn_yil.value()})")
+        )
+        kpis = [
+            ("Aktif Personel", self._per_kpi["personel"].text()),
+            ("Dönem Brüt", self._per_kpi["brut"].text()),
+            ("SGK + Vergi", self._per_kpi["sgk_vergi"].text()),
+            ("Net Ödenen", self._per_kpi["net"].text()),
+        ]
+        return export_table_to_pdf(
+            tbl,
+            baslik,
+            default_name="personel_bordro",
+            firma_info=firma,
+            profil=self.profil,
+            summary_text=self.lbl_ozet.text(),
+            kpis=kpis,
+            include_signature=True,
+            parent=self,
+            file_path=file_path,
+        )
+
+    def export_csv(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
+
+        tbl = self.tbl_personel if self.tabs.currentIndex() == 0 else self.tbl_bordro
+        ad = "personel_sicil" if self.tabs.currentIndex() == 0 else "aylik_bordro"
+        return export_table_to_csv(tbl, default_name=ad, parent=self, file_path=file_path)
 
 
 class ErpGibEBelgeWidget(QtWidgets.QWidget):
