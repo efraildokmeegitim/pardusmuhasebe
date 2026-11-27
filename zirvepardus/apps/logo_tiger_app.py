@@ -1,0 +1,1074 @@
+"""Uygulama 2: Logo Tiger 3 Enterprise Bağımsız Masaüstü Uygulaması.
+
+Tamamen kendi açılış ekranına (LogoTigerLoginDialog), kendi ana penceresine
+(LogoTigerMainWindow), sol modül ağacına, Logo browser (liste) ekranlarına ve
+Logo Tiger 3 iç kart/fiş formlarına sahip bağımsız ERP uygulamasıdır.
+"""
+
+from __future__ import annotations
+
+import sys
+from typing import Any, Callable
+
+from PyQt5 import QtCore, QtGui, QtWidgets
+
+from zirvepardus.db.repository import Repository, fmt_money
+from zirvepardus.ui.erp_forms.logo_tiger_forms import (
+    LogoBankaFisiForm,
+    LogoCariKartForm,
+    LogoKasaFisiForm,
+    LogoMalzemeKartForm,
+)
+
+
+# ---------------------------------------------------------------------------
+# 1. LOGO TIGER 3 BAĞIMSIZ GİRİŞ PENCERESİ (SEKME YOK)
+# ---------------------------------------------------------------------------
+class LogoTigerLoginDialog(QtWidgets.QDialog):
+    """Logo Tiger 3 Enterprise açılış / sistem giriş penceresi."""
+
+    def __init__(
+        self,
+        repo: Repository,
+        aktif_firma_id: int | None = None,
+        parent: QtWidgets.QWidget | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.secilen_firma_id: int | None = aktif_firma_id
+        self.secilen_kullanici: str = "SERVER"
+        self.secilen_donem_yili: int = 2026
+
+        self.setWindowTitle("Logo Tiger 3 Enterprise — Sisteme Giriş")
+        self.setFixedSize(760, 470)
+        self.setModal(True)
+
+        root = QtWidgets.QHBoxLayout(self)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(0)
+
+        # Sol Marka Paneli
+        brand = QtWidgets.QFrame()
+        brand.setFixedWidth(285)
+        brand.setStyleSheet(
+            "QFrame { background-color: #1B365D; border-right: 4px solid #E65100; color: #FFFFFF; }"
+            "QLabel { background: transparent; border: none; }"
+        )
+        bv = QtWidgets.QVBoxLayout(brand)
+        bv.setContentsMargins(24, 28, 22, 20)
+        bv.setSpacing(12)
+
+        lbl_badge = QtWidgets.QLabel("LOGO")
+        lbl_badge.setFixedWidth(108)
+        lbl_badge.setAlignment(QtCore.Qt.AlignCenter)
+        lbl_badge.setStyleSheet(
+            "background-color: #E65100; color: #FFFFFF; font-size: 20px; "
+            "font-weight: bold; padding: 6px 12px; border-radius: 4px; letter-spacing: 2px;"
+        )
+        bv.addWidget(lbl_badge)
+
+        lbl_prod = QtWidgets.QLabel("TIGER 3\nENTERPRISE")
+        lbl_prod.setStyleSheet("font-size: 24px; font-weight: bold; color: #FFFFFF;")
+        bv.addWidget(lbl_prod)
+
+        lbl_sub = QtWidgets.QLabel("Kurumsal Kaynak Planlama • ERP\nOrtak TDHP & e-Devlet Altyapısı")
+        lbl_sub.setWordWrap(True)
+        lbl_sub.setStyleSheet("font-size: 11px; color: #CBD5E1;")
+        bv.addWidget(lbl_sub)
+        bv.addSpacing(10)
+
+        info = QtWidgets.QFrame()
+        info.setStyleSheet(
+            "QFrame { background: rgba(255,255,255,0.08); border: 1px solid #335584; border-radius: 5px; }"
+            "QLabel { background: transparent; border: none; }"
+        )
+        iv = QtWidgets.QVBoxLayout(info)
+        iv.setContentsMargins(12, 10, 12, 10)
+        iv.setSpacing(5)
+        for txt, col in [
+            ("Veritabanı Sunucusu: LOCALHOST\\SQL", "#E2E8F0"),
+            ("Veritabanı Adı: TIGER3_PARDUS", "#E2E8F0"),
+            ("Bağlantı Durumu: ● Çevrimiçi", "#4ADE80"),
+        ]:
+            l_i = QtWidgets.QLabel(txt)
+            l_i.setWordWrap(True)
+            l_i.setStyleSheet(f"font-size: 10.5px; color: {col}; font-weight: bold;")
+            iv.addWidget(l_i)
+        bv.addWidget(info)
+        bv.addStretch(1)
+
+        lbl_ver = QtWidgets.QLabel("Sürüm: 2.91.00.00  |  TDHP Uyumlu")
+        lbl_ver.setStyleSheet("font-size: 10px; color: #94A3B8;")
+        bv.addWidget(lbl_ver)
+        root.addWidget(brand)
+
+        # Sağ Giriş Kartı
+        right = QtWidgets.QWidget()
+        right.setStyleSheet("background-color: #F4F6F9; color: #1E293B;")
+        rv = QtWidgets.QVBoxLayout(right)
+        rv.setContentsMargins(28, 24, 28, 20)
+        rv.setSpacing(12)
+
+        lbl_hdr = QtWidgets.QLabel("Sisteme Giriş")
+        lbl_hdr.setStyleSheet("font-size: 18px; font-weight: bold; color: #1B365D;")
+        rv.addWidget(lbl_hdr)
+
+        lbl_desc = QtWidgets.QLabel("Kullanıcı bilgileriniz, çalışılacak firma ve mali dönemi seçiniz.")
+        lbl_desc.setStyleSheet("font-size: 11px; color: #64748B;")
+        rv.addWidget(lbl_desc)
+
+        card = QtWidgets.QFrame()
+        card.setObjectName("LogoLoginCard")
+        card.setStyleSheet(
+            "QFrame#LogoLoginCard { background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 6px; }"
+            "QFrame#LogoLoginCard QLabel { background: transparent; border: none; }"
+        )
+        fl = QtWidgets.QFormLayout(card)
+        fl.setContentsMargins(20, 18, 20, 18)
+        fl.setSpacing(11)
+        fl.setLabelAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+
+        inp_css = (
+            "QLineEdit, QComboBox, QDateEdit { background: #FFFFFF; border: 1px solid #94A3B8; "
+            "border-radius: 3px; padding: 5px 8px; font-size: 11.5px; color: #0F172A; min-height: 24px; }"
+            "QLineEdit:focus, QComboBox:focus, QDateEdit:focus { border: 1.5px solid #E65100; }"
+        )
+
+        self.cmb_kullanici = QtWidgets.QComboBox()
+        self.cmb_kullanici.setEditable(True)
+        users = [u["kullanici_kodu"] for u in self.repo.list_kullanicilar()] or ["SERVER", "PARDUS"]
+        self.cmb_kullanici.addItems(users)
+        self.cmb_kullanici.setCurrentText("SERVER")
+        self.cmb_kullanici.setStyleSheet(inp_css)
+
+        self.txt_sifre = QtWidgets.QLineEdit()
+        self.txt_sifre.setEchoMode(QtWidgets.QLineEdit.Password)
+        self.txt_sifre.setPlaceholderText("Şifre (varsayılan: boş)")
+        self.txt_sifre.setStyleSheet(inp_css)
+
+        self.cmb_firma = QtWidgets.QComboBox()
+        self.cmb_firma.setStyleSheet(inp_css)
+        self.cmb_donem = QtWidgets.QComboBox()
+        self.cmb_donem.setStyleSheet(inp_css)
+        self.dt_tarih = QtWidgets.QDateEdit(QtCore.QDate.currentDate())
+        self.dt_tarih.setCalendarPopup(True)
+        self.dt_tarih.setDisplayFormat("dd.MM.yyyy")
+        self.dt_tarih.setStyleSheet(inp_css)
+
+        for f in self.repo.list_firmalar():
+            self.cmb_firma.addItem(f"[{f['kisa_kod']}] {f['unvan']}", int(f["id"]))
+        if aktif_firma_id is not None:
+            idx = self.cmb_firma.findData(int(aktif_firma_id))
+            if idx >= 0:
+                self.cmb_firma.setCurrentIndex(idx)
+
+        self.cmb_firma.currentIndexChanged.connect(self._refresh_donemler)
+        self._refresh_donemler()
+
+        for lbl_t, w in [
+            ("Kullanıcı Adı:", self.cmb_kullanici),
+            ("Şifre:", self.txt_sifre),
+            ("Firma:", self.cmb_firma),
+            ("Çalışma Dönemi:", self.cmb_donem),
+            ("Çalışma Tarihi:", self.dt_tarih),
+        ]:
+            lbl = QtWidgets.QLabel(lbl_t)
+            lbl.setStyleSheet("font-size: 11.5px; font-weight: bold; color: #334155;")
+            fl.addRow(lbl, w)
+
+        rv.addWidget(card, 1)
+
+        btn_row = QtWidgets.QHBoxLayout()
+        btn_row.addStretch(1)
+        btn_vazgec = QtWidgets.QPushButton("Vazgeç [Esc]")
+        btn_vazgec.setStyleSheet(
+            "QPushButton { background: #FFFFFF; color: #475569; border: 1px solid #94A3B8; "
+            "border-radius: 4px; padding: 8px 18px; font-weight: bold; font-size: 11.5px; }"
+        )
+        btn_vazgec.clicked.connect(self.reject)
+        btn_tamam = QtWidgets.QPushButton("Tamam [F2]")
+        btn_tamam.setCursor(QtCore.Qt.PointingHandCursor)
+        btn_tamam.setStyleSheet(
+            "QPushButton { background: #E65100; color: #FFFFFF; border: 1px solid #BF360C; "
+            "border-radius: 4px; padding: 8px 26px; font-weight: bold; font-size: 12px; }"
+        )
+        btn_tamam.clicked.connect(self._on_login)
+        btn_row.addWidget(btn_vazgec)
+        btn_row.addWidget(btn_tamam)
+        rv.addLayout(btn_row)
+        root.addWidget(right, 1)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, self._on_login)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Return"), self, self._on_login)
+
+    def _refresh_donemler(self) -> None:
+        fid = self.cmb_firma.currentData()
+        self.cmb_donem.clear()
+        yil = 2026
+        if fid is not None:
+            f = self.repo.get_firma(int(fid))
+            if f:
+                yil = int(f.get("donem_yili", 2026))
+        for i, y in enumerate([yil, yil - 1, yil - 2]):
+            self.cmb_donem.addItem(f"{i + 1:02d} - 01.01.{y} - 31.12.{y}", y)
+
+    def _on_login(self) -> None:
+        fid = self.cmb_firma.currentData()
+        if fid is None:
+            return
+        user = self.cmb_kullanici.currentText().strip().upper() or "SERVER"
+        pw = self.txt_sifre.text().strip()
+        if not self.repo.verify_kullanici_sifre(user, pw):
+            if QtWidgets.QApplication.platformName() != "offscreen":
+                QtWidgets.QMessageBox.critical(self, "Hatalı Şifre", f"'{user}' kullanıcısının şifresi hatalı!")
+            return
+        if not self.repo.can_kullanici_access_firma(user, int(fid)):
+            if QtWidgets.QApplication.platformName() != "offscreen":
+                QtWidgets.QMessageBox.critical(self, "Yetki Yok", "Bu firmaya giriş yetkiniz yok.")
+            return
+        self.secilen_firma_id = int(fid)
+        self.secilen_kullanici = user
+        self.secilen_donem_yili = int(self.cmb_donem.currentData() or 2026)
+        self.accept()
+
+
+# ---------------------------------------------------------------------------
+# 2. YEREL LOGO TIGER 3 BROWSER (LİSTE) EKRANLARI
+# ---------------------------------------------------------------------------
+_LOGO_TABLE_CSS = """
+QTableWidget {
+    background-color: #FFFFFF;
+    alternate-background-color: #F8FAFC;
+    border: 1px solid #9FB6D4;
+    gridline-color: #E2E8F0;
+    font-size: 11px;
+    selection-background-color: #1B365D;
+    selection-color: #FFFFFF;
+}
+QHeaderView::section {
+    background-color: #1B365D;
+    color: #FFFFFF;
+    font-weight: bold;
+    padding: 5px 7px;
+    border: 1px solid #2A4A78;
+    font-size: 11px;
+}
+"""
+
+
+def _logo_browser_banner(title: str, right_widget: QtWidgets.QWidget | None = None) -> QtWidgets.QFrame:
+    bar = QtWidgets.QFrame()
+    bar.setStyleSheet(
+        "QFrame { background: #EEF3FA; border: 1px solid #9FB6D4; border-left: 4px solid #E65100; border-radius: 3px; }"
+        "QLabel { background: transparent; border: none; }"
+    )
+    hl = QtWidgets.QHBoxLayout(bar)
+    hl.setContentsMargins(10, 6, 10, 6)
+    lbl_b = QtWidgets.QLabel("LOGO TIGER 3")
+    lbl_b.setStyleSheet(
+        "background: #1B365D; color: #FFFFFF; font-weight: bold; font-size: 10px; padding: 2px 8px; border-radius: 3px;"
+    )
+    hl.addWidget(lbl_b)
+    lbl_t = QtWidgets.QLabel(title)
+    lbl_t.setStyleSheet("color: #1B365D; font-weight: bold; font-size: 12px;")
+    hl.addWidget(lbl_t)
+    hl.addStretch(1)
+    if right_widget is not None:
+        hl.addWidget(right_widget)
+    return bar
+
+
+def _logo_btn(text: str, accent: bool = False) -> QtWidgets.QPushButton:
+    btn = QtWidgets.QPushButton(text)
+    btn.setCursor(QtCore.Qt.PointingHandCursor)
+    if accent:
+        btn.setStyleSheet(
+            "QPushButton { background: #E65100; color: #FFFFFF; border: 1px solid #BF360C; "
+            "border-radius: 3px; padding: 5px 12px; font-weight: bold; font-size: 11px; }"
+            "QPushButton:hover { background: #F57C00; }"
+        )
+    else:
+        btn.setStyleSheet(
+            "QPushButton { background: #FFFFFF; color: #1B365D; border: 1px solid #9FB6D4; "
+            "border-radius: 3px; padding: 5px 12px; font-weight: bold; font-size: 11px; }"
+            "QPushButton:hover { background: #FFF3E0; border-color: #E65100; }"
+        )
+    return btn
+
+
+class LogoCariBrowser(QtWidgets.QWidget):
+    """Logo Tiger 3 Cari Hesaplar Browser Ekranı."""
+
+    veri_degisti = QtCore.pyqtSignal()
+
+    def __init__(self, repo: Repository, firma_id: int, close_cb: Callable[[], None], parent: QtWidgets.QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+        self.close_cb = close_cb
+
+        vbox = QtWidgets.QVBoxLayout(self)
+        vbox.setContentsMargins(8, 8, 8, 8)
+        vbox.setSpacing(6)
+
+        self.txt_ara = QtWidgets.QLineEdit()
+        self.txt_ara.setPlaceholderText("Kod / Ünvan / VKN ara...")
+        self.txt_ara.setFixedWidth(240)
+        self.txt_ara.textChanged.connect(self.refresh_all)
+        vbox.addWidget(_logo_browser_banner("Cari Hesaplar (Alıcılar & Satıcılar)", self.txt_ara))
+
+        self.table = QtWidgets.QTableWidget(0, 7)
+        self.table.setHorizontalHeaderLabels(["Kod", "Ünvan", "Tür", "VKN / TCKN", "Borç", "Alacak", "Bakiye"])
+        self.table.setStyleSheet(_LOGO_TABLE_CSS)
+        self.table.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.table.setAlternatingRowColors(True)
+        self.table.verticalHeader().setVisible(False)
+        self.table.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
+        self.table.doubleClicked.connect(lambda: self._open_card("EDIT"))
+        self.table.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
+        self.table.customContextMenuRequested.connect(self._on_context_menu)
+        vbox.addWidget(self.table, 1)
+
+        act = QtWidgets.QHBoxLayout()
+        btn_new = _logo_btn("Ekle [Ins]", accent=True)
+        btn_edit = _logo_btn("Değiştir [F2]")
+        btn_insp = _logo_btn("İncele")
+        btn_del = _logo_btn("Çıkar")
+        btn_f9 = _logo_btn("F9 • İşlemler ▾")
+        f9_menu = QtWidgets.QMenu(btn_f9)
+        f9_menu.addAction("Ekle [Ins]", lambda: self._open_card("NEW"))
+        f9_menu.addAction("Değiştir", lambda: self._open_card("EDIT"))
+        f9_menu.addAction("İncele", lambda: self._open_card("INSPECT"))
+        f9_menu.addSeparator()
+        f9_menu.addAction("Kasa Tahsilat Fişi Aç", self._open_kasa_tahsilat)
+        f9_menu.addAction("Yenile [F5]", self.refresh_all)
+        btn_f9.setMenu(f9_menu)
+        btn_cls = _logo_btn("Kapat [Esc]")
+
+        btn_new.clicked.connect(lambda: self._open_card("NEW"))
+        btn_edit.clicked.connect(lambda: self._open_card("EDIT"))
+        btn_insp.clicked.connect(lambda: self._open_card("INSPECT"))
+        btn_del.clicked.connect(self._delete_selected)
+        btn_cls.clicked.connect(self.close_cb)
+
+        for b in (btn_new, btn_edit, btn_insp, btn_del, btn_f9):
+            act.addWidget(b)
+        act.addStretch(1)
+        act.addWidget(btn_cls)
+        vbox.addLayout(act)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("Insert"), self, lambda: self._open_card("NEW"))
+        self.refresh_all()
+
+    def _selected_cari(self) -> dict[str, Any] | None:
+        r = self.table.currentRow()
+        if r < 0 or not self.table.item(r, 0):
+            return None
+        return self.table.item(r, 0).data(QtCore.Qt.UserRole)
+
+    def _on_context_menu(self, pos: QtCore.QPoint) -> None:
+        m = QtWidgets.QMenu(self)
+        m.addAction("Ekle [Ins]", lambda: self._open_card("NEW"))
+        m.addAction("Değiştir", lambda: self._open_card("EDIT"))
+        m.addAction("İncele", lambda: self._open_card("INSPECT"))
+        m.addSeparator()
+        m.addAction("Kasa Tahsilat Fişi", self._open_kasa_tahsilat)
+        m.addAction("Çıkar (Sil)", self._delete_selected)
+        m.exec_(self.table.viewport().mapToGlobal(pos))
+
+    def _open_card(self, mode: str) -> None:
+        c = None if mode == "NEW" else self._selected_cari()
+        if mode != "NEW" and not c:
+            return
+        dlg = LogoCariKartForm(self.repo, self.firma_id, mode=mode, cari_data=c, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted:
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def _open_kasa_tahsilat(self) -> None:
+        dlg = LogoKasaFisiForm(self.repo, self.firma_id, parent=self, default_tur="TAHSILAT")
+        if dlg.exec_() == QtWidgets.QDialog.Accepted:
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def _delete_selected(self) -> None:
+        c = self._selected_cari()
+        if not c:
+            return
+        try:
+            self.repo.delete_cari(int(c["id"]))
+            self.refresh_all()
+            self.veri_degisti.emit()
+        except Exception as exc:
+            if QtWidgets.QApplication.platformName() != "offscreen":
+                QtWidgets.QMessageBox.warning(self, "Silinemedi", str(exc))
+
+    def refresh_all(self) -> None:
+        rows = self.repo.list_cariler(self.firma_id, self.txt_ara.text().strip())
+        self.table.setRowCount(len(rows))
+        for i, c in enumerate(rows):
+            vals = [
+                c["kod"],
+                c["unvan"],
+                c["cari_tipi"],
+                c.get("vergi_no") or "",
+                fmt_money(c.get("toplam_borc", 0.0)),
+                fmt_money(c.get("toplam_alacak", 0.0)),
+                f"{fmt_money(c.get('bakiye', 0.0))} {c.get('bakiye_yonu', '')}",
+            ]
+            for j, v in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(str(v))
+                if j == 0:
+                    it.setData(QtCore.Qt.UserRole, c)
+                if j >= 4:
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.table.setItem(i, j, it)
+
+
+class LogoMalzemeBrowser(QtWidgets.QWidget):
+    """Logo Tiger 3 Malzemeler Browser Ekranı."""
+
+    veri_degisti = QtCore.pyqtSignal()
+
+    def __init__(self, repo: Repository, firma_id: int, close_cb: Callable[[], None], parent: QtWidgets.QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+        self.close_cb = close_cb
+
+        vbox = QtWidgets.QVBoxLayout(self)
+        vbox.setContentsMargins(8, 8, 8, 8)
+        vbox.setSpacing(6)
+
+        self.txt_ara = QtWidgets.QLineEdit()
+        self.txt_ara.setPlaceholderText("Malzeme kodu / açıklaması ara...")
+        self.txt_ara.setFixedWidth(240)
+        self.txt_ara.textChanged.connect(self.refresh_all)
+        vbox.addWidget(_logo_browser_banner("Malzemeler (Stok Kartları)", self.txt_ara))
+
+        self.table = QtWidgets.QTableWidget(0, 7)
+        self.table.setHorizontalHeaderLabels(["Kod", "Açıklama", "Birim", "KDV %", "Alış Fiyatı", "Satış Fiyatı", "Fiili Stok"])
+        self.table.setStyleSheet(_LOGO_TABLE_CSS)
+        self.table.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.table.setAlternatingRowColors(True)
+        self.table.verticalHeader().setVisible(False)
+        self.table.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
+        self.table.doubleClicked.connect(lambda: self._open_card("EDIT"))
+        vbox.addWidget(self.table, 1)
+
+        act = QtWidgets.QHBoxLayout()
+        btn_new = _logo_btn("Ekle [Ins]", accent=True)
+        btn_edit = _logo_btn("Değiştir [F2]")
+        btn_insp = _logo_btn("İncele")
+        btn_del = _logo_btn("Çıkar")
+        btn_cls = _logo_btn("Kapat [Esc]")
+
+        btn_new.clicked.connect(lambda: self._open_card("NEW"))
+        btn_edit.clicked.connect(lambda: self._open_card("EDIT"))
+        btn_insp.clicked.connect(lambda: self._open_card("INSPECT"))
+        btn_del.clicked.connect(self._delete_selected)
+        btn_cls.clicked.connect(self.close_cb)
+
+        for b in (btn_new, btn_edit, btn_insp, btn_del):
+            act.addWidget(b)
+        act.addStretch(1)
+        act.addWidget(btn_cls)
+        vbox.addLayout(act)
+        self.refresh_all()
+
+    def _selected_stok(self) -> dict[str, Any] | None:
+        r = self.table.currentRow()
+        if r < 0 or not self.table.item(r, 0):
+            return None
+        return self.table.item(r, 0).data(QtCore.Qt.UserRole)
+
+    def _open_card(self, mode: str) -> None:
+        s = None if mode == "NEW" else self._selected_stok()
+        if mode != "NEW" and not s:
+            return
+        dlg = LogoMalzemeKartForm(self.repo, self.firma_id, mode=mode, stok_data=s, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted:
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def _delete_selected(self) -> None:
+        s = self._selected_stok()
+        if not s:
+            return
+        try:
+            self.repo.delete_stok(int(s["id"]))
+            self.refresh_all()
+            self.veri_degisti.emit()
+        except Exception as exc:
+            if QtWidgets.QApplication.platformName() != "offscreen":
+                QtWidgets.QMessageBox.warning(self, "Silinemedi", str(exc))
+
+    def refresh_all(self) -> None:
+        rows = self.repo.list_stoklar(self.firma_id, self.txt_ara.text().strip())
+        self.table.setRowCount(len(rows))
+        for i, s in enumerate(rows):
+            vals = [
+                s["kod"],
+                s["ad"],
+                s.get("birim") or "Adet",
+                f"% {float(s.get('kdv_orani', 20)):.0f}",
+                fmt_money(s.get("alis_fiyati", 0.0)),
+                fmt_money(s.get("satis_fiyati", 0.0)),
+                f"{float(s.get('mevcut_miktar', 0.0)):,.2f}",
+            ]
+            for j, v in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(str(v))
+                if j == 0:
+                    it.setData(QtCore.Qt.UserRole, s)
+                if j >= 3:
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.table.setItem(i, j, it)
+
+
+class LogoKasaBrowser(QtWidgets.QWidget):
+    """Logo Tiger 3 Kasa İşlemleri Browser Ekranı."""
+
+    veri_degisti = QtCore.pyqtSignal()
+
+    def __init__(self, repo: Repository, firma_id: int, close_cb: Callable[[], None], parent: QtWidgets.QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+        self.close_cb = close_cb
+
+        vbox = QtWidgets.QVBoxLayout(self)
+        vbox.setContentsMargins(8, 8, 8, 8)
+        vbox.setSpacing(6)
+        vbox.addWidget(_logo_browser_banner("Kasa İşlemleri (Tahsilat / Ödeme Fişleri)"))
+
+        self.table = QtWidgets.QTableWidget(0, 7)
+        self.table.setHorizontalHeaderLabels(["Tarih", "Fiş No", "Kasa", "Tür", "Cari / Açıklama", "Tahsilat (+)", "Ödeme (-)"])
+        self.table.setStyleSheet(_LOGO_TABLE_CSS)
+        self.table.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.table.setAlternatingRowColors(True)
+        self.table.verticalHeader().setVisible(False)
+        self.table.horizontalHeader().setSectionResizeMode(4, QtWidgets.QHeaderView.Stretch)
+        vbox.addWidget(self.table, 1)
+
+        act = QtWidgets.QHBoxLayout()
+        btn_tah = _logo_btn("Yeni Tahsilat Fişi (+)", accent=True)
+        btn_ted = _logo_btn("Yeni Ödeme Fişi (-)")
+        btn_del = _logo_btn("Fişi Çıkar")
+        btn_cls = _logo_btn("Kapat [Esc]")
+
+        btn_tah.clicked.connect(lambda: self._open_fis("TAHSILAT"))
+        btn_ted.clicked.connect(lambda: self._open_fis("TEDIYE"))
+        btn_del.clicked.connect(self._delete_selected)
+        btn_cls.clicked.connect(self.close_cb)
+
+        for b in (btn_tah, btn_ted, btn_del):
+            act.addWidget(b)
+        act.addStretch(1)
+        act.addWidget(btn_cls)
+        vbox.addLayout(act)
+        self.refresh_all()
+
+    def _open_fis(self, tur: str) -> None:
+        dlg = LogoKasaFisiForm(self.repo, self.firma_id, parent=self, default_tur=tur)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted:
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def _delete_selected(self) -> None:
+        r = self.table.currentRow()
+        if r < 0 or not self.table.item(r, 0):
+            return
+        hid = self.table.item(r, 0).data(QtCore.Qt.UserRole)
+        if hid:
+            self.repo.delete_kasa_hareketi(int(hid))
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def refresh_all(self) -> None:
+        rows = self.repo.list_kasa_hareketleri(self.firma_id)
+        self.table.setRowCount(len(rows))
+        for i, h in enumerate(rows):
+            vals = [
+                h.get("tarih") or "",
+                h.get("makbuz_no") or "",
+                h.get("kasa_ad") or h.get("kasa_kod") or "",
+                h.get("islem_yonu") or "",
+                h.get("aciklama") or "",
+                fmt_money(h.get("giris", 0.0)),
+                fmt_money(h.get("cikis", 0.0)),
+            ]
+            for j, v in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(str(v))
+                if j == 0:
+                    it.setData(QtCore.Qt.UserRole, int(h["id"]))
+                if j >= 5:
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.table.setItem(i, j, it)
+
+
+class LogoBankaBrowser(QtWidgets.QWidget):
+    """Logo Tiger 3 Banka İşlemleri Browser Ekranı."""
+
+    veri_degisti = QtCore.pyqtSignal()
+
+    def __init__(self, repo: Repository, firma_id: int, close_cb: Callable[[], None], parent: QtWidgets.QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+        self.close_cb = close_cb
+
+        vbox = QtWidgets.QVBoxLayout(self)
+        vbox.setContentsMargins(8, 8, 8, 8)
+        vbox.setSpacing(6)
+        vbox.addWidget(_logo_browser_banner("Banka Fişleri (Gelen / Gönderilen Havale-EFT)"))
+
+        self.table = QtWidgets.QTableWidget(0, 7)
+        self.table.setHorizontalHeaderLabels(["Tarih", "Dekont No", "Banka", "İşlem Türü", "Açıklama", "Yatan (+)", "Çekilen (-)"])
+        self.table.setStyleSheet(_LOGO_TABLE_CSS)
+        self.table.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.table.setAlternatingRowColors(True)
+        self.table.verticalHeader().setVisible(False)
+        self.table.horizontalHeader().setSectionResizeMode(4, QtWidgets.QHeaderView.Stretch)
+        vbox.addWidget(self.table, 1)
+
+        act = QtWidgets.QHBoxLayout()
+        btn_in = _logo_btn("Gelen Havale/EFT (+)", accent=True)
+        btn_out = _logo_btn("Gönderilen Havale/EFT (-)")
+        btn_del = _logo_btn("Dekontu Çıkar")
+        btn_cls = _logo_btn("Kapat [Esc]")
+
+        btn_in.clicked.connect(lambda: self._open_fis("GIRIS"))
+        btn_out.clicked.connect(lambda: self._open_fis("CIKIS"))
+        btn_del.clicked.connect(self._delete_selected)
+        btn_cls.clicked.connect(self.close_cb)
+
+        for b in (btn_in, btn_out, btn_del):
+            act.addWidget(b)
+        act.addStretch(1)
+        act.addWidget(btn_cls)
+        vbox.addLayout(act)
+        self.refresh_all()
+
+    def _open_fis(self, tur: str) -> None:
+        dlg = LogoBankaFisiForm(self.repo, self.firma_id, parent=self, default_tur=tur)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted:
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def _delete_selected(self) -> None:
+        r = self.table.currentRow()
+        if r < 0 or not self.table.item(r, 0):
+            return
+        hid = self.table.item(r, 0).data(QtCore.Qt.UserRole)
+        if hid:
+            self.repo.delete_banka_hareketi(int(hid))
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def refresh_all(self) -> None:
+        rows = self.repo.list_banka_hareketleri(self.firma_id)
+        self.table.setRowCount(len(rows))
+        for i, h in enumerate(rows):
+            vals = [
+                h.get("tarih") or "",
+                h.get("dekont_no") or "",
+                h.get("banka_adi") or "",
+                h.get("islem_turu") or "",
+                h.get("aciklama") or "",
+                fmt_money(h.get("giris", 0.0)),
+                fmt_money(h.get("cikis", 0.0)),
+            ]
+            for j, v in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(str(v))
+                if j == 0:
+                    it.setData(QtCore.Qt.UserRole, int(h["id"]))
+                if j >= 5:
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.table.setItem(i, j, it)
+
+
+# ---------------------------------------------------------------------------
+# 3. LOGO TIGER 3 BAĞIMSIZ ANA PENCERE
+# ---------------------------------------------------------------------------
+class LogoTigerMainWindow(QtWidgets.QMainWindow):
+    """Logo Tiger 3 Enterprise Bağımsız Ana Masaüstü Penceresi."""
+
+    def __init__(self, repo: Repository, firma_id: int, kullanici_adi: str = "SERVER") -> None:
+        super().__init__()
+        self.repo = repo
+        self.firma_id = firma_id
+        self.kullanici_adi = kullanici_adi
+        self.arayuz_profili = "LOGO_TIGER"
+        self._open_tabs: dict[str, QtWidgets.QWidget] = {}
+
+        self.resize(1280, 780)
+        self._build_ui()
+        self._refresh_header()
+
+    def _build_ui(self) -> None:
+        central = QtWidgets.QWidget()
+        self.setCentralWidget(central)
+        root = QtWidgets.QVBoxLayout(central)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(0)
+
+        # Üst Logo Tiger 3 Araç Şeridi
+        top = QtWidgets.QFrame()
+        top.setStyleSheet(
+            "QFrame { background: #1B365D; border-bottom: 3px solid #E65100; } "
+            "QLabel { background: transparent; border: none; color: #FFFFFF; }"
+        )
+        tl = QtWidgets.QHBoxLayout(top)
+        tl.setContentsMargins(12, 7, 12, 7)
+        tl.setSpacing(8)
+
+        lbl_logo = QtWidgets.QLabel("LOGO TIGER 3")
+        lbl_logo.setStyleSheet(
+            "background: #E65100; color: #FFFFFF; font-weight: bold; font-size: 11px; padding: 4px 10px; border-radius: 3px;"
+        )
+        tl.addWidget(lbl_logo)
+
+        self.lbl_firma_info = QtWidgets.QLabel("")
+        self.lbl_firma_info.setStyleSheet("font-weight: bold; font-size: 11.5px; color: #E2E8F0;")
+        tl.addWidget(self.lbl_firma_info)
+        tl.addStretch(1)
+
+        for label, key in [
+            ("Cari Hesaplar", "cari"),
+            ("Malzemeler", "stok"),
+            ("Faturalar", "fatura"),
+            ("Kasa", "kasa"),
+            ("Banka", "banka"),
+            ("Muhasebe Fişleri", "genel_muhasebe"),
+        ]:
+            b = QtWidgets.QPushButton(label)
+            b.setCursor(QtCore.Qt.PointingHandCursor)
+            b.setStyleSheet(
+                "QPushButton { background: #264878; color: #FFFFFF; border: 1px solid #3D6399; "
+                "border-radius: 3px; padding: 4px 10px; font-weight: bold; font-size: 10.5px; }"
+                "QPushButton:hover { background: #E65100; border-color: #FF8F00; }"
+            )
+            b.clicked.connect(lambda _c=False, k=key: self.open_module(k))
+            tl.addWidget(b)
+
+        btn_sw = QtWidgets.QPushButton("Firma Değiştir")
+        btn_sw.setCursor(QtCore.Qt.PointingHandCursor)
+        btn_sw.setStyleSheet(
+            "QPushButton { background: #FFFFFF; color: #1B365D; border-radius: 3px; padding: 4px 10px; font-weight: bold; font-size: 10.5px; }"
+        )
+        btn_sw.clicked.connect(self._switch_firma)
+        tl.addWidget(btn_sw)
+        root.addWidget(top)
+
+        # Ana Gövde: Sol Logo Ağacı + Sağ Sekmeli Çalışma Alanı
+        splitter = QtWidgets.QSplitter(QtCore.Qt.Horizontal)
+
+        nav_panel = QtWidgets.QFrame()
+        nav_panel.setFixedWidth(250)
+        nav_panel.setStyleSheet("QFrame { background: #F1F5F9; border-right: 1px solid #CBD5E1; }")
+        nv = QtWidgets.QVBoxLayout(nav_panel)
+        nv.setContentsMargins(6, 8, 6, 8)
+        nv.setSpacing(6)
+
+        lbl_tree_hdr = QtWidgets.QLabel("LOGO TIGER 3 MENÜ AĞACI")
+        lbl_tree_hdr.setStyleSheet("font-weight: bold; font-size: 11px; color: #1B365D; padding: 4px;")
+        nv.addWidget(lbl_tree_hdr)
+
+        self.logo_tree = QtWidgets.QTreeWidget()
+        self.logo_tree.setHeaderHidden(True)
+        self.logo_tree.setStyleSheet(
+            "QTreeWidget { background: #FFFFFF; border: 1px solid #CBD5E1; font-size: 11px; color: #1E293B; }"
+            "QTreeWidget::item { padding: 4px; }"
+            "QTreeWidget::item:selected { background: #1B365D; color: #FFFFFF; }"
+        )
+        tree_spec = [
+            ("Ana Kayıtlar", [("Cari Hesaplar", "cari"), ("Malzemeler (Stok)", "stok"), ("Firma Bilgileri", "firma_bilgileri")]),
+            ("Satınalma & Satış", [("Faturalar (Alış / Satış)", "fatura"), ("İrsaliyeler & Siparişler", "irsaliye"), ("Hızlı Satış (POS)", "hizli_satis")]),
+            ("Finans", [("Kasa İşlemleri", "kasa"), ("Banka Fişleri", "banka"), ("Çek ve Senet Bordroları", "cek_senet")]),
+            ("Muhasebe", [("Muhasebe Fişleri (Yevmiye)", "genel_muhasebe"), ("Mizan & Mali Tablolar", "mizan_mali"), ("İşletme Defteri", "isletme_defteri"), ("Sabit Kıymet (Demirbaş)", "demirbas")]),
+            ("İnsan Kaynakları", [("Sicil & Ücret Bordrosu", "personel_bordro")]),
+            ("e-Devlet & Raporlar", [("e-Fatura / e-Arşiv GİB", "gib_ebelge"), ("Beyannameler", "beyannameler"), ("Yönetici Raporları", "genel_raporlar")]),
+        ]
+        for grp_name, items in tree_spec:
+            parent_item = QtWidgets.QTreeWidgetItem([grp_name])
+            parent_item.setFont(0, QtGui.QFont("DejaVu Sans", 9, QtGui.QFont.Bold))
+            for lbl, key in items:
+                child = QtWidgets.QTreeWidgetItem([lbl])
+                child.setData(0, QtCore.Qt.UserRole, key)
+                parent_item.addChild(child)
+            self.logo_tree.addTopLevelItem(parent_item)
+            parent_item.setExpanded(True)
+        self.logo_tree.itemDoubleClicked.connect(self._on_tree_clicked)
+        self.logo_tree.itemActivated.connect(self._on_tree_clicked)
+        nv.addWidget(self.logo_tree, 1)
+        splitter.addWidget(nav_panel)
+
+        self.workspace_tabs = QtWidgets.QTabWidget()
+        self.workspace_tabs.setUsesScrollButtons(False)
+        self.workspace_tabs.setTabsClosable(True)
+        self.workspace_tabs.tabCloseRequested.connect(self._close_tab_by_index)
+        self.workspace_tabs.setStyleSheet(
+            "QTabBar::tab { background: #E2E8F0; color: #1E293B; min-width: 165px; padding: 8px 18px; font-weight: bold; font-size: 11px; }"
+            "QTabBar::tab:selected { background: #FFFFFF; color: #1B365D; border-top: 3px solid #E65100; }"
+        )
+
+        self.dashboard_page = self._build_logo_dashboard()
+        self.workspace_tabs.addTab(self.dashboard_page, "Tiger 3 Masaüstü")
+        # Ana masaüstü sekmesi kapatılamaz
+        self.workspace_tabs.tabBar().setTabButton(0, QtWidgets.QTabBar.RightSide, None)
+        splitter.addWidget(self.workspace_tabs)
+        splitter.setStretchFactor(1, 1)
+        root.addWidget(splitter, 1)
+
+    def _build_logo_dashboard(self) -> QtWidgets.QWidget:
+        w = QtWidgets.QWidget()
+        w.setStyleSheet("background: #F4F6F9;")
+        vl = QtWidgets.QVBoxLayout(w)
+        vl.setContentsMargins(18, 16, 18, 16)
+        vl.setSpacing(14)
+
+        lbl_w = QtWidgets.QLabel("Logo Tiger 3 Enterprise — Çalışma Alanı")
+        lbl_w.setStyleSheet("font-size: 17px; font-weight: bold; color: #1B365D;")
+        vl.addWidget(lbl_w)
+
+        kpi_row = QtWidgets.QHBoxLayout()
+        kpi_row.setSpacing(12)
+        self._kpi_labels: dict[str, QtWidgets.QLabel] = {}
+        for k_key, baslik, renk in [
+            ("cari", "CARİ HESAPLAR", "#1B365D"),
+            ("stok", "MALZEME KARTLARI", "#E65100"),
+            ("kasa", "KASA BAKİYESİ", "#047857"),
+            ("banka", "BANKA BAKİYESİ", "#0369A1"),
+        ]:
+            card = QtWidgets.QFrame()
+            card.setStyleSheet(
+                f"QFrame {{ background: #FFFFFF; border: 1px solid #CBD5E1; border-top: 4px solid {renk}; border-radius: 5px; }}"
+                "QLabel { background: transparent; border: none; }"
+            )
+            cl = QtWidgets.QVBoxLayout(card)
+            cl.setContentsMargins(14, 12, 14, 12)
+            l_t = QtWidgets.QLabel(baslik)
+            l_t.setStyleSheet("font-size: 10.5px; font-weight: bold; color: #64748B;")
+            l_v = QtWidgets.QLabel("0")
+            l_v.setStyleSheet(f"font-size: 20px; font-weight: bold; color: {renk};")
+            cl.addWidget(l_t)
+            cl.addWidget(l_v)
+            self._kpi_labels[k_key] = l_v
+            kpi_row.addWidget(card)
+        vl.addLayout(kpi_row)
+
+        # Hızlı Modül Kartları
+        grp = QtWidgets.QGroupBox("Hızlı Erişim — Logo Tiger 3 Modülleri")
+        grp.setStyleSheet(
+            "QGroupBox { background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 5px; "
+            "margin-top: 8px; padding-top: 12px; font-weight: bold; color: #1B365D; }"
+        )
+        grid = QtWidgets.QGridLayout(grp)
+        grid.setContentsMargins(14, 14, 14, 14)
+        grid.setSpacing(10)
+        quick_mods = [
+            ("Cari Hesaplar", "Alıcı / Satıcı Browser ve F9 İşlemler", "cari", 0, 0),
+            ("Malzemeler", "(TM) Ticari Mal Kartları ve Fiyatlar", "stok", 0, 1),
+            ("Faturalar", "Alış, Satış ve İade Faturaları", "fatura", 0, 2),
+            ("Kasa İşlemleri", "Tahsilat ve Ödeme Fişleri", "kasa", 1, 0),
+            ("Banka Fişleri", "Havale, EFT ve Dekont İşlemleri", "banka", 1, 1),
+            ("Muhasebe Fişleri", "Yevmiye, Defter-i Kebir ve Mizan", "genel_muhasebe", 1, 2),
+        ]
+        for bas, alt, key, r, c in quick_mods:
+            btn = QtWidgets.QPushButton(f"{bas}\n{alt}")
+            btn.setCursor(QtCore.Qt.PointingHandCursor)
+            btn.setMinimumHeight(74)
+            btn.setStyleSheet(
+                "QPushButton { background: #F8FAFC; color: #1B365D; border: 1px solid #CBD5E1; "
+                "border-left: 4px solid #E65100; border-radius: 4px; text-align: left; padding: 10px 14px; font-weight: bold; }"
+                "QPushButton:hover { background: #FFF7ED; border-color: #E65100; }"
+            )
+            btn.clicked.connect(lambda _c=False, k=key: self.open_module(k))
+            grid.addWidget(btn, r, c)
+        vl.addWidget(grp)
+        vl.addStretch(1)
+        return w
+
+    def _refresh_header(self) -> None:
+        f = self.repo.get_firma(self.firma_id) or {}
+        kod = f.get("kisa_kod", "")
+        unvan = f.get("unvan", "")
+        yil = f.get("donem_yili", 2026)
+        self.setWindowTitle(f"LOGO TIGER 3 ENTERPRISE — [{kod}] {unvan}")
+        self.lbl_firma_info.setText(f"[{kod}] {unvan}  |  Dönem: {yil}  |  Kullanıcı: {self.kullanici_adi}")
+
+        cariler = self.repo.list_cariler(self.firma_id)
+        stoklar = self.repo.list_stoklar(self.firma_id)
+        kasa_b = sum(float(k.get("bakiye", 0.0)) for k in self.repo.list_kasalar(self.firma_id))
+        banka_b = sum(float(b.get("bakiye", 0.0)) for b in self.repo.list_bankalar(self.firma_id))
+        self._kpi_labels["cari"].setText(f"{len(cariler)} Kart")
+        self._kpi_labels["stok"].setText(f"{len(stoklar)} Kart")
+        self._kpi_labels["kasa"].setText(f"{fmt_money(kasa_b)} ₺")
+        self._kpi_labels["banka"].setText(f"{fmt_money(banka_b)} ₺")
+
+    def _on_tree_clicked(self, item: QtWidgets.QTreeWidgetItem) -> None:
+        key = item.data(0, QtCore.Qt.UserRole)
+        if key:
+            self.open_module(str(key))
+
+    def _close_tab_by_index(self, idx: int) -> None:
+        if idx <= 0:
+            return
+        w = self.workspace_tabs.widget(idx)
+        for k, val in list(self._open_tabs.items()):
+            if val is w:
+                del self._open_tabs[k]
+        self.workspace_tabs.removeTab(idx)
+
+    def open_module(self, module_key: str) -> QtWidgets.QWidget:
+        baslangic_sekme = 0
+        if module_key == "mizan_mali":
+            module_key = "genel_muhasebe"
+            baslangic_sekme = 3
+
+        if module_key == "hizli_satis":
+            from zirvepardus.ui.pos_entegrasyon_dialog import PosEntegrasyonDialog
+
+            PosEntegrasyonDialog(self.repo, self.firma_id, parent=self, profil_kodu="LOGO_TIGER").exec_()
+            return self.dashboard_page
+
+        if module_key in self._open_tabs:
+            w = self._open_tabs[module_key]
+            idx = self.workspace_tabs.indexOf(w)
+            if idx >= 0:
+                if hasattr(w, "refresh_all"):
+                    w.refresh_all()
+                self.workspace_tabs.setCurrentIndex(idx)
+                return w
+
+        close_cb = lambda k=module_key: self._close_tab_by_index(self.workspace_tabs.indexOf(self._open_tabs.get(k)))
+        w = self._instantiate_module(module_key, close_cb, baslangic_sekme)
+        if hasattr(w, "veri_degisti"):
+            w.veri_degisti.connect(self._refresh_header)
+        if hasattr(w, "apply_erp_profile"):
+            w.apply_erp_profile("LOGO_TIGER")
+
+        titles = {
+            "cari": "Cari Hesaplar",
+            "stok": "Malzemeler",
+            "kasa": "Kasa İşlemleri",
+            "banka": "Banka Fişleri",
+            "fatura": "Faturalar",
+            "irsaliye": "İrsaliyeler & Siparişler",
+            "cek_senet": "Çek / Senet Bordroları",
+            "genel_muhasebe": "Muhasebe Fişleri",
+            "isletme_defteri": "İşletme Defteri",
+            "demirbas": "Sabit Kıymetler",
+            "personel_bordro": "Personel & Bordro",
+            "gib_ebelge": "e-Fatura / e-Arşiv GİB",
+            "beyannameler": "Beyannameler",
+            "genel_raporlar": "Yönetici Raporları",
+            "firma_bilgileri": "Firma Bilgileri",
+        }
+        self._open_tabs[module_key] = w
+        idx = self.workspace_tabs.addTab(w, titles.get(module_key, module_key))
+        self.workspace_tabs.setCurrentIndex(idx)
+        return w
+
+    def _instantiate_module(self, key: str, close_cb: Callable[[], None], baslangic_sekme: int = 0) -> QtWidgets.QWidget:
+        fid = self.firma_id
+        if key == "cari":
+            return LogoCariBrowser(self.repo, fid, close_cb, self)
+        if key == "stok":
+            return LogoMalzemeBrowser(self.repo, fid, close_cb, self)
+        if key == "kasa":
+            return LogoKasaBrowser(self.repo, fid, close_cb, self)
+        if key == "banka":
+            return LogoBankaBrowser(self.repo, fid, close_cb, self)
+        if key == "fatura":
+            from zirvepardus.ui.fatura_irsaliye import FaturaModuleWidget
+            return FaturaModuleWidget(self.repo, fid, close_cb, self)
+        if key == "irsaliye":
+            from zirvepardus.ui.fatura_irsaliye import IrsaliyeSiparisWidget
+            return IrsaliyeSiparisWidget(self.repo, fid, close_cb, self)
+        if key == "cek_senet":
+            from zirvepardus.ui.cek_senet import CekSenetModuleWidget
+            return CekSenetModuleWidget(self.repo, fid, close_cb, self)
+        if key == "genel_muhasebe":
+            from zirvepardus.ui.genel_muhasebe import GenelMuhasebeWidget
+            return GenelMuhasebeWidget(self.repo, fid, close_cb, baslangic_sekme=baslangic_sekme, parent=self)
+        if key == "isletme_defteri":
+            from zirvepardus.ui.isletme_defteri import IsletmeDefteriWidget
+            return IsletmeDefteriWidget(self.repo, fid, close_cb, self)
+        if key == "demirbas":
+            from zirvepardus.ui.demirbas import DemirbasModuleWidget
+            return DemirbasModuleWidget(self.repo, fid, close_cb, self)
+        if key == "personel_bordro":
+            from zirvepardus.ui.bordro_beyanname import PersonelBordroWidget
+            return PersonelBordroWidget(self.repo, fid, close_cb, self)
+        if key == "gib_ebelge":
+            from zirvepardus.ui.gib_ebelge import ZirveGibEBelgeWidget
+            return ZirveGibEBelgeWidget(self.repo, fid, close_cb, self)
+        if key == "beyannameler":
+            from zirvepardus.ui.bordro_beyanname import BeyannamelerModuleWidget
+            return BeyannamelerModuleWidget(self.repo, fid, close_cb, self)
+        if key == "genel_raporlar":
+            from zirvepardus.ui.raporlar import GenelRaporlarWidget
+            return GenelRaporlarWidget(self.repo, fid, close_cb, self)
+        if key == "firma_bilgileri":
+            from zirvepardus.ui.login_firma import FirmaBilgileriWidget
+            return FirmaBilgileriWidget(self.repo, fid, close_cb, self)
+        raise ValueError(f"Desteklenmeyen Logo modülü: {key}")
+
+    def _switch_firma(self) -> None:
+        dlg = LogoTigerLoginDialog(self.repo, aktif_firma_id=self.firma_id, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted and dlg.secilen_firma_id:
+            self.firma_id = int(dlg.secilen_firma_id)
+            self.kullanici_adi = dlg.secilen_kullanici
+            while self.workspace_tabs.count() > 1:
+                self._close_tab_by_index(1)
+            self._refresh_header()
+
+
+def launch_logo_tiger_app(
+    repo: Repository,
+    firma_id: int | None = None,
+    kullanici_adi: str = "SERVER",
+    quick: bool = False,
+) -> LogoTigerMainWindow | None:
+    """Logo Tiger 3 Enterprise bağımsız uygulamasını başlatır."""
+    if firma_id is None:
+        firmalar = repo.list_firmalar()
+        if quick and firmalar:
+            firma_id = int(firmalar[0]["id"])
+        else:
+            dlg = LogoTigerLoginDialog(repo)
+            if dlg.exec_() != QtWidgets.QDialog.Accepted or not dlg.secilen_firma_id:
+                return None
+            firma_id = int(dlg.secilen_firma_id)
+            kullanici_adi = dlg.secilen_kullanici
+    return LogoTigerMainWindow(repo, firma_id=int(firma_id), kullanici_adi=kullanici_adi)
+
+
+def main() -> int:
+    from zirvepardus.config import get_db_path
+    from zirvepardus.db.seed import ensure_seed_data
+    from zirvepardus.theme import APP_STYLESHEET
+
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication(sys.argv[:1])
+    app.setStyle("Fusion")
+    app.setStyleSheet(APP_STYLESHEET)
+
+    repo = Repository(get_db_path())
+    ensure_seed_data(repo)
+    win = launch_logo_tiger_app(repo)
+    if win is None:
+        repo.close()
+        return 0
+    win.show()
+    rc = app.exec_()
+    repo.close()
+    return int(rc)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,1047 @@
+"""Uygulama 3: Mikro Jump / Fly v17 Bağımsız Masaüstü Uygulaması.
+
+Tamamen kendi açılış ekranına (MikroLoginDialog), kendi ana penceresine
+(MikroMainWindow), 6 haneli menü kodu çubuğuna, sol kodlu gezinme ağacına,
+yerel Mikro browser ekranlarına ve Mikro kart/evrak formlarına sahiptir.
+"""
+
+from __future__ import annotations
+
+import sys
+from typing import Any, Callable
+
+from PyQt5 import QtCore, QtGui, QtWidgets
+
+from zirvepardus.db.repository import Repository, fmt_money
+from zirvepardus.erp_profiles import find_module_by_mikro_code
+from zirvepardus.ui.erp_forms.mikro_forms import (
+    MikroBankaFisiForm,
+    MikroCariKartForm,
+    MikroKasaFisiForm,
+    MikroStokKartForm,
+)
+
+
+# ---------------------------------------------------------------------------
+# 1. MİKRO JUMP / FLY v17 BAĞIMSIZ GİRİŞ PENCERESİ (SEKME YOK)
+# ---------------------------------------------------------------------------
+class MikroLoginDialog(QtWidgets.QDialog):
+    """Mikro Jump / Fly v17 açılış / kullanıcı ve veri tabanı giriş penceresi."""
+
+    def __init__(
+        self,
+        repo: Repository,
+        aktif_firma_id: int | None = None,
+        parent: QtWidgets.QWidget | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.secilen_firma_id: int | None = aktif_firma_id
+        self.secilen_kullanici: str = "SERVER"
+        self.secilen_donem_yili: int = 2026
+
+        self.setWindowTitle("Mikro Jump / Fly v17 — Kullanıcı ve Veri Tabanı Girişi")
+        self.setFixedSize(760, 470)
+        self.setModal(True)
+
+        root = QtWidgets.QHBoxLayout(self)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(0)
+
+        # Sol Marka Paneli (Mikro Antrasit + Turkuaz)
+        brand = QtWidgets.QFrame()
+        brand.setFixedWidth(285)
+        brand.setStyleSheet(
+            "QFrame { background-color: #263238; border-right: 4px solid #00838F; color: #ECEFF1; }"
+            "QLabel { background: transparent; border: none; }"
+        )
+        bv = QtWidgets.QVBoxLayout(brand)
+        bv.setContentsMargins(24, 28, 22, 20)
+        bv.setSpacing(12)
+
+        lbl_badge = QtWidgets.QLabel("MİKRO")
+        lbl_badge.setFixedWidth(120)
+        lbl_badge.setAlignment(QtCore.Qt.AlignCenter)
+        lbl_badge.setStyleSheet(
+            "background-color: #00838F; color: #FFFFFF; font-size: 20px; "
+            "font-weight: bold; padding: 6px 12px; border-radius: 4px; letter-spacing: 2px;"
+        )
+        bv.addWidget(lbl_badge)
+
+        lbl_prod = QtWidgets.QLabel("JUMP / FLY\nv17")
+        lbl_prod.setStyleSheet("font-size: 24px; font-weight: bold; color: #80DEEA;")
+        bv.addWidget(lbl_prod)
+
+        lbl_sub = QtWidgets.QLabel("Ticari, Üretim & Mali Müşavirlik Sistemi\n6 Haneli Menü Kodları & Seri/Sıra Evrak Takibi")
+        lbl_sub.setWordWrap(True)
+        lbl_sub.setStyleSheet("font-size: 11px; color: #B0BEC5;")
+        bv.addWidget(lbl_sub)
+        bv.addSpacing(10)
+
+        info = QtWidgets.QFrame()
+        info.setStyleSheet(
+            "QFrame { background: rgba(255,255,255,0.06); border: 1px solid #37474F; border-radius: 5px; }"
+            "QLabel { background: transparent; border: none; }"
+        )
+        iv = QtWidgets.QVBoxLayout(info)
+        iv.setContentsMargins(12, 10, 12, 10)
+        iv.setSpacing(5)
+        for txt, col in [
+            ("SQL Sunucu: LOCALHOST\\MIKRO", "#ECEFF1"),
+            ("Veri Tabanı: MIKRODB_V17", "#ECEFF1"),
+            ("Lisans: ● Tam Sürüm Aktif", "#4DB6AC"),
+        ]:
+            l_i = QtWidgets.QLabel(txt)
+            l_i.setStyleSheet(f"font-size: 10.5px; color: {col}; font-weight: bold;")
+            iv.addWidget(l_i)
+        bv.addWidget(info)
+        bv.addStretch(1)
+
+        lbl_ver = QtWidgets.QLabel("Mikro Jump v17.04  |  Pardus GNU/Linux")
+        lbl_ver.setStyleSheet("font-size: 10px; color: #90A4AE;")
+        bv.addWidget(lbl_ver)
+        root.addWidget(brand)
+
+        # Sağ Giriş Kartı
+        right = QtWidgets.QWidget()
+        right.setStyleSheet("background-color: #EFF5F5; color: #263238;")
+        rv = QtWidgets.QVBoxLayout(right)
+        rv.setContentsMargins(28, 24, 28, 20)
+        rv.setSpacing(12)
+
+        lbl_hdr = QtWidgets.QLabel("Mikro Kullanıcı ve Veri Tabanı Girişi")
+        lbl_hdr.setStyleSheet("font-size: 17px; font-weight: bold; color: #006064;")
+        rv.addWidget(lbl_hdr)
+
+        lbl_desc = QtWidgets.QLabel("Çalışılacak veri tabanı (firma), mali yıl ve kullanıcı kodunu seçiniz.")
+        lbl_desc.setStyleSheet("font-size: 11px; color: #546E7A;")
+        rv.addWidget(lbl_desc)
+
+        card = QtWidgets.QFrame()
+        card.setObjectName("MikroLoginCard")
+        card.setStyleSheet(
+            "QFrame#MikroLoginCard { background: #FFFFFF; border: 1px solid #B2DFDB; border-radius: 6px; }"
+            "QFrame#MikroLoginCard QLabel { background: transparent; border: none; }"
+        )
+        fl = QtWidgets.QFormLayout(card)
+        fl.setContentsMargins(20, 18, 20, 18)
+        fl.setSpacing(11)
+        fl.setLabelAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+
+        inp_css = (
+            "QLineEdit, QComboBox, QDateEdit { background: #FFFFFF; border: 1px solid #80CBC4; "
+            "border-radius: 3px; padding: 5px 8px; font-size: 11.5px; color: #263238; min-height: 24px; }"
+            "QLineEdit:focus, QComboBox:focus, QDateEdit:focus { border: 1.5px solid #00838F; }"
+        )
+
+        self.cmb_kullanici = QtWidgets.QComboBox()
+        self.cmb_kullanici.setEditable(True)
+        users = [u["kullanici_kodu"] for u in self.repo.list_kullanicilar()] or ["SERVER", "PARDUS"]
+        self.cmb_kullanici.addItems(users)
+        self.cmb_kullanici.setCurrentText("SERVER")
+        self.cmb_kullanici.setStyleSheet(inp_css)
+
+        self.txt_sifre = QtWidgets.QLineEdit()
+        self.txt_sifre.setEchoMode(QtWidgets.QLineEdit.Password)
+        self.txt_sifre.setPlaceholderText("Şifre (varsayılan: boş)")
+        self.txt_sifre.setStyleSheet(inp_css)
+
+        self.cmb_firma = QtWidgets.QComboBox()
+        self.cmb_firma.setStyleSheet(inp_css)
+        self.cmb_yil = QtWidgets.QComboBox()
+        self.cmb_yil.setStyleSheet(inp_css)
+        self.dt_tarih = QtWidgets.QDateEdit(QtCore.QDate.currentDate())
+        self.dt_tarih.setCalendarPopup(True)
+        self.dt_tarih.setDisplayFormat("dd.MM.yyyy")
+        self.dt_tarih.setStyleSheet(inp_css)
+
+        for f in self.repo.list_firmalar():
+            self.cmb_firma.addItem(f"{f['kisa_kod']} - {f['unvan']}", int(f["id"]))
+        if aktif_firma_id is not None:
+            idx = self.cmb_firma.findData(int(aktif_firma_id))
+            if idx >= 0:
+                self.cmb_firma.setCurrentIndex(idx)
+
+        self.cmb_firma.currentIndexChanged.connect(self._refresh_yillar)
+        self._refresh_yillar()
+
+        for lbl_t, w in [
+            ("Kullanıcı Kodu:", self.cmb_kullanici),
+            ("Kullanıcı Şifresi:", self.txt_sifre),
+            ("Veri Tabanı / Firma:", self.cmb_firma),
+            ("Mali Yıl:", self.cmb_yil),
+            ("Çalışma Tarihi:", self.dt_tarih),
+        ]:
+            lbl = QtWidgets.QLabel(lbl_t)
+            lbl.setStyleSheet("font-size: 11.5px; font-weight: bold; color: #004D40;")
+            fl.addRow(lbl, w)
+
+        rv.addWidget(card, 1)
+
+        btn_row = QtWidgets.QHBoxLayout()
+        btn_row.addStretch(1)
+        btn_cikis = QtWidgets.QPushButton("Çıkış [Esc]")
+        btn_cikis.setStyleSheet(
+            "QPushButton { background: #FFFFFF; color: #455A64; border: 1px solid #B0BEC5; "
+            "border-radius: 4px; padding: 8px 18px; font-weight: bold; font-size: 11.5px; }"
+        )
+        btn_cikis.clicked.connect(self.reject)
+        btn_giris = QtWidgets.QPushButton("Giriş [F2]")
+        btn_giris.setCursor(QtCore.Qt.PointingHandCursor)
+        btn_giris.setStyleSheet(
+            "QPushButton { background: #00838F; color: #FFFFFF; border: 1px solid #006064; "
+            "border-radius: 4px; padding: 8px 26px; font-weight: bold; font-size: 12px; }"
+        )
+        btn_giris.clicked.connect(self._on_login)
+        btn_row.addWidget(btn_cikis)
+        btn_row.addWidget(btn_giris)
+        rv.addLayout(btn_row)
+        root.addWidget(right, 1)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, self._on_login)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Return"), self, self._on_login)
+
+    def _refresh_yillar(self) -> None:
+        fid = self.cmb_firma.currentData()
+        self.cmb_yil.clear()
+        yil = 2026
+        if fid is not None:
+            f = self.repo.get_firma(int(fid))
+            if f:
+                yil = int(f.get("donem_yili", 2026))
+        for y in (yil, yil - 1, yil - 2):
+            self.cmb_yil.addItem(f"{y} Mali Yılı", y)
+
+    def _on_login(self) -> None:
+        fid = self.cmb_firma.currentData()
+        if fid is None:
+            return
+        user = self.cmb_kullanici.currentText().strip().upper() or "SERVER"
+        pw = self.txt_sifre.text().strip()
+        if not self.repo.verify_kullanici_sifre(user, pw):
+            if QtWidgets.QApplication.platformName() != "offscreen":
+                QtWidgets.QMessageBox.critical(self, "Hatalı Şifre", f"'{user}' kullanıcısının şifresi hatalı!")
+            return
+        if not self.repo.can_kullanici_access_firma(user, int(fid)):
+            if QtWidgets.QApplication.platformName() != "offscreen":
+                QtWidgets.QMessageBox.critical(self, "Yetki Yok", "Bu firmaya giriş yetkiniz yok.")
+            return
+        self.secilen_firma_id = int(fid)
+        self.secilen_kullanici = user
+        self.secilen_donem_yili = int(self.cmb_yil.currentData() or 2026)
+        self.accept()
+
+
+# ---------------------------------------------------------------------------
+# 2. YEREL MİKRO BROWSER (LİSTE) EKRANLARI
+# ---------------------------------------------------------------------------
+_MIKRO_TABLE_CSS = """
+QTableWidget {
+    background-color: #FFFFFF;
+    alternate-background-color: #F4F9F9;
+    border: 1px solid #80CBC4;
+    gridline-color: #E0F2F1;
+    font-size: 11px;
+    selection-background-color: #00838F;
+    selection-color: #FFFFFF;
+}
+QHeaderView::section {
+    background-color: #263238;
+    color: #80DEEA;
+    font-weight: bold;
+    padding: 5px 7px;
+    border: 1px solid #37474F;
+    font-size: 11px;
+}
+"""
+
+
+def _mikro_browser_banner(mikro_kod: str, title: str, right_widget: QtWidgets.QWidget | None = None) -> QtWidgets.QFrame:
+    bar = QtWidgets.QFrame()
+    bar.setStyleSheet(
+        "QFrame { background: #E0F2F1; border: 1px solid #80CBC4; border-left: 4px solid #00838F; border-radius: 3px; }"
+        "QLabel { background: transparent; border: none; }"
+    )
+    hl = QtWidgets.QHBoxLayout(bar)
+    hl.setContentsMargins(10, 6, 10, 6)
+    lbl_b = QtWidgets.QLabel(f"MİKRO {mikro_kod}")
+    lbl_b.setStyleSheet(
+        "background: #263238; color: #80DEEA; font-weight: bold; font-size: 10px; padding: 2px 8px; border-radius: 3px;"
+    )
+    hl.addWidget(lbl_b)
+    lbl_t = QtWidgets.QLabel(title)
+    lbl_t.setStyleSheet("color: #006064; font-weight: bold; font-size: 12px;")
+    hl.addWidget(lbl_t)
+    hl.addStretch(1)
+    if right_widget is not None:
+        hl.addWidget(right_widget)
+    return bar
+
+
+def _mikro_btn(text: str, accent: bool = False) -> QtWidgets.QPushButton:
+    btn = QtWidgets.QPushButton(text)
+    btn.setCursor(QtCore.Qt.PointingHandCursor)
+    if accent:
+        btn.setStyleSheet(
+            "QPushButton { background: #00838F; color: #FFFFFF; border: 1px solid #006064; "
+            "border-radius: 3px; padding: 5px 12px; font-weight: bold; font-size: 11px; }"
+            "QPushButton:hover { background: #0097A7; }"
+        )
+    else:
+        btn.setStyleSheet(
+            "QPushButton { background: #FFFFFF; color: #263238; border: 1px solid #80CBC4; "
+            "border-radius: 3px; padding: 5px 12px; font-weight: bold; font-size: 11px; }"
+            "QPushButton:hover { background: #B2EBF2; }"
+        )
+    return btn
+
+
+class MikroCariBrowser(QtWidgets.QWidget):
+    """Mikro Jump (041110) Cari Hesap Tanıtım Kartları Listesi."""
+
+    veri_degisti = QtCore.pyqtSignal()
+
+    def __init__(self, repo: Repository, firma_id: int, close_cb: Callable[[], None], parent: QtWidgets.QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+        self.close_cb = close_cb
+
+        vbox = QtWidgets.QVBoxLayout(self)
+        vbox.setContentsMargins(8, 8, 8, 8)
+        vbox.setSpacing(6)
+
+        self.txt_ara = QtWidgets.QLineEdit()
+        self.txt_ara.setPlaceholderText("Cari Kodu / Ünvanı ara...")
+        self.txt_ara.setFixedWidth(240)
+        self.txt_ara.textChanged.connect(self.refresh_all)
+        vbox.addWidget(_mikro_browser_banner("041110", "Cari Hesap Tanıtım Kartları", self.txt_ara))
+
+        self.table = QtWidgets.QTableWidget(0, 7)
+        self.table.setHorizontalHeaderLabels(["Cari Kodu", "Cari Ünvanı", "Tipi", "VKN / TCKN", "Borç", "Alacak", "Bakiye"])
+        self.table.setStyleSheet(_MIKRO_TABLE_CSS)
+        self.table.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.table.setAlternatingRowColors(True)
+        self.table.verticalHeader().setVisible(False)
+        self.table.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
+        self.table.doubleClicked.connect(lambda: self._open_card("EDIT"))
+        vbox.addWidget(self.table, 1)
+
+        act = QtWidgets.QHBoxLayout()
+        btn_new = _mikro_btn("F4 • Yeni Kart", accent=True)
+        btn_edit = _mikro_btn("F2 • Değiştir")
+        btn_insp = _mikro_btn("İncele")
+        btn_del = _mikro_btn("Sil")
+        btn_cls = _mikro_btn("ESC • Çıkış")
+
+        btn_new.clicked.connect(lambda: self._open_card("NEW"))
+        btn_edit.clicked.connect(lambda: self._open_card("EDIT"))
+        btn_insp.clicked.connect(lambda: self._open_card("INSPECT"))
+        btn_del.clicked.connect(self._delete_selected)
+        btn_cls.clicked.connect(self.close_cb)
+
+        for b in (btn_new, btn_edit, btn_insp, btn_del):
+            act.addWidget(b)
+        act.addStretch(1)
+        act.addWidget(btn_cls)
+        vbox.addLayout(act)
+        self.refresh_all()
+
+    def _selected_cari(self) -> dict[str, Any] | None:
+        r = self.table.currentRow()
+        if r < 0 or not self.table.item(r, 0):
+            return None
+        return self.table.item(r, 0).data(QtCore.Qt.UserRole)
+
+    def _open_card(self, mode: str) -> None:
+        c = None if mode == "NEW" else self._selected_cari()
+        if mode != "NEW" and not c:
+            return
+        dlg = MikroCariKartForm(self.repo, self.firma_id, mode=mode, cari_data=c, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted:
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def _delete_selected(self) -> None:
+        c = self._selected_cari()
+        if not c:
+            return
+        try:
+            self.repo.delete_cari(int(c["id"]))
+            self.refresh_all()
+            self.veri_degisti.emit()
+        except Exception as exc:
+            if QtWidgets.QApplication.platformName() != "offscreen":
+                QtWidgets.QMessageBox.warning(self, "Hata", str(exc))
+
+    def refresh_all(self) -> None:
+        rows = self.repo.list_cariler(self.firma_id, self.txt_ara.text().strip())
+        self.table.setRowCount(len(rows))
+        for i, c in enumerate(rows):
+            vals = [
+                c["kod"],
+                c["unvan"],
+                c["cari_tipi"],
+                c.get("vergi_no") or "",
+                fmt_money(c.get("toplam_borc", 0.0)),
+                fmt_money(c.get("toplam_alacak", 0.0)),
+                f"{fmt_money(c.get('bakiye', 0.0))} {c.get('bakiye_yonu', '')}",
+            ]
+            for j, v in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(str(v))
+                if j == 0:
+                    it.setData(QtCore.Qt.UserRole, c)
+                if j >= 4:
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.table.setItem(i, j, it)
+
+
+class MikroStokBrowser(QtWidgets.QWidget):
+    """Mikro Jump (011100) Stok Tanıtım Kartları Listesi."""
+
+    veri_degisti = QtCore.pyqtSignal()
+
+    def __init__(self, repo: Repository, firma_id: int, close_cb: Callable[[], None], parent: QtWidgets.QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+        self.close_cb = close_cb
+
+        vbox = QtWidgets.QVBoxLayout(self)
+        vbox.setContentsMargins(8, 8, 8, 8)
+        vbox.setSpacing(6)
+
+        self.txt_ara = QtWidgets.QLineEdit()
+        self.txt_ara.setPlaceholderText("Stok Kodu / İsmi ara...")
+        self.txt_ara.setFixedWidth(240)
+        self.txt_ara.textChanged.connect(self.refresh_all)
+        vbox.addWidget(_mikro_browser_banner("011100", "Stok Tanıtım Kartları", self.txt_ara))
+
+        self.table = QtWidgets.QTableWidget(0, 7)
+        self.table.setHorizontalHeaderLabels(["Stok Kodu", "Stok İsmi", "Birim", "KDV %", "Alış Fiyatı", "Satış Fiyatı", "Miktar"])
+        self.table.setStyleSheet(_MIKRO_TABLE_CSS)
+        self.table.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.table.setAlternatingRowColors(True)
+        self.table.verticalHeader().setVisible(False)
+        self.table.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
+        self.table.doubleClicked.connect(lambda: self._open_card("EDIT"))
+        vbox.addWidget(self.table, 1)
+
+        act = QtWidgets.QHBoxLayout()
+        btn_new = _mikro_btn("F4 • Yeni Stok", accent=True)
+        btn_edit = _mikro_btn("F2 • Değiştir")
+        btn_insp = _mikro_btn("İncele")
+        btn_del = _mikro_btn("Sil")
+        btn_cls = _mikro_btn("ESC • Çıkış")
+
+        btn_new.clicked.connect(lambda: self._open_card("NEW"))
+        btn_edit.clicked.connect(lambda: self._open_card("EDIT"))
+        btn_insp.clicked.connect(lambda: self._open_card("INSPECT"))
+        btn_del.clicked.connect(self._delete_selected)
+        btn_cls.clicked.connect(self.close_cb)
+
+        for b in (btn_new, btn_edit, btn_insp, btn_del):
+            act.addWidget(b)
+        act.addStretch(1)
+        act.addWidget(btn_cls)
+        vbox.addLayout(act)
+        self.refresh_all()
+
+    def _selected_stok(self) -> dict[str, Any] | None:
+        r = self.table.currentRow()
+        if r < 0 or not self.table.item(r, 0):
+            return None
+        return self.table.item(r, 0).data(QtCore.Qt.UserRole)
+
+    def _open_card(self, mode: str) -> None:
+        s = None if mode == "NEW" else self._selected_stok()
+        if mode != "NEW" and not s:
+            return
+        dlg = MikroStokKartForm(self.repo, self.firma_id, mode=mode, stok_data=s, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted:
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def _delete_selected(self) -> None:
+        s = self._selected_stok()
+        if not s:
+            return
+        try:
+            self.repo.delete_stok(int(s["id"]))
+            self.refresh_all()
+            self.veri_degisti.emit()
+        except Exception as exc:
+            if QtWidgets.QApplication.platformName() != "offscreen":
+                QtWidgets.QMessageBox.warning(self, "Hata", str(exc))
+
+    def refresh_all(self) -> None:
+        rows = self.repo.list_stoklar(self.firma_id, self.txt_ara.text().strip())
+        self.table.setRowCount(len(rows))
+        for i, s in enumerate(rows):
+            vals = [
+                s["kod"],
+                s["ad"],
+                s.get("birim") or "Adet",
+                f"% {float(s.get('kdv_orani', 20)):.0f}",
+                fmt_money(s.get("alis_fiyati", 0.0)),
+                fmt_money(s.get("satis_fiyati", 0.0)),
+                f"{float(s.get('mevcut_miktar', 0.0)):,.2f}",
+            ]
+            for j, v in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(str(v))
+                if j == 0:
+                    it.setData(QtCore.Qt.UserRole, s)
+                if j >= 3:
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.table.setItem(i, j, it)
+
+
+class MikroKasaBrowser(QtWidgets.QWidget):
+    """Mikro Jump (072100) Kasa Makbuz Listesi."""
+
+    veri_degisti = QtCore.pyqtSignal()
+
+    def __init__(self, repo: Repository, firma_id: int, close_cb: Callable[[], None], parent: QtWidgets.QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+        self.close_cb = close_cb
+
+        vbox = QtWidgets.QVBoxLayout(self)
+        vbox.setContentsMargins(8, 8, 8, 8)
+        vbox.setSpacing(6)
+        vbox.addWidget(_mikro_browser_banner("072100", "Kasa Tahsilat / Tediye Makbuzları"))
+
+        self.table = QtWidgets.QTableWidget(0, 7)
+        self.table.setHorizontalHeaderLabels(["Tarih", "Seri/Sıra", "Kasa", "Cins", "Açıklama", "Tahsilat (+)", "Tediye (-)"])
+        self.table.setStyleSheet(_MIKRO_TABLE_CSS)
+        self.table.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.table.setAlternatingRowColors(True)
+        self.table.verticalHeader().setVisible(False)
+        self.table.horizontalHeader().setSectionResizeMode(4, QtWidgets.QHeaderView.Stretch)
+        vbox.addWidget(self.table, 1)
+
+        act = QtWidgets.QHBoxLayout()
+        btn_t = _mikro_btn("F4 • Tahsilat Makbuzu (+)", accent=True)
+        btn_o = _mikro_btn("Tediye Makbuzu (-)")
+        btn_d = _mikro_btn("Evrakı Sil")
+        btn_c = _mikro_btn("ESC • Çıkış")
+
+        btn_t.clicked.connect(lambda: self._open_fis("TAHSILAT"))
+        btn_o.clicked.connect(lambda: self._open_fis("TEDIYE"))
+        btn_d.clicked.connect(self._delete_selected)
+        btn_c.clicked.connect(self.close_cb)
+        for b in (btn_t, btn_o, btn_d):
+            act.addWidget(b)
+        act.addStretch(1)
+        act.addWidget(btn_c)
+        vbox.addLayout(act)
+        self.refresh_all()
+
+    def _open_fis(self, tur: str) -> None:
+        dlg = MikroKasaFisiForm(self.repo, self.firma_id, parent=self, default_tur=tur)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted:
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def _delete_selected(self) -> None:
+        r = self.table.currentRow()
+        if r < 0 or not self.table.item(r, 0):
+            return
+        hid = self.table.item(r, 0).data(QtCore.Qt.UserRole)
+        if hid:
+            self.repo.delete_kasa_hareketi(int(hid))
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def refresh_all(self) -> None:
+        rows = self.repo.list_kasa_hareketleri(self.firma_id)
+        self.table.setRowCount(len(rows))
+        for i, h in enumerate(rows):
+            vals = [
+                h.get("tarih") or "",
+                h.get("makbuz_no") or "",
+                h.get("kasa_ad") or h.get("kasa_kod") or "",
+                h.get("islem_yonu") or "",
+                h.get("aciklama") or "",
+                fmt_money(h.get("giris", 0.0)),
+                fmt_money(h.get("cikis", 0.0)),
+            ]
+            for j, v in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(str(v))
+                if j == 0:
+                    it.setData(QtCore.Qt.UserRole, int(h["id"]))
+                if j >= 5:
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.table.setItem(i, j, it)
+
+
+class MikroBankaBrowser(QtWidgets.QWidget):
+    """Mikro Jump (082100) Banka Dekont Listesi."""
+
+    veri_degisti = QtCore.pyqtSignal()
+
+    def __init__(self, repo: Repository, firma_id: int, close_cb: Callable[[], None], parent: QtWidgets.QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+        self.close_cb = close_cb
+
+        vbox = QtWidgets.QVBoxLayout(self)
+        vbox.setContentsMargins(8, 8, 8, 8)
+        vbox.setSpacing(6)
+        vbox.addWidget(_mikro_browser_banner("082100", "Gelen / Giden Havale Dekontları"))
+
+        self.table = QtWidgets.QTableWidget(0, 7)
+        self.table.setHorizontalHeaderLabels(["Tarih", "Seri/Sıra", "Banka", "Cins", "Açıklama", "Gelen (+)", "Giden (-)"])
+        self.table.setStyleSheet(_MIKRO_TABLE_CSS)
+        self.table.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.table.setAlternatingRowColors(True)
+        self.table.verticalHeader().setVisible(False)
+        self.table.horizontalHeader().setSectionResizeMode(4, QtWidgets.QHeaderView.Stretch)
+        vbox.addWidget(self.table, 1)
+
+        act = QtWidgets.QHBoxLayout()
+        btn_t = _mikro_btn("F4 • Gelen Havale (+)", accent=True)
+        btn_o = _mikro_btn("Giden Havale (-)")
+        btn_d = _mikro_btn("Evrakı Sil")
+        btn_c = _mikro_btn("ESC • Çıkış")
+
+        btn_t.clicked.connect(lambda: self._open_fis("GIRIS"))
+        btn_o.clicked.connect(lambda: self._open_fis("CIKIS"))
+        btn_d.clicked.connect(self._delete_selected)
+        btn_c.clicked.connect(self.close_cb)
+        for b in (btn_t, btn_o, btn_d):
+            act.addWidget(b)
+        act.addStretch(1)
+        act.addWidget(btn_c)
+        vbox.addLayout(act)
+        self.refresh_all()
+
+    def _open_fis(self, tur: str) -> None:
+        dlg = MikroBankaFisiForm(self.repo, self.firma_id, parent=self, default_tur=tur)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted:
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def _delete_selected(self) -> None:
+        r = self.table.currentRow()
+        if r < 0 or not self.table.item(r, 0):
+            return
+        hid = self.table.item(r, 0).data(QtCore.Qt.UserRole)
+        if hid:
+            self.repo.delete_banka_hareketi(int(hid))
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def refresh_all(self) -> None:
+        rows = self.repo.list_banka_hareketleri(self.firma_id)
+        self.table.setRowCount(len(rows))
+        for i, h in enumerate(rows):
+            vals = [
+                h.get("tarih") or "",
+                h.get("dekont_no") or "",
+                h.get("banka_adi") or "",
+                h.get("islem_turu") or "",
+                h.get("aciklama") or "",
+                fmt_money(h.get("giris", 0.0)),
+                fmt_money(h.get("cikis", 0.0)),
+            ]
+            for j, v in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(str(v))
+                if j == 0:
+                    it.setData(QtCore.Qt.UserRole, int(h["id"]))
+                if j >= 5:
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.table.setItem(i, j, it)
+
+
+# ---------------------------------------------------------------------------
+# 3. MİKRO JUMP / FLY v17 BAĞIMSIZ ANA PENCERE
+# ---------------------------------------------------------------------------
+class MikroMainWindow(QtWidgets.QMainWindow):
+    """Mikro Jump / Fly v17 Bağımsız Ana Masaüstü Penceresi."""
+
+    def __init__(self, repo: Repository, firma_id: int, kullanici_adi: str = "SERVER") -> None:
+        super().__init__()
+        self.repo = repo
+        self.firma_id = firma_id
+        self.kullanici_adi = kullanici_adi
+        self.arayuz_profili = "MIKRO"
+        self._open_tabs: dict[str, QtWidgets.QWidget] = {}
+
+        self.resize(1280, 780)
+        self._build_ui()
+        self._refresh_header()
+
+    def _build_ui(self) -> None:
+        central = QtWidgets.QWidget()
+        self.setCentralWidget(central)
+        root = QtWidgets.QVBoxLayout(central)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(0)
+
+        # Üst Mikro Komut ve Kod Barı
+        top = QtWidgets.QFrame()
+        top.setStyleSheet(
+            "QFrame { background: #263238; border-bottom: 3px solid #00838F; } "
+            "QLabel { background: transparent; border: none; color: #ECEFF1; }"
+        )
+        tl = QtWidgets.QHBoxLayout(top)
+        tl.setContentsMargins(12, 7, 12, 7)
+        tl.setSpacing(8)
+
+        lbl_m = QtWidgets.QLabel("MİKRO v17")
+        lbl_m.setStyleSheet(
+            "background: #00838F; color: #FFFFFF; font-weight: bold; font-size: 11px; padding: 4px 10px; border-radius: 3px;"
+        )
+        tl.addWidget(lbl_m)
+
+        tl.addWidget(QtWidgets.QLabel("Menü Kodu:"))
+        self.txt_mikro_kod = QtWidgets.QLineEdit()
+        self.txt_mikro_kod.setPlaceholderText("011100, 041110, 072100, 081000...")
+        self.txt_mikro_kod.setFixedWidth(220)
+        self.txt_mikro_kod.setStyleSheet(
+            "QLineEdit { background: #FFFFFF; color: #263238; border: 1.5px solid #80DEEA; "
+            "border-radius: 3px; padding: 4px 8px; font-weight: bold; font-size: 11px; }"
+        )
+        self.txt_mikro_kod.returnPressed.connect(self._on_code_entered)
+        tl.addWidget(self.txt_mikro_kod)
+
+        btn_go = QtWidgets.QPushButton("Aç")
+        btn_go.setCursor(QtCore.Qt.PointingHandCursor)
+        btn_go.setStyleSheet(
+            "QPushButton { background: #00838F; color: #FFFFFF; border-radius: 3px; padding: 4px 12px; font-weight: bold; }"
+        )
+        btn_go.clicked.connect(self._on_code_entered)
+        tl.addWidget(btn_go)
+
+        self.lbl_firma_info = QtWidgets.QLabel("")
+        self.lbl_firma_info.setStyleSheet("font-weight: bold; font-size: 11px; color: #B2DFDB;")
+        tl.addWidget(self.lbl_firma_info)
+        tl.addStretch(1)
+
+        btn_sw = QtWidgets.QPushButton("Veri Tabanı Değiştir")
+        btn_sw.setCursor(QtCore.Qt.PointingHandCursor)
+        btn_sw.setStyleSheet(
+            "QPushButton { background: #FFFFFF; color: #263238; border-radius: 3px; padding: 4px 10px; font-weight: bold; font-size: 10.5px; }"
+        )
+        btn_sw.clicked.connect(self._switch_firma)
+        tl.addWidget(btn_sw)
+        root.addWidget(top)
+
+        # Gövde: Sol Kodlu Mikro Ağacı + Sağ Sekmeli Çalışma Alanı
+        splitter = QtWidgets.QSplitter(QtCore.Qt.Horizontal)
+
+        nav = QtWidgets.QFrame()
+        nav.setFixedWidth(275)
+        nav.setStyleSheet("QFrame { background: #ECEFF1; border-right: 1px solid #B0BEC5; }")
+        nv = QtWidgets.QVBoxLayout(nav)
+        nv.setContentsMargins(6, 8, 6, 8)
+        nv.setSpacing(6)
+
+        lbl_tr = QtWidgets.QLabel("MİKRO MENÜ KODLARI")
+        lbl_tr.setStyleSheet("font-weight: bold; font-size: 11px; color: #006064; padding: 4px;")
+        nv.addWidget(lbl_tr)
+
+        self.mikro_tree = QtWidgets.QTreeWidget()
+        self.mikro_tree.setHeaderHidden(True)
+        self.mikro_tree.setStyleSheet(
+            "QTreeWidget { background: #FFFFFF; border: 1px solid #B0BEC5; font-size: 11px; color: #263238; }"
+            "QTreeWidget::item { padding: 4px; }"
+            "QTreeWidget::item:selected { background: #00838F; color: #FFFFFF; }"
+        )
+        mikro_spec = [
+            ("01 • Stok Yönetimi", [
+                ("011100 - Stok Tanıtım Kartı", "stok"),
+                ("012100 - Stok Hareket Föyü", "stok_hareket"),
+                ("014100 - Depolar Arası Transfer", "stok_transfer"),
+                ("015100 - Stok Sayım Fişi", "stok_sayim"),
+            ]),
+            ("04 • Cari Hesap Yönetimi", [
+                ("041110 - Cari Hesap Tanıtım Kartı", "cari"),
+                ("041210 - Cari Hareket Föyü / Ekstre", "cari_ekstre"),
+            ]),
+            ("06 • Fatura & İrsaliye", [
+                ("061100 - Alış / Satış Faturası", "fatura"),
+                ("062100 - İrsaliye & Sipariş Evrakı", "irsaliye"),
+                ("065100 - Hızlı Satış (POS)", "hizli_satis"),
+            ]),
+            ("07 • Kasa & Çek/Senet", [
+                ("072100 - Kasa Tahsilat / Tediye Makbuzu", "kasa"),
+                ("074100 - Çek / Senet Bordroları", "cek_senet"),
+            ]),
+            ("08 • Banka & Genel Muhasebe", [
+                ("082100 - Gelen / Giden Havale Dekontu", "banka"),
+                ("081000 - Muhasebe Fişi (Mahsup/Tahsil)", "genel_muhasebe"),
+                ("083000 - Genel Geçici Mizan", "mizan_mali"),
+                ("084000 - İşletme Defteri", "isletme_defteri"),
+            ]),
+            ("11 • Personel & e-Devlet", [
+                ("111100 - Personel Sicil Kartı & Bordro", "personel_bordro"),
+                ("181000 - GİB e-Belge Merkezi", "gib_ebelge"),
+                ("191000 - Beyannameler", "beyannameler"),
+            ]),
+        ]
+        for grp, items in mikro_spec:
+            p_it = QtWidgets.QTreeWidgetItem([grp])
+            p_it.setFont(0, QtGui.QFont("DejaVu Sans", 9, QtGui.QFont.Bold))
+            for lbl, key in items:
+                c_it = QtWidgets.QTreeWidgetItem([lbl])
+                c_it.setData(0, QtCore.Qt.UserRole, key)
+                p_it.addChild(c_it)
+            self.mikro_tree.addTopLevelItem(p_it)
+            p_it.setExpanded(True)
+        self.mikro_tree.itemDoubleClicked.connect(self._on_tree_clicked)
+        self.mikro_tree.itemActivated.connect(self._on_tree_clicked)
+        nv.addWidget(self.mikro_tree, 1)
+        splitter.addWidget(nav)
+
+        self.workspace_tabs = QtWidgets.QTabWidget()
+        self.workspace_tabs.setUsesScrollButtons(False)
+        self.workspace_tabs.setTabsClosable(True)
+        self.workspace_tabs.tabCloseRequested.connect(self._close_tab_by_index)
+        self.workspace_tabs.setStyleSheet(
+            "QTabBar::tab { background: #CFD8DC; color: #263238; min-width: 170px; padding: 8px 18px; font-weight: bold; font-size: 11px; }"
+            "QTabBar::tab:selected { background: #FFFFFF; color: #006064; border-top: 3px solid #00838F; }"
+        )
+        self.dashboard_page = self._build_mikro_dashboard()
+        self.workspace_tabs.addTab(self.dashboard_page, "Mikro Masaüstü")
+        self.workspace_tabs.tabBar().setTabButton(0, QtWidgets.QTabBar.RightSide, None)
+        splitter.addWidget(self.workspace_tabs)
+        splitter.setStretchFactor(1, 1)
+        root.addWidget(splitter, 1)
+
+    def _build_mikro_dashboard(self) -> QtWidgets.QWidget:
+        w = QtWidgets.QWidget()
+        w.setStyleSheet("background: #EFF5F5;")
+        vl = QtWidgets.QVBoxLayout(w)
+        vl.setContentsMargins(18, 16, 18, 16)
+        vl.setSpacing(14)
+
+        lbl = QtWidgets.QLabel("Mikro Jump / Fly v17 — Kontrol ve Menü Merkezi")
+        lbl.setStyleSheet("font-size: 17px; font-weight: bold; color: #006064;")
+        vl.addWidget(lbl)
+
+        grp = QtWidgets.QGroupBox("Sık Kullanılan Mikro Menü Kodları")
+        grp.setStyleSheet(
+            "QGroupBox { background: #FFFFFF; border: 1px solid #B2DFDB; border-radius: 5px; "
+            "margin-top: 8px; padding-top: 12px; font-weight: bold; color: #006064; }"
+        )
+        grid = QtWidgets.QGridLayout(grp)
+        grid.setContentsMargins(14, 14, 14, 14)
+        grid.setSpacing(10)
+        cards = [
+            ("041110", "Cari Hesap Kartları", "cari", 0, 0),
+            ("011100", "Stok Tanıtım Kartları", "stok", 0, 1),
+            ("061100", "Alış / Satış Faturaları", "fatura", 0, 2),
+            ("072100", "Kasa Tahsilat / Tediye", "kasa", 1, 0),
+            ("082100", "Banka Havale Dekontları", "banka", 1, 1),
+            ("081000", "Genel Muhasebe Fişleri", "genel_muhasebe", 1, 2),
+        ]
+        for kod, ad, key, r, c in cards:
+            btn = QtWidgets.QPushButton(f"[{kod}] {ad}")
+            btn.setCursor(QtCore.Qt.PointingHandCursor)
+            btn.setMinimumHeight(72)
+            btn.setStyleSheet(
+                "QPushButton { background: #FFFFFF; color: #263238; border: 1px solid #80CBC4; "
+                "border-left: 5px solid #00838F; border-radius: 4px; text-align: left; padding: 12px; font-weight: bold; font-size: 12px; }"
+                "QPushButton:hover { background: #E0F2F1; }"
+            )
+            btn.clicked.connect(lambda _c=False, k=key: self.open_module(k))
+            grid.addWidget(btn, r, c)
+        vl.addWidget(grp)
+        vl.addStretch(1)
+        return w
+
+    def _refresh_header(self) -> None:
+        f = self.repo.get_firma(self.firma_id) or {}
+        kod = f.get("kisa_kod", "")
+        unvan = f.get("unvan", "")
+        yil = f.get("donem_yili", 2026)
+        self.setWindowTitle(f"MİKRO JUMP / FLY v17 — [{kod}] {unvan}")
+        self.lbl_firma_info.setText(f"[{kod}] {unvan}  |  Mali Yıl: {yil}  |  Kullanıcı: {self.kullanici_adi}")
+
+    def _on_code_entered(self) -> None:
+        raw = self.txt_mikro_kod.text().strip()
+        if not raw:
+            return
+        local_map = {
+            "011100": "stok",
+            "012100": "stok_hareket",
+            "014100": "stok_transfer",
+            "015100": "stok_sayim",
+            "041110": "cari",
+            "041210": "cari_ekstre",
+            "061100": "fatura",
+            "062100": "irsaliye",
+            "065100": "hizli_satis",
+            "072100": "kasa",
+            "074100": "cek_senet",
+            "082100": "banka",
+            "081000": "genel_muhasebe",
+            "083000": "mizan_mali",
+            "084000": "isletme_defteri",
+            "111100": "personel_bordro",
+            "181000": "gib_ebelge",
+            "191000": "beyannameler",
+        }
+        key = local_map.get(raw) or find_module_by_mikro_code(raw) or raw.lower()
+        self.open_module(key)
+
+    def _on_tree_clicked(self, item: QtWidgets.QTreeWidgetItem) -> None:
+        key = item.data(0, QtCore.Qt.UserRole)
+        if key:
+            self.open_module(str(key))
+
+    def _close_tab_by_index(self, idx: int) -> None:
+        if idx <= 0:
+            return
+        w = self.workspace_tabs.widget(idx)
+        for k, val in list(self._open_tabs.items()):
+            if val is w:
+                del self._open_tabs[k]
+        self.workspace_tabs.removeTab(idx)
+
+    def open_module(self, module_key: str) -> QtWidgets.QWidget:
+        baslangic_sekme = 0
+        if module_key == "mizan_mali":
+            module_key = "genel_muhasebe"
+            baslangic_sekme = 3
+        elif module_key == "cari_ekstre":
+            module_key = "cari"
+        elif module_key in ("stok_hareket", "stok_transfer", "stok_sayim"):
+            module_key = "stok"
+
+        if module_key == "hizli_satis":
+            from zirvepardus.ui.pos_entegrasyon_dialog import PosEntegrasyonDialog
+
+            PosEntegrasyonDialog(self.repo, self.firma_id, parent=self, profil_kodu="MIKRO").exec_()
+            return self.dashboard_page
+
+        if module_key in self._open_tabs:
+            w = self._open_tabs[module_key]
+            idx = self.workspace_tabs.indexOf(w)
+            if idx >= 0:
+                if hasattr(w, "refresh_all"):
+                    w.refresh_all()
+                self.workspace_tabs.setCurrentIndex(idx)
+                return w
+
+        close_cb = lambda k=module_key: self._close_tab_by_index(self.workspace_tabs.indexOf(self._open_tabs.get(k)))
+        w = self._instantiate_module(module_key, close_cb, baslangic_sekme)
+        if hasattr(w, "apply_erp_profile"):
+            w.apply_erp_profile("MIKRO")
+
+        titles = {
+            "cari": "041110 - Cari Hesaplar",
+            "stok": "011100 - Stok Kartları",
+            "kasa": "072100 - Kasa Makbuzları",
+            "banka": "082100 - Banka Dekontları",
+            "fatura": "061100 - Faturalar",
+            "irsaliye": "062100 - İrsaliye & Sipariş",
+            "cek_senet": "074100 - Çek / Senet",
+            "genel_muhasebe": "081000 - Muhasebe Fişleri",
+            "isletme_defteri": "084000 - İşletme Defteri",
+            "personel_bordro": "111100 - Personel & Bordro",
+            "gib_ebelge": "181000 - e-Belge",
+            "beyannameler": "191000 - Beyannameler",
+        }
+        self._open_tabs[module_key] = w
+        idx = self.workspace_tabs.addTab(w, titles.get(module_key, module_key))
+        self.workspace_tabs.setCurrentIndex(idx)
+        return w
+
+    def _instantiate_module(self, key: str, close_cb: Callable[[], None], baslangic_sekme: int = 0) -> QtWidgets.QWidget:
+        fid = self.firma_id
+        if key == "cari":
+            return MikroCariBrowser(self.repo, fid, close_cb, self)
+        if key == "stok":
+            return MikroStokBrowser(self.repo, fid, close_cb, self)
+        if key == "kasa":
+            return MikroKasaBrowser(self.repo, fid, close_cb, self)
+        if key == "banka":
+            return MikroBankaBrowser(self.repo, fid, close_cb, self)
+        if key == "fatura":
+            from zirvepardus.ui.fatura_irsaliye import FaturaModuleWidget
+            return FaturaModuleWidget(self.repo, fid, close_cb, self)
+        if key == "irsaliye":
+            from zirvepardus.ui.fatura_irsaliye import IrsaliyeSiparisWidget
+            return IrsaliyeSiparisWidget(self.repo, fid, close_cb, self)
+        if key == "cek_senet":
+            from zirvepardus.ui.cek_senet import CekSenetModuleWidget
+            return CekSenetModuleWidget(self.repo, fid, close_cb, self)
+        if key == "genel_muhasebe":
+            from zirvepardus.ui.genel_muhasebe import GenelMuhasebeWidget
+            return GenelMuhasebeWidget(self.repo, fid, close_cb, baslangic_sekme=baslangic_sekme, parent=self)
+        if key == "isletme_defteri":
+            from zirvepardus.ui.isletme_defteri import IsletmeDefteriWidget
+            return IsletmeDefteriWidget(self.repo, fid, close_cb, self)
+        if key == "personel_bordro":
+            from zirvepardus.ui.bordro_beyanname import PersonelBordroWidget
+            return PersonelBordroWidget(self.repo, fid, close_cb, self)
+        if key == "gib_ebelge":
+            from zirvepardus.ui.gib_ebelge import ZirveGibEBelgeWidget
+            return ZirveGibEBelgeWidget(self.repo, fid, close_cb, self)
+        if key == "beyannameler":
+            from zirvepardus.ui.bordro_beyanname import BeyannamelerModuleWidget
+            return BeyannamelerModuleWidget(self.repo, fid, close_cb, self)
+        raise ValueError(f"Desteklenmeyen Mikro modülü: {key}")
+
+    def _switch_firma(self) -> None:
+        dlg = MikroLoginDialog(self.repo, aktif_firma_id=self.firma_id, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted and dlg.secilen_firma_id:
+            self.firma_id = int(dlg.secilen_firma_id)
+            self.kullanici_adi = dlg.secilen_kullanici
+            while self.workspace_tabs.count() > 1:
+                self._close_tab_by_index(1)
+            self._refresh_header()
+
+
+def launch_mikro_app(
+    repo: Repository,
+    firma_id: int | None = None,
+    kullanici_adi: str = "SERVER",
+    quick: bool = False,
+) -> MikroMainWindow | None:
+    """Mikro Jump / Fly v17 bağımsız uygulamasını başlatır."""
+    if firma_id is None:
+        firmalar = repo.list_firmalar()
+        if quick and firmalar:
+            firma_id = int(firmalar[0]["id"])
+        else:
+            dlg = MikroLoginDialog(repo)
+            if dlg.exec_() != QtWidgets.QDialog.Accepted or not dlg.secilen_firma_id:
+                return None
+            firma_id = int(dlg.secilen_firma_id)
+            kullanici_adi = dlg.secilen_kullanici
+    return MikroMainWindow(repo, firma_id=int(firma_id), kullanici_adi=kullanici_adi)
+
+
+def main() -> int:
+    from zirvepardus.config import get_db_path
+    from zirvepardus.db.seed import ensure_seed_data
+    from zirvepardus.theme import APP_STYLESHEET
+
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication(sys.argv[:1])
+    app.setStyle("Fusion")
+    app.setStyleSheet(APP_STYLESHEET)
+
+    repo = Repository(get_db_path())
+    ensure_seed_data(repo)
+    win = launch_mikro_app(repo)
+    if win is None:
+        repo.close()
+        return 0
+    win.show()
+    rc = app.exec_()
+    repo.close()
+    return int(rc)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

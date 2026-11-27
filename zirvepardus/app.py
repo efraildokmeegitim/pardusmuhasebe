@@ -39,6 +39,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default="",
         help="Özel SQLite veritabanı dosya yolu kullanır.",
     )
+    parser.add_argument(
+        "--app",
+        type=str,
+        default="",
+        choices=["", "zirve", "logo", "mikro", "launcher"],
+        help="Belirtilen bağımsız ERP uygulamasını veya paket başlatıcısını açar.",
+    )
     return parser.parse_args(argv)
 
 
@@ -80,6 +87,31 @@ def main(argv: list[str] | None = None) -> int:
         eslesen = next((f for f in firmalar if f["kisa_kod"].upper() == hedef_kod), None)
         if eslesen:
             secilen_id = int(eslesen["id"])
+
+    if args.app:
+        from zirvepardus.apps.launcher import ErpSuiteLauncherDialog, launch_selected_app
+
+        app_key = args.app.strip().lower()
+        if app_key == "launcher":
+            l_dlg = ErpSuiteLauncherDialog()
+            if l_dlg.exec_() != QtWidgets.QDialog.Accepted or not l_dlg.secilen_app_key:
+                repo.close()
+                return 0
+            app_key = l_dlg.secilen_app_key
+        win_indep = launch_selected_app(
+            app_key,
+            repo,
+            firma_id=secilen_id if (secilen_id is not None or args.quick) else None,
+            kullanici_adi=kullanici,
+            quick=args.quick,
+        )
+        if win_indep is None:
+            repo.close()
+            return 0
+        win_indep.show()
+        rc = app.exec_()
+        repo.close()
+        return int(rc)
 
     if secilen_id is None and args.quick and firmalar:
         secilen_id = int(firmalar[0]["id"])

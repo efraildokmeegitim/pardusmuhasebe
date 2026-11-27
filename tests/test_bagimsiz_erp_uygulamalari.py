@@ -1,0 +1,155 @@
+"""Bağımsız 3 ERP Uygulaması (Zirve, Logo Tiger 3, Mikro Jump) ve Kayıt Sistemi Testleri."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+import tempfile
+import unittest
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+from PyQt5 import QtWidgets
+
+from zirvepardus.db.repository import Repository
+from zirvepardus.db.seed import ensure_seed_data
+
+
+class BagimsizErpUygulamalariTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.db_path = Path(self.tmp.name) / "erp_apps_test.db"
+        self.repo = Repository(self.db_path)
+        ensure_seed_data(self.repo)
+        self.firma_id = int(self.repo.list_firmalar()[0]["id"])
+
+    def tearDown(self) -> None:
+        self.repo.close()
+        self.tmp.cleanup()
+
+    def test_registry_ve_dinamik_eklenti_kaydi(self) -> None:
+        from zirvepardus.apps import ERP_APP_REGISTRY, ErpAppSpec, get_erp_app, list_erp_apps, register_erp_app
+
+        keys = [s.key for s in list_erp_apps()]
+        self.assertIn("zirve", keys)
+        self.assertIn("logo", keys)
+        self.assertIn("mikro", keys)
+
+        # Gelecekte yeni bir ERP eklenebilirliğini doğrula
+        dummy = ErpAppSpec(
+            key="eta_test",
+            name="ETA V.8 SQL",
+            short_name="ETA SQL",
+            version="v8.0",
+            description="Test Eklentisi",
+            accent_color="#7C3AED",
+            bg_color="#F5F3FF",
+            badge_text="ETA",
+            module_path="zirvepardus.apps.zirve_app",
+            factory_fn="launch_zirve_app",
+            sort_order=99,
+        )
+        register_erp_app(dummy)
+        try:
+            self.assertIsNotNone(get_erp_app("eta_test"))
+        finally:
+            ERP_APP_REGISTRY.pop("eta_test", None)
+
+    def test_logo_tiger_bagimsiz_uygulama_ve_browserlar(self) -> None:
+        from zirvepardus.apps.logo_tiger_app import (
+            LogoBankaBrowser,
+            LogoCariBrowser,
+            LogoKasaBrowser,
+            LogoMalzemeBrowser,
+            LogoTigerLoginDialog,
+            LogoTigerMainWindow,
+            launch_logo_tiger_app,
+        )
+
+        login_dlg = LogoTigerLoginDialog(self.repo)
+        self.assertIn("Logo Tiger 3", login_dlg.windowTitle())
+        self.assertGreater(login_dlg.cmb_firma.count(), 0)
+        login_dlg._on_login()
+        self.assertIsNotNone(login_dlg.secilen_firma_id)
+        login_dlg.close()
+
+        win = launch_logo_tiger_app(self.repo, quick=True)
+        self.assertIsInstance(win, LogoTigerMainWindow)
+        assert win is not None
+        self.assertIn("LOGO TIGER 3 ENTERPRISE", win.windowTitle())
+
+        cari_w = win.open_module("cari")
+        self.assertIsInstance(cari_w, LogoCariBrowser)
+        self.assertGreater(cari_w.table.rowCount(), 0)
+
+        stok_w = win.open_module("stok")
+        self.assertIsInstance(stok_w, LogoMalzemeBrowser)
+
+        kasa_w = win.open_module("kasa")
+        self.assertIsInstance(kasa_w, LogoKasaBrowser)
+
+        banka_w = win.open_module("banka")
+        self.assertIsInstance(banka_w, LogoBankaBrowser)
+        win.close()
+
+    def test_mikro_jump_bagimsiz_uygulama_ve_kodlu_navigasyon(self) -> None:
+        from zirvepardus.apps.mikro_app import (
+            MikroBankaBrowser,
+            MikroCariBrowser,
+            MikroKasaBrowser,
+            MikroLoginDialog,
+            MikroMainWindow,
+            MikroStokBrowser,
+            launch_mikro_app,
+        )
+
+        login_dlg = MikroLoginDialog(self.repo)
+        self.assertIn("Mikro Jump", login_dlg.windowTitle())
+        login_dlg._on_login()
+        self.assertIsNotNone(login_dlg.secilen_firma_id)
+        login_dlg.close()
+
+        win = launch_mikro_app(self.repo, quick=True)
+        self.assertIsInstance(win, MikroMainWindow)
+        assert win is not None
+        self.assertIn("MİKRO JUMP", win.windowTitle())
+
+        # 6 haneli Mikro kodlarıyla gezinme testi
+        win.txt_mikro_kod.setText("041110")
+        win._on_code_entered()
+        self.assertIsInstance(win._open_tabs.get("cari"), MikroCariBrowser)
+
+        win.txt_mikro_kod.setText("011100")
+        win._on_code_entered()
+        self.assertIsInstance(win._open_tabs.get("stok"), MikroStokBrowser)
+
+        win.txt_mikro_kod.setText("072100")
+        win._on_code_entered()
+        self.assertIsInstance(win._open_tabs.get("kasa"), MikroKasaBrowser)
+
+        win.txt_mikro_kod.setText("082100")
+        win._on_code_entered()
+        self.assertIsInstance(win._open_tabs.get("banka"), MikroBankaBrowser)
+        win.close()
+
+    def test_paket_baslatici_ve_zirve_uygulamasi(self) -> None:
+        from zirvepardus.apps.launcher import ErpSuiteLauncherDialog, launch_selected_app
+
+        launcher = ErpSuiteLauncherDialog()
+        self.assertEqual(set(launcher.app_buttons.keys()), {"zirve", "logo", "mikro"})
+        launcher.app_buttons["mikro"].click()
+        self.assertEqual(launcher.secilen_app_key, "mikro")
+        launcher.close()
+
+        z_win = launch_selected_app("zirve", self.repo, quick=True)
+        self.assertIsNotNone(z_win)
+        self.assertIn("Zirve Finansman", z_win.windowTitle())
+        z_win.close()
+
+
+if __name__ == "__main__":
+    unittest.main()
