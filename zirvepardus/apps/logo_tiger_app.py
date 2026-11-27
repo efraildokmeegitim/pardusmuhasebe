@@ -880,6 +880,7 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
             ("stok", "MALZEME KARTLARI", "#E65100"),
             ("kasa", "KASA BAKİYESİ", "#047857"),
             ("banka", "BANKA BAKİYESİ", "#0369A1"),
+            ("net_kar", "DÖNEM NET KÂRI", "#7C3AED"),
         ]:
             card = QtWidgets.QFrame()
             card.setStyleSheet(
@@ -927,7 +928,54 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
             btn.clicked.connect(lambda _c=False, k=key: self.open_module(k))
             grid.addWidget(btn, r, c)
         vl.addWidget(grp)
-        vl.addStretch(1)
+
+        # Canlı İzleme Tabloları: Son Faturalar & Son Muhasebe Fişleri
+        live_row = QtWidgets.QHBoxLayout()
+        live_row.setSpacing(12)
+
+        grp_fat = QtWidgets.QGroupBox("Son Faturalar (Çift Tıkla Aç)")
+        grp_fat.setStyleSheet(grp.styleSheet())
+        vf = QtWidgets.QVBoxLayout(grp_fat)
+        vf.setContentsMargins(10, 12, 10, 10)
+        self.tbl_dash_fat = QtWidgets.QTableWidget(0, 5)
+        self.tbl_dash_fat.setHorizontalHeaderLabels(["Tarih", "Fiş No", "Tür", "Cari Ünvanı", "Toplam (TL)"])
+        self.tbl_dash_fat.setStyleSheet(_LOGO_TABLE_CSS)
+        self.tbl_dash_fat.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl_dash_fat.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_dash_fat.setAlternatingRowColors(True)
+        self.tbl_dash_fat.verticalHeader().setVisible(False)
+        fhh = self.tbl_dash_fat.horizontalHeader()
+        fhh.setSectionResizeMode(3, QtWidgets.QHeaderView.Stretch)
+        self.tbl_dash_fat.setColumnWidth(0, 86)
+        self.tbl_dash_fat.setColumnWidth(1, 122)
+        self.tbl_dash_fat.setColumnWidth(2, 65)
+        self.tbl_dash_fat.setColumnWidth(4, 100)
+        self.tbl_dash_fat.doubleClicked.connect(lambda: self.open_module("fatura"))
+        vf.addWidget(self.tbl_dash_fat)
+
+        grp_fis = QtWidgets.QGroupBox("Son Muhasebe Fişleri (Çift Tıkla Aç)")
+        grp_fis.setStyleSheet(grp.styleSheet())
+        vm = QtWidgets.QVBoxLayout(grp_fis)
+        vm.setContentsMargins(10, 12, 10, 10)
+        self.tbl_dash_fis = QtWidgets.QTableWidget(0, 5)
+        self.tbl_dash_fis.setHorizontalHeaderLabels(["Tarih", "Fiş No", "Tür", "Açıklama", "Tutar (TL)"])
+        self.tbl_dash_fis.setStyleSheet(_LOGO_TABLE_CSS)
+        self.tbl_dash_fis.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl_dash_fis.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_dash_fis.setAlternatingRowColors(True)
+        self.tbl_dash_fis.verticalHeader().setVisible(False)
+        mhh = self.tbl_dash_fis.horizontalHeader()
+        mhh.setSectionResizeMode(3, QtWidgets.QHeaderView.Stretch)
+        self.tbl_dash_fis.setColumnWidth(0, 86)
+        self.tbl_dash_fis.setColumnWidth(1, 68)
+        self.tbl_dash_fis.setColumnWidth(2, 75)
+        self.tbl_dash_fis.setColumnWidth(4, 105)
+        self.tbl_dash_fis.doubleClicked.connect(lambda: self.open_module("genel_muhasebe"))
+        vm.addWidget(self.tbl_dash_fis)
+
+        live_row.addWidget(grp_fat, 1)
+        live_row.addWidget(grp_fis, 1)
+        vl.addLayout(live_row, 1)
         return w
 
     def _refresh_header(self) -> None:
@@ -942,10 +990,46 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
         stoklar = self.repo.list_stoklar(self.firma_id)
         kasa_b = sum(float(k.get("bakiye", 0.0)) for k in self.repo.list_kasalar(self.firma_id))
         banka_b = sum(float(b.get("bakiye", 0.0)) for b in self.repo.list_bankalar(self.firma_id))
+        net_kar = float(self.repo.get_gelir_tablosu(self.firma_id).get("donem_net_kari", 0.0))
         self._kpi_labels["cari"].setText(f"{len(cariler)} Kart")
         self._kpi_labels["stok"].setText(f"{len(stoklar)} Kart")
         self._kpi_labels["kasa"].setText(f"{fmt_money(kasa_b)} ₺")
         self._kpi_labels["banka"].setText(f"{fmt_money(banka_b)} ₺")
+        self._kpi_labels["net_kar"].setText(f"{fmt_money(net_kar)} ₺")
+        self._refresh_dashboard_tables()
+
+    def _refresh_dashboard_tables(self) -> None:
+        faturalar = self.repo.list_faturalar(self.firma_id)[:8]
+        self.tbl_dash_fat.setRowCount(len(faturalar))
+        for i, row in enumerate(faturalar):
+            vals = [
+                str(row.get("tarih") or ""),
+                str(row.get("fatura_no") or ""),
+                str(row.get("fatura_turu") or ""),
+                str(row.get("cari_unvan") or ""),
+                fmt_money(row.get("genel_toplam") or 0.0),
+            ]
+            for j, val in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(val)
+                if j == 4:
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.tbl_dash_fat.setItem(i, j, it)
+
+        fisler = list(reversed(self.repo.list_muhasebe_fisleri(self.firma_id)))[:8]
+        self.tbl_dash_fis.setRowCount(len(fisler))
+        for i, row in enumerate(fisler):
+            vals = [
+                str(row.get("tarih") or ""),
+                str(row.get("fis_no") or ""),
+                str(row.get("fis_turu") or ""),
+                str(row.get("aciklama") or ""),
+                fmt_money(row.get("toplam_borc") or 0.0),
+            ]
+            for j, val in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(val)
+                if j in (1, 4):
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.tbl_dash_fis.setItem(i, j, it)
 
     def _on_tree_clicked(self, item: QtWidgets.QTreeWidgetItem) -> None:
         key = item.data(0, QtCore.Qt.UserRole)

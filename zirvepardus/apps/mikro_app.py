@@ -851,6 +851,8 @@ class MikroMainWindow(QtWidgets.QMainWindow):
                 ("081000 - Muhasebe Fişi (Mahsup/Tahsil)", "genel_muhasebe"),
                 ("083000 - Genel Geçici Mizan", "mizan_mali"),
                 ("084000 - İşletme Defteri", "isletme_defteri"),
+                ("085100 - Mali Tablolar & Bilanço", "genel_raporlar"),
+                ("087000 - Sabit Kıymetler (Demirbaş)", "demirbas"),
             ]),
             ("11 • Personel & e-Devlet", [
                 ("111100 - Personel Sicil Kartı & Bordro", "personel_bordro"),
@@ -898,6 +900,33 @@ class MikroMainWindow(QtWidgets.QMainWindow):
         lbl.setStyleSheet("font-size: 17px; font-weight: bold; color: #006064;")
         vl.addWidget(lbl)
 
+        # Canlı Mikro Finansal KPI Kartları
+        kpi_row = QtWidgets.QHBoxLayout()
+        kpi_row.setSpacing(12)
+        self._kpi_labels: dict[str, QtWidgets.QLabel] = {}
+        for k_key, baslik, renk in [
+            ("nakit", "KASA + BANKA MEVCUDU", "#006064"),
+            ("satis", "DÖNEM NET SATIŞLARI", "#00838F"),
+            ("kar", "DÖNEM NET KÂRI", "#2E7D32"),
+            ("kart", "CARİ / STOK KARTLARI", "#37474F"),
+        ]:
+            card = QtWidgets.QFrame()
+            card.setStyleSheet(
+                f"QFrame {{ background: #FFFFFF; border: 1px solid #B2DFDB; border-top: 4px solid {renk}; border-radius: 5px; }}"
+                "QLabel { background: transparent; border: none; }"
+            )
+            cl = QtWidgets.QVBoxLayout(card)
+            cl.setContentsMargins(14, 10, 14, 10)
+            lt = QtWidgets.QLabel(baslik)
+            lt.setStyleSheet("font-size: 10.5px; font-weight: bold; color: #607D8B;")
+            lv = QtWidgets.QLabel("0")
+            lv.setStyleSheet(f"font-size: 19px; font-weight: bold; color: {renk};")
+            cl.addWidget(lt)
+            cl.addWidget(lv)
+            self._kpi_labels[k_key] = lv
+            kpi_row.addWidget(card)
+        vl.addLayout(kpi_row)
+
         grp = QtWidgets.QGroupBox("Sık Kullanılan Mikro Menü Kodları")
         grp.setStyleSheet(
             "QGroupBox { background: #FFFFFF; border: 1px solid #B2DFDB; border-radius: 5px; "
@@ -926,8 +955,38 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             btn.clicked.connect(lambda _c=False, k=key: self.open_module(k))
             grid.addWidget(btn, r, c)
         vl.addWidget(grp)
-        vl.addStretch(1)
+
+        grp_evr = QtWidgets.QGroupBox("Son İşlem Evrakları (Çift Tıkla Aç)")
+        grp_evr.setStyleSheet(grp.styleSheet())
+        ve = QtWidgets.QVBoxLayout(grp_evr)
+        ve.setContentsMargins(10, 12, 10, 10)
+        self.tbl_dash_evrak = QtWidgets.QTableWidget(0, 5)
+        self.tbl_dash_evrak.setHorizontalHeaderLabels(
+            ["Tarih", "Evrak No", "Modül / Tür", "Cari / Açıklama", "Tutar (TL)"]
+        )
+        self.tbl_dash_evrak.setStyleSheet(_MIKRO_TABLE_CSS)
+        self.tbl_dash_evrak.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl_dash_evrak.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_dash_evrak.setAlternatingRowColors(True)
+        self.tbl_dash_evrak.verticalHeader().setVisible(False)
+        ehh = self.tbl_dash_evrak.horizontalHeader()
+        ehh.setSectionResizeMode(3, QtWidgets.QHeaderView.Stretch)
+        self.tbl_dash_evrak.setColumnWidth(0, 90)
+        self.tbl_dash_evrak.setColumnWidth(1, 115)
+        self.tbl_dash_evrak.setColumnWidth(2, 140)
+        self.tbl_dash_evrak.setColumnWidth(4, 125)
+        self.tbl_dash_evrak.doubleClicked.connect(self._open_dash_evrak)
+        ve.addWidget(self.tbl_dash_evrak)
+        vl.addWidget(grp_evr, 1)
         return w
+
+    def _open_dash_evrak(self) -> None:
+        r = self.tbl_dash_evrak.currentRow()
+        if r < 0 or not self.tbl_dash_evrak.item(r, 0):
+            return
+        mod = self.tbl_dash_evrak.item(r, 0).data(QtCore.Qt.UserRole)
+        if mod:
+            self.open_module(str(mod))
 
     def _refresh_header(self) -> None:
         f = self.repo.get_firma(self.firma_id) or {}
@@ -936,6 +995,52 @@ class MikroMainWindow(QtWidgets.QMainWindow):
         yil = f.get("donem_yili", 2026)
         self.setWindowTitle(f"MİKRO JUMP / FLY v17 — [{kod}] {unvan}")
         self.lbl_firma_info.setText(f"[{kod}] {unvan}  |  Mali Yıl: {yil}  |  Kullanıcı: {self.kullanici_adi}")
+        self._refresh_dashboard()
+
+    def _refresh_dashboard(self) -> None:
+        kasa_b = sum(float(k.get("bakiye", 0.0)) for k in self.repo.list_kasalar(self.firma_id))
+        banka_b = sum(float(b.get("bakiye", 0.0)) for b in self.repo.list_bankalar(self.firma_id))
+        gt = self.repo.get_gelir_tablosu(self.firma_id)
+        cariler = self.repo.list_cariler(self.firma_id)
+        stoklar = self.repo.list_stoklar(self.firma_id)
+
+        self._kpi_labels["nakit"].setText(f"{fmt_money(kasa_b + banka_b)} ₺")
+        self._kpi_labels["satis"].setText(f"{fmt_money(gt.get('net_satislar', 0.0))} ₺")
+        self._kpi_labels["kar"].setText(f"{fmt_money(gt.get('donem_net_kari', 0.0))} ₺")
+        self._kpi_labels["kart"].setText(f"{len(cariler)} Cari / {len(stoklar)} Stok")
+
+        evraklar: list[tuple[str, str, str, str, float, str]] = []
+        for fat in self.repo.list_faturalar(self.firma_id)[:8]:
+            evraklar.append((
+                str(fat.get("tarih") or ""),
+                str(fat.get("fatura_no") or ""),
+                f"061100 • {fat.get('fatura_turu') or 'FATURA'}",
+                str(fat.get("cari_unvan") or ""),
+                float(fat.get("genel_toplam") or 0.0),
+                "fatura",
+            ))
+        for fis in list(reversed(self.repo.list_muhasebe_fisleri(self.firma_id)))[:8]:
+            evraklar.append((
+                str(fis.get("tarih") or ""),
+                f"#{fis.get('fis_no') or ''}",
+                f"081000 • {fis.get('fis_turu') or 'MAHSUP'}",
+                str(fis.get("aciklama") or ""),
+                float(fis.get("toplam_borc") or 0.0),
+                "genel_muhasebe",
+            ))
+        evraklar.sort(key=lambda x: x[0], reverse=True)
+        evraklar = evraklar[:10]
+
+        self.tbl_dash_evrak.setRowCount(len(evraklar))
+        for i, (tar, no, tur, ack, tutar, mod_key) in enumerate(evraklar):
+            vals = [tar, no, tur, ack, fmt_money(tutar)]
+            for j, val in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(val)
+                if j == 0:
+                    it.setData(QtCore.Qt.UserRole, mod_key)
+                if j == 4:
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.tbl_dash_evrak.setItem(i, j, it)
 
     def _on_code_entered(self) -> None:
         raw = self.txt_mikro_kod.text().strip()
