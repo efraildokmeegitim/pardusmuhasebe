@@ -180,18 +180,67 @@ class FirmaSecimDialog(QtWidgets.QDialog):
         self.secilen_calisma_ayi: str = "Tüm Yıl"
 
         self.setWindowTitle("Pardus Muhasebe - Firma ve Dönem Seçimi")
-        self.setFixedSize(860, 520)
+        self.setFixedSize(920, 580)
         self.setWindowFlags(self.windowFlags() | QtCore.Qt.WindowSystemMenuHint | QtCore.Qt.WindowMinMaxButtonsHint)
+        self._syncing = False
 
         # Ana zemin rengi
         self.setStyleSheet("""
             QDialog {
-                background-color: #E6E6E6;
+                background-color: #E6EAF0;
                 font-family: "DejaVu Sans", "Segoe UI", Tahoma, sans-serif;
             }
         """)
 
-        main_layout = QtWidgets.QHBoxLayout(self)
+        dialog_vbox = QtWidgets.QVBoxLayout(self)
+        dialog_vbox.setContentsMargins(0, 0, 0, 0)
+        dialog_vbox.setSpacing(0)
+
+        # Geriye dönük uyumluluk için gizli profil combo (testler ve profil senkronizasyonu için)
+        self.cmb_profil = QtWidgets.QComboBox(self)
+        self.cmb_profil.addItem("Zirve Klasik Finansman", "KLASIK")
+        self.cmb_profil.addItem("Logo Tiger 3 Stili", "LOGO_TIGER")
+        self.cmb_profil.addItem("Mikro Jump / Fly Stili", "MIKRO")
+        self.cmb_profil.setVisible(False)
+        self.cmb_profil.currentIndexChanged.connect(self._on_profil_changed)
+
+        # Üst Sekmeli Giriş Yapısı (Zirve Finansman | Logo Tiger 3 | Mikro Jump/Fly)
+        self.erp_login_tabs = QtWidgets.QTabWidget()
+        self.erp_login_tabs.setDocumentMode(True)
+        self.erp_login_tabs.setStyleSheet("""
+            QTabWidget::pane {
+                border: none;
+                background: #EFEFEF;
+            }
+            QTabBar {
+                background: #1E293B;
+            }
+            QTabBar::tab {
+                background: #1E293B;
+                color: #CBD5E1;
+                min-width: 195px;
+                padding: 10px 20px;
+                font-size: 11.5px;
+                font-weight: bold;
+                border: none;
+                border-top: 3px solid transparent;
+                border-right: 1px solid #334155;
+            }
+            QTabBar::tab:hover {
+                background: #273549;
+                color: #FFFFFF;
+            }
+            QTabBar::tab:selected {
+                background: #FFFFFF;
+                color: #0F172A;
+                border-top: 3px solid #2563EB;
+            }
+        """)
+        dialog_vbox.addWidget(self.erp_login_tabs, 1)
+
+        # Sekme 0: Zirve Finansman Konteyneri
+        zirve_tab = QtWidgets.QWidget()
+        main_layout = QtWidgets.QHBoxLayout(zirve_tab)
         main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.setSpacing(0)
 
@@ -390,7 +439,7 @@ class FirmaSecimDialog(QtWidgets.QDialog):
 
         self.txt_sifre = QtWidgets.QLineEdit()
         self.txt_sifre.setEchoMode(QtWidgets.QLineEdit.Password)
-        self.txt_sifre.setFixedSize(140, 26)
+        self.txt_sifre.setFixedSize(150, 26)
         self.txt_sifre.setStyleSheet("""
             QLineEdit {
                 background-color: #FFFFFF;
@@ -402,44 +451,32 @@ class FirmaSecimDialog(QtWidgets.QDialog):
         col_pass.addWidget(self.txt_sifre)
         top_user_row.addLayout(col_pass)
 
-        # ERP Arayüz Profili Seçim Sütunu (Zirve, Logo Tiger, Mikro)
-        col_profil = QtWidgets.QVBoxLayout()
-        col_profil.setSpacing(4)
-        lbl_profil = QtWidgets.QLabel("Arayüz Deneyimi")
-        lbl_profil.setStyleSheet("font-size: 12px; font-weight: bold; color: #1E3A8A;")
-        col_profil.addWidget(lbl_profil)
+        top_user_row.addStretch(1)
 
-        self.cmb_profil = QtWidgets.QComboBox()
-        self.cmb_profil.addItem("🏛️ Zirve Klasik Finansman", "KLASIK")
-        self.cmb_profil.addItem("🐅 Logo Tiger 3 Stili", "LOGO_TIGER")
-        self.cmb_profil.addItem("⚡ Mikro Jump / Fly Stili", "MIKRO")
-        self.cmb_profil.setFixedSize(200, 26)
-        self.cmb_profil.setStyleSheet("""
-            QComboBox {
+        btn_yeni_firma_z = QtWidgets.QPushButton("➕ Yeni Firma [F3]")
+        btn_yeni_firma_z.setCursor(QtCore.Qt.PointingHandCursor)
+        btn_yeni_firma_z.setFixedHeight(28)
+        btn_yeni_firma_z.setStyleSheet("""
+            QPushButton {
                 background-color: #FFFFFF;
-                border: 1.5px solid #1E3A8A;
+                border: 1px solid #90A4AE;
                 border-radius: 3px;
+                padding: 3px 10px;
                 font-size: 11px;
                 font-weight: bold;
-                color: #1E3A8A;
-                padding: 2px 6px;
+                color: #16324F;
             }
-            QComboBox::drop-down {
-                subcontrol-origin: padding;
-                subcontrol-position: top right;
-                width: 20px;
-                border-left: 1px solid #93C5FD;
-                background-color: #EFF6FF;
+            QPushButton:hover {
+                background-color: #E3F2FD;
+                border-color: #1976D2;
             }
         """)
-        self.cmb_profil.currentIndexChanged.connect(self._on_profil_changed)
-        p_idx = self.cmb_profil.findData(self.secilen_profil)
-        if p_idx >= 0:
-            self.cmb_profil.setCurrentIndex(p_idx)
-        col_profil.addWidget(self.cmb_profil)
-        top_user_row.addLayout(col_profil)
-
-        top_user_row.addStretch(1)
+        btn_yeni_firma_z.clicked.connect(lambda: self.open_new_firma(False))
+        col_yf = QtWidgets.QVBoxLayout()
+        col_yf.setSpacing(4)
+        col_yf.addWidget(QtWidgets.QLabel(""))
+        col_yf.addWidget(btn_yeni_firma_z)
+        top_user_row.addLayout(col_yf)
 
         sag_vbox.addLayout(top_user_row)
 
@@ -595,6 +632,26 @@ class FirmaSecimDialog(QtWidgets.QDialog):
         sag_vbox.addLayout(bottom_box)
         main_layout.addWidget(sag_panel, 1)
 
+        self.erp_login_tabs.addTab(zirve_tab, "🏛️ Zirve Finansman")
+        self.erp_login_tabs.addTab(self._build_logo_tiger_login_tab(db_users), "🐅 Logo Tiger 3")
+        self.erp_login_tabs.addTab(self._build_mikro_login_tab(db_users), "⚡ Mikro Jump / Fly")
+        self.erp_login_tabs.currentChanged.connect(self._on_login_tab_changed)
+
+        # Kullanıcı adı / şifre alanlarını üç sekme arasında senkronize et
+        self.cmb_kullanici.currentTextChanged.connect(lambda txt: self._sync_user_text("ZIRVE", txt))
+        self.logo_cmb_kullanici.currentTextChanged.connect(lambda txt: self._sync_user_text("LOGO", txt))
+        self.mikro_cmb_kullanici.currentTextChanged.connect(lambda txt: self._sync_user_text("MIKRO", txt))
+
+        self.txt_sifre.textChanged.connect(lambda txt: self._sync_pass_text("ZIRVE", txt))
+        self.logo_txt_sifre.textChanged.connect(lambda txt: self._sync_pass_text("LOGO", txt))
+        self.mikro_txt_sifre.textChanged.connect(lambda txt: self._sync_pass_text("MIKRO", txt))
+
+        # Başlangıç profili sekmesini seç
+        p_idx = self.cmb_profil.findData(self.secilen_profil)
+        if p_idx >= 0:
+            self.cmb_profil.setCurrentIndex(p_idx)
+            self.erp_login_tabs.setCurrentIndex(p_idx)
+
         # Kısayol Tuşları (F2 = Giriş, F3 = Yeni Firma, F5 = Çalışma Ayı)
         QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, activated=self.select_current)
         QtWidgets.QShortcut(QtGui.QKeySequence("Return"), self, activated=self.select_current)
@@ -604,12 +661,482 @@ class FirmaSecimDialog(QtWidgets.QDialog):
 
         self.refresh_list()
 
+    def _build_logo_tiger_login_tab(self, db_users: list[str]) -> QtWidgets.QWidget:
+        """Logo Tiger 3 Enterprise açılış / sistem giriş ekranı."""
+        tab = QtWidgets.QWidget()
+        hl = QtWidgets.QHBoxLayout(tab)
+        hl.setContentsMargins(0, 0, 0, 0)
+        hl.setSpacing(0)
+
+        # Sol Marka Paneli (Logo Lacivert + Turuncu Şerit)
+        brand = QtWidgets.QFrame()
+        brand.setFixedWidth(295)
+        brand.setStyleSheet("""
+            QFrame {
+                background-color: #1B365D;
+                border-right: 4px solid #E65100;
+                color: #FFFFFF;
+            }
+            QLabel {
+                background: transparent;
+                border: none;
+            }
+        """)
+        bv = QtWidgets.QVBoxLayout(brand)
+        bv.setContentsMargins(24, 28, 22, 20)
+        bv.setSpacing(12)
+
+        lbl_badge = QtWidgets.QLabel("LOGO")
+        lbl_badge.setFixedWidth(108)
+        lbl_badge.setAlignment(QtCore.Qt.AlignCenter)
+        lbl_badge.setStyleSheet(
+            "background-color: #E65100; color: #FFFFFF; font-size: 20px; "
+            "font-weight: bold; padding: 6px 12px; border-radius: 4px; letter-spacing: 2px;"
+        )
+        bv.addWidget(lbl_badge)
+
+        lbl_prod = QtWidgets.QLabel("TIGER 3\nENTERPRISE")
+        lbl_prod.setStyleSheet("font-size: 24px; font-weight: bold; color: #FFFFFF; line-height: 1.15;")
+        bv.addWidget(lbl_prod)
+
+        lbl_sub = QtWidgets.QLabel("Kurumsal Kaynak Planlama • ERP\nPardus Muhasebe Uyumlu Eğitim & İşletme Sürümü")
+        lbl_sub.setWordWrap(True)
+        lbl_sub.setStyleSheet("font-size: 11px; color: #CBD5E1;")
+        bv.addWidget(lbl_sub)
+
+        bv.addSpacing(12)
+
+        info_box = QtWidgets.QFrame()
+        info_box.setStyleSheet(
+            "QFrame { background-color: rgba(255, 255, 255, 0.08); border: 1px solid #335584; "
+            "border-radius: 5px; } QLabel { background: transparent; border: none; }"
+        )
+        iv = QtWidgets.QVBoxLayout(info_box)
+        iv.setContentsMargins(12, 10, 12, 10)
+        iv.setSpacing(6)
+        for txt, col in [
+            ("Veritabanı Sunucusu: LOCALHOST\\SQL", "#E2E8F0"),
+            ("Veritabanı Adı: TIGER3_PARDUS", "#E2E8F0"),
+            ("Bağlantı Durumu: ● Çevrimiçi", "#4ADE80"),
+            ("Modüller: Finans, Fatura, Cari, Stok, Muhasebe", "#93C5FD"),
+        ]:
+            l_inf = QtWidgets.QLabel(txt)
+            l_inf.setStyleSheet(f"font-size: 10.5px; color: {col}; font-weight: bold;")
+            l_inf.setWordWrap(True)
+            iv.addWidget(l_inf)
+        bv.addWidget(info_box)
+
+        bv.addStretch(1)
+
+        lbl_ver = QtWidgets.QLabel("Sürüm: 2.91.00.00  |  TDHP Uyumlu")
+        lbl_ver.setStyleSheet("font-size: 10px; color: #94A3B8;")
+        bv.addWidget(lbl_ver)
+        hl.addWidget(brand)
+
+        # Sağ Giriş Kartı
+        right = QtWidgets.QWidget()
+        right.setStyleSheet("background-color: #F4F6F9; color: #1E293B;")
+        rv = QtWidgets.QVBoxLayout(right)
+        rv.setContentsMargins(32, 26, 32, 22)
+        rv.setSpacing(14)
+
+        lbl_hdr = QtWidgets.QLabel("Sisteme Giriş")
+        lbl_hdr.setStyleSheet("font-size: 18px; font-weight: bold; color: #1B365D;")
+        rv.addWidget(lbl_hdr)
+
+        lbl_desc = QtWidgets.QLabel("Lütfen kullanıcı bilgileriniz ile çalışılacak firma ve mali dönemi seçiniz.")
+        lbl_desc.setStyleSheet("font-size: 11px; color: #64748B;")
+        rv.addWidget(lbl_desc)
+
+        card = QtWidgets.QFrame()
+        card.setStyleSheet(
+            "QFrame#LogoCard { background-color: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 6px; }"
+            "QFrame#LogoCard QLabel { background: transparent; border: none; }"
+        )
+        card.setObjectName("LogoCard")
+        fl = QtWidgets.QFormLayout(card)
+        fl.setContentsMargins(22, 20, 22, 20)
+        fl.setSpacing(12)
+        fl.setLabelAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+
+        field_style = (
+            "QLineEdit, QComboBox, QDateEdit { background: #FFFFFF; border: 1px solid #94A3B8; "
+            "border-radius: 3px; padding: 5px 8px; font-size: 11.5px; color: #0F172A; min-height: 24px; }"
+            "QLineEdit:focus, QComboBox:focus, QDateEdit:focus { border: 1.5px solid #E65100; }"
+        )
+
+        self.logo_cmb_kullanici = QtWidgets.QComboBox()
+        self.logo_cmb_kullanici.setEditable(True)
+        self.logo_cmb_kullanici.addItems(db_users)
+        self.logo_cmb_kullanici.setCurrentText("SERVER")
+        self.logo_cmb_kullanici.setStyleSheet(field_style)
+
+        self.logo_txt_sifre = QtWidgets.QLineEdit()
+        self.logo_txt_sifre.setEchoMode(QtWidgets.QLineEdit.Password)
+        self.logo_txt_sifre.setPlaceholderText("Kullanıcı şifresi (varsayılan: boş)")
+        self.logo_txt_sifre.setStyleSheet(field_style)
+
+        self.logo_cmb_firma = QtWidgets.QComboBox()
+        self.logo_cmb_firma.setStyleSheet(field_style)
+        self.logo_cmb_firma.currentIndexChanged.connect(lambda: self._on_profile_firma_changed("LOGO"))
+
+        self.logo_cmb_donem = QtWidgets.QComboBox()
+        self.logo_cmb_donem.setStyleSheet(field_style)
+        self.logo_cmb_donem.currentIndexChanged.connect(lambda: self._on_profile_year_changed("LOGO"))
+
+        self.logo_dt_tarih = QtWidgets.QDateEdit(QtCore.QDate.currentDate())
+        self.logo_dt_tarih.setCalendarPopup(True)
+        self.logo_dt_tarih.setDisplayFormat("dd.MM.yyyy")
+        self.logo_dt_tarih.setStyleSheet(field_style)
+
+        for lbl_txt, w in [
+            ("Kullanıcı Adı:", self.logo_cmb_kullanici),
+            ("Şifre:", self.logo_txt_sifre),
+            ("Firma:", self.logo_cmb_firma),
+            ("Çalışma Dönemi:", self.logo_cmb_donem),
+            ("Çalışma Tarihi:", self.logo_dt_tarih),
+        ]:
+            lbl = QtWidgets.QLabel(lbl_txt)
+            lbl.setStyleSheet("font-size: 11.5px; font-weight: bold; color: #334155;")
+            fl.addRow(lbl, w)
+
+        rv.addWidget(card, 1)
+
+        btn_row = QtWidgets.QHBoxLayout()
+        btn_row.setSpacing(10)
+        btn_yeni = QtWidgets.QPushButton("➕ Yeni Firma [F3]")
+        btn_yeni.setCursor(QtCore.Qt.PointingHandCursor)
+        btn_yeni.setStyleSheet(
+            "QPushButton { background: #FFFFFF; color: #1B365D; border: 1px solid #94A3B8; "
+            "border-radius: 4px; padding: 8px 14px; font-weight: bold; font-size: 11px; }"
+            "QPushButton:hover { background: #EFF6FF; border-color: #1B365D; }"
+        )
+        btn_yeni.clicked.connect(lambda: self.open_new_firma(False))
+        btn_row.addWidget(btn_yeni)
+        btn_row.addStretch(1)
+
+        btn_vazgec = QtWidgets.QPushButton("Vazgeç [Esc]")
+        btn_vazgec.setCursor(QtCore.Qt.PointingHandCursor)
+        btn_vazgec.setStyleSheet(
+            "QPushButton { background: #FFFFFF; color: #475569; border: 1px solid #94A3B8; "
+            "border-radius: 4px; padding: 8px 18px; font-weight: bold; font-size: 11.5px; }"
+            "QPushButton:hover { background: #F1F5F9; }"
+        )
+        btn_vazgec.clicked.connect(self.reject)
+        btn_row.addWidget(btn_vazgec)
+
+        btn_tamam = QtWidgets.QPushButton("Tamam [F2]")
+        btn_tamam.setCursor(QtCore.Qt.PointingHandCursor)
+        btn_tamam.setStyleSheet(
+            "QPushButton { background: #E65100; color: #FFFFFF; border: 1px solid #BF360C; "
+            "border-radius: 4px; padding: 8px 26px; font-weight: bold; font-size: 12px; }"
+            "QPushButton:hover { background: #F57C00; }"
+        )
+        btn_tamam.clicked.connect(self.select_current)
+        btn_row.addWidget(btn_tamam)
+        rv.addLayout(btn_row)
+
+        hl.addWidget(right, 1)
+        return tab
+
+    def _build_mikro_login_tab(self, db_users: list[str]) -> QtWidgets.QWidget:
+        """Mikro Jump / Fly v17 açılış / veri tabanı giriş ekranı."""
+        tab = QtWidgets.QWidget()
+        hl = QtWidgets.QHBoxLayout(tab)
+        hl.setContentsMargins(0, 0, 0, 0)
+        hl.setSpacing(0)
+
+        # Sol Marka Paneli (Mikro Antrasit + Turkuaz Şerit)
+        brand = QtWidgets.QFrame()
+        brand.setFixedWidth(295)
+        brand.setStyleSheet("""
+            QFrame {
+                background-color: #263238;
+                border-right: 4px solid #00838F;
+                color: #ECEFF1;
+            }
+            QLabel {
+                background: transparent;
+                border: none;
+            }
+        """)
+        bv = QtWidgets.QVBoxLayout(brand)
+        bv.setContentsMargins(24, 28, 22, 20)
+        bv.setSpacing(12)
+
+        lbl_badge = QtWidgets.QLabel("MİKRO")
+        lbl_badge.setFixedWidth(120)
+        lbl_badge.setAlignment(QtCore.Qt.AlignCenter)
+        lbl_badge.setStyleSheet(
+            "background-color: #00838F; color: #FFFFFF; font-size: 20px; "
+            "font-weight: bold; padding: 6px 12px; border-radius: 4px; letter-spacing: 2px;"
+        )
+        bv.addWidget(lbl_badge)
+
+        lbl_prod = QtWidgets.QLabel("JUMP / FLY\nv17")
+        lbl_prod.setStyleSheet("font-size: 24px; font-weight: bold; color: #80DEEA; line-height: 1.15;")
+        bv.addWidget(lbl_prod)
+
+        lbl_sub = QtWidgets.QLabel("Ticari, Üretim & Mali Müşavirlik Programı\nMenü Kodları (011100 - 115100) Tam Entegre")
+        lbl_sub.setWordWrap(True)
+        lbl_sub.setStyleSheet("font-size: 11px; color: #B0BEC5;")
+        bv.addWidget(lbl_sub)
+
+        bv.addSpacing(12)
+
+        info_box = QtWidgets.QFrame()
+        info_box.setStyleSheet(
+            "QFrame { background-color: rgba(255, 255, 255, 0.06); border: 1px solid #37474F; "
+            "border-radius: 5px; } QLabel { background: transparent; border: none; }"
+        )
+        iv = QtWidgets.QVBoxLayout(info_box)
+        iv.setContentsMargins(12, 10, 12, 10)
+        iv.setSpacing(6)
+        for txt, col in [
+            ("SQL Sunucu: LOCALHOST\\MIKRO", "#ECEFF1"),
+            ("Sistem Veritabanı: MIKRODB_V17", "#ECEFF1"),
+            ("Lisans Durumu: ● Tam Sürüm Aktif", "#4DB6AC"),
+            ("Hızlı Erişim: Alt+S Sakla • 6 Hane Kod", "#80DEEA"),
+        ]:
+            l_inf = QtWidgets.QLabel(txt)
+            l_inf.setStyleSheet(f"font-size: 10.5px; color: {col}; font-weight: bold;")
+            l_inf.setWordWrap(True)
+            iv.addWidget(l_inf)
+        bv.addWidget(info_box)
+
+        bv.addStretch(1)
+
+        lbl_ver = QtWidgets.QLabel("Mikro Jump v17.04  |  Pardus GNU/Linux")
+        lbl_ver.setStyleSheet("font-size: 10px; color: #90A4AE;")
+        bv.addWidget(lbl_ver)
+        hl.addWidget(brand)
+
+        # Sağ Giriş Kartı
+        right = QtWidgets.QWidget()
+        right.setStyleSheet("background-color: #EFF5F5; color: #263238;")
+        rv = QtWidgets.QVBoxLayout(right)
+        rv.setContentsMargins(32, 26, 32, 22)
+        rv.setSpacing(14)
+
+        lbl_hdr = QtWidgets.QLabel("Mikro Kullanıcı ve Veri Tabanı Girişi")
+        lbl_hdr.setStyleSheet("font-size: 17px; font-weight: bold; color: #006064;")
+        rv.addWidget(lbl_hdr)
+
+        lbl_desc = QtWidgets.QLabel("Çalışılacak veri tabanı (firma), mali yıl ve kullanıcı kodunu belirleyiniz.")
+        lbl_desc.setStyleSheet("font-size: 11px; color: #546E7A;")
+        rv.addWidget(lbl_desc)
+
+        card = QtWidgets.QFrame()
+        card.setStyleSheet(
+            "QFrame#MikroCard { background-color: #FFFFFF; border: 1px solid #B2DFDB; border-radius: 6px; }"
+            "QFrame#MikroCard QLabel { background: transparent; border: none; }"
+        )
+        card.setObjectName("MikroCard")
+        fl = QtWidgets.QFormLayout(card)
+        fl.setContentsMargins(22, 20, 22, 20)
+        fl.setSpacing(12)
+        fl.setLabelAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+
+        field_style = (
+            "QLineEdit, QComboBox, QDateEdit { background: #FFFFFF; border: 1px solid #80CBC4; "
+            "border-radius: 3px; padding: 5px 8px; font-size: 11.5px; color: #263238; min-height: 24px; }"
+            "QLineEdit:focus, QComboBox:focus, QDateEdit:focus { border: 1.5px solid #00838F; }"
+        )
+
+        self.mikro_cmb_kullanici = QtWidgets.QComboBox()
+        self.mikro_cmb_kullanici.setEditable(True)
+        self.mikro_cmb_kullanici.addItems(db_users)
+        self.mikro_cmb_kullanici.setCurrentText("SERVER")
+        self.mikro_cmb_kullanici.setStyleSheet(field_style)
+
+        self.mikro_txt_sifre = QtWidgets.QLineEdit()
+        self.mikro_txt_sifre.setEchoMode(QtWidgets.QLineEdit.Password)
+        self.mikro_txt_sifre.setPlaceholderText("Şifre giriniz (varsayılan: boş)")
+        self.mikro_txt_sifre.setStyleSheet(field_style)
+
+        self.mikro_cmb_firma = QtWidgets.QComboBox()
+        self.mikro_cmb_firma.setStyleSheet(field_style)
+        self.mikro_cmb_firma.currentIndexChanged.connect(lambda: self._on_profile_firma_changed("MIKRO"))
+
+        self.mikro_cmb_yil = QtWidgets.QComboBox()
+        self.mikro_cmb_yil.setStyleSheet(field_style)
+        self.mikro_cmb_yil.currentIndexChanged.connect(lambda: self._on_profile_year_changed("MIKRO"))
+
+        w_sube_tarih = QtWidgets.QWidget()
+        hl_st = QtWidgets.QHBoxLayout(w_sube_tarih)
+        hl_st.setContentsMargins(0, 0, 0, 0)
+        hl_st.setSpacing(8)
+        txt_sube = QtWidgets.QLineEdit("0 - Merkez Şube")
+        txt_sube.setReadOnly(True)
+        txt_sube.setStyleSheet(field_style)
+        self.mikro_dt_tarih = QtWidgets.QDateEdit(QtCore.QDate.currentDate())
+        self.mikro_dt_tarih.setCalendarPopup(True)
+        self.mikro_dt_tarih.setDisplayFormat("dd.MM.yyyy")
+        self.mikro_dt_tarih.setStyleSheet(field_style)
+        hl_st.addWidget(txt_sube, 1)
+        hl_st.addWidget(self.mikro_dt_tarih)
+
+        for lbl_txt, w in [
+            ("Kullanıcı Kodu:", self.mikro_cmb_kullanici),
+            ("Kullanıcı Şifresi:", self.mikro_txt_sifre),
+            ("Veri Tabanı / Firma:", self.mikro_cmb_firma),
+            ("Mali Yıl:", self.mikro_cmb_yil),
+            ("Şube / Çalışma Tarihi:", w_sube_tarih),
+        ]:
+            lbl = QtWidgets.QLabel(lbl_txt)
+            lbl.setStyleSheet("font-size: 11.5px; font-weight: bold; color: #004D40;")
+            fl.addRow(lbl, w)
+
+        rv.addWidget(card, 1)
+
+        btn_row = QtWidgets.QHBoxLayout()
+        btn_row.setSpacing(10)
+        btn_yeni = QtWidgets.QPushButton("➕ Yeni Veri Tabanı [F3]")
+        btn_yeni.setCursor(QtCore.Qt.PointingHandCursor)
+        btn_yeni.setStyleSheet(
+            "QPushButton { background: #FFFFFF; color: #006064; border: 1px solid #80CBC4; "
+            "border-radius: 4px; padding: 8px 14px; font-weight: bold; font-size: 11px; }"
+            "QPushButton:hover { background: #E0F2F1; border-color: #00838F; }"
+        )
+        btn_yeni.clicked.connect(lambda: self.open_new_firma(False))
+        btn_row.addWidget(btn_yeni)
+        btn_row.addStretch(1)
+
+        btn_cikis = QtWidgets.QPushButton("Çıkış [Esc]")
+        btn_cikis.setCursor(QtCore.Qt.PointingHandCursor)
+        btn_cikis.setStyleSheet(
+            "QPushButton { background: #FFFFFF; color: #455A64; border: 1px solid #B0BEC5; "
+            "border-radius: 4px; padding: 8px 18px; font-weight: bold; font-size: 11.5px; }"
+            "QPushButton:hover { background: #ECEFF1; }"
+        )
+        btn_cikis.clicked.connect(self.reject)
+        btn_row.addWidget(btn_cikis)
+
+        btn_giris = QtWidgets.QPushButton("Giriş [F2]")
+        btn_giris.setCursor(QtCore.Qt.PointingHandCursor)
+        btn_giris.setStyleSheet(
+            "QPushButton { background: #00838F; color: #FFFFFF; border: 1px solid #006064; "
+            "border-radius: 4px; padding: 8px 26px; font-weight: bold; font-size: 12px; }"
+            "QPushButton:hover { background: #0097A7; }"
+        )
+        btn_giris.clicked.connect(self.select_current)
+        btn_row.addWidget(btn_giris)
+        rv.addLayout(btn_row)
+
+        hl.addWidget(right, 1)
+        return tab
+
     def _focus_ay_combo(self) -> None:
         self.cmb_ay.setFocus()
         self.cmb_ay.showPopup()
 
+    def _on_login_tab_changed(self, idx: int) -> None:
+        if self._syncing:
+            return
+        self._syncing = True
+        try:
+            if 0 <= idx < self.cmb_profil.count():
+                self.cmb_profil.setCurrentIndex(idx)
+                self.secilen_profil = str(self.cmb_profil.currentData() or "KLASIK")
+        finally:
+            self._syncing = False
+
     def _on_profil_changed(self) -> None:
         self.secilen_profil = str(self.cmb_profil.currentData() or "KLASIK")
+        if self._syncing:
+            return
+        self._syncing = True
+        try:
+            idx = self.cmb_profil.currentIndex()
+            if hasattr(self, "erp_login_tabs") and 0 <= idx < self.erp_login_tabs.count():
+                self.erp_login_tabs.setCurrentIndex(idx)
+        finally:
+            self._syncing = False
+
+    def _sync_user_text(self, source: str, txt: str) -> None:
+        if self._syncing:
+            return
+        self._syncing = True
+        try:
+            if source != "ZIRVE":
+                self.cmb_kullanici.setCurrentText(txt)
+            if source != "LOGO":
+                self.logo_cmb_kullanici.setCurrentText(txt)
+            if source != "MIKRO":
+                self.mikro_cmb_kullanici.setCurrentText(txt)
+        finally:
+            self._syncing = False
+
+    def _sync_pass_text(self, source: str, txt: str) -> None:
+        if self._syncing:
+            return
+        self._syncing = True
+        try:
+            if source != "ZIRVE":
+                self.txt_sifre.setText(txt)
+            if source != "LOGO":
+                self.logo_txt_sifre.setText(txt)
+            if source != "MIKRO":
+                self.mikro_txt_sifre.setText(txt)
+        finally:
+            self._syncing = False
+
+    def _on_profile_firma_changed(self, source: str) -> None:
+        if self._syncing:
+            return
+        combo = self.logo_cmb_firma if source == "LOGO" else self.mikro_cmb_firma
+        fid = combo.currentData()
+        if fid is None:
+            return
+        self._syncing = True
+        try:
+            for i in range(self.table.rowCount()):
+                it = self.table.item(i, 0)
+                if it and int(it.data(QtCore.Qt.UserRole)) == int(fid):
+                    self.table.selectRow(i)
+                    break
+            other = self.mikro_cmb_firma if source == "LOGO" else self.logo_cmb_firma
+            o_idx = other.findData(int(fid))
+            if o_idx >= 0:
+                other.setCurrentIndex(o_idx)
+            self._populate_years_for_firma(int(fid))
+        finally:
+            self._syncing = False
+
+    def _on_profile_year_changed(self, source: str) -> None:
+        if self._syncing:
+            return
+        combo = self.logo_cmb_donem if source == "LOGO" else self.mikro_cmb_yil
+        yil = combo.currentData()
+        if yil is None:
+            return
+        self._syncing = True
+        try:
+            self.secilen_donem_yili = int(yil)
+            for i in range(self.list_yillar.count()):
+                if self.list_yillar.item(i).text().strip() == str(yil):
+                    self.list_yillar.setCurrentRow(i)
+                    break
+            other = self.mikro_cmb_yil if source == "LOGO" else self.logo_cmb_donem
+            o_idx = other.findData(int(yil))
+            if o_idx >= 0:
+                other.setCurrentIndex(o_idx)
+        finally:
+            self._syncing = False
+
+    def _populate_years_for_firma(self, fid: int) -> None:
+        firma = self.repo.get_firma(fid)
+        donem = int(firma.get("donem_yili", 2026)) if firma else 2026
+        yillar = [donem, donem - 1, donem - 2]
+        self.list_yillar.clear()
+        self.logo_cmb_donem.clear()
+        self.mikro_cmb_yil.clear()
+        for idx, y in enumerate(yillar):
+            self.list_yillar.addItem(str(y))
+            self.logo_cmb_donem.addItem(f"{idx + 1:02d} - 01.01.{y} - 31.12.{y}", y)
+            self.mikro_cmb_yil.addItem(f"{y} Mali Yılı", y)
+        self.list_yillar.setCurrentRow(0)
+        self.secilen_donem_yili = donem
 
     def _on_table_context_menu(self, pos: QtCore.QPoint) -> None:
         menu = QtWidgets.QMenu(self)
@@ -648,10 +1175,15 @@ class FirmaSecimDialog(QtWidgets.QDialog):
         dlg.exec_()
         # Kullanıcı listesini güncelle
         cur_user = self.cmb_kullanici.currentText()
-        self.cmb_kullanici.clear()
         users = [u["kullanici_kodu"] for u in self.repo.list_kullanicilar()]
-        self.cmb_kullanici.addItems(users)
-        self.cmb_kullanici.setCurrentText(cur_user if cur_user in users else "SERVER")
+        self._syncing = True
+        try:
+            for cb in (self.cmb_kullanici, self.logo_cmb_kullanici, self.mikro_cmb_kullanici):
+                cb.clear()
+                cb.addItems(users)
+                cb.setCurrentText(cur_user if cur_user in users else "SERVER")
+        finally:
+            self._syncing = False
 
     def _on_uzak_destek(self) -> None:
         QtWidgets.QMessageBox.information(
@@ -691,14 +1223,17 @@ class FirmaSecimDialog(QtWidgets.QDialog):
         if r < 0 or not self.table.item(r, 0):
             return
         fid = int(self.table.item(r, 0).data(QtCore.Qt.UserRole))
-        firma = self.repo.get_firma(fid)
-        if firma:
-            donem = int(firma.get("donem_yili", 2026))
-            self.list_yillar.clear()
-            # Seçili firma yılı ve önceki yılları doldur
-            for y in [donem, donem - 1, donem - 2]:
-                self.list_yillar.addItem(str(y))
-            self.list_yillar.setCurrentRow(0)
+        self.secilen_firma_id = fid
+        was_syncing = self._syncing
+        self._syncing = True
+        try:
+            self._populate_years_for_firma(fid)
+            for cb in (self.logo_cmb_firma, self.mikro_cmb_firma):
+                idx = cb.findData(fid)
+                if idx >= 0:
+                    cb.setCurrentIndex(idx)
+        finally:
+            self._syncing = was_syncing
 
     def refresh_list(self) -> None:
         q = self.txt_ara.text().strip().lower() if hasattr(self, "txt_ara") and self.txt_ara else ""
@@ -710,23 +1245,31 @@ class FirmaSecimDialog(QtWidgets.QDialog):
             or q in f["unvan"].lower()
             or q in (f["vergi_no"] or "").lower()
         ]
-        self.table.setRowCount(len(firmalar))
-        secilecek_satir = 0
-        for i, f in enumerate(firmalar):
-            if self.secilen_firma_id and f["id"] == self.secilen_firma_id:
-                secilecek_satir = i
-            vals = [
-                f["kisa_kod"],
-                f["unvan"],
-                f["vergi_no"] or f["tc_kimlik_no"] or "-",
-            ]
-            for c_i, val in enumerate(vals):
-                it = QtWidgets.QTableWidgetItem(str(val))
-                if c_i == 0:
-                    it.setData(QtCore.Qt.UserRole, int(f["id"]))
-                    it.setFont(QtGui.QFont("DejaVu Sans", 10, QtGui.QFont.Bold))
-                    it.setForeground(QtGui.QBrush(QtGui.QColor("#0D47A1")))
-                self.table.setItem(i, c_i, it)
+        self._syncing = True
+        try:
+            self.table.setRowCount(len(firmalar))
+            self.logo_cmb_firma.clear()
+            self.mikro_cmb_firma.clear()
+            secilecek_satir = 0
+            for i, f in enumerate(firmalar):
+                if self.secilen_firma_id and f["id"] == self.secilen_firma_id:
+                    secilecek_satir = i
+                self.logo_cmb_firma.addItem(f"[{f['kisa_kod']}] {f['unvan']}", int(f["id"]))
+                self.mikro_cmb_firma.addItem(f"{f['kisa_kod']} - {f['unvan']}", int(f["id"]))
+                vals = [
+                    f["kisa_kod"],
+                    f["unvan"],
+                    f["vergi_no"] or f["tc_kimlik_no"] or "-",
+                ]
+                for c_i, val in enumerate(vals):
+                    it = QtWidgets.QTableWidgetItem(str(val))
+                    if c_i == 0:
+                        it.setData(QtCore.Qt.UserRole, int(f["id"]))
+                        it.setFont(QtGui.QFont("DejaVu Sans", 10, QtGui.QFont.Bold))
+                        it.setForeground(QtGui.QBrush(QtGui.QColor("#0D47A1")))
+                    self.table.setItem(i, c_i, it)
+        finally:
+            self._syncing = False
         if firmalar:
             self.table.selectRow(secilecek_satir)
             self._on_firma_row_selected()
