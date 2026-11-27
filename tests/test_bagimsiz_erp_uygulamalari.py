@@ -102,9 +102,17 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
 
         kasa_w = win.open_module("kasa")
         self.assertIsInstance(kasa_w, LogoKasaBrowser)
+        self.assertTrue({"islem_adedi", "giris_toplam", "cikis_toplam", "net_bakiye"}.issubset(kasa_w._kasa_kpi.keys()))
+        k_pdf = str(Path(self.tmp.name) / "logo_kasa.pdf")
+        self.assertEqual(kasa_w.export_pdf(file_path=k_pdf), k_pdf)
+        self.assertTrue(Path(k_pdf).read_bytes().startswith(b"%PDF-"))
 
         banka_w = win.open_module("banka")
         self.assertIsInstance(banka_w, LogoBankaBrowser)
+        self.assertTrue({"islem_adedi", "giris_toplam", "cikis_toplam", "net_bakiye"}.issubset(banka_w._banka_kpi.keys()))
+        b_pdf = str(Path(self.tmp.name) / "logo_banka.pdf")
+        self.assertEqual(banka_w.export_pdf(file_path=b_pdf), b_pdf)
+        self.assertTrue(Path(b_pdf).read_bytes().startswith(b"%PDF-"))
 
         from zirvepardus.ui.erp_forms.logo_modules import LogoFaturaBrowser, LogoMuhasebeBrowser
         from zirvepardus.ui.erp_forms.irsaliye_cek_modules import ErpCekSenetBrowser, ErpIrsaliyeBrowser
@@ -193,10 +201,26 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         win.txt_mikro_kod.setText("072100")
         win._on_code_entered()
         self.assertIsInstance(win._open_tabs.get("kasa"), MikroKasaBrowser)
+        self.assertTrue(
+            {"islem_adedi", "giris_toplam", "cikis_toplam", "net_bakiye"}.issubset(
+                win._open_tabs["kasa"]._kasa_kpi.keys()
+            )
+        )
+        mk_pdf = str(Path(self.tmp.name) / "mikro_kasa.pdf")
+        self.assertEqual(win._open_tabs["kasa"].export_pdf(file_path=mk_pdf), mk_pdf)
+        self.assertTrue(Path(mk_pdf).read_bytes().startswith(b"%PDF-"))
 
         win.txt_mikro_kod.setText("082100")
         win._on_code_entered()
         self.assertIsInstance(win._open_tabs.get("banka"), MikroBankaBrowser)
+        self.assertTrue(
+            {"islem_adedi", "giris_toplam", "cikis_toplam", "net_bakiye"}.issubset(
+                win._open_tabs["banka"]._banka_kpi.keys()
+            )
+        )
+        mb_pdf = str(Path(self.tmp.name) / "mikro_banka.pdf")
+        self.assertEqual(win._open_tabs["banka"].export_pdf(file_path=mb_pdf), mb_pdf)
+        self.assertTrue(Path(mb_pdf).read_bytes().startswith(b"%PDF-"))
 
         from zirvepardus.ui.erp_forms.mikro_modules import MikroFaturaBrowser, MikroMuhasebeBrowser
         from zirvepardus.ui.erp_forms.irsaliye_cek_modules import ErpCekSenetBrowser, ErpIrsaliyeBrowser

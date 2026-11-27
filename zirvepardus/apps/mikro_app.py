@@ -635,7 +635,25 @@ class MikroKasaBrowser(QtWidgets.QWidget):
         vbox = QtWidgets.QVBoxLayout(self)
         vbox.setContentsMargins(8, 8, 8, 8)
         vbox.setSpacing(6)
-        vbox.addWidget(_mikro_browser_banner("072100", "Kasa Tahsilat / Tediye Makbuzları"))
+
+        self.txt_ara = QtWidgets.QLineEdit()
+        self.txt_ara.setPlaceholderText("Seri/sıra, kasa adı, cins veya açıklama ara...")
+        self.txt_ara.setClearButtonEnabled(True)
+        self.txt_ara.setFixedWidth(260)
+        self.txt_ara.textChanged.connect(self.refresh_all)
+        vbox.addWidget(_mikro_browser_banner("072100", "Kasa Tahsilat / Tediye Makbuzları", self.txt_ara))
+
+        from zirvepardus.ui.erp_forms.irsaliye_cek_modules import _erp_kpi_strip
+
+        kpi_row, self._kasa_kpi = _erp_kpi_strip(
+            [
+                ("islem_adedi", "KASA İŞLEM ADEDİ", "#263238"),
+                ("giris_toplam", "TOPLAM TAHSİLAT (+)", "#0F766E"),
+                ("cikis_toplam", "TOPLAM TEDİYE (-)", "#B91C1C"),
+                ("net_bakiye", "NET KASA BAKİYESİ", "#1D4ED8"),
+            ]
+        )
+        vbox.addLayout(kpi_row)
 
         self.table = QtWidgets.QTableWidget(0, 7)
         self.table.setHorizontalHeaderLabels(["Tarih", "Seri/Sıra", "Kasa", "Cins", "Açıklama", "Tahsilat (+)", "Tediye (-)"])
@@ -649,21 +667,35 @@ class MikroKasaBrowser(QtWidgets.QWidget):
         self.table.customContextMenuRequested.connect(self._on_context_menu)
         vbox.addWidget(self.table, 1)
 
+        self.lbl_ozet = QtWidgets.QLabel("Kasa özetleri yükleniyor...")
+        self.lbl_ozet.setStyleSheet(
+            "background: #E0F2F1; border: 1px solid #CBD5E1; border-left: 4px solid #00838F; "
+            "padding: 6px 12px; font-weight: bold; font-size: 11px; color: #263238;"
+        )
+        vbox.addWidget(self.lbl_ozet)
+
         act = QtWidgets.QHBoxLayout()
         btn_t = _mikro_btn("F4 • Tahsilat Makbuzu (+)", accent=True)
         btn_o = _mikro_btn("Tediye Makbuzu (-)")
+        btn_pdf = _mikro_btn("PDF / Yazdır [Ctrl+P]")
+        btn_csv = _mikro_btn("Excel / CSV [Ctrl+E]")
         btn_d = _mikro_btn("Evrakı Sil")
         btn_c = _mikro_btn("ESC • Çıkış")
 
         btn_t.clicked.connect(lambda: self._open_fis("TAHSILAT"))
         btn_o.clicked.connect(lambda: self._open_fis("TEDIYE"))
+        btn_pdf.clicked.connect(lambda: self.export_pdf())
+        btn_csv.clicked.connect(lambda: self.export_csv())
         btn_d.clicked.connect(self._delete_selected)
         btn_c.clicked.connect(self.close_cb)
-        for b in (btn_t, btn_o, btn_d):
+        for b in (btn_t, btn_o, btn_pdf, btn_csv, btn_d):
             act.addWidget(b)
         act.addStretch(1)
         act.addWidget(btn_c)
         vbox.addLayout(act)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+P"), self, self.export_pdf)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+E"), self, self.export_csv)
+        QtWidgets.QShortcut(QtGui.QKeySequence("F5"), self, self.refresh_all)
         self.refresh_all()
 
     def export_csv(self, file_path: str | None = None) -> str | None:
@@ -671,12 +703,36 @@ class MikroKasaBrowser(QtWidgets.QWidget):
 
         return export_table_to_csv(self.table, "mikro_kasa_072100", parent=self, file_path=file_path)
 
+    def export_pdf(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_pdf
+
+        firma = self.repo.get_firma(self.firma_id) or {}
+        kpis = [
+            ("Kasa İşlem Adedi", self._kasa_kpi["islem_adedi"].text()),
+            ("Toplam Tahsilat (+)", self._kasa_kpi["giris_toplam"].text()),
+            ("Toplam Tediye (-)", self._kasa_kpi["cikis_toplam"].text()),
+            ("Net Kasa Bakiyesi", self._kasa_kpi["net_bakiye"].text()),
+        ]
+        return export_table_to_pdf(
+            self.table,
+            "072100 - Kasa Tahsilat / Tediye Makbuzları",
+            default_name="mikro_kasa_072100",
+            firma_info=firma,
+            profil="MIKRO",
+            summary_text=self.lbl_ozet.text(),
+            kpis=kpis,
+            include_signature=True,
+            parent=self,
+            file_path=file_path,
+        )
+
     def _on_context_menu(self, pos: QtCore.QPoint) -> None:
         m = QtWidgets.QMenu(self)
         m.addAction("F4 • Tahsilat Makbuzu (+)", lambda: self._open_fis("TAHSILAT"))
         m.addAction("Tediye Makbuzu (-)", lambda: self._open_fis("TEDIYE"))
         m.addSeparator()
         m.addAction("Yenile [F5]", self.refresh_all)
+        m.addAction("PDF / Yazdır [Ctrl+P]", self.export_pdf)
         m.addAction("Excel / CSV Dışa Aktar [Ctrl+E]", self.export_csv)
         m.addAction("Evrakı Sil", self._delete_selected)
         m.exec_(self.table.viewport().mapToGlobal(pos))
@@ -698,17 +754,33 @@ class MikroKasaBrowser(QtWidgets.QWidget):
             self.veri_degisti.emit()
 
     def refresh_all(self) -> None:
+        q = self.txt_ara.text().strip().lower() if hasattr(self, "txt_ara") else ""
         rows = self.repo.list_kasa_hareketleri(self.firma_id)
+        if q:
+            rows = [
+                h
+                for h in rows
+                if q in (h.get("makbuz_no") or "").lower()
+                or q in (h.get("kasa_ad") or h.get("kasa_kod") or "").lower()
+                or q in (h.get("islem_yonu") or "").lower()
+                or q in (h.get("aciklama") or "").lower()
+                or q in (h.get("tarih") or "").lower()
+            ]
         self.table.setRowCount(len(rows))
+        tot_in = tot_out = 0.0
         for i, h in enumerate(rows):
+            giris_v = float(h.get("giris", 0.0))
+            cikis_v = float(h.get("cikis", 0.0))
+            tot_in += giris_v
+            tot_out += cikis_v
             vals = [
                 h.get("tarih") or "",
                 h.get("makbuz_no") or "",
                 h.get("kasa_ad") or h.get("kasa_kod") or "",
                 h.get("islem_yonu") or "",
                 h.get("aciklama") or "",
-                fmt_money(h.get("giris", 0.0)),
-                fmt_money(h.get("cikis", 0.0)),
+                fmt_money(giris_v),
+                fmt_money(cikis_v),
             ]
             for j, v in enumerate(vals):
                 it = QtWidgets.QTableWidgetItem(str(v))
@@ -717,6 +789,15 @@ class MikroKasaBrowser(QtWidgets.QWidget):
                 if j >= 5:
                     it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
                 self.table.setItem(i, j, it)
+        net = round(tot_in - tot_out, 2)
+        self._kasa_kpi["islem_adedi"].setText(f"{len(rows)} Fiş")
+        self._kasa_kpi["giris_toplam"].setText(f"{fmt_money(tot_in)} ₺")
+        self._kasa_kpi["cikis_toplam"].setText(f"{fmt_money(tot_out)} ₺")
+        self._kasa_kpi["net_bakiye"].setText(f"{fmt_money(net)} ₺")
+        self.lbl_ozet.setText(
+            f"Kasa Makbuzu: {len(rows)}  |  Toplam Tahsilat (+): {fmt_money(tot_in)} ₺  |  "
+            f"Toplam Tediye (-): {fmt_money(tot_out)} ₺  |  Net Kasa Bakiyesi: {fmt_money(net)} ₺"
+        )
 
 
 class MikroBankaBrowser(QtWidgets.QWidget):
@@ -733,7 +814,25 @@ class MikroBankaBrowser(QtWidgets.QWidget):
         vbox = QtWidgets.QVBoxLayout(self)
         vbox.setContentsMargins(8, 8, 8, 8)
         vbox.setSpacing(6)
-        vbox.addWidget(_mikro_browser_banner("082100", "Gelen / Giden Havale Dekontları"))
+
+        self.txt_ara = QtWidgets.QLineEdit()
+        self.txt_ara.setPlaceholderText("Dekont no, banka adı, cins veya açıklama ara...")
+        self.txt_ara.setClearButtonEnabled(True)
+        self.txt_ara.setFixedWidth(260)
+        self.txt_ara.textChanged.connect(self.refresh_all)
+        vbox.addWidget(_mikro_browser_banner("082100", "Gelen / Giden Havale Dekontları", self.txt_ara))
+
+        from zirvepardus.ui.erp_forms.irsaliye_cek_modules import _erp_kpi_strip
+
+        kpi_row, self._banka_kpi = _erp_kpi_strip(
+            [
+                ("islem_adedi", "BANKA İŞLEM ADEDİ", "#263238"),
+                ("giris_toplam", "TOPLAM GELEN (+)", "#0F766E"),
+                ("cikis_toplam", "TOPLAM GİDEN (-)", "#B91C1C"),
+                ("net_bakiye", "NET BANKA BAKİYESİ", "#1D4ED8"),
+            ]
+        )
+        vbox.addLayout(kpi_row)
 
         self.table = QtWidgets.QTableWidget(0, 7)
         self.table.setHorizontalHeaderLabels(["Tarih", "Seri/Sıra", "Banka", "Cins", "Açıklama", "Gelen (+)", "Giden (-)"])
@@ -747,21 +846,35 @@ class MikroBankaBrowser(QtWidgets.QWidget):
         self.table.customContextMenuRequested.connect(self._on_context_menu)
         vbox.addWidget(self.table, 1)
 
+        self.lbl_ozet = QtWidgets.QLabel("Banka özetleri yükleniyor...")
+        self.lbl_ozet.setStyleSheet(
+            "background: #E0F2F1; border: 1px solid #CBD5E1; border-left: 4px solid #00838F; "
+            "padding: 6px 12px; font-weight: bold; font-size: 11px; color: #263238;"
+        )
+        vbox.addWidget(self.lbl_ozet)
+
         act = QtWidgets.QHBoxLayout()
         btn_t = _mikro_btn("F4 • Gelen Havale (+)", accent=True)
         btn_o = _mikro_btn("Giden Havale (-)")
+        btn_pdf = _mikro_btn("PDF / Yazdır [Ctrl+P]")
+        btn_csv = _mikro_btn("Excel / CSV [Ctrl+E]")
         btn_d = _mikro_btn("Evrakı Sil")
         btn_c = _mikro_btn("ESC • Çıkış")
 
         btn_t.clicked.connect(lambda: self._open_fis("GIRIS"))
         btn_o.clicked.connect(lambda: self._open_fis("CIKIS"))
+        btn_pdf.clicked.connect(lambda: self.export_pdf())
+        btn_csv.clicked.connect(lambda: self.export_csv())
         btn_d.clicked.connect(self._delete_selected)
         btn_c.clicked.connect(self.close_cb)
-        for b in (btn_t, btn_o, btn_d):
+        for b in (btn_t, btn_o, btn_pdf, btn_csv, btn_d):
             act.addWidget(b)
         act.addStretch(1)
         act.addWidget(btn_c)
         vbox.addLayout(act)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+P"), self, self.export_pdf)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+E"), self, self.export_csv)
+        QtWidgets.QShortcut(QtGui.QKeySequence("F5"), self, self.refresh_all)
         self.refresh_all()
 
     def export_csv(self, file_path: str | None = None) -> str | None:
@@ -769,12 +882,36 @@ class MikroBankaBrowser(QtWidgets.QWidget):
 
         return export_table_to_csv(self.table, "mikro_banka_082100", parent=self, file_path=file_path)
 
+    def export_pdf(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_pdf
+
+        firma = self.repo.get_firma(self.firma_id) or {}
+        kpis = [
+            ("Banka İşlem Adedi", self._banka_kpi["islem_adedi"].text()),
+            ("Toplam Gelen (+)", self._banka_kpi["giris_toplam"].text()),
+            ("Toplam Giden (-)", self._banka_kpi["cikis_toplam"].text()),
+            ("Net Banka Bakiyesi", self._banka_kpi["net_bakiye"].text()),
+        ]
+        return export_table_to_pdf(
+            self.table,
+            "082100 - Gelen / Giden Havale Dekontları",
+            default_name="mikro_banka_082100",
+            firma_info=firma,
+            profil="MIKRO",
+            summary_text=self.lbl_ozet.text(),
+            kpis=kpis,
+            include_signature=True,
+            parent=self,
+            file_path=file_path,
+        )
+
     def _on_context_menu(self, pos: QtCore.QPoint) -> None:
         m = QtWidgets.QMenu(self)
         m.addAction("F4 • Gelen Havale (+)", lambda: self._open_fis("GIRIS"))
         m.addAction("Giden Havale (-)", lambda: self._open_fis("CIKIS"))
         m.addSeparator()
         m.addAction("Yenile [F5]", self.refresh_all)
+        m.addAction("PDF / Yazdır [Ctrl+P]", self.export_pdf)
         m.addAction("Excel / CSV Dışa Aktar [Ctrl+E]", self.export_csv)
         m.addAction("Evrakı Sil", self._delete_selected)
         m.exec_(self.table.viewport().mapToGlobal(pos))
@@ -796,17 +933,33 @@ class MikroBankaBrowser(QtWidgets.QWidget):
             self.veri_degisti.emit()
 
     def refresh_all(self) -> None:
+        q = self.txt_ara.text().strip().lower() if hasattr(self, "txt_ara") else ""
         rows = self.repo.list_banka_hareketleri(self.firma_id)
+        if q:
+            rows = [
+                h
+                for h in rows
+                if q in (h.get("dekont_no") or "").lower()
+                or q in (h.get("banka_adi") or "").lower()
+                or q in (h.get("islem_turu") or "").lower()
+                or q in (h.get("aciklama") or "").lower()
+                or q in (h.get("tarih") or "").lower()
+            ]
         self.table.setRowCount(len(rows))
+        tot_in = tot_out = 0.0
         for i, h in enumerate(rows):
+            giris_v = float(h.get("giris", 0.0))
+            cikis_v = float(h.get("cikis", 0.0))
+            tot_in += giris_v
+            tot_out += cikis_v
             vals = [
                 h.get("tarih") or "",
                 h.get("dekont_no") or "",
                 h.get("banka_adi") or "",
                 h.get("islem_turu") or "",
                 h.get("aciklama") or "",
-                fmt_money(h.get("giris", 0.0)),
-                fmt_money(h.get("cikis", 0.0)),
+                fmt_money(giris_v),
+                fmt_money(cikis_v),
             ]
             for j, v in enumerate(vals):
                 it = QtWidgets.QTableWidgetItem(str(v))
@@ -815,6 +968,15 @@ class MikroBankaBrowser(QtWidgets.QWidget):
                 if j >= 5:
                     it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
                 self.table.setItem(i, j, it)
+        net = round(tot_in - tot_out, 2)
+        self._banka_kpi["islem_adedi"].setText(f"{len(rows)} Dekont")
+        self._banka_kpi["giris_toplam"].setText(f"{fmt_money(tot_in)} ₺")
+        self._banka_kpi["cikis_toplam"].setText(f"{fmt_money(tot_out)} ₺")
+        self._banka_kpi["net_bakiye"].setText(f"{fmt_money(net)} ₺")
+        self.lbl_ozet.setText(
+            f"Banka Dekontu: {len(rows)}  |  Toplam Gelen (+): {fmt_money(tot_in)} ₺  |  "
+            f"Toplam Giden (-): {fmt_money(tot_out)} ₺  |  Net Banka Bakiyesi: {fmt_money(net)} ₺"
+        )
 
 
 # ---------------------------------------------------------------------------
