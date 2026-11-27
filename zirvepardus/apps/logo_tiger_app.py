@@ -985,8 +985,8 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
         if key == "banka":
             return LogoBankaBrowser(self.repo, fid, close_cb, self)
         if key == "fatura":
-            from zirvepardus.ui.fatura_irsaliye import FaturaModuleWidget
-            return FaturaModuleWidget(self.repo, fid, close_cb, self)
+            from zirvepardus.ui.erp_forms.logo_modules import LogoFaturaBrowser
+            return LogoFaturaBrowser(self.repo, fid, close_cb, self)
         if key == "irsaliye":
             from zirvepardus.ui.fatura_irsaliye import IrsaliyeSiparisWidget
             return IrsaliyeSiparisWidget(self.repo, fid, close_cb, self)
@@ -994,6 +994,9 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
             from zirvepardus.ui.cek_senet import CekSenetModuleWidget
             return CekSenetModuleWidget(self.repo, fid, close_cb, self)
         if key == "genel_muhasebe":
+            if baslangic_sekme == 0:
+                from zirvepardus.ui.erp_forms.logo_modules import LogoMuhasebeBrowser
+                return LogoMuhasebeBrowser(self.repo, fid, close_cb, self)
             from zirvepardus.ui.genel_muhasebe import GenelMuhasebeWidget
             return GenelMuhasebeWidget(self.repo, fid, close_cb, baslangic_sekme=baslangic_sekme, parent=self)
         if key == "isletme_defteri":
