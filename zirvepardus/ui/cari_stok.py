@@ -1535,25 +1535,29 @@ class CariModuleWidget(QtWidgets.QWidget):
         self.tabs.setCurrentIndex(0)
 
     def open_new_cari_dialog(self) -> None:
-        self.new_cari_form()
-        self._cari_dlg.set_mode("NEW")
-        self._cari_dlg.exec_()
+        from zirvepardus.ui.erp_forms import open_cari_kart_form
+
+        open_cari_kart_form(self, mode="NEW", cari_data=None)
 
     def open_inspect_cari_dialog(self) -> None:
         if self.tbl_cari.currentRow() < 0 or not self.secili_cari_id:
-            QtWidgets.QMessageBox.information(self, "Seçim Yok", "İncelemek için listeden bir cari kart seçin.")
+            if QtWidgets.QApplication.platformName() != "offscreen":
+                QtWidgets.QMessageBox.information(self, "Seçim Yok", "İncelemek için listeden bir cari kart seçin.")
             return
-        self._on_cari_selected()
-        self._cari_dlg.set_mode("INSPECT")
-        self._cari_dlg.exec_()
+        from zirvepardus.ui.erp_forms import open_cari_kart_form
+
+        cari_data = self.repo.get_cari(self.secili_cari_id)
+        open_cari_kart_form(self, mode="INSPECT", cari_data=cari_data)
 
     def open_edit_cari_dialog(self) -> None:
         if self.tbl_cari.currentRow() < 0 or not self.secili_cari_id:
-            QtWidgets.QMessageBox.information(self, "Seçim Yok", "Değiştirmek için listeden bir cari kart seçin.")
+            if QtWidgets.QApplication.platformName() != "offscreen":
+                QtWidgets.QMessageBox.information(self, "Seçim Yok", "Değiştirmek için listeden bir cari kart seçin.")
             return
-        self._on_cari_selected()
-        self._cari_dlg.set_mode("EDIT")
-        self._cari_dlg.exec_()
+        from zirvepardus.ui.erp_forms import open_cari_kart_form
+
+        cari_data = self.repo.get_cari(self.secili_cari_id)
+        open_cari_kart_form(self, mode="EDIT", cari_data=cari_data)
 
     def _on_cari_selected(self) -> None:
         r = self.tbl_cari.currentRow()
@@ -3126,27 +3130,29 @@ class StokModuleWidget(QtWidgets.QWidget):
         self.refresh_ekstre()
 
     def open_new_stok_dialog(self) -> None:
-        self.new_stok_form()
-        self._stok_dlg.set_mode("NEW")
-        self._stok_dlg.exec_()
+        from zirvepardus.ui.erp_forms import open_stok_kart_form
+
+        open_stok_kart_form(self, mode="NEW", stok_data=None)
 
     def open_inspect_stok_dialog(self) -> None:
         if not self.secili_stok_id:
             if QtWidgets.QApplication.platformName() != "offscreen":
                 QtWidgets.QMessageBox.information(self, "Bilgi", "Lütfen incelemek istediğiniz stok kartını seçiniz.")
             return
-        self._on_stok_selected()
-        self._stok_dlg.set_mode("INSPECT")
-        self._stok_dlg.exec_()
+        from zirvepardus.ui.erp_forms import open_stok_kart_form
+
+        stok_data = self.repo.get_stok(self.secili_stok_id)
+        open_stok_kart_form(self, mode="INSPECT", stok_data=stok_data)
 
     def open_edit_stok_dialog(self) -> None:
         if not self.secili_stok_id:
             if QtWidgets.QApplication.platformName() != "offscreen":
                 QtWidgets.QMessageBox.information(self, "Bilgi", "Lütfen değiştirmek istediğiniz stok kartını seçiniz.")
             return
-        self._on_stok_selected()
-        self._stok_dlg.set_mode("EDIT")
-        self._stok_dlg.exec_()
+        from zirvepardus.ui.erp_forms import open_stok_kart_form
+
+        stok_data = self.repo.get_stok(self.secili_stok_id)
+        open_stok_kart_form(self, mode="EDIT", stok_data=stok_data)
 
     def new_stok_form(self) -> None:
         self.secili_stok_id = None

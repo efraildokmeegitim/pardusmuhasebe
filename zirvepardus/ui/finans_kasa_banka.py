@@ -536,17 +536,16 @@ class KasaModuleWidget(QtWidgets.QWidget):
         self.refresh_all()
 
     def open_yeni_fis_dialog(self, default_tur: str = "TAHSILAT") -> None:
-        from zirvepardus.ui.erp_fis_dialogs import KasaFisiDialog
+        from zirvepardus.ui.erp_forms import open_kasa_fisi_form
 
         default_kasa_id = self.cmb_islem_kasa.currentData()
-        dlg = KasaFisiDialog(
+        if open_kasa_fisi_form(
             self.repo,
             self.firma_id,
             parent=self,
             default_tur=default_tur,
             default_kasa_id=default_kasa_id,
-        )
-        if dlg.exec_() == QtWidgets.QDialog.Accepted:
+        ):
             self.refresh_all()
             self.veri_degisti.emit()
 
@@ -1389,17 +1388,16 @@ class BankaModuleWidget(QtWidgets.QWidget):
         self.refresh_all()
 
     def open_yeni_fis_dialog(self, default_tur: str = "GIRIS") -> None:
-        from zirvepardus.ui.erp_fis_dialogs import BankaFisiDialog
+        from zirvepardus.ui.erp_forms import open_banka_fisi_form
 
         default_banka_id = self.cmb_banka.currentData()
-        dlg = BankaFisiDialog(
+        if open_banka_fisi_form(
             self.repo,
             self.firma_id,
             parent=self,
             default_tur=default_tur,
             default_banka_id=default_banka_id,
-        )
-        if dlg.exec_() == QtWidgets.QDialog.Accepted:
+        ):
             self.refresh_all()
             self.veri_degisti.emit()
 
