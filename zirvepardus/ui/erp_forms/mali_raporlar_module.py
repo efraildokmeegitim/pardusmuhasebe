@@ -406,15 +406,48 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
         v.setContentsMargins(8, 8, 8, 8)
         v.setSpacing(8)
 
-        self.tbl_gelir = QtWidgets.QTableWidget(0, 2)
-        self.tbl_gelir.setHorizontalHeaderLabels(["Gelir Tablosu Kalemi (TDHP)", "Tutar (TL)"])
+        kpi_row = QtWidgets.QHBoxLayout()
+        kpi_row.setSpacing(8)
+        self._gel_kpi: dict[str, QtWidgets.QLabel] = {}
+        kpi_specs = [
+            ("net_satis", "NET SATIŞLAR", self._hdr_bg),
+            ("brut_marj", "BRÜT KÂR MARJI (%)", self._acc_col),
+            ("faaliyet", "FAALİYET KÂRI", "#0F766E"),
+            ("net_kar", "DÖNEM NET KÂRI / ZARARI", "#1D4ED8"),
+        ]
+        for key, baslik, border_col in kpi_specs:
+            card = QtWidgets.QFrame()
+            card.setStyleSheet(
+                f"QFrame {{ background: #FFFFFF; border: 1px solid #CBD5E1; "
+                f"border-left: 4px solid {border_col}; border-radius: 4px; }}"
+            )
+            cv = QtWidgets.QVBoxLayout(card)
+            cv.setContentsMargins(10, 6, 10, 6)
+            cv.setSpacing(2)
+            lbl_t = QtWidgets.QLabel(baslik)
+            lbl_t.setStyleSheet(
+                "font-size: 8pt; font-weight: bold; color: #475569; border: none; background: transparent;"
+            )
+            lbl_v = QtWidgets.QLabel("0,00 ₺")
+            lbl_v.setStyleSheet(
+                f"font-size: 12pt; font-weight: bold; color: {border_col}; border: none; background: transparent;"
+            )
+            cv.addWidget(lbl_t)
+            cv.addWidget(lbl_v)
+            self._gel_kpi[key] = lbl_v
+            kpi_row.addWidget(card, 1)
+        v.addLayout(kpi_row)
+
+        self.tbl_gelir = QtWidgets.QTableWidget(0, 3)
+        self.tbl_gelir.setHorizontalHeaderLabels(["Gelir Tablosu Kalemi (TDHP)", "Tutar (TL)", "Pay %"])
         self.tbl_gelir.setStyleSheet(_erp_table_css(self.profil))
         self.tbl_gelir.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
         self.tbl_gelir.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
         self.tbl_gelir.verticalHeader().setVisible(False)
         hh = self.tbl_gelir.horizontalHeader()
         hh.setSectionResizeMode(0, QtWidgets.QHeaderView.Stretch)
-        self.tbl_gelir.setColumnWidth(1, 180)
+        self.tbl_gelir.setColumnWidth(1, 165)
+        self.tbl_gelir.setColumnWidth(2, 85)
         v.addWidget(self.tbl_gelir, 1)
 
         self.lbl_gelir_ozet = QtWidgets.QLabel("Gelir tablosu yükleniyor...")
@@ -425,30 +458,74 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
     def refresh_gelir_tablosu(self) -> None:
         gt = self.repo.get_gelir_tablosu(self.firma_id)
         satirlar = gt.get("satirlar") or []
+        net_satis = float(gt.get("net_satislar", 0.0))
+        brut_kar = float(
+            gt.get(
+                "brut_satis_kari",
+                next(
+                    (float(t) for k, t, _ in satirlar if "BRÜT SATIŞ KÂRI" in str(k).upper()),
+                    0.0,
+                ),
+            )
+        )
+        faaliyet = float(gt.get("faaliyet_kari", 0.0))
+        net_kar = float(gt.get("donem_net_kari", 0.0))
+
         bold_font = QtGui.QFont()
         bold_font.setBold(True)
         ozet_bg = QtGui.QColor(self._light_bg)
+        ozet_fg = QtGui.QColor(self._hdr_bg)
+        tot_bg = QtGui.QColor(self._hdr_bg)
+        tot_fg = QtGui.QColor("#FFFFFF")
+        neg_fg = QtGui.QColor("#B91C1C")
 
         self.tbl_gelir.setRowCount(len(satirlar))
         for i, (kalem, tutar, ozet_mi) in enumerate(satirlar):
-            it0 = QtWidgets.QTableWidgetItem(str(kalem))
+            kalem_str = str(kalem)
+            it0 = QtWidgets.QTableWidgetItem(kalem_str)
             t_val = float(tutar or 0.0)
             t_str = f"-{fmt_money(abs(t_val))}" if t_val < -0.004 else fmt_money(t_val)
             it1 = QtWidgets.QTableWidgetItem(t_str)
             it1.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
-            if ozet_mi:
-                it0.setFont(bold_font)
-                it1.setFont(bold_font)
-                it0.setBackground(ozet_bg)
-                it1.setBackground(ozet_bg)
+
+            pay = (t_val / net_satis * 100.0) if abs(net_satis) > 0.004 else 0.0
+            pay_str = f"-%{abs(pay):.1f}" if pay < -0.04 else f"%{pay:.1f}"
+            it2 = QtWidgets.QTableWidgetItem(pay_str)
+            it2.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+
+            is_final = "DÖNEM NET" in kalem_str.upper() or i == len(satirlar) - 1
+            if is_final:
+                for it in (it0, it1, it2):
+                    it.setFont(bold_font)
+                    it.setBackground(tot_bg)
+                    it.setForeground(tot_fg)
+            elif ozet_mi:
+                for it in (it0, it1, it2):
+                    it.setFont(bold_font)
+                    it.setBackground(ozet_bg)
+                    it.setForeground(neg_fg if t_val < -0.004 and it is not it0 else ozet_fg)
+            elif t_val < -0.004:
+                it1.setForeground(neg_fg)
+                it2.setForeground(neg_fg)
+
             self.tbl_gelir.setItem(i, 0, it0)
             self.tbl_gelir.setItem(i, 1, it1)
+            self.tbl_gelir.setItem(i, 2, it2)
+
+        brut_marj = (brut_kar / net_satis * 100.0) if abs(net_satis) > 0.004 else 0.0
+        net_marj = (net_kar / net_satis * 100.0) if abs(net_satis) > 0.004 else 0.0
+        self._gel_kpi["net_satis"].setText(f"{fmt_money(net_satis)} ₺")
+        self._gel_kpi["brut_marj"].setText(f"%{brut_marj:.1f}")
+        self._gel_kpi["faaliyet"].setText(f"{fmt_money(faaliyet)} ₺")
+        self._gel_kpi["net_kar"].setText(
+            f"{fmt_money(net_kar)} ₺ (%{net_marj:.1f})" if abs(net_satis) > 0.004 else f"{fmt_money(net_kar)} ₺"
+        )
 
         self.lbl_gelir_ozet.setText(
             f"Brüt Satışlar: {fmt_money(gt.get('brut_satislar', 0.0))} ₺  |  "
-            f"Net Satışlar: {fmt_money(gt.get('net_satislar', 0.0))} ₺  |  "
-            f"Faaliyet Kârı: {fmt_money(gt.get('faaliyet_kari', 0.0))} ₺  |  "
-            f"Dönem Net Kârı: {fmt_money(gt.get('donem_net_kari', 0.0))} ₺"
+            f"Net Satışlar: {fmt_money(net_satis)} ₺  |  "
+            f"Faaliyet Kârı: {fmt_money(faaliyet)} ₺  |  "
+            f"Dönem Net Kârı: {fmt_money(net_kar)} ₺"
         )
 
     # --- Sekme 3: Bilanço ---
@@ -760,6 +837,15 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
                 file_path=file_path,
             )
 
+        idx = self.tabs.currentIndex()
+        kpis = None
+        if idx == 2:
+            kpis = [
+                ("Net Satışlar", self._gel_kpi["net_satis"].text()),
+                ("Brüt Kâr Marjı", self._gel_kpi["brut_marj"].text()),
+                ("Faaliyet Kârı", self._gel_kpi["faaliyet"].text()),
+                ("Dönem Net Kârı", self._gel_kpi["net_kar"].text()),
+            ]
         tbl, baslik, summary = self.active_report_table()
         return export_table_to_pdf(
             tbl,
@@ -768,6 +854,8 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
             firma_info=firma,
             profil=self.profil,
             summary_text=summary,
+            kpis=kpis,
+            include_signature=idx in (0, 2, 4),
             parent=self,
             file_path=file_path,
         )

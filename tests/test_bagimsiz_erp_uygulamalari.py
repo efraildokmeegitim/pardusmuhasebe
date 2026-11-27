@@ -417,6 +417,13 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         rap = w.open_module("genel_raporlar")
         self.assertEqual(rap.tabs.count(), 5)
         self.assertGreater(rap.tbl_yevmiye.rowCount(), 0)
+        rap.tabs.setCurrentIndex(2)  # Gelir Tablosu (TDHP + Dikey Pay %)
+        self.assertEqual(rap.tbl_gelir.columnCount(), 3)
+        self.assertTrue({"net_satis", "brut_marj", "faaliyet", "net_kar"}.issubset(rap._gel_kpi.keys()))
+        gel_pdf = str(Path(self.tmp.name) / "gelir_tablosu.pdf")
+        self.assertEqual(rap.export_pdf(file_path=gel_pdf), gel_pdf)
+        self.assertTrue(Path(gel_pdf).read_bytes().startswith(b"%PDF-"))
+
         rap.tabs.setCurrentIndex(3)  # Bilanço (Aktif + Pasif)
         self.assertEqual(rap.tbl_aktif.columnCount(), 3)
         self.assertEqual(rap.tbl_pasif.columnCount(), 3)
