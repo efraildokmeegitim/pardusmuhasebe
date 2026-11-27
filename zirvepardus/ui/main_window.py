@@ -2292,6 +2292,18 @@ class MainWindow(QtWidgets.QMainWindow):
             dlg.exec_()
             return self.dashboard_page
 
+        if module_key in ("doviz", "doviz_kurlari", "kur"):
+            from zirvepardus.ui.ek_moduller_dialog import DovizKurlariDialog
+            dlg = DovizKurlariDialog(self.repo, parent=self, profil_kodu=self.arayuz_profili)
+            dlg.exec_()
+            return self.dashboard_page
+
+        if module_key in ("babs", "form_babs", "ba_bs"):
+            from zirvepardus.ui.ek_moduller_dialog import BaBsDialog
+            dlg = BaBsDialog(self.repo, self.firma_id, parent=self, profil_kodu=self.arayuz_profili)
+            dlg.exec_()
+            return self.dashboard_page
+
         if module_key == "mizan_mali":
             gm_widget = self._open_tabs.get("genel_muhasebe")
             if isinstance(gm_widget, GenelMuhasebeWidget):

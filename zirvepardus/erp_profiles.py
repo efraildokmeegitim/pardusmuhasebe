@@ -44,6 +44,32 @@ ERP_PROFILES: dict[str, dict[str, str]] = {
 
 # Tüm modüllerin üç ERP profilindeki karşılıkları
 MODULE_PROFILE_META: dict[str, dict[str, Any]] = {
+    "doviz": {
+        "klasik_ad": "TCMB Döviz Kurları",
+        "logo_grup": "Ana Kayıtlar & Finans",
+        "logo_ad": "Döviz Kurları (TCMB Tablosu)",
+        "mikro_grup": "03 • Finans & Kasa/Banka",
+        "mikro_kod": "035100",
+        "mikro_ad": "035100 • Günlük Döviz Kurları Tablosu",
+        "kisayollar": {
+            "KLASIK": "Kur İndir • Efektif Alış/Satış",
+            "LOGO_TIGER": "F9 Günlük Kur Al",
+            "MIKRO": "035100 • Alt+K Kurları Al",
+        },
+    },
+    "babs": {
+        "klasik_ad": "Form Ba / Form Bs Mutabakatı",
+        "logo_grup": "Beyanname & e-Dönüşüm",
+        "logo_ad": "Form Ba / Bs Bildirim & Mutabakat",
+        "mikro_grup": "09 • Beyannameler & e-Devlet",
+        "mikro_kod": "095100",
+        "mikro_ad": "095100 • Form Ba & Bs Hazırlama & Mutabakat",
+        "kisayollar": {
+            "KLASIK": "Hadleri Hesapla • Mektup Yazdır",
+            "LOGO_TIGER": "F9 Ba/Bs İcmali • Mektup Hazırla",
+            "MIKRO": "095100 • Alt+H Hesapla • Alt+M Mektup",
+        },
+    },
     "hizli_satis": {
         "klasik_ad": "Hızlı Satış (POS)",
         "logo_grup": "Satış & Satınalma",

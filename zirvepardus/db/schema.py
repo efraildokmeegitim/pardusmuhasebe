@@ -1897,6 +1897,54 @@ def init_schema(conn: sqlite3.Connection) -> None:
     );
     """)
 
+    # --- DÖVİZ KURLARI VE TCMB ENTEGRASYON TABLOSU (Logo/Zirve/Mikro Kur Tablosu) ---
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS doviz_kurlari (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        tarih TEXT NOT NULL, -- YYYY-MM-DD
+        doviz_kodu TEXT NOT NULL, -- USD, EUR, GBP, CHF, vb.
+        doviz_alis REAL NOT NULL DEFAULT 1.0,
+        doviz_satis REAL NOT NULL DEFAULT 1.0,
+        efektif_alis REAL NOT NULL DEFAULT 1.0,
+        efektif_satis REAL NOT NULL DEFAULT 1.0,
+        kaynak TEXT DEFAULT 'TCMB',
+        kayit_zamani TEXT DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(tarih, doviz_kodu)
+    );
+    """)
+
+    # --- BA / BS MUTABAKAT VE BİLDİRİM TABLOLARI (VUK 396) ---
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS ba_bs_bildirimleri (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        firma_id INTEGER NOT NULL REFERENCES firmalar(id) ON DELETE CASCADE,
+        donem_yil INTEGER NOT NULL,
+        donem_ay INTEGER NOT NULL,
+        form_turu TEXT NOT NULL, -- BA (Alış) veya BS (Satış)
+        limit_tutar REAL NOT NULL DEFAULT 5000.0, -- VUK Haddi (5.000 TL)
+        toplam_belge_sayisi INTEGER NOT NULL DEFAULT 0,
+        toplam_matrah REAL NOT NULL DEFAULT 0.0,
+        durum TEXT DEFAULT 'TASLAK', -- TASLAK, MUTABIK, ONAYLANDI, GIB_GONDERILDI
+        olusturma_tarihi TEXT DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(firma_id, donem_yil, donem_ay, form_turu)
+    );
+    """)
+
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS ba_bs_satirlari (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        bildirim_id INTEGER NOT NULL REFERENCES ba_bs_bildirimleri(id) ON DELETE CASCADE,
+        cari_id INTEGER DEFAULT NULL REFERENCES cari_kartlar(id) ON DELETE SET NULL,
+        vergi_tc_no TEXT NOT NULL,
+        unvan TEXT NOT NULL,
+        ulke_kodu TEXT DEFAULT 'TR',
+        belge_sayisi INTEGER NOT NULL DEFAULT 1,
+        toplam_tutar REAL NOT NULL DEFAULT 0.0,
+        mutabakat_durumu TEXT DEFAULT 'BEKLIYOR', -- BEKLIYOR, MUTABIK, FARK_VAR
+        notlar TEXT DEFAULT ''
+    );
+    """)
+
     conn.commit()
 
 
