@@ -450,6 +450,16 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         isl_pdf = str(Path(self.tmp.name) / "isletme_ozeti.pdf")
         self.assertEqual(isl.export_pdf(file_path=isl_pdf), isl_pdf)
         self.assertTrue(Path(isl_pdf).read_bytes().startswith(b"%PDF-"))
+
+        bey = w.open_module("beyannameler")
+        self.assertTrue({"kdv_durum", "muhsgk", "gecici", "toplam_vergi"}.issubset(bey._bey_kpi.keys()))
+        bey_kdv_pdf = str(Path(self.tmp.name) / "bey_kdv.pdf")
+        self.assertEqual(bey.export_pdf(file_path=bey_kdv_pdf), bey_kdv_pdf)
+        self.assertTrue(Path(bey_kdv_pdf).read_bytes().startswith(b"%PDF-"))
+        bey.tabs.setCurrentIndex(2)  # Form Ba / Bs
+        bey_babs_pdf = str(Path(self.tmp.name) / "bey_babs.pdf")
+        self.assertEqual(bey.export_pdf(file_path=bey_babs_pdf), bey_babs_pdf)
+        self.assertTrue(Path(bey_babs_pdf).read_bytes().startswith(b"%PDF-"))
         w.close()
 
         yd = ErpYeniFirmaDialog(self.repo, profil="MIKRO")

@@ -545,8 +545,11 @@ class ErpBeyannameMerkeziWidget(QtWidgets.QWidget):
         self.firma_id = firma_id
         self.close_cb = close_cb
         self.profil = profil
-        is_mikro = profil == "MIKRO"
+        self.is_mikro = profil == "MIKRO"
         hdr_bg, acc_col, _, light_bg = _theme_colors(profil)
+        self._hdr_bg = hdr_bg
+        self._acc_col = acc_col
+        self._light_bg = light_bg
 
         firma = self.repo.get_firma(self.firma_id) or {}
         yil = int(firma.get("donem_yili") or QtCore.QDate.currentDate().year())
@@ -576,6 +579,38 @@ class ErpBeyannameMerkeziWidget(QtWidgets.QWidget):
         root.addWidget(
             _erp_browser_banner(profil, "191000", "Vergi Beyannameleri (KDV-1, MUHSGK, Geçici Vergi, Ba/Bs)", flt_w)
         )
+
+        # Canlı Vergi & Prim Yükü KPI Şeridi
+        kpi_row = QtWidgets.QHBoxLayout()
+        kpi_row.setSpacing(8)
+        self._bey_kpi: dict[str, QtWidgets.QLabel] = {}
+        for key, baslik, border_col in (
+            ("kdv_durum", "KDV-1 DURUMU", self._hdr_bg),
+            ("muhsgk", "MUHSGK (GV + DV + SGK)", self._acc_col),
+            ("gecici", "ÖDENECEK GEÇİCİ VERGİ", "#0F766E"),
+            ("toplam_vergi", "TOPLAM VERGİ / PRİM YÜKÜ", "#1D4ED8"),
+        ):
+            card = QtWidgets.QFrame()
+            card.setStyleSheet(
+                f"QFrame {{ background: #FFFFFF; border: 1px solid #CBD5E1; "
+                f"border-left: 4px solid {border_col}; border-radius: 4px; }}"
+            )
+            cv = QtWidgets.QVBoxLayout(card)
+            cv.setContentsMargins(10, 6, 10, 6)
+            cv.setSpacing(2)
+            lbl_t = QtWidgets.QLabel(baslik)
+            lbl_t.setStyleSheet(
+                "font-size: 8pt; font-weight: bold; color: #475569; border: none; background: transparent;"
+            )
+            lbl_v = QtWidgets.QLabel("0,00 ₺")
+            lbl_v.setStyleSheet(
+                f"font-size: 12pt; font-weight: bold; color: {border_col}; border: none; background: transparent;"
+            )
+            cv.addWidget(lbl_t)
+            cv.addWidget(lbl_v)
+            self._bey_kpi[key] = lbl_v
+            kpi_row.addWidget(card, 1)
+        root.addLayout(kpi_row)
 
         self.tabs = QtWidgets.QTabWidget()
         self.tabs.setStyleSheet(
@@ -669,16 +704,24 @@ class ErpBeyannameMerkeziWidget(QtWidgets.QWidget):
         root.addWidget(self.tabs, 1)
 
         act = QtWidgets.QHBoxLayout()
-        act.addStretch(1)
-        btn_yenile = _erp_btn("F5 • Yenile" if is_mikro else "Yenile [F5]", profil, accent=True)
-        btn_kapat = _erp_btn("ESC • Çıkış" if is_mikro else "Kapat [Esc]", profil)
+        btn_pdf = _erp_btn("PDF / Yazdır [Ctrl+P]", profil)
+        btn_csv = _erp_btn("Excel / CSV [Ctrl+E]", profil)
+        btn_yenile = _erp_btn("F5 • Yenile" if self.is_mikro else "Yenile [F5]", profil, accent=True)
+        btn_kapat = _erp_btn("ESC • Çıkış" if self.is_mikro else "Kapat [Esc]", profil)
+        btn_pdf.clicked.connect(lambda: self.export_pdf())
+        btn_csv.clicked.connect(lambda: self.export_csv())
         btn_yenile.clicked.connect(self.refresh_all)
         btn_kapat.clicked.connect(self.close_cb)
+        act.addWidget(btn_pdf)
+        act.addWidget(btn_csv)
+        act.addStretch(1)
         act.addWidget(btn_yenile)
         act.addWidget(btn_kapat)
         root.addLayout(act)
 
         QtWidgets.QShortcut(QtGui.QKeySequence("F5"), self, self.refresh_all)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+P"), self, self.export_pdf)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+E"), self, self.export_csv)
         QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, self.close_cb)
         self.refresh_all()
 
@@ -716,6 +759,11 @@ class ErpBeyannameMerkeziWidget(QtWidgets.QWidget):
         ]
         bold_font = QtGui.QFont()
         bold_font.setBold(True)
+        tot_bg = QtGui.QColor(self._hdr_bg)
+        tot_fg = QtGui.QColor("#FFFFFF")
+        soft_bg = QtGui.QColor(self._light_bg)
+        soft_fg = QtGui.QColor(self._hdr_bg)
+
         self.tbl_kdv.setRowCount(len(satirlar))
         for i, (ad, val) in enumerate(satirlar):
             fval = float(val or 0.0)
@@ -723,9 +771,16 @@ class ErpBeyannameMerkeziWidget(QtWidgets.QWidget):
             it0 = QtWidgets.QTableWidgetItem(ad)
             it1 = QtWidgets.QTableWidgetItem(vstr)
             it1.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
-            if "Ödenecek" in ad or "Devreden" in ad:
-                it0.setFont(bold_font)
-                it1.setFont(bold_font)
+            if ad in ("Ödenecek KDV", "Ödenecek Geçici Vergi"):
+                for it in (it0, it1):
+                    it.setFont(bold_font)
+                    it.setBackground(tot_bg)
+                    it.setForeground(tot_fg)
+            elif ad in ("Sonraki Döneme Devreden KDV", "Ticari Kâr / Zarar"):
+                for it in (it0, it1):
+                    it.setFont(bold_font)
+                    it.setBackground(soft_bg)
+                    it.setForeground(soft_fg)
             self.tbl_kdv.setItem(i, 0, it0)
             self.tbl_kdv.setItem(i, 1, it1)
 
@@ -748,10 +803,12 @@ class ErpBeyannameMerkeziWidget(QtWidgets.QWidget):
                     it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
                 self.tbl_muhsgk.setItem(i, j, it)
 
+        muh_gv = float(ozet.get("muhtasar_genel_gv_toplami", 0.0))
+        muh_dv = float(ozet.get("muhtasar_dv", 0.0))
+        sgk_top = float(ozet.get("sgk_toplam_prim", 0.0))
         self.lbl_muhsgk_ozet.setText(
-            f"Bordro: {ozet.get('bordro_sayisi', 0)}  |  Muhtasar GV: {fmt_money(ozet.get('muhtasar_genel_gv_toplami', 0.0))} ₺  |  "
-            f"Damga Vergisi: {fmt_money(ozet.get('muhtasar_dv', 0.0))} ₺  |  "
-            f"Toplam SGK Primi: {fmt_money(ozet.get('sgk_toplam_prim', 0.0))} ₺"
+            f"Bordro: {ozet.get('bordro_sayisi', 0)}  |  Muhtasar GV: {fmt_money(muh_gv)} ₺  |  "
+            f"Damga Vergisi: {fmt_money(muh_dv)} ₺  |  Toplam SGK Primi: {fmt_money(sgk_top)} ₺"
         )
 
         ba_rows = ozet.get("form_ba") or []
@@ -764,3 +821,80 @@ class ErpBeyannameMerkeziWidget(QtWidgets.QWidget):
             f"Form Bs (>=5.000 TL): {len(bs_rows)} | Diğer Bs: {ozet.get('diger_bs_adet', 0)} "
             f"({fmt_money(ozet.get('diger_bs_tutar', 0.0))} ₺)"
         )
+
+        od_kdv = float(ozet.get("odenecek_kdv", 0.0))
+        dev_kdv = float(ozet.get("sonraki_devreden_kdv", 0.0))
+        muh_tot = round(muh_gv + muh_dv + sgk_top, 2)
+        od_gec = float(ozet.get("odenecek_gecici_vergi", 0.0))
+        tot_yuk = round(od_kdv + muh_tot + od_gec, 2)
+        self._bey_kpi["kdv_durum"].setText(
+            f"{fmt_money(od_kdv)} ₺ (Ödenecek)" if od_kdv > 0.004 else f"{fmt_money(dev_kdv)} ₺ (Devreden)"
+        )
+        self._bey_kpi["muhsgk"].setText(f"{fmt_money(muh_tot)} ₺")
+        self._bey_kpi["gecici"].setText(f"{fmt_money(od_gec)} ₺")
+        self._bey_kpi["toplam_vergi"].setText(f"{fmt_money(tot_yuk)} ₺")
+
+    def _current_kpis(self) -> list[tuple[str, str]]:
+        return [
+            ("KDV-1 Durumu", self._bey_kpi["kdv_durum"].text()),
+            ("MUHSGK (GV+DV+SGK)", self._bey_kpi["muhsgk"].text()),
+            ("Ödenecek Geçici Vergi", self._bey_kpi["gecici"].text()),
+            ("Toplam Vergi / Prim", self._bey_kpi["toplam_vergi"].text()),
+        ]
+
+    def export_pdf(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_bilanco_to_pdf, export_table_to_pdf
+
+        firma = self.repo.get_firma(self.firma_id) or {}
+        idx = self.tabs.currentIndex()
+        kpis = self._current_kpis()
+        donem_lbl = f"{self.cmb_ay.currentText()} / {self.spn_yil.value()}"
+        if idx == 2:
+            return export_bilanco_to_pdf(
+                self.tbl_ba,
+                self.tbl_bs,
+                title=f"Form Ba / Form Bs Bildirimi (VUK 396 — {donem_lbl})",
+                firma_info=firma,
+                profil=self.profil,
+                summary_text=self.lbl_babs_ozet.text(),
+                kpis=kpis,
+                parent=self,
+                file_path=file_path,
+            )
+        if idx == 1:
+            return export_table_to_pdf(
+                self.tbl_muhsgk,
+                f"MUHSGK Bildirimi ({donem_lbl})",
+                default_name="muhsgk_bildirimi",
+                firma_info=firma,
+                profil=self.profil,
+                summary_text=self.lbl_muhsgk_ozet.text(),
+                kpis=kpis,
+                include_signature=True,
+                parent=self,
+                file_path=file_path,
+            )
+        return export_table_to_pdf(
+            self.tbl_kdv,
+            f"KDV-1 ve Geçici Vergi Özeti ({donem_lbl})",
+            default_name="kdv_gecici_vergi",
+            firma_info=firma,
+            profil=self.profil,
+            summary_text=f"Dönem: {donem_lbl}  |  Toplam Vergi ve Prim Yükü: {self._bey_kpi['toplam_vergi'].text()}",
+            kpis=kpis,
+            include_signature=True,
+            parent=self,
+            file_path=file_path,
+        )
+
+    def export_csv(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
+
+        idx = self.tabs.currentIndex()
+        tbl_map = {
+            0: (self.tbl_kdv, "kdv_gecici_vergi"),
+            1: (self.tbl_muhsgk, "muhsgk_sgk"),
+            2: (self.tbl_ba, "form_ba"),
+        }
+        tbl, ad = tbl_map.get(idx, (self.tbl_kdv, "beyanname"))
+        return export_table_to_csv(tbl, default_name=ad, parent=self, file_path=file_path)
