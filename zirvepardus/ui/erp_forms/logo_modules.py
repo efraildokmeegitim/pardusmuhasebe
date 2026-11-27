@@ -513,6 +513,18 @@ class LogoFaturaBrowser(QtWidgets.QWidget):
         fl.addWidget(self.cmb_filtre)
         vbox.addWidget(_logo_banner("Faturalar (Satınalma & Satış)", flt_w))
 
+        from zirvepardus.ui.erp_forms.irsaliye_cek_modules import _erp_kpi_strip
+
+        kpi_row, self._fat_kpi = _erp_kpi_strip(
+            [
+                ("satis_toplam", "SATIŞ FATURALARI", "#1B365D"),
+                ("alis_toplam", "ALIŞ FATURALARI", "#E65100"),
+                ("kdv_toplam", "TOPLAM KDV", "#0F766E"),
+                ("evrak_adedi", "TOPLAM FATURA ADEDİ", "#1D4ED8"),
+            ]
+        )
+        vbox.addLayout(kpi_row)
+
         self.table = QtWidgets.QTableWidget(0, 7)
         self.table.setHorizontalHeaderLabels(["Tarih", "Fiş No", "Fatura Türü", "Cari Ünvanı", "Ara Toplam", "KDV", "Net Toplam"])
         self.table.setStyleSheet(_LOGO_TABLE_CSS)
@@ -526,22 +538,82 @@ class LogoFaturaBrowser(QtWidgets.QWidget):
         self.table.customContextMenuRequested.connect(self._on_context_menu)
         vbox.addWidget(self.table, 1)
 
+        self.lbl_ozet = QtWidgets.QLabel("Fatura özetleri yükleniyor...")
+        self.lbl_ozet.setStyleSheet(
+            "background: #EEF2F6; border: 1px solid #CBD5E1; border-left: 4px solid #E65100; "
+            "padding: 6px 12px; font-weight: bold; font-size: 11px; color: #1B365D;"
+        )
+        vbox.addWidget(self.lbl_ozet)
+
         act = QtWidgets.QHBoxLayout()
         btn_s = _logo_btn("Yeni Satış Faturası [Ins]", accent=True)
         btn_a = _logo_btn("Yeni Alış Faturası")
+        btn_xml = _logo_btn("e-Fatura UBL XML")
+        btn_pdf = _logo_btn("PDF / Yazdır [Ctrl+P]")
+        btn_csv = _logo_btn("Excel / CSV [Ctrl+E]")
         btn_d = _logo_btn("Faturayı Çıkar")
         btn_c = _logo_btn("Kapat [Esc]")
 
         btn_s.clicked.connect(lambda: self._open_fis("SATIS"))
         btn_a.clicked.connect(lambda: self._open_fis("ALIS"))
+        btn_xml.clicked.connect(lambda: self.export_ubl_xml())
+        btn_pdf.clicked.connect(lambda: self.export_pdf())
+        btn_csv.clicked.connect(lambda: self.export_csv())
         btn_d.clicked.connect(self._delete_selected)
         btn_c.clicked.connect(self.close_cb)
-        for b in (btn_s, btn_a, btn_d):
+        for b in (btn_s, btn_a, btn_xml, btn_pdf, btn_csv, btn_d):
             act.addWidget(b)
         act.addStretch(1)
         act.addWidget(btn_c)
         vbox.addLayout(act)
         self.refresh_all()
+
+    def export_ubl_xml(self, file_path: str | None = None) -> str | None:
+        from pathlib import Path
+
+        r = self.table.currentRow()
+        if r < 0 or not self.table.item(r, 0):
+            if self.table.rowCount() == 0 or not self.table.item(0, 0):
+                return None
+            r = 0
+        fid = self.table.item(r, 0).data(QtCore.Qt.UserRole)
+        if not fid:
+            return None
+        xml_text = self.repo.generate_ubl_xml(int(fid))
+        target = file_path
+        if not target:
+            fno = str(self.table.item(r, 1).text() if self.table.item(r, 1) else f"fatura_{fid}")
+            selected, _ = QtWidgets.QFileDialog.getSaveFileName(
+                self, "e-Fatura UBL-TR XML Kaydet", f"{fno}.xml", "XML Dosyası (*.xml);;Tüm Dosyalar (*)"
+            )
+            if not selected:
+                return None
+            target = selected if selected.lower().endswith(".xml") else f"{selected}.xml"
+        Path(target).write_text(xml_text, encoding="utf-8")
+        return str(target)
+
+    def export_pdf(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_pdf
+
+        firma = self.repo.get_firma(self.firma_id) or {}
+        kpis = [
+            ("Satış Faturaları", self._fat_kpi["satis_toplam"].text()),
+            ("Alış Faturaları", self._fat_kpi["alis_toplam"].text()),
+            ("Toplam KDV", self._fat_kpi["kdv_toplam"].text()),
+            ("Evrak Adedi", self._fat_kpi["evrak_adedi"].text()),
+        ]
+        return export_table_to_pdf(
+            self.table,
+            "Faturalar Listesi (Satınalma ve Satış)",
+            default_name="logo_faturalar",
+            firma_info=firma,
+            profil="LOGO_TIGER",
+            summary_text=self.lbl_ozet.text(),
+            kpis=kpis,
+            include_signature=True,
+            parent=self,
+            file_path=file_path,
+        )
 
     def export_csv(self, file_path: str | None = None) -> str | None:
         from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
@@ -598,15 +670,24 @@ class LogoFaturaBrowser(QtWidgets.QWidget):
             ]
         self.table.setSortingEnabled(False)
         self.table.setRowCount(len(rows))
+        satis_tot = alis_tot = kdv_tot = 0.0
         for i, f in enumerate(rows):
+            ftur = str(f.get("fatura_turu") or "").upper()
+            gtot = float(f.get("genel_toplam", 0.0))
+            kdv = float(f.get("kdv_toplam", 0.0))
+            kdv_tot += kdv
+            if "SATIS" in ftur:
+                satis_tot += gtot
+            else:
+                alis_tot += gtot
             vals = [
                 f.get("tarih") or "",
                 f.get("fatura_no") or "",
                 f.get("fatura_turu") or "",
                 f"{f.get('cari_kodu', '')} - {f.get('cari_unvan', '')}",
                 fmt_money(f.get("ara_toplam", 0.0)),
-                fmt_money(f.get("kdv_toplam", 0.0)),
-                fmt_money(f.get("genel_toplam", 0.0)),
+                fmt_money(kdv),
+                fmt_money(gtot),
             ]
             for j, v in enumerate(vals):
                 it = QtWidgets.QTableWidgetItem(str(v))
@@ -616,6 +697,14 @@ class LogoFaturaBrowser(QtWidgets.QWidget):
                     it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
                 self.table.setItem(i, j, it)
         self.table.setSortingEnabled(True)
+        self._fat_kpi["satis_toplam"].setText(f"{fmt_money(satis_tot)} ₺")
+        self._fat_kpi["alis_toplam"].setText(f"{fmt_money(alis_tot)} ₺")
+        self._fat_kpi["kdv_toplam"].setText(f"{fmt_money(kdv_tot)} ₺")
+        self._fat_kpi["evrak_adedi"].setText(f"{len(rows)} Adet")
+        self.lbl_ozet.setText(
+            f"Fatura: {len(rows)}  |  Satış: {fmt_money(satis_tot)} ₺  |  "
+            f"Alış: {fmt_money(alis_tot)} ₺  |  Toplam KDV: {fmt_money(kdv_tot)} ₺"
+        )
 
 
 class LogoMuhasebeFisiDialog(QtWidgets.QDialog):

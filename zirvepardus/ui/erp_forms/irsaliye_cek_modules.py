@@ -396,8 +396,124 @@ class ErpIrsaliyeDialog(QtWidgets.QDialog):
                 QtWidgets.QMessageBox.warning(self, "Kayıt Hatası", str(exc))
 
 
+def export_sevk_irsaliyesi_pdf(
+    detay: dict[str, Any],
+    firma_info: dict[str, Any] | None = None,
+    profil: str = "LOGO_TIGER",
+    parent: QtWidgets.QWidget | None = None,
+    file_path: str | None = None,
+) -> str | None:
+    """Seçili İrsaliye veya Sipariş belgesini resmi A4 Sevk İrsaliyesi / Sipariş Formu PDF olarak üretir."""
+    from datetime import datetime
+    import html as _html
+    from PyQt5 import QtPrintSupport
+
+    target = file_path
+    if not target:
+        bno = str(detay.get("belge_no") or "evrak")
+        selected, _ = QtWidgets.QFileDialog.getSaveFileName(
+            parent,
+            "İrsaliye / Sipariş Formu PDF Kaydet",
+            f"{bno}.pdf",
+            "PDF Dosyası (*.pdf);;Tüm Dosyalar (*)",
+        )
+        if not selected:
+            return None
+        target = selected if selected.lower().endswith(".pdf") else f"{selected}.pdf"
+
+    hdr_bg, acc_col, _, light_bg = _theme_colors(profil)
+    f = firma_info or {}
+    unvan = _html.escape(str(f.get("unvan") or "ZİRVE PARDUS ERP"))
+    vkn = _html.escape(str(f.get("vergi_no") or f.get("tc_kimlik_no") or "-"))
+    kat = str(detay.get("belge_kategorisi") or "IRSALIYE_SATIS")
+    evrak_baslik = "SİPARİŞ FORMU (063100)" if "SIPARIS" in kat else "SEVK İRSALİYESİ / TESLİM FİŞİ (062100)"
+    cari = _html.escape(f"[{detay.get('cari_kodu', '')}] {detay.get('cari_unvan', '')}")
+    bno = _html.escape(str(detay.get("belge_no") or ""))
+    tarih = _html.escape(str(detay.get("tarih") or ""))
+    depo = _html.escape(str(detay.get("depo_kodu") or "MERKEZ"))
+    durum = _html.escape(str(detay.get("durum") or "BEKLIYOR"))
+    tarih_now = datetime.now().strftime("%d.%m.%Y %H:%M")
+
+    kalemler = detay.get("kalemler") or []
+    satir_html = "".join(
+        f'<tr style="background:{"#F8FAFC" if idx % 2 == 1 else "#FFFFFF"};">'
+        f"<td>{idx + 1}</td>"
+        f"<td>{_html.escape(str(k.get('stok_kodu') or ''))}</td>"
+        f"<td>{_html.escape(str(k.get('stok_adi') or ''))}</td>"
+        f"<td align='right'>{fmt_money(k.get('miktar') or 0.0)}</td>"
+        f"<td>{_html.escape(str(k.get('birim') or 'Adet'))}</td>"
+        f"<td align='right'>{fmt_money(k.get('birim_fiyat') or 0.0)}</td>"
+        f"<td align='right'>%{float(k.get('kdv_orani') or 20.0):.0f}</td>"
+        f"<td align='right'><b>{fmt_money(k.get('toplam_tutar') or 0.0)}</b></td></tr>"
+        for idx, k in enumerate(kalemler)
+    )
+
+    html_doc = f"""
+    <html><head><meta charset="utf-8" />
+    <style>
+      body {{ font-family: 'DejaVu Sans', sans-serif; font-size: 8.5pt; color: #0F172A; }}
+      .hdr {{ border-bottom: 3px solid {acc_col}; padding-bottom: 6px; margin-bottom: 10px; }}
+      .ttl {{ font-size: 13pt; font-weight: bold; color: {hdr_bg}; }}
+      .meta {{ font-size: 8.5pt; color: #475569; margin-top: 2px; }}
+      table.box {{ width: 100%; border-collapse: collapse; margin-bottom: 10px; }}
+      table.box th {{ background: {hdr_bg}; color: #FFFFFF; padding: 5px 6px; border: 1px solid #334155; text-align: left; font-size: 8.5pt; }}
+      table.box td {{ padding: 4px 6px; border: 1px solid #CBD5E1; font-size: 8pt; }}
+    </style></head><body>
+      <div class="hdr">
+        <div class="ttl">{unvan} — {evrak_baslik}</div>
+        <div class="meta">VKN/TCKN: {vkn} &nbsp;|&nbsp; Düzenleme: {tarih_now}</div>
+      </div>
+      <table class="box" width="100%">
+        <tr><th colspan="4">BELGE VE CARİ BİLGİLERİ</th></tr>
+        <tr>
+          <td><b>Evrak No:</b> {bno}</td>
+          <td><b>Tarih:</b> {tarih}</td>
+          <td><b>Depo:</b> {depo}</td>
+          <td><b>Durum:</b> {durum}</td>
+        </tr>
+        <tr><td colspan="4"><b>Cari / Muhatap:</b> {cari}</td></tr>
+      </table>
+      <table class="box" width="100%">
+        <tr><th>#</th><th>Stok Kodu</th><th>Stok / Hizmet Açıklaması</th><th style="text-align:right;">Miktar</th><th>Birim</th><th style="text-align:right;">Birim Fiyat</th><th style="text-align:right;">KDV</th><th style="text-align:right;">Tutar (TL)</th></tr>
+        {satir_html}
+      </table>
+      <table class="box" width="100%">
+        <tr style="background:{light_bg};font-weight:bold;">
+          <td width="34%">Ara Toplam: {fmt_money(detay.get('ara_toplam', 0.0))} ₺</td>
+          <td width="33%">KDV Toplamı: {fmt_money(detay.get('kdv_toplam', 0.0))} ₺</td>
+          <td width="33%" style="background:{hdr_bg};color:#FFFFFF;text-align:right;">GENEL TOPLAM: {fmt_money(detay.get('genel_toplam', 0.0))} ₺</td>
+        </tr>
+      </table>
+      <table width="100%" cellspacing="0" cellpadding="6" style="margin-top:14px;">
+        <tr>
+          <td width="50%" style="border:1px solid #CBD5E1;padding:8px 12px;">
+            <div style="font-size:7.5pt;color:#475569;font-weight:bold;">TESLİM EDEN / DEPO YETKİLİSİ</div>
+            <div style="font-size:8.5pt;font-weight:bold;margin-top:4px;">{unvan}</div>
+            <div style="font-size:7.5pt;color:#64748B;margin-top:16px;">Tarih / Kaşe / İmza</div>
+          </td>
+          <td width="50%" style="border:1px solid #CBD5E1;padding:8px 12px;">
+            <div style="font-size:7.5pt;color:#475569;font-weight:bold;">TESLİM ALAN (EKSİKSİZ TESLİM ALDIM)</div>
+            <div style="font-size:8.5pt;font-weight:bold;margin-top:4px;">{cari}</div>
+            <div style="font-size:7.5pt;color:#64748B;margin-top:16px;">Ad Soyad / Tarih / İmza</div>
+          </td>
+        </tr>
+      </table>
+    </body></html>
+    """
+
+    printer = QtPrintSupport.QPrinter(QtPrintSupport.QPrinter.HighResolution)
+    printer.setPageSize(QtPrintSupport.QPrinter.A4)
+    printer.setOrientation(QtPrintSupport.QPrinter.Portrait)
+    printer.setOutputFormat(QtPrintSupport.QPrinter.PdfFormat)
+    printer.setOutputFileName(str(target))
+    doc = QtGui.QTextDocument()
+    doc.setHtml(html_doc)
+    doc.print_(printer)
+    return str(target)
+
+
 class ErpIrsaliyeBrowser(QtWidgets.QWidget):
-    """Logo Tiger 3 / Mikro Jump (062100) İrsaliye ve Sipariş Listesi + Tek Tıkla Faturalaştırma."""
+    """Logo Tiger 3 / Mikro Jump (062100/063100) 3 Sekmeli İrsaliye & Sipariş Merkezi."""
 
     veri_degisti = QtCore.pyqtSignal()
 
@@ -434,7 +550,7 @@ class ErpIrsaliyeBrowser(QtWidgets.QWidget):
         self.cmb_filtre.currentIndexChanged.connect(self.refresh_all)
         rl.addWidget(self.txt_ara)
         rl.addWidget(self.cmb_filtre)
-        vbox.addWidget(_erp_browser_banner(profil, "062100", "İrsaliye ve Sipariş Evrakları", right_w))
+        vbox.addWidget(_erp_browser_banner(profil, "062100", "İrsaliye ve Sipariş Merkezi (062100 / 063100)", right_w))
 
         kpi_row, self._irs_kpi = _erp_kpi_strip(
             [
@@ -446,21 +562,20 @@ class ErpIrsaliyeBrowser(QtWidgets.QWidget):
         )
         vbox.addLayout(kpi_row)
 
-        self.table = QtWidgets.QTableWidget(0, 6)
-        self.table.setHorizontalHeaderLabels(["Tarih", "Evrak No", "Evrak Türü", "Cari Ünvanı", "Durum", "Genel Toplam"])
-        self.table.setStyleSheet(_erp_table_css(profil))
-        self.table.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
-        self.table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
-        self.table.setAlternatingRowColors(True)
-        self.table.verticalHeader().setVisible(False)
-        bhh = self.table.horizontalHeader()
-        bhh.setSectionResizeMode(3, QtWidgets.QHeaderView.Stretch)
-        self.table.setColumnWidth(0, 95)
-        self.table.setColumnWidth(1, 130)
-        self.table.setColumnWidth(2, 140)
-        self.table.setColumnWidth(4, 125)
-        self.table.setColumnWidth(5, 125)
-        vbox.addWidget(self.table, 1)
+        self.tabs = QtWidgets.QTabWidget()
+        self.tabs.setStyleSheet(
+            "QTabBar::tab { background: #E2E8F0; color: #1E293B; padding: 7px 14px; "
+            "font-weight: bold; font-size: 11px; min-width: 140px; } "
+            f"QTabBar::tab:selected {{ background: #FFFFFF; color: {hdr_bg}; border-top: 3px solid {acc_col}; }}"
+        )
+
+        self.tbl_irsaliye = self._make_evrak_table(profil)
+        self.tbl_siparis = self._make_evrak_table(profil)
+        self.table = self._make_evrak_table(profil)
+        self.tabs.addTab(self.tbl_irsaliye, "İrsaliyeler (062100)")
+        self.tabs.addTab(self.tbl_siparis, "Siparişler (063100)")
+        self.tabs.addTab(self.table, "Tüm Evraklar")
+        vbox.addWidget(self.tabs, 1)
 
         self.lbl_ozet = QtWidgets.QLabel("İrsaliye / sipariş özetleri yükleniyor...")
         self.lbl_ozet.setStyleSheet(
@@ -470,24 +585,28 @@ class ErpIrsaliyeBrowser(QtWidgets.QWidget):
         vbox.addWidget(self.lbl_ozet)
 
         act = QtWidgets.QHBoxLayout()
-        btn_s = _erp_btn("F4 • Yeni Sevk İrsaliyesi" if self.is_mikro else "Yeni Satış İrsaliyesi [Ins]", profil, accent=True)
+        btn_s = _erp_btn("F4 • Satış İrsaliyesi" if self.is_mikro else "Yeni Satış İrsaliyesi [Ins]", profil, accent=True)
         btn_a = _erp_btn("Alış İrsaliyesi", profil)
+        btn_sip_a = _erp_btn("+ Alınan Sipariş", profil)
+        btn_sip_v = _erp_btn("+ Verilen Sipariş", profil)
         btn_fat = _erp_btn("F9 • Faturalaştır", profil)
+        btn_evrak_pdf = _erp_btn("Evrak PDF (İrsaliye/Sipariş)", profil)
         btn_d = _erp_btn("Sil", profil)
-        btn_pdf = _erp_btn("PDF / Yazdır [Ctrl+P]", profil)
+        btn_pdf = _erp_btn("Liste PDF [Ctrl+P]", profil)
         btn_csv = _erp_btn("Excel / CSV [Ctrl+E]", profil)
-        btn_r = _erp_btn("Yenile [F5]", profil)
         btn_c = _erp_btn("ESC • Çıkış" if self.is_mikro else "Kapat [Esc]", profil)
 
         btn_s.clicked.connect(lambda: self._open_dialog("IRSALIYE_SATIS"))
         btn_a.clicked.connect(lambda: self._open_dialog("IRSALIYE_ALIS"))
+        btn_sip_a.clicked.connect(lambda: self._open_dialog("SIPARIS_ALINAN"))
+        btn_sip_v.clicked.connect(lambda: self._open_dialog("SIPARIS_VERILEN"))
         btn_fat.clicked.connect(self.faturalastir_secili)
+        btn_evrak_pdf.clicked.connect(lambda: self.export_selected_belge_pdf())
         btn_d.clicked.connect(self._delete_selected)
         btn_pdf.clicked.connect(lambda: self.export_pdf())
         btn_csv.clicked.connect(lambda: self.export_csv())
-        btn_r.clicked.connect(self.refresh_all)
         btn_c.clicked.connect(self.close_cb)
-        for b in (btn_s, btn_a, btn_fat, btn_d, btn_pdf, btn_csv, btn_r):
+        for b in (btn_s, btn_a, btn_sip_a, btn_sip_v, btn_fat, btn_evrak_pdf, btn_d, btn_pdf, btn_csv):
             act.addWidget(b)
         act.addStretch(1)
         act.addWidget(btn_c)
@@ -499,6 +618,42 @@ class ErpIrsaliyeBrowser(QtWidgets.QWidget):
         QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, self.close_cb)
         self.refresh_all()
 
+    def _make_evrak_table(self, profil: str) -> QtWidgets.QTableWidget:
+        tbl = QtWidgets.QTableWidget(0, 6)
+        tbl.setHorizontalHeaderLabels(["Tarih", "Evrak No", "Evrak Türü", "Cari Ünvanı", "Durum", "Genel Toplam"])
+        tbl.setStyleSheet(_erp_table_css(profil))
+        tbl.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        tbl.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        tbl.setAlternatingRowColors(True)
+        tbl.verticalHeader().setVisible(False)
+        bhh = tbl.horizontalHeader()
+        bhh.setSectionResizeMode(3, QtWidgets.QHeaderView.Stretch)
+        tbl.setColumnWidth(0, 95)
+        tbl.setColumnWidth(1, 130)
+        tbl.setColumnWidth(2, 140)
+        tbl.setColumnWidth(4, 125)
+        tbl.setColumnWidth(5, 125)
+        return tbl
+
+    def _active_table(self) -> QtWidgets.QTableWidget:
+        idx = self.tabs.currentIndex()
+        if idx == 0:
+            return self.tbl_irsaliye
+        if idx == 1:
+            return self.tbl_siparis
+        return self.table
+
+    def _selected_belge_id(self) -> int | None:
+        tbl = self._active_table()
+        r = tbl.currentRow()
+        if r < 0 or not tbl.item(r, 0):
+            if tbl.rowCount() > 0 and tbl.item(0, 0):
+                r = 0
+            else:
+                return None
+        bid = tbl.item(r, 0).data(QtCore.Qt.UserRole)
+        return int(bid) if bid else None
+
     def _open_dialog(self, kat: str) -> None:
         dlg = ErpIrsaliyeDialog(self.repo, self.firma_id, profil=self.profil, default_kat=kat, parent=self)
         if dlg.exec_() == QtWidgets.QDialog.Accepted:
@@ -506,10 +661,7 @@ class ErpIrsaliyeBrowser(QtWidgets.QWidget):
             self.veri_degisti.emit()
 
     def faturalastir_secili(self) -> None:
-        r = self.table.currentRow()
-        if r < 0 or not self.table.item(r, 0):
-            return
-        bid = self.table.item(r, 0).data(QtCore.Qt.UserRole)
+        bid = self._selected_belge_id()
         if not bid:
             return
         try:
@@ -523,44 +675,26 @@ class ErpIrsaliyeBrowser(QtWidgets.QWidget):
                 QtWidgets.QMessageBox.warning(self, "İşlem Hatası", str(exc))
 
     def _delete_selected(self) -> None:
-        r = self.table.currentRow()
-        if r < 0 or not self.table.item(r, 0):
+        tbl = self._active_table()
+        r = tbl.currentRow()
+        if r < 0 or not tbl.item(r, 0):
             return
-        bid = self.table.item(r, 0).data(QtCore.Qt.UserRole)
+        bid = tbl.item(r, 0).data(QtCore.Qt.UserRole)
         if bid:
             self.repo.delete_irsaliye_siparis(int(bid))
             self.refresh_all()
             self.veri_degisti.emit()
 
-    def refresh_all(self) -> None:
-        rows = self.repo.list_irsaliye_siparis(self.firma_id, belge_kategorisi=self.cmb_filtre.currentData())
-        q = self.txt_ara.text().strip().lower()
-        if q:
-            rows = [
-                r
-                for r in rows
-                if q in str(r.get("belge_no") or "").lower()
-                or q in str(r.get("cari_unvan") or "").lower()
-                or q in str(r.get("belge_kategorisi") or "").lower()
-            ]
-
+    def _populate_evrak_table(self, tbl: QtWidgets.QTableWidget, rows: list[dict[str, Any]]) -> None:
         bold_font = QtGui.QFont()
         bold_font.setBold(True)
         ok_fg = QtGui.QColor("#0F766E")
         wait_fg = QtGui.QColor("#B45309")
 
-        self.table.setRowCount(len(rows))
-        bekleyen = faturalanan = 0
-        toplam_tutar = 0.0
+        tbl.setRowCount(len(rows))
         for i, b in enumerate(rows):
             durum = str(b.get("durum") or "BEKLIYOR")
             gtot = float(b.get("genel_toplam", 0.0))
-            toplam_tutar += gtot
-            if durum.upper() == "FATURALANDI":
-                faturalanan += 1
-            else:
-                bekleyen += 1
-
             vals = [
                 b.get("tarih") or "",
                 b.get("belge_no") or "",
@@ -578,21 +712,59 @@ class ErpIrsaliyeBrowser(QtWidgets.QWidget):
                     it.setForeground(ok_fg if durum.upper() == "FATURALANDI" else wait_fg)
                 if j == 5:
                     it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
-                self.table.setItem(i, j, it)
+                tbl.setItem(i, j, it)
+
+    def refresh_all(self) -> None:
+        rows = self.repo.list_irsaliye_siparis(self.firma_id, belge_kategorisi=self.cmb_filtre.currentData())
+        q = self.txt_ara.text().strip().lower()
+        if q:
+            rows = [
+                r
+                for r in rows
+                if q in str(r.get("belge_no") or "").lower()
+                or q in str(r.get("cari_unvan") or "").lower()
+                or q in str(r.get("belge_kategorisi") or "").lower()
+            ]
+
+        irs_rows = [r for r in rows if "SIPARIS" not in str(r.get("belge_kategorisi") or "").upper()]
+        sip_rows = [r for r in rows if "SIPARIS" in str(r.get("belge_kategorisi") or "").upper()]
+        self._populate_evrak_table(self.tbl_irsaliye, irs_rows)
+        self._populate_evrak_table(self.tbl_siparis, sip_rows)
+        self._populate_evrak_table(self.table, rows)
+
+        bekleyen = sum(1 for r in rows if str(r.get("durum") or "BEKLIYOR").upper() != "FATURALANDI")
+        faturalanan = len(rows) - bekleyen
+        toplam_tutar = sum(float(r.get("genel_toplam", 0.0)) for r in rows)
 
         self._irs_kpi["toplam_belge"].setText(f"{len(rows)} Adet")
         self._irs_kpi["bekleyen"].setText(f"{bekleyen} Adet")
         self._irs_kpi["faturalanan"].setText(f"{faturalanan} Adet")
         self._irs_kpi["toplam_tutar"].setText(f"{fmt_money(toplam_tutar)} ₺")
         self.lbl_ozet.setText(
-            f"Evrak: {len(rows)}  |  Bekleyen: {bekleyen}  |  Faturalanan: {faturalanan}  |  "
-            f"Genel Toplam: {fmt_money(toplam_tutar)} ₺"
+            f"İrsaliye: {len(irs_rows)}  |  Sipariş: {len(sip_rows)}  |  Bekleyen: {bekleyen}  |  "
+            f"Faturalanan: {faturalanan}  |  Genel Toplam: {fmt_money(toplam_tutar)} ₺"
         )
+
+    def export_selected_belge_pdf(self, file_path: str | None = None) -> str | None:
+        bid = self._selected_belge_id()
+        if not bid:
+            return None
+        detay = self.repo.get_irsaliye_siparis_detay(bid)
+        if not detay:
+            return None
+        firma = self.repo.get_firma(self.firma_id) or {}
+        return export_sevk_irsaliyesi_pdf(detay, firma_info=firma, profil=self.profil, parent=self, file_path=file_path)
 
     def export_pdf(self, file_path: str | None = None) -> str | None:
         from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_pdf
 
         firma = self.repo.get_firma(self.firma_id) or {}
+        idx = self.tabs.currentIndex()
+        baslik = (
+            "Sevk ve Alış İrsaliyeleri (062100)"
+            if idx == 0
+            else ("Alınan ve Verilen Siparişler (063100)" if idx == 1 else "İrsaliye ve Sipariş Listesi")
+        )
         kpis = [
             ("Toplam Evrak", self._irs_kpi["toplam_belge"].text()),
             ("Faturalanacak", self._irs_kpi["bekleyen"].text()),
@@ -600,8 +772,8 @@ class ErpIrsaliyeBrowser(QtWidgets.QWidget):
             ("Genel Toplam", self._irs_kpi["toplam_tutar"].text()),
         ]
         return export_table_to_pdf(
-            self.table,
-            "İrsaliye ve Sipariş Listesi",
+            self._active_table(),
+            baslik,
             default_name="irsaliye_siparis_listesi",
             firma_info=firma,
             profil=self.profil,
@@ -615,7 +787,7 @@ class ErpIrsaliyeBrowser(QtWidgets.QWidget):
     def export_csv(self, file_path: str | None = None) -> str | None:
         from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
 
-        return export_table_to_csv(self.table, default_name="irsaliye_siparis", parent=self, file_path=file_path)
+        return export_table_to_csv(self._active_table(), default_name="irsaliye_siparis", parent=self, file_path=file_path)
 
 
 # ---------------------------------------------------------------------------

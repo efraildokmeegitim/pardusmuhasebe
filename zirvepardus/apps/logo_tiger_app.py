@@ -1283,7 +1283,8 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
         if key == "cari":
             return LogoCariBrowser(self.repo, fid, close_cb, self)
         if key == "stok":
-            return LogoMalzemeBrowser(self.repo, fid, close_cb, self)
+            from zirvepardus.ui.erp_forms.stok_depo_module import ErpStokYonetimWidget
+            return ErpStokYonetimWidget(self.repo, fid, close_cb, profil="LOGO_TIGER", parent=self, baslangic_sekme=baslangic_sekme)
         if key == "kasa":
             return LogoKasaBrowser(self.repo, fid, close_cb, self)
         if key == "banka":

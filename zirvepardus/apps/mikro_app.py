@@ -1280,8 +1280,15 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             baslangic_sekme = 3
         elif module_key == "cari_ekstre":
             module_key = "cari"
-        elif module_key in ("stok_hareket", "stok_transfer", "stok_sayim"):
+        elif module_key == "stok_hareket":
             module_key = "stok"
+            baslangic_sekme = 0
+        elif module_key == "stok_transfer":
+            module_key = "stok"
+            baslangic_sekme = 2
+        elif module_key == "stok_sayim":
+            module_key = "stok"
+            baslangic_sekme = 3
 
         if module_key == "yeni_firma":
             self._create_new_firma()
@@ -1334,7 +1341,8 @@ class MikroMainWindow(QtWidgets.QMainWindow):
         if key == "cari":
             return MikroCariBrowser(self.repo, fid, close_cb, self)
         if key == "stok":
-            return MikroStokBrowser(self.repo, fid, close_cb, self)
+            from zirvepardus.ui.erp_forms.stok_depo_module import ErpStokYonetimWidget
+            return ErpStokYonetimWidget(self.repo, fid, close_cb, profil="MIKRO", parent=self, baslangic_sekme=baslangic_sekme)
         if key == "kasa":
             return MikroKasaBrowser(self.repo, fid, close_cb, self)
         if key == "banka":

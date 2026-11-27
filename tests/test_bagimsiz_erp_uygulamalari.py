@@ -91,8 +91,10 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertIsInstance(cari_w, LogoCariBrowser)
         self.assertGreater(cari_w.table.rowCount(), 0)
 
+        from zirvepardus.ui.erp_forms.stok_depo_module import ErpStokYonetimWidget
+
         stok_w = win.open_module("stok")
-        self.assertIsInstance(stok_w, LogoMalzemeBrowser)
+        self.assertIsInstance(stok_w, ErpStokYonetimWidget)
 
         kasa_w = win.open_module("kasa")
         self.assertIsInstance(kasa_w, LogoKasaBrowser)
@@ -174,9 +176,11 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         win._on_code_entered()
         self.assertIsInstance(win._open_tabs.get("cari"), MikroCariBrowser)
 
+        from zirvepardus.ui.erp_forms.stok_depo_module import ErpStokYonetimWidget
+
         win.txt_mikro_kod.setText("011100")
         win._on_code_entered()
-        self.assertIsInstance(win._open_tabs.get("stok"), MikroStokBrowser)
+        self.assertIsInstance(win._open_tabs.get("stok"), ErpStokYonetimWidget)
 
         win.txt_mikro_kod.setText("072100")
         win._on_code_entered()
@@ -553,6 +557,69 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         per.tabs.setCurrentIndex(5)
         self.assertGreater(per.save_parametreler(), 0)
         w.close()
+
+    def test_stok_fatura_siparis_irsaliye_tam_is_akisi(self) -> None:
+        from zirvepardus.apps.logo_tiger_app import launch_logo_tiger_app
+        from zirvepardus.apps.mikro_app import launch_mikro_app
+
+        # 1. Logo Tiger 3: Stok / Depo / Transfer / Sayım
+        wl = launch_logo_tiger_app(self.repo, quick=True)
+        assert wl is not None
+        stk = wl.open_module("stok")
+        self.assertEqual(stk.tabs.count(), 4)
+        self.assertTrue({"kart_adedi", "toplam_miktar", "envanter_degeri", "kritik_stok"}.issubset(stk._stok_kpi.keys()))
+
+        stk.txt_depo_kod.setText("ANKARA")
+        stk.txt_depo_ad.setText("Ankara Şube Deposu")
+        self.assertIsNotNone(stk.save_depo())
+
+        idx_tr = stk.cmb_tr_giris.findData("ANKARA")
+        if idx_tr >= 0:
+            stk.cmb_tr_giris.setCurrentIndex(idx_tr)
+        stk.spn_tr_miktar.setValue(1.0)
+        self.assertIsNotNone(stk.save_transfer())
+
+        self.assertIsNotNone(stk.save_sayim())
+        stk_pdf = str(Path(self.tmp.name) / "stok_envanter.pdf")
+        self.assertEqual(stk.export_pdf(file_path=stk_pdf), stk_pdf)
+        self.assertTrue(Path(stk_pdf).read_bytes().startswith(b"%PDF-"))
+
+        # 2. Fatura KPI + UBL-TR XML + PDF
+        fat = wl.open_module("fatura")
+        self.assertTrue({"satis_toplam", "alis_toplam", "kdv_toplam", "evrak_adedi"}.issubset(fat._fat_kpi.keys()))
+        ubl_path = str(Path(self.tmp.name) / "efatura.xml")
+        self.assertEqual(fat.export_ubl_xml(file_path=ubl_path), ubl_path)
+        self.assertIn("<Invoice", Path(ubl_path).read_text(encoding="utf-8"))
+        fat_pdf = str(Path(self.tmp.name) / "faturalar_logo.pdf")
+        self.assertEqual(fat.export_pdf(file_path=fat_pdf), fat_pdf)
+        self.assertTrue(Path(fat_pdf).read_bytes().startswith(b"%PDF-"))
+        wl.close()
+
+        # 3. Mikro Jump: 3 sekmeli Sipariş & İrsaliye Merkezi + Evrak PDF + Faturalaştırma
+        wm = launch_mikro_app(self.repo, quick=True)
+        assert wm is not None
+        wm.txt_mikro_kod.setText("014100")
+        wm._on_code_entered()
+        self.assertEqual(wm._open_tabs["stok"].tabs.currentIndex(), 2)
+
+        cari_id = int(self.repo.list_cariler(self.firma_id)[0]["id"])
+        s0 = self.repo.list_stoklar(self.firma_id)[0]
+        kalem = [{"stok_id": int(s0["id"]), "stok_kodu": s0["kod"], "stok_adi": s0["ad"], "miktar": 2.0, "birim_fiyat": 1500.0, "kdv_orani": 20.0}]
+        self.repo.save_irsaliye_siparis(self.firma_id, "SIP-2026-01", "SIPARIS_ALINAN", "2026-04-05", cari_id=cari_id, kalemler=kalem)
+        self.repo.save_irsaliye_siparis(self.firma_id, "IRS-2026-01", "IRSALIYE_SATIS", "2026-04-06", cari_id=cari_id, kalemler=kalem)
+
+        irs = wm.open_module("irsaliye")
+        self.assertEqual(irs.tabs.count(), 3)
+        self.assertGreater(irs.tbl_irsaliye.rowCount(), 0)
+        self.assertGreater(irs.tbl_siparis.rowCount(), 0)
+        irs_evrak_pdf = str(Path(self.tmp.name) / "sevk_irsaliyesi.pdf")
+        self.assertEqual(irs.export_selected_belge_pdf(file_path=irs_evrak_pdf), irs_evrak_pdf)
+        self.assertTrue(Path(irs_evrak_pdf).read_bytes().startswith(b"%PDF-"))
+        irs.faturalastir_secili()
+
+        mfat = wm.open_module("fatura")
+        self.assertTrue({"satis_toplam", "alis_toplam", "kdv_toplam", "evrak_adedi"}.issubset(mfat._fat_kpi.keys()))
+        wm.close()
 
 
 if __name__ == "__main__":
