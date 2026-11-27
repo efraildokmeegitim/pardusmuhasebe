@@ -496,6 +496,64 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertGreater(len(hesaplar), 50)
         yd.close()
 
+    def test_personel_modulu_tam_is_akisi(self) -> None:
+        from zirvepardus.apps.mikro_app import launch_mikro_app
+        from zirvepardus.ui.erp_forms.personel_module import ErpPersonelKartDialog
+
+        w = launch_mikro_app(self.repo, quick=True)
+        assert w is not None
+        per = w.open_module("personel_bordro")
+        self.assertEqual(per.tabs.count(), 6)
+
+        # 1. Yeni personel kartı ekle + düzenle
+        dlg = ErpPersonelKartDialog(self.repo, self.firma_id, profil="MIKRO")
+        dlg.txt_sicil.setText("PER-YENI")
+        dlg.txt_tc.setText("22222222222")
+        dlg.txt_ad.setText("ZEYNEP KAYA")
+        dlg.spn_brut.setValue(42000.0)
+        dlg._on_save()
+        self.assertIsNotNone(dlg.saved_personel_id)
+        dlg_edit = ErpPersonelKartDialog(self.repo, self.firma_id, profil="MIKRO", personel_id=dlg.saved_personel_id)
+        dlg_edit.txt_gorev.setText("Kıdemli İK Uzmanı")
+        dlg_edit._on_save()
+
+        per.refresh_all()
+        self.assertGreaterEqual(per.tbl_personel.rowCount(), 3)
+
+        # 2. Aylık puantaj kaydet
+        per.tabs.setCurrentIndex(1)
+        puan_id = per.save_puantaj()
+        self.assertIsNotNone(puan_id)
+
+        # 3. Toplu bordro hesapla + BORDRO GENEL TOPLAMI + Ücret Pusulası PDF
+        hesaplanan = per.toplu_bordro_hesapla()
+        self.assertGreaterEqual(hesaplanan, 3)
+        self.assertIn("BORDRO GENEL TOPLAMI", per.tbl_bordro.item(per.tbl_bordro.rowCount() - 1, 1).text())
+        pusula_pdf = str(Path(self.tmp.name) / "pusula.pdf")
+        self.assertEqual(per.export_ucret_pusulasi(file_path=pusula_pdf), pusula_pdf)
+        self.assertTrue(Path(pusula_pdf).read_bytes().startswith(b"%PDF-"))
+
+        # 4. İzin ve avans kaydet
+        self.repo.save_izin(self.firma_id, int(dlg.saved_personel_id), "YILLIK_IZIN", "2026-04-01", "2026-04-05", 5, 1, "Planlı")
+        self.repo.save_avans(self.firma_id, int(dlg.saved_personel_id), 2026, 4, "2026-04-10", 3000.0, "BANKA", "Avans")
+        per.refresh_izin_avans()
+        self.assertGreater(per.tbl_izin.rowCount(), 0)
+        self.assertGreater(per.tbl_avans.rowCount(), 0)
+
+        # 5. Kıdem ve İhbar tazminatı hesapla + PDF
+        per.tabs.setCurrentIndex(4)
+        taz = per.hesapla_tazminat()
+        self.assertIsNotNone(taz)
+        self.assertGreater(per.tbl_tazminat.rowCount(), 5)
+        taz_pdf = str(Path(self.tmp.name) / "tazminat.pdf")
+        self.assertEqual(per.export_pdf(file_path=taz_pdf), taz_pdf)
+        self.assertTrue(Path(taz_pdf).read_bytes().startswith(b"%PDF-"))
+
+        # 6. Mevzuat parametrelerini kaydet
+        per.tabs.setCurrentIndex(5)
+        self.assertGreater(per.save_parametreler(), 0)
+        w.close()
+
 
 if __name__ == "__main__":
     unittest.main()
