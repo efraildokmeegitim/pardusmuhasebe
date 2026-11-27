@@ -233,7 +233,28 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         win.txt_mikro_kod.setText("191000")
         win._on_code_entered()
         self.assertIsInstance(win._open_tabs.get("beyannameler"), ErpBeyannameMerkeziWidget)
+
+        self.assertIsNotNone(win.txt_mikro_kod.completer())
+        win.txt_mikro_kod.setText("085100 - Mali Tablolar & Mizan")
+        win._on_code_entered()
+        self.assertIsInstance(win._open_tabs.get("genel_raporlar"), ErpMaliRaporlarWidget)
         win.close()
+
+    def test_muhasebe_fisi_dengeleme_kısayolu(self) -> None:
+        from PyQt5 import QtWidgets as _Qw
+        from zirvepardus.ui.erp_forms.logo_modules import LogoMuhasebeFisiDialog
+        from zirvepardus.ui.erp_forms.mikro_modules import MikroMuhasebeFisiDialog
+
+        for cls in (LogoMuhasebeFisiDialog, MikroMuhasebeFisiDialog):
+            dlg = cls(self.repo, self.firma_id)
+            dlg.tbl.setItem(0, 0, _Qw.QTableWidgetItem("100.01"))
+            dlg.tbl.setItem(0, 3, _Qw.QTableWidgetItem("1500.00"))
+            dlg.tbl.setItem(1, 0, _Qw.QTableWidgetItem("120.01"))
+            dlg.tbl.setCurrentCell(1, 4)
+            dlg._dengele_satir()
+            self.assertEqual(float(dlg.tbl.item(1, 4).text().replace(",", ".")), 1500.0)
+            self.assertIn("0,00 ₺", dlg.lbl_balance.text().split("|")[-1])
+            dlg.close()
 
     def test_paket_baslatici_ve_zirve_uygulamasi(self) -> None:
         from zirvepardus.apps.launcher import ErpSuiteLauncherDialog, launch_selected_app

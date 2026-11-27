@@ -326,6 +326,8 @@ class MikroCariBrowser(QtWidgets.QWidget):
         self.table.verticalHeader().setVisible(False)
         self.table.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
         self.table.doubleClicked.connect(lambda: self._open_card("EDIT"))
+        self.table.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
+        self.table.customContextMenuRequested.connect(self._on_context_menu)
         vbox.addWidget(self.table, 1)
 
         act = QtWidgets.QHBoxLayout()
@@ -350,6 +352,17 @@ class MikroCariBrowser(QtWidgets.QWidget):
         vbox.addLayout(act)
         QtWidgets.QShortcut(QtGui.QKeySequence("F8"), self, self.open_foy)
         self.refresh_all()
+
+    def _on_context_menu(self, pos: QtCore.QPoint) -> None:
+        m = QtWidgets.QMenu(self)
+        m.addAction("F4 • Yeni Kart", lambda: self._open_card("NEW"))
+        m.addAction("F2 • Değiştir", lambda: self._open_card("EDIT"))
+        m.addAction("İncele", lambda: self._open_card("INSPECT"))
+        m.addAction("F8 • Hareket Föyü", self.open_foy)
+        m.addSeparator()
+        m.addAction("Yenile [F5]", self.refresh_all)
+        m.addAction("Sil", self._delete_selected)
+        m.exec_(self.table.viewport().mapToGlobal(pos))
 
     def open_foy(self) -> None:
         c = self._selected_cari()
@@ -438,6 +451,8 @@ class MikroStokBrowser(QtWidgets.QWidget):
         self.table.verticalHeader().setVisible(False)
         self.table.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
         self.table.doubleClicked.connect(lambda: self._open_card("EDIT"))
+        self.table.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
+        self.table.customContextMenuRequested.connect(self._on_context_menu)
         vbox.addWidget(self.table, 1)
 
         act = QtWidgets.QHBoxLayout()
@@ -462,6 +477,17 @@ class MikroStokBrowser(QtWidgets.QWidget):
         vbox.addLayout(act)
         QtWidgets.QShortcut(QtGui.QKeySequence("F8"), self, self.open_foy)
         self.refresh_all()
+
+    def _on_context_menu(self, pos: QtCore.QPoint) -> None:
+        m = QtWidgets.QMenu(self)
+        m.addAction("F4 • Yeni Stok", lambda: self._open_card("NEW"))
+        m.addAction("F2 • Değiştir", lambda: self._open_card("EDIT"))
+        m.addAction("İncele", lambda: self._open_card("INSPECT"))
+        m.addAction("F8 • Stok Föyü", self.open_foy)
+        m.addSeparator()
+        m.addAction("Yenile [F5]", self.refresh_all)
+        m.addAction("Sil", self._delete_selected)
+        m.exec_(self.table.viewport().mapToGlobal(pos))
 
     def open_foy(self) -> None:
         s = self._selected_stok()
@@ -725,12 +751,35 @@ class MikroMainWindow(QtWidgets.QMainWindow):
 
         tl.addWidget(QtWidgets.QLabel("Menü Kodu:"))
         self.txt_mikro_kod = QtWidgets.QLineEdit()
-        self.txt_mikro_kod.setPlaceholderText("011100, 041110, 072100, 081000...")
-        self.txt_mikro_kod.setFixedWidth(220)
+        self.txt_mikro_kod.setPlaceholderText("011100, 041110, 085100...")
+        self.txt_mikro_kod.setFixedWidth(260)
         self.txt_mikro_kod.setStyleSheet(
             "QLineEdit { background: #FFFFFF; color: #263238; border: 1.5px solid #80DEEA; "
             "border-radius: 3px; padding: 4px 8px; font-weight: bold; font-size: 11px; }"
         )
+        _mikro_kod_liste = [
+            "011100 - Stok Kartları",
+            "041110 - Cari Hesaplar",
+            "061100 - Alış / Satış Faturaları",
+            "062100 - İrsaliye & Sipariş",
+            "065100 - Hızlı Satış (POS)",
+            "072100 - Kasa Makbuzları",
+            "074100 - Çek / Senet Bordroları",
+            "081000 - Muhasebe Fişi",
+            "082100 - Banka Havale Dekontu",
+            "083000 - Genel Geçici Mizan",
+            "084000 - İşletme Defteri",
+            "085100 - Mali Tablolar & Mizan",
+            "087000 - Sabit Kıymetler",
+            "111100 - Personel & Bordro",
+            "181000 - GİB e-Belge Merkezi",
+            "191000 - Beyannameler",
+        ]
+        comp = QtWidgets.QCompleter(_mikro_kod_liste, self)
+        comp.setCaseSensitivity(QtCore.Qt.CaseInsensitive)
+        comp.setFilterMode(QtCore.Qt.MatchContains)
+        comp.activated.connect(lambda: QtCore.QTimer.singleShot(0, self._on_code_entered))
+        self.txt_mikro_kod.setCompleter(comp)
         self.txt_mikro_kod.returnPressed.connect(self._on_code_entered)
         tl.addWidget(self.txt_mikro_kod)
 
@@ -892,6 +941,7 @@ class MikroMainWindow(QtWidgets.QMainWindow):
         raw = self.txt_mikro_kod.text().strip()
         if not raw:
             return
+        kod = raw.split()[0].split("-")[0].strip()
         local_map = {
             "011100": "stok",
             "012100": "stok_hareket",
@@ -908,12 +958,13 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             "081000": "genel_muhasebe",
             "083000": "mizan_mali",
             "084000": "isletme_defteri",
+            "085100": "genel_raporlar",
             "087000": "demirbas",
             "111100": "personel_bordro",
             "181000": "gib_ebelge",
             "191000": "beyannameler",
         }
-        key = local_map.get(raw) or find_module_by_mikro_code(raw) or raw.lower()
+        key = local_map.get(kod) or find_module_by_mikro_code(kod) or kod.lower()
         self.open_module(key)
 
     def _on_tree_clicked(self, item: QtWidgets.QTreeWidgetItem) -> None:

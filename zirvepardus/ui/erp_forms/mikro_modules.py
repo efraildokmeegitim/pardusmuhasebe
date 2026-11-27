@@ -581,7 +581,7 @@ class MikroMuhasebeFisiDialog(QtWidgets.QDialog):
         self.saved_fis_id: int | None = None
 
         self.setModal(True)
-        self.setMinimumSize(820, 520)
+        self.setMinimumSize(900, 540)
         self.setStyleSheet(_MIKRO_STYLE)
         self.setWindowTitle("081000 - Muhasebe Fişi")
 
@@ -628,27 +628,38 @@ class MikroMuhasebeFisiDialog(QtWidgets.QDialog):
         self.tbl.setHorizontalHeaderLabels(["Hesap Kodu [F1]", "Hesap İsmi", "Açıklama", "Borç", "Alacak"])
         self.tbl.setStyleSheet(_MIKRO_TABLE_CSS)
         self.tbl.verticalHeader().setVisible(False)
-        self.tbl.horizontalHeader().setSectionResizeMode(2, QtWidgets.QHeaderView.Stretch)
+        hh = self.tbl.horizontalHeader()
+        hh.setSectionResizeMode(2, QtWidgets.QHeaderView.Stretch)
+        self.tbl.setColumnWidth(0, 145)
+        self.tbl.setColumnWidth(1, 185)
+        self.tbl.setColumnWidth(3, 125)
+        self.tbl.setColumnWidth(4, 125)
         self.tbl.itemChanged.connect(self._recalc)
         bv.addWidget(self.tbl, 1)
 
         sat_bar = QtWidgets.QHBoxLayout()
         btn_add = _mikro_btn("+ Satır Ekle")
+        btn_del_row = _mikro_btn("- Satır Sil")
         btn_f1 = _mikro_btn("[F1] Hesap Seç")
+        btn_denge = _mikro_btn("Alt+D • Fişi Dengele")
         btn_add.clicked.connect(lambda: self.tbl.insertRow(self.tbl.rowCount()))
+        btn_del_row.clicked.connect(self._remove_row)
         btn_f1.clicked.connect(self._pick_hesap)
+        btn_denge.clicked.connect(self._dengele_satir)
         sat_bar.addWidget(btn_add)
+        sat_bar.addWidget(btn_del_row)
         sat_bar.addWidget(btn_f1)
+        sat_bar.addWidget(btn_denge)
         sat_bar.addStretch(1)
+        bv.addLayout(sat_bar)
+
+        btn_row = QtWidgets.QHBoxLayout()
         self.lbl_balance = QtWidgets.QLabel("Borç: 0,00 ₺  |  Alacak: 0,00 ₺  |  Bakiye Farkı: 0,00 ₺")
         self.lbl_balance.setStyleSheet(
             "background: #E0F2F1; border: 1px solid #80CBC4; border-left: 4px solid #00838F; "
             "padding: 6px 12px; font-weight: bold; color: #004D40;"
         )
-        sat_bar.addWidget(self.lbl_balance)
-        bv.addLayout(sat_bar)
-
-        btn_row = QtWidgets.QHBoxLayout()
+        btn_row.addWidget(self.lbl_balance)
         btn_row.addStretch(1)
         btn_save = _mikro_btn("Alt+S • Sakla", accent=True)
         btn_cancel = _mikro_btn("ESC • Çıkış")
@@ -660,8 +671,45 @@ class MikroMuhasebeFisiDialog(QtWidgets.QDialog):
         root.addWidget(body, 1)
 
         QtWidgets.QShortcut(QtGui.QKeySequence("F1"), self, self._pick_hesap)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Alt+D"), self, self._dengele_satir)
         for seq in ("Alt+S", "F2"):
             QtWidgets.QShortcut(QtGui.QKeySequence(seq), self, self._on_save)
+
+    def _remove_row(self) -> None:
+        r = self.tbl.currentRow()
+        if r >= 0 and self.tbl.rowCount() > 1:
+            self.tbl.removeRow(r)
+            self._recalc()
+
+    def _dengele_satir(self) -> None:
+        tb = ta = 0.0
+        for row in range(self.tbl.rowCount()):
+            try:
+                tb += float((self.tbl.item(row, 3).text() if self.tbl.item(row, 3) else "0").replace(",", ".") or 0.0)
+            except ValueError:
+                pass
+            try:
+                ta += float((self.tbl.item(row, 4).text() if self.tbl.item(row, 4) else "0").replace(",", ".") or 0.0)
+            except ValueError:
+                pass
+        fark = round(tb - ta, 2)
+        if abs(fark) < 0.005:
+            return
+        if self.tbl.rowCount() == 0:
+            self.tbl.insertRow(0)
+        r = self.tbl.currentRow()
+        if r < 0:
+            r = self.tbl.rowCount() - 1
+        col = 4 if fark > 0 else 3
+        try:
+            cur = float((self.tbl.item(r, col).text() if self.tbl.item(r, col) else "0").replace(",", ".") or 0.0)
+        except ValueError:
+            cur = 0.0
+        yeni = round(cur + abs(fark), 2)
+        self.tbl.blockSignals(True)
+        self.tbl.setItem(r, col, QtWidgets.QTableWidgetItem(f"{yeni:.2f}"))
+        self.tbl.blockSignals(False)
+        self._recalc()
 
     def _pick_hesap(self) -> None:
         r = max(0, self.tbl.currentRow())

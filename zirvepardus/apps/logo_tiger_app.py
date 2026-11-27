@@ -469,6 +469,8 @@ class LogoMalzemeBrowser(QtWidgets.QWidget):
         self.table.verticalHeader().setVisible(False)
         self.table.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
         self.table.doubleClicked.connect(lambda: self._open_card("EDIT"))
+        self.table.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
+        self.table.customContextMenuRequested.connect(self._on_context_menu)
         vbox.addWidget(self.table, 1)
 
         act = QtWidgets.QHBoxLayout()
@@ -501,6 +503,17 @@ class LogoMalzemeBrowser(QtWidgets.QWidget):
         from zirvepardus.ui.erp_forms.foy_dialogs import ErpStokFoyDialog
 
         ErpStokFoyDialog(self.repo, self.firma_id, int(s["id"]), profil="LOGO_TIGER", parent=self).exec_()
+
+    def _on_context_menu(self, pos: QtCore.QPoint) -> None:
+        m = QtWidgets.QMenu(self)
+        m.addAction("Ekle [Ins]", lambda: self._open_card("NEW"))
+        m.addAction("Değiştir [F2]", lambda: self._open_card("EDIT"))
+        m.addAction("İncele", lambda: self._open_card("INSPECT"))
+        m.addAction("Malzeme Hareketleri [F8]", self.open_hareketler)
+        m.addSeparator()
+        m.addAction("Yenile [F5]", self.refresh_all)
+        m.addAction("Çıkar (Sil)", self._delete_selected)
+        m.exec_(self.table.viewport().mapToGlobal(pos))
 
     def _selected_stok(self) -> dict[str, Any] | None:
         r = self.table.currentRow()
