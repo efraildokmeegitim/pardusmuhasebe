@@ -170,11 +170,12 @@ class FirmaSecimDialog(QtWidgets.QDialog):
         repo: Repository,
         aktif_firma_id: int | None = None,
         parent: QtWidgets.QWidget | None = None,
+        varsayilan_profil: str = "KLASIK",
     ) -> None:
         super().__init__(parent)
         self.repo = repo
         self.secilen_firma_id: int | None = aktif_firma_id
-        self.secilen_profil: str = "KLASIK"
+        self.secilen_profil: str = varsayilan_profil or "KLASIK"
         self.secilen_donem_yili: int = 2026
         self.secilen_calisma_ayi: str = "Tüm Yıl"
 
@@ -389,7 +390,7 @@ class FirmaSecimDialog(QtWidgets.QDialog):
 
         self.txt_sifre = QtWidgets.QLineEdit()
         self.txt_sifre.setEchoMode(QtWidgets.QLineEdit.Password)
-        self.txt_sifre.setFixedSize(160, 26)
+        self.txt_sifre.setFixedSize(140, 26)
         self.txt_sifre.setStyleSheet("""
             QLineEdit {
                 background-color: #FFFFFF;
@@ -401,34 +402,44 @@ class FirmaSecimDialog(QtWidgets.QDialog):
         col_pass.addWidget(self.txt_sifre)
         top_user_row.addLayout(col_pass)
 
-        top_user_row.addStretch(1)
+        # ERP Arayüz Profili Seçim Sütunu (Zirve, Logo Tiger, Mikro)
+        col_profil = QtWidgets.QVBoxLayout()
+        col_profil.setSpacing(4)
+        lbl_profil = QtWidgets.QLabel("Arayüz Deneyimi")
+        lbl_profil.setStyleSheet("font-size: 12px; font-weight: bold; color: #1E3A8A;")
+        col_profil.addWidget(lbl_profil)
 
-        # Pencere kontrol düğmelerini anımsatan ve ERP Arayüz Profili Seçimi
-        top_right_box = QtWidgets.QVBoxLayout()
-        top_right_box.setSpacing(2)
-        top_right_box.setAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignTop)
-
-        lbl_profil = QtWidgets.QLabel("Görünüm:")
-        lbl_profil.setStyleSheet("font-size: 10px; color: #78909C;")
         self.cmb_profil = QtWidgets.QComboBox()
-        self.cmb_profil.addItem("Klasik Finansman", "KLASIK")
-        self.cmb_profil.addItem("Logo Tiger 3 Stili", "LOGO_TIGER")
-        self.cmb_profil.addItem("Mikro Jump / Fly Stili", "MIKRO")
-        self.cmb_profil.setFixedWidth(115)
+        self.cmb_profil.addItem("🏛️ Zirve Klasik Finansman", "KLASIK")
+        self.cmb_profil.addItem("🐅 Logo Tiger 3 Stili", "LOGO_TIGER")
+        self.cmb_profil.addItem("⚡ Mikro Jump / Fly Stili", "MIKRO")
+        self.cmb_profil.setFixedSize(200, 26)
         self.cmb_profil.setStyleSheet("""
             QComboBox {
                 background-color: #FFFFFF;
-                border: 1px solid #CFD8DC;
-                font-size: 10px;
-                padding: 1px 3px;
+                border: 1.5px solid #1E3A8A;
+                border-radius: 3px;
+                font-size: 11px;
+                font-weight: bold;
+                color: #1E3A8A;
+                padding: 2px 6px;
+            }
+            QComboBox::drop-down {
+                subcontrol-origin: padding;
+                subcontrol-position: top right;
+                width: 20px;
+                border-left: 1px solid #93C5FD;
+                background-color: #EFF6FF;
             }
         """)
-        self.cmb_profil.currentIndexChanged.connect(
-            lambda _idx: setattr(self, "secilen_profil", str(self.cmb_profil.currentData() or "KLASIK"))
-        )
-        top_right_box.addWidget(lbl_profil, 0, QtCore.Qt.AlignRight)
-        top_right_box.addWidget(self.cmb_profil, 0, QtCore.Qt.AlignRight)
-        top_user_row.addLayout(top_right_box)
+        self.cmb_profil.currentIndexChanged.connect(self._on_profil_changed)
+        p_idx = self.cmb_profil.findData(self.secilen_profil)
+        if p_idx >= 0:
+            self.cmb_profil.setCurrentIndex(p_idx)
+        col_profil.addWidget(self.cmb_profil)
+        top_user_row.addLayout(col_profil)
+
+        top_user_row.addStretch(1)
 
         sag_vbox.addLayout(top_user_row)
 
@@ -596,6 +607,9 @@ class FirmaSecimDialog(QtWidgets.QDialog):
     def _focus_ay_combo(self) -> None:
         self.cmb_ay.setFocus()
         self.cmb_ay.showPopup()
+
+    def _on_profil_changed(self) -> None:
+        self.secilen_profil = str(self.cmb_profil.currentData() or "KLASIK")
 
     def _on_table_context_menu(self, pos: QtCore.QPoint) -> None:
         menu = QtWidgets.QMenu(self)

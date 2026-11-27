@@ -2573,12 +2573,19 @@ class MainWindow(QtWidgets.QMainWindow):
     # FİRMA DEĞİŞTİRME, SINAV MODU VE YEDEKLEME ARAÇLARI
     # ------------------------------------------------------------------
     def switch_firma_dialog(self) -> None:
-        dlg = FirmaSecimDialog(self.repo, aktif_firma_id=self.firma_id, parent=self)
+        dlg = FirmaSecimDialog(
+            self.repo,
+            aktif_firma_id=self.firma_id,
+            parent=self,
+            varsayilan_profil=self.arayuz_profili,
+        )
         if dlg.exec_() == QtWidgets.QDialog.Accepted and dlg.secilen_firma_id:
             self.kullanici_adi = dlg.txt_kullanici.text().strip() or "ZIRVE"
             if int(dlg.secilen_firma_id) != self.firma_id:
                 self.close_all_module_tabs()
                 self.firma_id = int(dlg.secilen_firma_id)
+            if hasattr(dlg, "secilen_profil") and dlg.secilen_profil != self.arayuz_profili:
+                self.set_arayuz_profili(dlg.secilen_profil)
             self.refresh_firma_context()
 
     def open_exam_firma_dialog(self) -> None:
