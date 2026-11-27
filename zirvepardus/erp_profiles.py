@@ -434,6 +434,19 @@ MODULE_PROFILE_META: dict[str, dict[str, Any]] = {
             "MIKRO": "091100 • Alt+H Hesapla • XML Oluştur",
         },
     },
+    "mali_takvim": {
+        "klasik_ad": "Mali Takvim (SMMM Ajanda)",
+        "logo_grup": "Beyanname & e-Dönüşüm",
+        "logo_ad": "Mali Takvim (SMMM Ajandası)",
+        "mikro_grup": "09 • Beyannameler & e-Devlet",
+        "mikro_kod": "192000",
+        "mikro_ad": "192000 • Gelişmiş Muhasebeci Mali Takvimi (SMMM)",
+        "kisayollar": {
+            "KLASIK": "Görev Ekle • Ctrl+P PDF • Ctrl+E CSV",
+            "LOGO_TIGER": "F5 Yenile • Ctrl+P PDF • Ctrl+E CSV",
+            "MIKRO": "192000 • Ctrl+P PDF • Ctrl+E CSV",
+        },
+    },
     "gib_ebelge": {
         "klasik_ad": "GİB e-Belge / e-Arşiv",
         "logo_grup": "Beyanname & e-Dönüşüm",
