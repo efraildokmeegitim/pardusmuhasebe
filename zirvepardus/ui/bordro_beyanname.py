@@ -1523,7 +1523,6 @@ class PersonelBordroWidget(QtWidgets.QWidget):
                 normal_gun=int(ozet["prim_gun"]),
                 eksik_gun=int(ozet["eksik_gun"]),
                 eksik_gun_nedeni=str(ozet["eksik_gun_nedeni"]),
-                ucretsiz_izin_gun=int(ozet["Ü"]),
                 entegre_et=self.chk_entegre.isChecked(),
             )
             adet += 1
