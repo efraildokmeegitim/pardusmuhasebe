@@ -347,6 +347,21 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertTrue(Path(cari_pdf).read_bytes().startswith(b"%PDF-"))
         w_mikro.close()
 
+        from zirvepardus.ui.erp_forms.foy_dialogs import ErpCariFoyDialog, ErpStokFoyDialog
+        cid = int(self.repo.list_cariler(self.firma_id)[0]["id"])
+        sid = int(self.repo.list_stoklar(self.firma_id)[0]["id"])
+        cf_dlg = ErpCariFoyDialog(self.repo, self.firma_id, cid, profil="LOGO_TIGER")
+        cf_pdf = str(Path(self.tmp.name) / "cari_foy.pdf")
+        self.assertEqual(cf_dlg.export_pdf(file_path=cf_pdf), cf_pdf)
+        self.assertTrue(Path(cf_pdf).read_bytes().startswith(b"%PDF-"))
+        cf_dlg.close()
+
+        sf_dlg = ErpStokFoyDialog(self.repo, self.firma_id, sid, profil="MIKRO")
+        sf_pdf = str(Path(self.tmp.name) / "stok_foy.pdf")
+        self.assertEqual(sf_dlg.export_pdf(file_path=sf_pdf), sf_pdf)
+        self.assertTrue(Path(sf_pdf).read_bytes().startswith(b"%PDF-"))
+        sf_dlg.close()
+
 
 if __name__ == "__main__":
     unittest.main()

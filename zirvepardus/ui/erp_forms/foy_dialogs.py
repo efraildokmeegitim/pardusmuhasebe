@@ -126,17 +126,46 @@ class ErpCariFoyDialog(QtWidgets.QDialog):
         )
         bot.addWidget(self.lbl_ozet, 1)
 
+        btn_pdf = QtWidgets.QPushButton("PDF / Yazdır [Ctrl+P]")
+        btn_pdf.clicked.connect(self.preview_pdf)
         btn_csv = QtWidgets.QPushButton("CSV Dışa Aktar")
         btn_csv.clicked.connect(lambda: export_table_to_csv(self, self.table, f"cari_foy_{self.cari.get('kod', '')}.csv"))
         btn_cls = QtWidgets.QPushButton("Kapat [ESC]")
         btn_cls.clicked.connect(self.reject)
+        bot.addWidget(btn_pdf)
         bot.addWidget(btn_csv)
         bot.addWidget(btn_cls)
         bv.addLayout(bot)
         root.addWidget(body, 1)
 
         QtWidgets.QShortcut(QtGui.QKeySequence("F5"), self, self.refresh_rows)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+P"), self, self.preview_pdf)
         self.refresh_rows()
+
+    def export_pdf(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_pdf
+
+        firma = self.repo.get_firma(self.firma_id) or {}
+        title = f"Cari Ekstresi — [{self.cari.get('kod', '')}] {self.cari.get('unvan', '')}"
+        return export_table_to_pdf(
+            self.table,
+            title,
+            default_name=f"cari_ekstre_{self.cari.get('kod', '')}",
+            firma_info=firma,
+            profil=self.profil,
+            summary_text=self.lbl_ozet.text(),
+            parent=self,
+            file_path=file_path,
+        )
+
+    def preview_pdf(self) -> None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import preview_table_print
+
+        firma = self.repo.get_firma(self.firma_id) or {}
+        title = f"Cari Ekstresi — [{self.cari.get('kod', '')}] {self.cari.get('unvan', '')}"
+        preview_table_print(
+            self.table, title, firma_info=firma, profil=self.profil, summary_text=self.lbl_ozet.text(), parent=self
+        )
 
     def refresh_rows(self) -> None:
         bas = self.dt_bas.date().toString("yyyy-MM-dd")
@@ -188,6 +217,7 @@ class ErpStokFoyDialog(QtWidgets.QDialog):
         self.repo = repo
         self.firma_id = firma_id
         self.stok_id = stok_id
+        self.profil = profil
         self.stok = self.repo.get_stok(stok_id) or {}
 
         hdr_bg, accent, sel_bg, light_bg = _theme_colors(profil)
@@ -266,16 +296,45 @@ class ErpStokFoyDialog(QtWidgets.QDialog):
             f"padding: 6px 12px; font-weight: bold; font-size: 11.5px; color: {hdr_bg};"
         )
         bot.addWidget(self.lbl_ozet, 1)
+        btn_pdf = QtWidgets.QPushButton("PDF / Yazdır [Ctrl+P]")
+        btn_pdf.clicked.connect(self.preview_pdf)
         btn_csv = QtWidgets.QPushButton("CSV Dışa Aktar")
         btn_csv.clicked.connect(lambda: export_table_to_csv(self, self.table, f"stok_foy_{self.stok.get('kod', '')}.csv"))
         btn_cls = QtWidgets.QPushButton("Kapat [ESC]")
         btn_cls.clicked.connect(self.reject)
+        bot.addWidget(btn_pdf)
         bot.addWidget(btn_csv)
         bot.addWidget(btn_cls)
         bv.addLayout(bot)
         root.addWidget(body, 1)
 
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+P"), self, self.preview_pdf)
         self.refresh_rows()
+
+    def export_pdf(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_pdf
+
+        firma = self.repo.get_firma(self.firma_id) or {}
+        title = f"Stok Hareket Föyü — [{self.stok.get('kod', '')}] {self.stok.get('ad', '')}"
+        return export_table_to_pdf(
+            self.table,
+            title,
+            default_name=f"stok_foy_{self.stok.get('kod', '')}",
+            firma_info=firma,
+            profil=self.profil,
+            summary_text=self.lbl_ozet.text(),
+            parent=self,
+            file_path=file_path,
+        )
+
+    def preview_pdf(self) -> None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import preview_table_print
+
+        firma = self.repo.get_firma(self.firma_id) or {}
+        title = f"Stok Hareket Föyü — [{self.stok.get('kod', '')}] {self.stok.get('ad', '')}"
+        preview_table_print(
+            self.table, title, firma_info=firma, profil=self.profil, summary_text=self.lbl_ozet.text(), parent=self
+        )
 
     def refresh_rows(self) -> None:
         rows = self.repo.get_stok_ekstre(self.stok_id)
