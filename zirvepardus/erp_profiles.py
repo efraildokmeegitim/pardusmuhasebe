@@ -44,6 +44,19 @@ ERP_PROFILES: dict[str, dict[str, str]] = {
 
 # Tüm modüllerin üç ERP profilindeki karşılıkları
 MODULE_PROFILE_META: dict[str, dict[str, Any]] = {
+    "hizli_satis": {
+        "klasik_ad": "Hızlı Satış (POS)",
+        "logo_grup": "Satış & Satınalma",
+        "logo_ad": "Hızlı Satış & Perakende POS",
+        "mikro_grup": "06 • Fatura & İrsaliye",
+        "mikro_kod": "067100",
+        "mikro_ad": "067100 • Hızlı Satış & Perakende Kasa Terminali",
+        "kisayollar": {
+            "KLASIK": "POS Başlat • Çift Yönlü Senkronizasyon",
+            "LOGO_TIGER": "Ins Hızlı Satış • F9 Z-Raporu & İcmal",
+            "MIKRO": "067100 • Alt+K Kasa Satış • F10 Barkod/Stok",
+        },
+    },
     "cari": {
         "klasik_ad": "Cari Hesaplar",
         "logo_grup": "Ana Kayıtlar & Finans",

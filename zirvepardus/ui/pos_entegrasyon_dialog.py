@@ -19,19 +19,58 @@ class PosEntegrasyonDialog(QtWidgets.QDialog):
         repo: Repository,
         firma_id: int,
         parent: QtWidgets.QWidget | None = None,
+        profil_kodu: str = "KLASIK",
     ) -> None:
         super().__init__(parent)
         self.repo = repo
         self.firma_id = firma_id
+        self.profil_kodu = profil_kodu
         self.sync_service = PosSyncService(repo.db_path, firma_id)
 
-        self.setWindowTitle("Pardus Hızlı Satış (TurkuazPOS) Entegrasyonu")
-        self.resize(720, 540)
+        self._apply_erp_window_title()
+        self.resize(760, 560)
         self.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowContextHelpButtonHint)
 
         self._build_ui()
         self._load_ayarlar()
         self._check_status()
+        self._apply_erp_styling()
+
+    def _apply_erp_window_title(self) -> None:
+        if self.profil_kodu == "LOGO_TIGER":
+            self.setWindowTitle("Logo Tiger 3 — Perakende Satış & Hızlı POS Terminal Entegrasyonu [F9: İşlemler]")
+        elif self.profil_kodu == "MIKRO":
+            self.setWindowTitle("Mikro Jump / Fly — [067100] Hızlı Satış & Kasa Terminal Yönetimi [Alt+S: Kaydet]")
+        else:
+            self.setWindowTitle("Pardus Finansman — Hızlı Satış (TurkuazPOS) Entegrasyon & Yönetim Paneli")
+
+    def _apply_erp_styling(self) -> None:
+        if self.profil_kodu == "LOGO_TIGER":
+            self.banner.setStyleSheet(
+                "QFrame {"
+                "  background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #142B47, stop:1 #1B365D);"
+                "  border-radius: 6px;"
+                "  border-bottom: 3px solid #E65100;"
+                "  padding: 12px;"
+                "}"
+            )
+            self.lbl_erp_badge.setText("LOGO TIGER 3 MODU")
+            self.lbl_erp_badge.setStyleSheet("background: #E65100; color: white; font-weight: bold; padding: 2px 8px; border-radius: 3px; font-size: 10px;")
+            self.lbl_erp_badge.setVisible(True)
+        elif self.profil_kodu == "MIKRO":
+            self.banner.setStyleSheet(
+                "QFrame {"
+                "  background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #1C262B, stop:1 #263238);"
+                "  border-radius: 6px;"
+                "  border-bottom: 3px solid #00838F;"
+                "  padding: 12px;"
+                "}"
+            )
+            self.lbl_erp_badge.setText("MİKRO 067100")
+            self.lbl_erp_badge.setStyleSheet("background: #00838F; color: white; font-weight: bold; padding: 2px 8px; border-radius: 3px; font-size: 10px;")
+            self.lbl_erp_badge.setVisible(True)
+        else:
+            self.lbl_erp_badge.setVisible(False)
 
     def _build_ui(self) -> None:
         vbox = QtWidgets.QVBoxLayout(self)
@@ -39,31 +78,36 @@ class PosEntegrasyonDialog(QtWidgets.QDialog):
         vbox.setSpacing(14)
 
         # Başlık ve Bilgi Kutusu
-        banner = QtWidgets.QFrame()
-        banner.setStyleSheet(
+        self.banner = QtWidgets.QFrame()
+        self.banner.setStyleSheet(
             "QFrame {"
             "  background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #1E3A8A, stop:1 #3B82F6);"
             "  border-radius: 6px;"
             "  padding: 12px;"
             "}"
         )
-        b_box = QtWidgets.QHBoxLayout(banner)
+        b_box = QtWidgets.QHBoxLayout(self.banner)
         b_box.setContentsMargins(8, 4, 8, 4)
 
         b_txt = QtWidgets.QVBoxLayout()
+        h_title = QtWidgets.QHBoxLayout()
         b_title = QtWidgets.QLabel("🛒 Pardus Hızlı Satış (TurkuazPOS) Entegrasyonu")
         b_title.setStyleSheet("color: white; font-size: 14px; font-weight: bold;")
+        h_title.addWidget(b_title)
+        self.lbl_erp_badge = QtWidgets.QLabel("")
+        h_title.addWidget(self.lbl_erp_badge)
+        h_title.addStretch(1)
+        b_txt.addLayout(h_title)
         b_desc = QtWidgets.QLabel(
             "Uygulamalar birbirinden %100 bağımsız çalışabilir. İsteğe bağlı olarak bu entegrasyonu "
             "açtığınızda fiyat değişimleri kasaya anında yansır, kasadaki satışlar muhasebeye otomatik akar."
         )
         b_desc.setWordWrap(True)
         b_desc.setStyleSheet("color: #E0E7FF; font-size: 11px;")
-        b_txt.addWidget(b_title)
         b_txt.addWidget(b_desc)
         b_box.addLayout(b_txt, 1)
 
-        vbox.addWidget(banner)
+        vbox.addWidget(self.banner)
 
         # Durum Şeridi
         status_bar = QtWidgets.QFrame()
@@ -273,19 +317,18 @@ class PosEntegrasyonDialog(QtWidgets.QDialog):
         )
 
     def _load_fis_gecmisi(self) -> None:
-        with self.repo.connect() as conn:
-            cursor = conn.cursor()
-            rows = cursor.execute(
-                """
-                SELECT p.fis_no, p.tarih, p.musteri_adi, p.odeme_turu, p.toplam_tutar,
-                       p.muhasebe_fis_id, p.isletme_kayit_id, f.defter_turu
-                FROM pos_gelen_fisler p
-                LEFT JOIN firmalar f ON f.id = p.firma_id
-                WHERE p.firma_id = ?
-                ORDER BY p.id DESC LIMIT 50
-                """,
-                (self.firma_id,),
-            ).fetchall()
+        cursor = self.repo.conn.cursor()
+        rows = cursor.execute(
+            """
+            SELECT p.fis_no, p.tarih, p.musteri_adi, p.odeme_turu, p.toplam_tutar,
+                   p.muhasebe_fis_id, p.isletme_kayit_id, f.defter_turu
+            FROM pos_gelen_fisler p
+            LEFT JOIN firmalar f ON f.id = p.firma_id
+            WHERE p.firma_id = ?
+            ORDER BY p.id DESC LIMIT 50
+            """,
+            (self.firma_id,),
+        ).fetchall()
 
         self.tbl_fisler.setRowCount(0)
         for r_idx, row in enumerate(rows):

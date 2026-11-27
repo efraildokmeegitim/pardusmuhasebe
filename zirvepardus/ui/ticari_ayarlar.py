@@ -946,7 +946,8 @@ class TicariAyarlarWidget(QtWidgets.QWidget):
         # 5. Kart: Pardus Hızlı Satış (TurkuazPOS) Entegrasyonu
         def _open_pos_entegrasyon():
             from zirvepardus.ui.pos_entegrasyon_dialog import PosEntegrasyonDialog
-            PosEntegrasyonDialog(self.repo, self.firma_id, parent=self).exec_()
+            profil = getattr(self.parent(), "arayuz_profili", "KLASIK") if self.parent() else "KLASIK"
+            PosEntegrasyonDialog(self.repo, self.firma_id, parent=self, profil_kodu=profil).exec_()
 
         card_pos = self._build_action_card(
             "🛒 Pardus Hızlı Satış (TurkuazPOS) Entegrasyonu",

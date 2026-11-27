@@ -1877,6 +1877,7 @@ class MainWindow(QtWidgets.QMainWindow):
             ("mizan_mali", "Mizan & Mali Tablolar", "mizan_mali"),
             ("kasa", "Kasalar", "kasa"),
             ("banka", "Bankalar", "banka"),
+            ("hizli_satis", "Hızlı Satış (POS)", "kasa"),
             ("beyannameler", "Beyannameler", "beyannameler"),
         ]:
             btn = QtWidgets.QPushButton(label)
@@ -2287,7 +2288,7 @@ class MainWindow(QtWidgets.QMainWindow):
             )
         if module_key in ("hizli_satis", "pos", "turkuazpos"):
             from zirvepardus.ui.pos_entegrasyon_dialog import PosEntegrasyonDialog
-            dlg = PosEntegrasyonDialog(self.repo, self.firma_id, parent=self)
+            dlg = PosEntegrasyonDialog(self.repo, self.firma_id, parent=self, profil_kodu=self.arayuz_profili)
             dlg.exec_()
             return self.dashboard_page
 
