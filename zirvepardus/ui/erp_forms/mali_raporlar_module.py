@@ -96,14 +96,18 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
         bot.addWidget(hint_lbl)
         bot.addStretch(1)
 
+        btn_csv = _erp_btn("Excel / CSV [Ctrl+E]", profil)
         btn_yenile = _erp_btn("F5 • Yenile" if self.is_mikro else "Yenile [F5]", profil, accent=True)
         btn_kapat = _erp_btn("ESC • Çıkış" if self.is_mikro else "Kapat [Esc]", profil)
+        btn_csv.clicked.connect(self.export_csv)
         btn_yenile.clicked.connect(self.refresh_all)
         btn_kapat.clicked.connect(self.close_cb)
+        bot.addWidget(btn_csv)
         bot.addWidget(btn_yenile)
         bot.addWidget(btn_kapat)
         root.addLayout(bot)
 
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+E"), self, self.export_csv)
         QtWidgets.QShortcut(QtGui.QKeySequence("F5"), self, self.refresh_all)
         QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, self.close_cb)
 
@@ -540,6 +544,19 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
             f"Aktif Toplamı: {fmt_money(akt)} ₺  |  Pasif Toplamı: {fmt_money(pas)} ₺  |  "
             f"Denge Farkı: {fmt_money(abs(fark))} ₺"
         )
+
+    def export_csv(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
+
+        idx = self.tabs.currentIndex()
+        tbl_map = {
+            0: (self.tbl_mizan, "mizan"),
+            1: (self.tbl_muavin, "muavin"),
+            2: (self.tbl_gelir, "gelir_tablosu"),
+            3: (self.tbl_aktif, "bilanco_aktif"),
+        }
+        tbl, ad = tbl_map.get(idx, (self.tbl_mizan, "mali_rapor"))
+        return export_table_to_csv(tbl, ad, parent=self, file_path=file_path)
 
     def refresh_all(self) -> None:
         self.refresh_mizan()

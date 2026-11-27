@@ -81,6 +81,8 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertIsInstance(win, LogoTigerMainWindow)
         assert win is not None
         self.assertIn("LOGO TIGER 3 ENTERPRISE", win.windowTitle())
+        self.assertGreaterEqual(len(win.menuBar().actions()), 5)
+        self.assertTrue(hasattr(win, "fkey_bar"))
         self.assertIn("net_kar", win._kpi_labels)
         self.assertGreater(win.tbl_dash_fat.rowCount(), 0)
         self.assertGreater(win.tbl_dash_fis.rowCount(), 0)
@@ -162,6 +164,8 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertIsInstance(win, MikroMainWindow)
         assert win is not None
         self.assertIn("MİKRO JUMP", win.windowTitle())
+        self.assertGreaterEqual(len(win.menuBar().actions()), 6)
+        self.assertTrue(hasattr(win, "fkey_bar"))
         self.assertTrue({"nakit", "satis", "kar", "kart"}.issubset(win._kpi_labels.keys()))
         self.assertGreater(win.tbl_dash_evrak.rowCount(), 0)
 
@@ -274,6 +278,23 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertIsNotNone(z_win)
         self.assertIn("Zirve Finansman", z_win.windowTitle())
         z_win.close()
+
+    def test_excel_csv_disa_aktarim(self) -> None:
+        from zirvepardus.apps.logo_tiger_app import launch_logo_tiger_app
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
+
+        win = launch_logo_tiger_app(self.repo, quick=True)
+        assert win is not None
+        cari_w = win.open_module("cari")
+        csv_path = str(Path(self.tmp.name) / "cari_disa_aktar.csv")
+        out = export_table_to_csv(cari_w.table, "cari", file_path=csv_path)
+        self.assertEqual(out, csv_path)
+        raw = Path(csv_path).read_bytes()
+        self.assertTrue(raw.startswith(b"\xef\xbb\xbf"))
+        txt = raw.decode("utf-8-sig")
+        self.assertIn(";", txt)
+        self.assertIn("Kod;Ünvan;", txt)
+        win.close()
 
 
 if __name__ == "__main__":

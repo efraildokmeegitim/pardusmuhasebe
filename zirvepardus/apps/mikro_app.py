@@ -361,8 +361,14 @@ class MikroCariBrowser(QtWidgets.QWidget):
         m.addAction("F8 • Hareket Föyü", self.open_foy)
         m.addSeparator()
         m.addAction("Yenile [F5]", self.refresh_all)
+        m.addAction("Excel / CSV Dışa Aktar [Ctrl+E]", self.export_csv)
         m.addAction("Sil", self._delete_selected)
         m.exec_(self.table.viewport().mapToGlobal(pos))
+
+    def export_csv(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
+
+        return export_table_to_csv(self.table, "mikro_cariler_041110", parent=self, file_path=file_path)
 
     def open_foy(self) -> None:
         c = self._selected_cari()
@@ -486,8 +492,14 @@ class MikroStokBrowser(QtWidgets.QWidget):
         m.addAction("F8 • Stok Föyü", self.open_foy)
         m.addSeparator()
         m.addAction("Yenile [F5]", self.refresh_all)
+        m.addAction("Excel / CSV Dışa Aktar [Ctrl+E]", self.export_csv)
         m.addAction("Sil", self._delete_selected)
         m.exec_(self.table.viewport().mapToGlobal(pos))
+
+    def export_csv(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
+
+        return export_table_to_csv(self.table, "mikro_stoklar_011100", parent=self, file_path=file_path)
 
     def open_foy(self) -> None:
         s = self._selected_stok()
@@ -727,6 +739,7 @@ class MikroMainWindow(QtWidgets.QMainWindow):
         self._refresh_header()
 
     def _build_ui(self) -> None:
+        self._build_menu_bar()
         central = QtWidgets.QWidget()
         self.setCentralWidget(central)
         root = QtWidgets.QVBoxLayout(central)
@@ -888,6 +901,104 @@ class MikroMainWindow(QtWidgets.QMainWindow):
         splitter.addWidget(self.workspace_tabs)
         splitter.setStretchFactor(1, 1)
         root.addWidget(splitter, 1)
+
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import ErpFunctionKeyBar
+
+        self.fkey_bar = ErpFunctionKeyBar(
+            "MIKRO",
+            [
+                ("F4", "Yeni Kart", lambda: self._dispatch_active("NEW")),
+                ("F2", "Değiştir", lambda: self._dispatch_active("EDIT")),
+                ("F5", "Yenile", lambda: self._dispatch_active("REFRESH")),
+                ("F8", "Hareket Föyü", lambda: self._dispatch_active("FOY")),
+                ("F10", "Menü Kodu", lambda: self.txt_mikro_kod.setFocus()),
+                ("Ctrl+E", "Excel / CSV", self._export_active_table),
+                ("Esc", "Çıkış", self._close_active_tab),
+            ],
+            parent=self,
+        )
+        root.addWidget(self.fkey_bar)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+E"), self, self._export_active_table)
+
+    def _build_menu_bar(self) -> None:
+        mb = self.menuBar()
+        mb.setStyleSheet(
+            "QMenuBar { background: #ECEFF1; color: #263238; font-weight: bold; font-size: 11px; "
+            "border-bottom: 1px solid #B0BEC5; padding: 2px 6px; } "
+            "QMenuBar::item:selected { background: #00838F; color: #FFFFFF; }"
+        )
+        m_sis = mb.addMenu("Sistem")
+        m_sis.addAction("Veri Tabanı Değiştir", self._switch_firma)
+        m_sis.addAction("Excel / CSV Dışa Aktar [Ctrl+E]", self._export_active_table)
+        m_sis.addSeparator()
+        m_sis.addAction("Çıkış", self.close)
+
+        m_stok = mb.addMenu("01 Stok")
+        m_stok.addAction("011100 - Stok Tanıtım Kartları", lambda: self.open_module("stok"))
+
+        m_cari = mb.addMenu("04 Cari")
+        m_cari.addAction("041110 - Cari Hesaplar", lambda: self.open_module("cari"))
+
+        m_fat = mb.addMenu("06 Fatura")
+        m_fat.addAction("061100 - Alış / Satış Faturası", lambda: self.open_module("fatura"))
+        m_fat.addAction("062100 - İrsaliye & Sipariş Evrakı", lambda: self.open_module("irsaliye"))
+        m_fat.addAction("065100 - Hızlı Satış (POS)", lambda: self.open_module("hizli_satis"))
+
+        m_fin = mb.addMenu("07-08 Finans")
+        m_fin.addAction("072100 - Kasa Makbuzları", lambda: self.open_module("kasa"))
+        m_fin.addAction("074100 - Çek / Senet Bordroları", lambda: self.open_module("cek_senet"))
+        m_fin.addAction("082100 - Banka Havale Dekontları", lambda: self.open_module("banka"))
+
+        m_muh = mb.addMenu("08 Muhasebe")
+        m_muh.addAction("081000 - Muhasebe Fişi", lambda: self.open_module("genel_muhasebe"))
+        m_muh.addAction("084000 - İşletme Defteri", lambda: self.open_module("isletme_defteri"))
+        m_muh.addAction("085100 - Mali Tablolar & Mizan", lambda: self.open_module("genel_raporlar"))
+        m_muh.addAction("087000 - Sabit Kıymetler", lambda: self.open_module("demirbas"))
+
+        m_per = mb.addMenu("11 Personel")
+        m_per.addAction("111100 - Personel Sicil & Bordro", lambda: self.open_module("personel_bordro"))
+
+        m_dev = mb.addMenu("18-19 e-Devlet")
+        m_dev.addAction("181000 - GİB e-Belge Merkezi", lambda: self.open_module("gib_ebelge"))
+        m_dev.addAction("191000 - Vergi Beyannameleri", lambda: self.open_module("beyannameler"))
+
+    def _dispatch_active(self, action: str) -> None:
+        w = self.workspace_tabs.currentWidget()
+        if w is None:
+            return
+        if action == "REFRESH":
+            if w is self.dashboard_page:
+                self._refresh_header()
+            elif hasattr(w, "refresh_all"):
+                w.refresh_all()
+        elif action == "NEW":
+            if hasattr(w, "_open_card"):
+                w._open_card("NEW")
+            elif hasattr(w, "_new_demirbas"):
+                w._new_demirbas()
+            elif hasattr(w, "_new_personel"):
+                w._new_personel()
+        elif action == "EDIT" and hasattr(w, "_open_card"):
+            w._open_card("EDIT")
+        elif action == "FOY" and hasattr(w, "open_foy"):
+            w.open_foy()
+
+    def _export_active_table(self) -> str | None:
+        w = self.workspace_tabs.currentWidget()
+        if w is None:
+            return None
+        if hasattr(w, "export_csv"):
+            return w.export_csv()
+        if hasattr(w, "table"):
+            from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
+
+            return export_table_to_csv(w.table, "mikro_rapor", parent=self)
+        return None
+
+    def _close_active_tab(self) -> None:
+        idx = self.workspace_tabs.currentIndex()
+        if idx > 0:
+            self._close_tab_by_index(idx)
 
     def _build_mikro_dashboard(self) -> QtWidgets.QWidget:
         w = QtWidgets.QWidget()

@@ -379,8 +379,14 @@ class LogoCariBrowser(QtWidgets.QWidget):
         m.addAction("Hesap Özeti / Ekstre [F8]", self.open_ekstre)
         m.addSeparator()
         m.addAction("Kasa Tahsilat Fişi", self._open_kasa_tahsilat)
+        m.addAction("Excel / CSV Dışa Aktar [Ctrl+E]", self.export_csv)
         m.addAction("Çıkar (Sil)", self._delete_selected)
         m.exec_(self.table.viewport().mapToGlobal(pos))
+
+    def export_csv(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
+
+        return export_table_to_csv(self.table, "logo_cari_hesaplar", parent=self, file_path=file_path)
 
     def open_ekstre(self) -> None:
         c = self._selected_cari()
@@ -512,8 +518,14 @@ class LogoMalzemeBrowser(QtWidgets.QWidget):
         m.addAction("Malzeme Hareketleri [F8]", self.open_hareketler)
         m.addSeparator()
         m.addAction("Yenile [F5]", self.refresh_all)
+        m.addAction("Excel / CSV Dışa Aktar [Ctrl+E]", self.export_csv)
         m.addAction("Çıkar (Sil)", self._delete_selected)
         m.exec_(self.table.viewport().mapToGlobal(pos))
+
+    def export_csv(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
+
+        return export_table_to_csv(self.table, "logo_malzemeler", parent=self, file_path=file_path)
 
     def _selected_stok(self) -> dict[str, Any] | None:
         r = self.table.currentRow()
@@ -747,6 +759,9 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
         self._refresh_header()
 
     def _build_ui(self) -> None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import ErpFunctionKeyBar
+
+        self._build_menu_bar()
         central = QtWidgets.QWidget()
         self.setCentralWidget(central)
         root = QtWidgets.QVBoxLayout(central)
@@ -860,6 +875,103 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
         splitter.addWidget(self.workspace_tabs)
         splitter.setStretchFactor(1, 1)
         root.addWidget(splitter, 1)
+
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import ErpFunctionKeyBar
+
+        self.fkey_bar = ErpFunctionKeyBar(
+            "LOGO_TIGER",
+            [
+                ("Ins", "Ekle", lambda: self._dispatch_active("NEW")),
+                ("F2", "Değiştir", lambda: self._dispatch_active("EDIT")),
+                ("F5", "Yenile", lambda: self._dispatch_active("REFRESH")),
+                ("F8", "Ekstre / Föy", lambda: self._dispatch_active("FOY")),
+                ("Ctrl+E", "Excel / CSV", self._export_active_table),
+                ("Esc", "Kapat", self._close_active_tab),
+            ],
+            parent=self,
+        )
+        root.addWidget(self.fkey_bar)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+E"), self, self._export_active_table)
+
+    def _build_menu_bar(self) -> None:
+        mb = self.menuBar()
+        mb.setStyleSheet(
+            "QMenuBar { background: #F1F5F9; color: #1B365D; font-weight: bold; font-size: 11px; "
+            "border-bottom: 1px solid #CBD5E1; padding: 2px 6px; } "
+            "QMenuBar::item:selected { background: #1B365D; color: #FFFFFF; }"
+        )
+        m_dosya = mb.addMenu("Dosya")
+        m_dosya.addAction("Firma / Dönem Değiştir", self._switch_firma)
+        m_dosya.addAction("Firma Bilgileri", lambda: self.open_module("firma_bilgileri"))
+        m_dosya.addSeparator()
+        m_dosya.addAction("Excel / CSV Dışa Aktar [Ctrl+E]", self._export_active_table)
+        m_dosya.addAction("Çıkış", self.close)
+
+        m_ana = mb.addMenu("Ana Kayıtlar")
+        m_ana.addAction("Cari Hesaplar", lambda: self.open_module("cari"))
+        m_ana.addAction("Malzemeler (Stok Kartları)", lambda: self.open_module("stok"))
+
+        m_tic = mb.addMenu("Satınalma ve Satış")
+        m_tic.addAction("Faturalar", lambda: self.open_module("fatura"))
+        m_tic.addAction("İrsaliyeler & Siparişler", lambda: self.open_module("irsaliye"))
+        m_tic.addAction("Hızlı Satış (POS)", lambda: self.open_module("hizli_satis"))
+
+        m_fin = mb.addMenu("Finans")
+        m_fin.addAction("Kasa İşlemleri", lambda: self.open_module("kasa"))
+        m_fin.addAction("Banka Fişleri", lambda: self.open_module("banka"))
+        m_fin.addAction("Çek ve Senet Bordroları", lambda: self.open_module("cek_senet"))
+
+        m_muh = mb.addMenu("Genel Muhasebe")
+        m_muh.addAction("Muhasebe Fişleri (Yevmiye)", lambda: self.open_module("genel_muhasebe"))
+        m_muh.addAction("Mizan & Mali Tablolar", lambda: self.open_module("genel_raporlar"))
+        m_muh.addAction("İşletme Defteri", lambda: self.open_module("isletme_defteri"))
+        m_muh.addAction("Sabit Kıymetler (Demirbaş)", lambda: self.open_module("demirbas"))
+
+        m_dev = mb.addMenu("e-Devlet ve Raporlar")
+        m_dev.addAction("Personel & Bordro", lambda: self.open_module("personel_bordro"))
+        m_dev.addAction("e-Fatura / e-Arşiv GİB", lambda: self.open_module("gib_ebelge"))
+        m_dev.addAction("Vergi Beyannameleri", lambda: self.open_module("beyannameler"))
+
+    def _dispatch_active(self, action: str) -> None:
+        w = self.workspace_tabs.currentWidget()
+        if w is None:
+            return
+        if action == "REFRESH":
+            if w is self.dashboard_page:
+                self._refresh_header()
+            elif hasattr(w, "refresh_all"):
+                w.refresh_all()
+        elif action == "NEW":
+            if hasattr(w, "_open_card"):
+                w._open_card("NEW")
+            elif hasattr(w, "_new_demirbas"):
+                w._new_demirbas()
+            elif hasattr(w, "_new_personel"):
+                w._new_personel()
+        elif action == "EDIT" and hasattr(w, "_open_card"):
+            w._open_card("EDIT")
+        elif action == "FOY":
+            if hasattr(w, "open_ekstre"):
+                w.open_ekstre()
+            elif hasattr(w, "open_hareketler"):
+                w.open_hareketler()
+
+    def _export_active_table(self) -> str | None:
+        w = self.workspace_tabs.currentWidget()
+        if w is None:
+            return None
+        if hasattr(w, "export_csv"):
+            return w.export_csv()
+        if hasattr(w, "table"):
+            from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
+
+            return export_table_to_csv(w.table, "logo_tiger_rapor", parent=self)
+        return None
+
+    def _close_active_tab(self) -> None:
+        idx = self.workspace_tabs.currentIndex()
+        if idx > 0:
+            self._close_tab_by_index(idx)
 
     def _build_logo_dashboard(self) -> QtWidgets.QWidget:
         w = QtWidgets.QWidget()
