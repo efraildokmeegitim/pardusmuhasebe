@@ -687,6 +687,15 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertIsInstance(wm._open_tabs.get("mali_takvim"), ErpMaliTakvimWidget)
         wm.close()
 
+        from zirvepardus.apps.launcher import launch_selected_app
+
+        wz = launch_selected_app("zirve", self.repo, quick=True)
+        assert wz is not None
+        z_tak = wz.open_module("mali_takvim")
+        self.assertIsInstance(z_tak, ErpMaliTakvimWidget)
+        self.assertGreaterEqual(z_tak.table.rowCount(), 5)
+        wz.close()
+
 
 if __name__ == "__main__":
     unittest.main()

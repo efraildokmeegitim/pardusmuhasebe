@@ -806,6 +806,15 @@ class MainWindow(QtWidgets.QMainWindow):
             "shortcut": "Ctrl+E",
         },
         {
+            "key": "mali_takvim",
+            "title": "Mali Takvim (SMMM Ajanda)",
+            "subtitle": "KDV, Muhtasar, SGK, Geçici Vergi",
+            "badge": "TKV",
+            "color": "#0F766E",
+            "tag": "SMMM Takvimi",
+            "shortcut": "Ctrl+Shift+T",
+        },
+        {
             "key": "firma_bilgileri",
             "title": "Firma ve Dönem Bilgileri",
             "subtitle": "Mükellef Kartı, NACE Kodu",
@@ -953,6 +962,7 @@ class MainWindow(QtWidgets.QMainWindow):
             ("081000", "genel_muhasebe", "Muhasebe"),
             ("085100", "isletme_defteri", "İşletme"),
             ("091100", "beyannameler", "Beyanname"),
+            ("192000", "mali_takvim", "Takvim"),
         ]:
             b = QtWidgets.QPushButton(f"{kod} {kisa}")
             b.setStyleSheet(
@@ -1169,6 +1179,8 @@ class MainWindow(QtWidgets.QMainWindow):
         m_beyan.addAction("Muhtasar ve Prim Hizmet Beyannamesi", lambda: self.open_module("beyannameler"))
         m_beyan.addAction("Geçici Vergi Matrahı", lambda: self.open_module("beyannameler"))
         m_beyan.addAction("Form Ba / Form Bs Bildirimleri", lambda: self.open_module("beyannameler"))
+        m_beyan.addSeparator()
+        m_beyan.addAction("📅 Gelişmiş Muhasebeci Mali Takvimi (SMMM)", lambda: self.open_module("mali_takvim"))
 
         # e-Dönüşüm Portalları
         m_edonusum = mb.addMenu("&e-Dönüşüm Portalları")
@@ -1196,7 +1208,8 @@ class MainWindow(QtWidgets.QMainWindow):
         m_arac.addAction("🔢 KDV & Stopaj Hesap Makinesi", self.open_kdv_calculator)
         m_arac.addSeparator()
         m_arac.addAction("📝 Ajanda & Kullanıcı Notları", self.open_ajanda_notlar)
-        m_arac.addAction("🔔 Akıllı Uyarılar & Mali Takvim", self.open_uyarilar_dialog)
+        m_arac.addAction("📅 Gelişmiş Muhasebeci Mali Takvimi (SMMM)", lambda: self.open_module("mali_takvim"))
+        m_arac.addAction("🔔 Akıllı Uyarılar & Hatırlatmalar", self.open_uyarilar_dialog)
         m_arac.addAction("📁 Resmi Evrak ve Dijital Arşiv", self.open_arsiv_dialog)
         m_arac.addSeparator()
         m_arac.addAction("⌨️ Klavye Kısayolları Rehberi [Shift+F1]", self.open_shortcuts_dialog)
@@ -1325,7 +1338,7 @@ class MainWindow(QtWidgets.QMainWindow):
             ("warning", "Akıllı Uyarılar ve Bildirimler", self.open_uyarilar_dialog),
             ("globe", "e-Dönüşüm ve Kamu Portalları", self.open_edonusum_simulator),
             ("archive", "Resmi Evrak ve Dosya Arşivi", self.open_arsiv_dialog),
-            ("bell", "Mali Takvim & Bildirimler", self.open_uyarilar_dialog),
+            ("bell", "Gelişmiş Muhasebeci Mali Takvimi (SMMM)", lambda: self.open_module("mali_takvim")),
             ("cash", "Hesap Makinesi (Pardus / KDV)", self.open_hesap_makinesi),
             ("book", "Klavye Kısayolları Rehberi", self.open_shortcuts_dialog),
             ("pin", "Şube ve Lokasyon Bilgisi", lambda: self.open_module_tab_direct("firma_bilgileri", 2)),
@@ -1676,6 +1689,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
             ({"key": "eirsaliye", "title": "E-İrsaliye", "badge": "EIR"}, 0, 10),
             ({"key": "drive", "title": "Pardus Drive Planlayıcı", "badge": "DRV"}, 1, 10),
+            ({"key": "mali_takvim", "title": "Mali Takvim\n(SMMM Ajanda)", "badge": "TKV"}, 2, 10),
         ]
 
         # 3'lü modül blokları arasındaki resmi Zirve grup boşlukları
@@ -1879,6 +1893,7 @@ class MainWindow(QtWidgets.QMainWindow):
             ("banka", "Bankalar", "banka"),
             ("hizli_satis", "Hızlı Satış (POS)", "kasa"),
             ("beyannameler", "Beyannameler", "beyannameler"),
+            ("mali_takvim", "Mali Takvim", "beyannameler"),
         ]:
             btn = QtWidgets.QPushButton(label)
             btn.setIcon(make_zirve_icon(icon_name, 26))
@@ -2434,6 +2449,10 @@ class MainWindow(QtWidgets.QMainWindow):
             return ZirveGibEBelgeWidget(self.repo, fid, close_cb, self)
         if module_key in ("beyannameler", "beyanname"):
             return BeyannamelerModuleWidget(self.repo, fid, close_cb, self)
+        if module_key in ("mali_takvim", "takvim", "ajanda"):
+            from zirvepardus.ui.erp_forms.mali_takvim_module import ErpMaliTakvimWidget
+
+            return ErpMaliTakvimWidget(self.repo, fid, close_cb, profil="ZIRVE", parent=self)
         if module_key in ("genel_raporlar", "raporlar"):
             return GenelRaporlarWidget(self.repo, fid, close_cb, self)
         if module_key in ("ayarlar", "ticari_ayarlar"):
