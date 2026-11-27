@@ -121,6 +121,10 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertIsInstance(fat_w, LogoFaturaBrowser)
         muh_w = win.open_module("genel_muhasebe")
         self.assertIsInstance(muh_w, LogoMuhasebeBrowser)
+        self.assertTrue({"fis_adedi", "borc_toplam", "alacak_toplam", "denge"}.issubset(muh_w._muh_kpi.keys()))
+        lm_pdf = str(Path(self.tmp.name) / "logo_muhasebe.pdf")
+        self.assertEqual(muh_w.export_pdf(file_path=lm_pdf), lm_pdf)
+        self.assertTrue(Path(lm_pdf).read_bytes().startswith(b"%PDF-"))
         irs_w = win.open_module("irsaliye")
         self.assertIsInstance(irs_w, ErpIrsaliyeBrowser)
         cek_w = win.open_module("cek_senet")
@@ -232,6 +236,11 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         win.txt_mikro_kod.setText("081000")
         win._on_code_entered()
         self.assertIsInstance(win._open_tabs.get("genel_muhasebe"), MikroMuhasebeBrowser)
+        m_muh = win._open_tabs["genel_muhasebe"]
+        self.assertTrue({"fis_adedi", "borc_toplam", "alacak_toplam", "denge"}.issubset(m_muh._muh_kpi.keys()))
+        mm_pdf = str(Path(self.tmp.name) / "mikro_muhasebe.pdf")
+        self.assertEqual(m_muh.export_pdf(file_path=mm_pdf), mm_pdf)
+        self.assertTrue(Path(mm_pdf).read_bytes().startswith(b"%PDF-"))
 
         win.txt_mikro_kod.setText("062100")
         win._on_code_entered()

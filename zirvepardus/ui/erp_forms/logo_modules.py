@@ -922,11 +922,42 @@ class LogoMuhasebeBrowser(QtWidgets.QWidget):
         vbox = QtWidgets.QVBoxLayout(self)
         vbox.setContentsMargins(8, 8, 8, 8)
         vbox.setSpacing(6)
+
+        flt_w = QtWidgets.QWidget()
+        flt_l = QtWidgets.QHBoxLayout(flt_w)
+        flt_l.setContentsMargins(0, 0, 0, 0)
+        flt_l.setSpacing(6)
         self.txt_ara = QtWidgets.QLineEdit()
         self.txt_ara.setPlaceholderText("Fiş No / Açıklama ara...")
-        self.txt_ara.setFixedWidth(220)
+        self.txt_ara.setClearButtonEnabled(True)
+        self.txt_ara.setFixedWidth(210)
         self.txt_ara.textChanged.connect(self.refresh_all)
-        vbox.addWidget(_logo_banner("Muhasebe Fişleri (Mahsup / Tahsil / Tediye / Açılış)", self.txt_ara))
+        self.cmb_tur_filtre = QtWidgets.QComboBox()
+        for lbl, val in [
+            ("Tüm Fiş Türleri", ""),
+            ("MAHSUP", "MAHSUP"),
+            ("TAHSIL", "TAHSIL"),
+            ("TEDIYE", "TEDIYE"),
+            ("ACILIS", "ACILIS"),
+            ("KAPANIS", "KAPANIS"),
+        ]:
+            self.cmb_tur_filtre.addItem(lbl, val)
+        self.cmb_tur_filtre.currentIndexChanged.connect(self.refresh_all)
+        flt_l.addWidget(self.txt_ara)
+        flt_l.addWidget(self.cmb_tur_filtre)
+        vbox.addWidget(_logo_banner("Muhasebe Fişleri (Mahsup / Tahsil / Tediye / Açılış)", flt_w))
+
+        from zirvepardus.ui.erp_forms.irsaliye_cek_modules import _erp_kpi_strip
+
+        kpi_row, self._muh_kpi = _erp_kpi_strip(
+            [
+                ("fis_adedi", "TOPLAM MUHASEBE FİŞİ", "#1B365D"),
+                ("borc_toplam", "TOPLAM BORÇ", "#0F766E"),
+                ("alacak_toplam", "TOPLAM ALACAK", "#1D4ED8"),
+                ("denge", "YEVMİYE DENGESİ", "#15803D"),
+            ]
+        )
+        vbox.addLayout(kpi_row)
 
         self.table = QtWidgets.QTableWidget(0, 6)
         self.table.setHorizontalHeaderLabels(["Tarih", "Fiş No", "Fiş Türü", "Açıklama", "Borç Toplamı", "Alacak Toplamı"])
@@ -941,26 +972,68 @@ class LogoMuhasebeBrowser(QtWidgets.QWidget):
         self.table.customContextMenuRequested.connect(self._on_context_menu)
         vbox.addWidget(self.table, 1)
 
+        self.lbl_ozet = QtWidgets.QLabel("Muhasebe fişi özetleri yükleniyor...")
+        self.lbl_ozet.setStyleSheet(
+            "background: #EEF2F6; border: 1px solid #CBD5E1; border-left: 4px solid #E65100; "
+            "padding: 6px 12px; font-weight: bold; font-size: 11px; color: #1B365D;"
+        )
+        vbox.addWidget(self.lbl_ozet)
+
         act = QtWidgets.QHBoxLayout()
         btn_m = _logo_btn("Yeni Mahsup Fişi [Ins]", accent=True)
-        btn_t = _logo_btn("Yeni Tahsil Fişi")
+        btn_t = _logo_btn("Tahsil Fişi")
+        btn_td = _logo_btn("Tediye Fişi")
+        btn_inc = _logo_btn("İncele")
+        btn_pdf = _logo_btn("PDF / Yazdır [Ctrl+P]")
+        btn_csv = _logo_btn("Excel / CSV [Ctrl+E]")
         btn_d = _logo_btn("Fişi Çıkar")
         btn_c = _logo_btn("Kapat [Esc]")
         btn_m.clicked.connect(lambda: self._open_fis("MAHSUP"))
         btn_t.clicked.connect(lambda: self._open_fis("TAHSIL"))
+        btn_td.clicked.connect(lambda: self._open_fis("TEDIYE"))
+        btn_inc.clicked.connect(self._inspect_selected)
+        btn_pdf.clicked.connect(lambda: self.export_pdf())
+        btn_csv.clicked.connect(lambda: self.export_csv())
         btn_d.clicked.connect(self._delete_selected)
         btn_c.clicked.connect(self.close_cb)
-        for b in (btn_m, btn_t, btn_d):
+        for b in (btn_m, btn_t, btn_td, btn_inc, btn_pdf, btn_csv, btn_d):
             act.addWidget(b)
         act.addStretch(1)
         act.addWidget(btn_c)
         vbox.addLayout(act)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Insert"), self, lambda: self._open_fis("MAHSUP"))
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+P"), self, self.export_pdf)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+E"), self, self.export_csv)
+        QtWidgets.QShortcut(QtGui.QKeySequence("F5"), self, self.refresh_all)
         self.refresh_all()
 
     def export_csv(self, file_path: str | None = None) -> str | None:
         from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
 
         return export_table_to_csv(self.table, "logo_muhasebe_fisleri", parent=self, file_path=file_path)
+
+    def export_pdf(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_pdf
+
+        firma = self.repo.get_firma(self.firma_id) or {}
+        kpis = [
+            ("Toplam Fiş", self._muh_kpi["fis_adedi"].text()),
+            ("Toplam Borç", self._muh_kpi["borc_toplam"].text()),
+            ("Toplam Alacak", self._muh_kpi["alacak_toplam"].text()),
+            ("Yevmiye Dengesi", self._muh_kpi["denge"].text()),
+        ]
+        return export_table_to_pdf(
+            self.table,
+            "Genel Muhasebe Yevmiye Fişleri Listesi",
+            default_name="logo_muhasebe_fisleri",
+            firma_info=firma,
+            profil="LOGO_TIGER",
+            summary_text=self.lbl_ozet.text(),
+            kpis=kpis,
+            include_signature=True,
+            parent=self,
+            file_path=file_path,
+        )
 
     def _inspect_selected(self) -> None:
         r = self.table.currentRow()
@@ -978,8 +1051,10 @@ class LogoMuhasebeBrowser(QtWidgets.QWidget):
         m.addAction("Fişi İncele / Detay Göster", self._inspect_selected)
         m.addAction("Yeni Mahsup Fişi [Ins]", lambda: self._open_fis("MAHSUP"))
         m.addAction("Yeni Tahsil Fişi", lambda: self._open_fis("TAHSIL"))
+        m.addAction("Yeni Tediye Fişi", lambda: self._open_fis("TEDIYE"))
         m.addSeparator()
         m.addAction("Yenile [F5]", self.refresh_all)
+        m.addAction("PDF / Yazdır [Ctrl+P]", self.export_pdf)
         m.addAction("Excel / CSV Dışa Aktar [Ctrl+E]", self.export_csv)
         m.addAction("Fişi Çıkar", self._delete_selected)
         m.exec_(self.table.viewport().mapToGlobal(pos))
@@ -1001,17 +1076,25 @@ class LogoMuhasebeBrowser(QtWidgets.QWidget):
             self.veri_degisti.emit()
 
     def refresh_all(self) -> None:
+        tur_f = str(self.cmb_tur_filtre.currentData() or "") if hasattr(self, "cmb_tur_filtre") else ""
         rows = self.repo.list_muhasebe_fisleri(self.firma_id, arama=self.txt_ara.text().strip())
+        if tur_f:
+            rows = [f for f in rows if (f.get("fis_turu") or "").upper() == tur_f.upper()]
         self.table.setSortingEnabled(False)
         self.table.setRowCount(len(rows))
+        tot_b = tot_a = 0.0
         for i, f in enumerate(rows):
+            b_val = float(f.get("toplam_borc", 0.0))
+            a_val = float(f.get("toplam_alacak", 0.0))
+            tot_b += b_val
+            tot_a += a_val
             vals = [
                 f.get("tarih") or "",
                 str(f.get("fis_no") or ""),
                 f.get("fis_turu") or "",
                 f.get("aciklama") or "",
-                fmt_money(f.get("toplam_borc", 0.0)),
-                fmt_money(f.get("toplam_alacak", 0.0)),
+                fmt_money(b_val),
+                fmt_money(a_val),
             ]
             for j, v in enumerate(vals):
                 it = QtWidgets.QTableWidgetItem(str(v))
@@ -1021,3 +1104,13 @@ class LogoMuhasebeBrowser(QtWidgets.QWidget):
                     it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
                 self.table.setItem(i, j, it)
         self.table.setSortingEnabled(True)
+        fark = round(tot_b - tot_a, 2)
+        denge_txt = "DENGELİ ✓" if abs(fark) < 0.005 else f"FARK: {fmt_money(fark)} ₺"
+        self._muh_kpi["fis_adedi"].setText(f"{len(rows)} Fiş")
+        self._muh_kpi["borc_toplam"].setText(f"{fmt_money(tot_b)} ₺")
+        self._muh_kpi["alacak_toplam"].setText(f"{fmt_money(tot_a)} ₺")
+        self._muh_kpi["denge"].setText(denge_txt)
+        self.lbl_ozet.setText(
+            f"Muhasebe Fişi: {len(rows)}  |  Toplam Borç: {fmt_money(tot_b)} ₺  |  "
+            f"Toplam Alacak: {fmt_money(tot_a)} ₺  |  Yevmiye Dengesi: {denge_txt}"
+        )
