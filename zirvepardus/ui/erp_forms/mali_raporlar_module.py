@@ -159,6 +159,39 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
         v.setContentsMargins(8, 8, 8, 8)
         v.setSpacing(8)
 
+        # Mizan Finansal Özet KPI Kartları
+        kpi_row = QtWidgets.QHBoxLayout()
+        kpi_row.setSpacing(8)
+        self._miz_kpi: dict[str, QtWidgets.QLabel] = {}
+        kpi_specs = [
+            ("borc", "BORÇ TOPLAMI", self._hdr_bg),
+            ("alacak", "ALACAK TOPLAMI", self._acc_col),
+            ("borc_bakiye", "BORÇ BAKİYE TOPLAMI", "#0F766E"),
+            ("alacak_bakiye", "ALACAK BAKİYE TOPLAMI", "#1D4ED8"),
+        ]
+        for key, baslik, border_col in kpi_specs:
+            card = QtWidgets.QFrame()
+            card.setStyleSheet(
+                f"QFrame {{ background: #FFFFFF; border: 1px solid #CBD5E1; "
+                f"border-left: 4px solid {border_col}; border-radius: 4px; }}"
+            )
+            cv = QtWidgets.QVBoxLayout(card)
+            cv.setContentsMargins(10, 6, 10, 6)
+            cv.setSpacing(2)
+            lbl_t = QtWidgets.QLabel(baslik)
+            lbl_t.setStyleSheet(
+                "font-size: 8pt; font-weight: bold; color: #475569; border: none; background: transparent;"
+            )
+            lbl_v = QtWidgets.QLabel("0,00 ₺")
+            lbl_v.setStyleSheet(
+                f"font-size: 12pt; font-weight: bold; color: {border_col}; border: none; background: transparent;"
+            )
+            cv.addWidget(lbl_t)
+            cv.addWidget(lbl_v)
+            self._miz_kpi[key] = lbl_v
+            kpi_row.addWidget(card, 1)
+        v.addLayout(kpi_row)
+
         flt = QtWidgets.QHBoxLayout()
         flt.addWidget(QtWidgets.QLabel("İlk Tarih:"))
         self.dt_mizan_bas = QtWidgets.QDateEdit(QtCore.QDate(self._yil, 1, 1))
@@ -171,6 +204,22 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
         self.dt_mizan_bit.setCalendarPopup(True)
         self.dt_mizan_bit.setDisplayFormat("dd.MM.yyyy")
         flt.addWidget(self.dt_mizan_bit)
+
+        flt.addWidget(QtWidgets.QLabel("TDHP Sınıf:"))
+        self.cmb_mizan_sinif = QtWidgets.QComboBox()
+        for sinif_lbl, sinif_kod in (
+            ("Tüm Sınıflar", ""),
+            ("1 • Dönen Varlıklar", "1"),
+            ("2 • Duran Varlıklar", "2"),
+            ("3 • KVYK", "3"),
+            ("4 • UVYK", "4"),
+            ("5 • Özkaynaklar", "5"),
+            ("6 • Gelir Tablosu", "6"),
+            ("7 • Maliyet", "7"),
+        ):
+            self.cmb_mizan_sinif.addItem(sinif_lbl, sinif_kod)
+        self.cmb_mizan_sinif.currentIndexChanged.connect(self.refresh_mizan)
+        flt.addWidget(self.cmb_mizan_sinif)
 
         self.chk_hareket = QtWidgets.QCheckBox("Sadece Hareket Görenler")
         self.chk_hareket.setChecked(True)
@@ -220,17 +269,22 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
             bit_tarih=bit,
             sadece_hareket_gorenler=self.chk_hareket.isChecked(),
         )
+        sinif = str(self.cmb_mizan_sinif.currentData() or "")
         q = self.txt_mizan_ara.text().strip().lower()
-        if q:
-            filtered = [r for r in rows if q in str(r["kod"]).lower() or q in str(r["ad"]).lower()]
-        else:
-            filtered = rows
+        filtered = [
+            r
+            for r in rows
+            if (not sinif or str(r["kod"]).startswith(sinif))
+            and (not q or q in str(r["kod"]).lower() or q in str(r["ad"]).lower())
+        ]
 
         bold_font = QtGui.QFont()
         bold_font.setBold(True)
         ana_bg = QtGui.QColor("#E8F4F5" if self.is_mikro else "#EEF2F6")
+        tot_bg = QtGui.QColor(self._hdr_bg)
+        tot_fg = QtGui.QColor("#FFFFFF")
 
-        self.tbl_mizan.setRowCount(len(filtered))
+        self.tbl_mizan.setRowCount(len(filtered) + (1 if filtered else 0))
         tot_b = tot_a = tot_bb = tot_ab = 0.0
         for i, r in enumerate(filtered):
             kod = str(r["kod"])
@@ -258,10 +312,37 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
                     it.setBackground(ana_bg)
                 self.tbl_mizan.setItem(i, j, it)
 
+        if filtered:
+            tot_row = len(filtered)
+            tot_vals = [
+                "",
+                "MİZAN GENEL TOPLAMI (Ana Hesaplar)",
+                fmt_money(tot_b),
+                fmt_money(tot_a),
+                fmt_money(tot_bb),
+                fmt_money(tot_ab),
+            ]
+            for j, val in enumerate(tot_vals):
+                it = QtWidgets.QTableWidgetItem(val)
+                it.setFont(bold_font)
+                it.setBackground(tot_bg)
+                it.setForeground(tot_fg)
+                if j >= 2:
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.tbl_mizan.setItem(tot_row, j, it)
+
+        self._miz_kpi["borc"].setText(f"{fmt_money(tot_b)} ₺")
+        self._miz_kpi["alacak"].setText(f"{fmt_money(tot_a)} ₺")
+        self._miz_kpi["borc_bakiye"].setText(f"{fmt_money(tot_bb)} ₺")
+        self._miz_kpi["alacak_bakiye"].setText(f"{fmt_money(tot_ab)} ₺")
+
+        fark_ba = abs(round(tot_b - tot_a, 2))
+        fark_bak = abs(round(tot_bb - tot_ab, 2))
+        durum = "DENK" if (fark_ba < 0.01 and fark_bak < 0.01) else "FARK VAR"
         self.lbl_mizan_ozet.setText(
             f"Hesap: {len(filtered)}  |  Ana Hesap Borç: {fmt_money(tot_b)} ₺  |  "
             f"Alacak: {fmt_money(tot_a)} ₺  |  Borç Bakiye: {fmt_money(tot_bb)} ₺  |  "
-            f"Alacak Bakiye: {fmt_money(tot_ab)} ₺"
+            f"Alacak Bakiye: {fmt_money(tot_ab)} ₺ ({durum})"
         )
 
     def _open_muavin_for_item(self, item: QtWidgets.QTableWidgetItem) -> None:
@@ -839,7 +920,14 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
 
         idx = self.tabs.currentIndex()
         kpis = None
-        if idx == 2:
+        if idx == 0:
+            kpis = [
+                ("Borç Toplamı", self._miz_kpi["borc"].text()),
+                ("Alacak Toplamı", self._miz_kpi["alacak"].text()),
+                ("Borç Bakiye Toplamı", self._miz_kpi["borc_bakiye"].text()),
+                ("Alacak Bakiye Toplamı", self._miz_kpi["alacak_bakiye"].text()),
+            ]
+        elif idx == 2:
             kpis = [
                 ("Net Satışlar", self._gel_kpi["net_satis"].text()),
                 ("Brüt Kâr Marjı", self._gel_kpi["brut_marj"].text()),

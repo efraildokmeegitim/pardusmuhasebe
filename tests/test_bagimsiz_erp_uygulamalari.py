@@ -417,6 +417,16 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         rap = w.open_module("genel_raporlar")
         self.assertEqual(rap.tabs.count(), 5)
         self.assertGreater(rap.tbl_yevmiye.rowCount(), 0)
+        rap.tabs.setCurrentIndex(0)  # Mizan (KPI + TDHP sınıf filtresi + genel toplam)
+        self.assertTrue({"borc", "alacak", "borc_bakiye", "alacak_bakiye"}.issubset(rap._miz_kpi.keys()))
+        self.assertGreater(rap.tbl_mizan.rowCount(), 1)
+        self.assertIn("MİZAN GENEL TOPLAMI", rap.tbl_mizan.item(rap.tbl_mizan.rowCount() - 1, 1).text())
+        tam_satir = rap.tbl_mizan.rowCount()
+        rap.cmb_mizan_sinif.setCurrentIndex(1)  # 1 • Dönen Varlıklar
+        self.assertLess(rap.tbl_mizan.rowCount(), tam_satir)
+        rap.cmb_mizan_sinif.setCurrentIndex(0)  # Tüm Sınıflar
+        self.assertEqual(rap.tbl_mizan.rowCount(), tam_satir)
+
         rap.tabs.setCurrentIndex(2)  # Gelir Tablosu (TDHP + Dikey Pay %)
         self.assertEqual(rap.tbl_gelir.columnCount(), 3)
         self.assertTrue({"net_satis", "brut_marj", "faaliyet", "net_kar"}.issubset(rap._gel_kpi.keys()))
