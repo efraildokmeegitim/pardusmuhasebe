@@ -914,12 +914,14 @@ class MikroMainWindow(QtWidgets.QMainWindow):
                 ("F8", "Hareket Föyü", lambda: self._dispatch_active("FOY")),
                 ("F10", "Menü Kodu", lambda: self.txt_mikro_kod.setFocus()),
                 ("Ctrl+E", "Excel / CSV", self._export_active_table),
+                ("Ctrl+P", "Yazdır / PDF", self._print_active_table),
                 ("Esc", "Çıkış", self._close_active_tab),
             ],
             parent=self,
         )
         root.addWidget(self.fkey_bar)
         QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+E"), self, self._export_active_table)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+P"), self, self._print_active_table)
 
     def _build_menu_bar(self) -> None:
         mb = self.menuBar()
@@ -932,6 +934,7 @@ class MikroMainWindow(QtWidgets.QMainWindow):
         m_sis.addAction("Veri Tabanı Değiştir", self._switch_firma)
         m_sis.addAction("501100 - Firma Tanıtım Kartı", lambda: self.open_module("firma_bilgileri"))
         m_sis.addAction("Excel / CSV Dışa Aktar [Ctrl+E]", self._export_active_table)
+        m_sis.addAction("PDF / Baskı Önizleme [Ctrl+P]", self._print_active_table)
         m_sis.addSeparator()
         m_sis.addAction("Çıkış", self.close)
 
@@ -995,6 +998,31 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
 
             return export_table_to_csv(w.table, "mikro_rapor", parent=self)
+        return None
+
+    def _print_active_table(self, pdf_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_pdf, preview_table_print
+
+        w = self.workspace_tabs.currentWidget()
+        if w is None:
+            return None
+        if hasattr(w, "export_pdf") and pdf_path:
+            return w.export_pdf(file_path=pdf_path)
+        tbl = getattr(w, "table", None)
+        title = self.workspace_tabs.tabText(self.workspace_tabs.currentIndex()) or "Mikro Jump Raporu"
+        if tbl is None and hasattr(w, "active_report_table"):
+            tbl, title, summary = w.active_report_table()
+        else:
+            summary = ""
+        if tbl is None:
+            return None
+        firma = self.repo.get_firma(self.firma_id) or {}
+        if pdf_path:
+            return export_table_to_pdf(
+                tbl, title, default_name="mikro_rapor", firma_info=firma, profil="MIKRO",
+                summary_text=summary, parent=self, file_path=pdf_path,
+            )
+        preview_table_print(tbl, title, firma_info=firma, profil="MIKRO", summary_text=summary, parent=self)
         return None
 
     def _close_active_tab(self) -> None:

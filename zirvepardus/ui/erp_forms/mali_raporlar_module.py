@@ -96,12 +96,15 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
         bot.addWidget(hint_lbl)
         bot.addStretch(1)
 
+        btn_pdf = _erp_btn("PDF / Yazdır [Ctrl+P]", profil)
         btn_csv = _erp_btn("Excel / CSV [Ctrl+E]", profil)
         btn_yenile = _erp_btn("F5 • Yenile" if self.is_mikro else "Yenile [F5]", profil, accent=True)
         btn_kapat = _erp_btn("ESC • Çıkış" if self.is_mikro else "Kapat [Esc]", profil)
+        btn_pdf.clicked.connect(lambda: self.export_pdf())
         btn_csv.clicked.connect(self.export_csv)
         btn_yenile.clicked.connect(self.refresh_all)
         btn_kapat.clicked.connect(self.close_cb)
+        bot.addWidget(btn_pdf)
         bot.addWidget(btn_csv)
         bot.addWidget(btn_yenile)
         bot.addWidget(btn_kapat)
@@ -543,6 +546,32 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
         self.lbl_bilanco_ozet.setText(
             f"Aktif Toplamı: {fmt_money(akt)} ₺  |  Pasif Toplamı: {fmt_money(pas)} ₺  |  "
             f"Denge Farkı: {fmt_money(abs(fark))} ₺"
+        )
+
+    def active_report_table(self) -> tuple[QtWidgets.QTableWidget, str, str]:
+        idx = self.tabs.currentIndex()
+        tbl_map = {
+            0: (self.tbl_mizan, "Genel / Detaylı Mizan", self.lbl_mizan_ozet.text()),
+            1: (self.tbl_muavin, "Muavin Defter Dökümü", self.lbl_muavin_ozet.text()),
+            2: (self.tbl_gelir, "Gelir Tablosu (VUK / TDHP)", self.lbl_gelir_ozet.text()),
+            3: (self.tbl_aktif, "Bilanço (Aktif)", self.lbl_bilanco_ozet.text()),
+        }
+        return tbl_map.get(idx, (self.tbl_mizan, "Mali Tablolar", ""))
+
+    def export_pdf(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_pdf
+
+        tbl, baslik, summary = self.active_report_table()
+        firma = self.repo.get_firma(self.firma_id) or {}
+        return export_table_to_pdf(
+            tbl,
+            baslik,
+            default_name=baslik.lower().replace(" ", "_"),
+            firma_info=firma,
+            profil=self.profil,
+            summary_text=summary,
+            parent=self,
+            file_path=file_path,
         )
 
     def export_csv(self, file_path: str | None = None) -> str | None:

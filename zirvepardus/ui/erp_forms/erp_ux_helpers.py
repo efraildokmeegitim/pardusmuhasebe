@@ -7,10 +7,12 @@
 from __future__ import annotations
 
 import csv
+from datetime import datetime
+import html as _html
 from pathlib import Path
-from typing import Callable
+from typing import Any, Callable
 
-from PyQt5 import QtCore, QtWidgets
+from PyQt5 import QtCore, QtGui, QtPrintSupport, QtWidgets
 
 from zirvepardus.ui.erp_forms.pickers import _theme_colors
 
@@ -52,6 +54,141 @@ def export_table_to_csv(
             writer.writerow(vals)
 
     return str(out_path)
+
+
+def build_table_print_html(
+    table: QtWidgets.QTableWidget,
+    title: str,
+    firma_info: dict[str, Any] | None = None,
+    profil: str = "LOGO_TIGER",
+    summary_text: str = "",
+) -> str:
+    """QTableWidget verisinden kurumsal ERP baskı / PDF HTML belgesi üretir."""
+    hdr_bg, acc_col, _, light_bg = _theme_colors(profil)
+    f = firma_info or {}
+    unvan = _html.escape(str(f.get("unvan") or "ZİRVE PARDUS ERP"))
+    vkn = _html.escape(str(f.get("vergi_no") or f.get("tc_kimlik_no") or "-"))
+    yil = _html.escape(str(f.get("donem_yili") or datetime.now().year))
+    rapor_baslik = _html.escape(title)
+    tarih_str = datetime.now().strftime("%d.%m.%Y %H:%M")
+
+    ths: list[str] = []
+    for c in range(table.columnCount()):
+        hi = table.horizontalHeaderItem(c)
+        ths.append(f"<th>{_html.escape(hi.text() if hi else f'Sütun {c + 1}')}</th>")
+
+    trs: list[str] = []
+    for r in range(table.rowCount()):
+        tds: list[str] = []
+        bg = light_bg if r % 2 == 1 else "#FFFFFF"
+        for c in range(table.columnCount()):
+            it = table.item(r, c)
+            txt = _html.escape(it.text() if it else "")
+            align = "right" if it and (int(it.textAlignment()) & int(QtCore.Qt.AlignRight)) else "left"
+            bold = "font-weight:bold;" if it and it.font().bold() else ""
+            tds.append(f'<td style="text-align:{align};{bold}">{txt}</td>')
+        trs.append(f'<tr style="background:{bg};">{"".join(tds)}</tr>')
+
+    ozet_html = (
+        f'<div style="margin-top:10px;padding:7px 10px;background:{light_bg};'
+        f'border-left:4px solid {acc_col};font-weight:bold;color:{hdr_bg};font-size:10pt;">'
+        f"{_html.escape(summary_text)}</div>"
+        if summary_text
+        else ""
+    )
+
+    return f"""
+    <html><head><meta charset="utf-8" />
+    <style>
+      body {{ font-family: 'DejaVu Sans', sans-serif; font-size: 9pt; color: #0F172A; }}
+      .hdr {{ border-bottom: 3px solid {acc_col}; padding-bottom: 6px; margin-bottom: 10px; }}
+      .ttl {{ font-size: 13pt; font-weight: bold; color: {hdr_bg}; }}
+      .meta {{ font-size: 8.5pt; color: #475569; margin-top: 2px; }}
+      table {{ width: 100%; border-collapse: collapse; margin-top: 6px; }}
+      th {{ background: {hdr_bg}; color: #FFFFFF; padding: 5px 6px; font-size: 8.5pt; border: 1px solid #334155; text-align: left; }}
+      td {{ padding: 4px 6px; border: 1px solid #CBD5E1; font-size: 8.5pt; }}
+    </style></head><body>
+      <div class="hdr">
+        <div class="ttl">{unvan} — {rapor_baslik}</div>
+        <div class="meta">VKN/TCKN: {vkn} &nbsp;|&nbsp; Mali Dönem: {yil} &nbsp;|&nbsp; Rapor Tarihi: {tarih_str}</div>
+      </div>
+      <table>
+        <thead><tr>{"".join(ths)}</tr></thead>
+        <tbody>{"".join(trs)}</tbody>
+      </table>
+      {ozet_html}
+    </body></html>
+    """
+
+
+def _make_erp_printer(table: QtWidgets.QTableWidget, pdf_path: str | None = None) -> QtPrintSupport.QPrinter:
+    printer = QtPrintSupport.QPrinter(QtPrintSupport.QPrinter.HighResolution)
+    printer.setPageSize(QtPrintSupport.QPrinter.A4)
+    if table.columnCount() >= 6:
+        printer.setOrientation(QtPrintSupport.QPrinter.Landscape)
+    else:
+        printer.setOrientation(QtPrintSupport.QPrinter.Portrait)
+    if pdf_path:
+        printer.setOutputFormat(QtPrintSupport.QPrinter.PdfFormat)
+        printer.setOutputFileName(pdf_path)
+    return printer
+
+
+def export_table_to_pdf(
+    table: QtWidgets.QTableWidget,
+    title: str,
+    default_name: str = "rapor",
+    firma_info: dict[str, Any] | None = None,
+    profil: str = "LOGO_TIGER",
+    summary_text: str = "",
+    parent: QtWidgets.QWidget | None = None,
+    file_path: str | None = None,
+) -> str | None:
+    """Tablo içeriğini kurumsal firma başlığıyla PDF dosyasına yazar."""
+    target = file_path
+    if not target:
+        safe = "".join(ch if ch.isalnum() or ch in ("_", "-") else "_" for ch in default_name).strip("_") or "rapor"
+        selected, _ = QtWidgets.QFileDialog.getSaveFileName(
+            parent,
+            "PDF Rapor Olarak Kaydet",
+            f"{safe}.pdf",
+            "PDF Dosyası (*.pdf);;Tüm Dosyalar (*)",
+        )
+        if not selected:
+            return None
+        target = selected if selected.lower().endswith(".pdf") else f"{selected}.pdf"
+
+    out_path = Path(target)
+    html_text = build_table_print_html(table, title, firma_info=firma_info, profil=profil, summary_text=summary_text)
+    printer = _make_erp_printer(table, str(out_path))
+    doc = QtGui.QTextDocument()
+    doc.setHtml(html_text)
+    doc.print_(printer)
+    return str(out_path)
+
+
+def preview_table_print(
+    table: QtWidgets.QTableWidget,
+    title: str,
+    firma_info: dict[str, Any] | None = None,
+    profil: str = "LOGO_TIGER",
+    summary_text: str = "",
+    parent: QtWidgets.QWidget | None = None,
+) -> None:
+    """Kurumsal baskı önizleme penceresini açar."""
+    html_text = build_table_print_html(table, title, firma_info=firma_info, profil=profil, summary_text=summary_text)
+    printer = _make_erp_printer(table)
+    dlg = QtPrintSupport.QPrintPreviewDialog(printer, parent)
+    dlg.setWindowTitle(f"Baskı Önizleme — {title}")
+    dlg.resize(980, 680)
+
+    def _paint(p: QtPrintSupport.QPrinter) -> None:
+        doc = QtGui.QTextDocument()
+        doc.setHtml(html_text)
+        doc.print_(p)
+
+    dlg.paintRequested.connect(_paint)
+    dlg.exec_()
 
 
 class ErpFunctionKeyBar(QtWidgets.QFrame):

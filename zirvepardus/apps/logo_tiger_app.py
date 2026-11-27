@@ -886,12 +886,14 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
                 ("F5", "Yenile", lambda: self._dispatch_active("REFRESH")),
                 ("F8", "Ekstre / Föy", lambda: self._dispatch_active("FOY")),
                 ("Ctrl+E", "Excel / CSV", self._export_active_table),
+                ("Ctrl+P", "Yazdır / PDF", self._print_active_table),
                 ("Esc", "Kapat", self._close_active_tab),
             ],
             parent=self,
         )
         root.addWidget(self.fkey_bar)
         QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+E"), self, self._export_active_table)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+P"), self, self._print_active_table)
 
     def _build_menu_bar(self) -> None:
         mb = self.menuBar()
@@ -905,6 +907,7 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
         m_dosya.addAction("Firma Bilgileri", lambda: self.open_module("firma_bilgileri"))
         m_dosya.addSeparator()
         m_dosya.addAction("Excel / CSV Dışa Aktar [Ctrl+E]", self._export_active_table)
+        m_dosya.addAction("PDF / Baskı Önizleme [Ctrl+P]", self._print_active_table)
         m_dosya.addAction("Çıkış", self.close)
 
         m_ana = mb.addMenu("Ana Kayıtlar")
@@ -966,6 +969,31 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
             from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
 
             return export_table_to_csv(w.table, "logo_tiger_rapor", parent=self)
+        return None
+
+    def _print_active_table(self, pdf_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_pdf, preview_table_print
+
+        w = self.workspace_tabs.currentWidget()
+        if w is None:
+            return None
+        if hasattr(w, "export_pdf") and pdf_path:
+            return w.export_pdf(file_path=pdf_path)
+        tbl = getattr(w, "table", None)
+        title = self.workspace_tabs.tabText(self.workspace_tabs.currentIndex()) or "Logo Tiger 3 Raporu"
+        if tbl is None and hasattr(w, "active_report_table"):
+            tbl, title, summary = w.active_report_table()
+        else:
+            summary = ""
+        if tbl is None:
+            return None
+        firma = self.repo.get_firma(self.firma_id) or {}
+        if pdf_path:
+            return export_table_to_pdf(
+                tbl, title, default_name="logo_tiger_rapor", firma_info=firma, profil="LOGO_TIGER",
+                summary_text=summary, parent=self, file_path=pdf_path,
+            )
+        preview_table_print(tbl, title, firma_info=firma, profil="LOGO_TIGER", summary_text=summary, parent=self)
         return None
 
     def _close_active_tab(self) -> None:

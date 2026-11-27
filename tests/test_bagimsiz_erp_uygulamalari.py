@@ -325,6 +325,28 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertTrue(Path(muh_csv).exists())
         win.close()
 
+    def test_pdf_rapor_ciktisi(self) -> None:
+        from zirvepardus.apps.logo_tiger_app import launch_logo_tiger_app
+        from zirvepardus.apps.mikro_app import launch_mikro_app
+
+        w_logo = launch_logo_tiger_app(self.repo, quick=True)
+        assert w_logo is not None
+        rap = w_logo.open_module("genel_raporlar")
+        mizan_pdf = str(Path(self.tmp.name) / "mizan_logo.pdf")
+        out_mizan = rap.export_pdf(file_path=mizan_pdf)
+        self.assertEqual(out_mizan, mizan_pdf)
+        self.assertTrue(Path(mizan_pdf).read_bytes().startswith(b"%PDF-"))
+        w_logo.close()
+
+        w_mikro = launch_mikro_app(self.repo, quick=True)
+        assert w_mikro is not None
+        w_mikro.open_module("cari")
+        cari_pdf = str(Path(self.tmp.name) / "cari_mikro.pdf")
+        out_cari = w_mikro._print_active_table(pdf_path=cari_pdf)
+        self.assertEqual(out_cari, cari_pdf)
+        self.assertTrue(Path(cari_pdf).read_bytes().startswith(b"%PDF-"))
+        w_mikro.close()
+
 
 if __name__ == "__main__":
     unittest.main()
