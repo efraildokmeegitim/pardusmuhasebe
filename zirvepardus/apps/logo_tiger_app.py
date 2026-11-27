@@ -940,7 +940,7 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
             ("Finans", [("Kasa İşlemleri", "kasa"), ("Banka Fişleri", "banka"), ("Çek ve Senet Bordroları", "cek_senet")]),
             ("Muhasebe", [("Muhasebe Fişleri (Yevmiye)", "genel_muhasebe"), ("Mizan & Mali Tablolar", "mizan_mali"), ("İşletme Defteri", "isletme_defteri"), ("Sabit Kıymet (Demirbaş)", "demirbas")]),
             ("İnsan Kaynakları", [("Sicil & Ücret Bordrosu", "personel_bordro")]),
-            ("e-Devlet & Raporlar", [("e-Fatura / e-Arşiv GİB", "gib_ebelge"), ("Beyannameler", "beyannameler"), ("Yönetici Raporları", "genel_raporlar")]),
+            ("e-Devlet & Raporlar", [("e-Fatura / e-Arşiv GİB", "gib_ebelge"), ("Beyannameler", "beyannameler"), ("Mali Takvim (SMMM)", "mali_takvim"), ("Yönetici Raporları", "genel_raporlar")]),
         ]
         for grp_name, items in tree_spec:
             parent_item = QtWidgets.QTreeWidgetItem([grp_name])
@@ -1032,6 +1032,7 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
         m_dev.addAction("Personel & Bordro", lambda: self.open_module("personel_bordro"))
         m_dev.addAction("e-Fatura / e-Arşiv GİB", lambda: self.open_module("gib_ebelge"))
         m_dev.addAction("Vergi Beyannameleri", lambda: self.open_module("beyannameler"))
+        m_dev.addAction("Mali Takvim (SMMM Ajandası)", lambda: self.open_module("mali_takvim"))
 
         m_yrd = mb.addMenu("Yardım")
         m_yrd.addAction("Klavye Kısayolları Rehberi", self._open_kisayol_rehberi)
@@ -1333,6 +1334,7 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
             "personel_bordro": "Personel & Bordro",
             "gib_ebelge": "e-Fatura / e-Arşiv GİB",
             "beyannameler": "Beyannameler",
+            "mali_takvim": "Mali Takvim (SMMM)",
             "genel_raporlar": "Yönetici Raporları",
             "firma_bilgileri": "Firma Bilgileri",
         }
@@ -1384,6 +1386,9 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
         if key == "beyannameler":
             from zirvepardus.ui.erp_forms.ik_edevlet_modules import ErpBeyannameMerkeziWidget
             return ErpBeyannameMerkeziWidget(self.repo, fid, close_cb, profil="LOGO_TIGER", parent=self)
+        if key == "mali_takvim":
+            from zirvepardus.ui.erp_forms.mali_takvim_module import ErpMaliTakvimWidget
+            return ErpMaliTakvimWidget(self.repo, fid, close_cb, profil="LOGO_TIGER", parent=self)
         if key == "genel_raporlar":
             from zirvepardus.ui.erp_forms.mali_raporlar_module import ErpMaliRaporlarWidget
             return ErpMaliRaporlarWidget(

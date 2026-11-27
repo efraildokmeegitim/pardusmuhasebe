@@ -884,6 +884,7 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             "111100 - Personel & Bordro",
             "181000 - GİB e-Belge Merkezi",
             "191000 - Beyannameler",
+            "192000 - Mali Takvim (SMMM)",
             "501000 - Yeni Firma / Veri Tabanı Oluştur",
             "501100 - Firma Tanıtım Kartı",
         ]
@@ -970,6 +971,7 @@ class MikroMainWindow(QtWidgets.QMainWindow):
                 ("111100 - Personel Sicil Kartı & Bordro", "personel_bordro"),
                 ("181000 - GİB e-Belge Merkezi", "gib_ebelge"),
                 ("191000 - Beyannameler", "beyannameler"),
+                ("192000 - Mali Takvim (SMMM)", "mali_takvim"),
             ]),
         ]
         for grp, items in mikro_spec:
@@ -1065,6 +1067,7 @@ class MikroMainWindow(QtWidgets.QMainWindow):
         m_dev = mb.addMenu("18-19 e-Devlet")
         m_dev.addAction("181000 - GİB e-Belge Merkezi", lambda: self.open_module("gib_ebelge"))
         m_dev.addAction("191000 - Vergi Beyannameleri", lambda: self.open_module("beyannameler"))
+        m_dev.addAction("192000 - Mali Takvim (SMMM)", lambda: self.open_module("mali_takvim"))
 
         m_yrd = mb.addMenu("Yardım")
         m_yrd.addAction("Kısayollar ve Menü Kodları Rehberi", self._open_kisayol_rehberi)
@@ -1316,6 +1319,7 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             "111100": "personel_bordro",
             "181000": "gib_ebelge",
             "191000": "beyannameler",
+            "192000": "mali_takvim",
             "501000": "yeni_firma",
             "501100": "firma_bilgileri",
         }
@@ -1391,6 +1395,7 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             "personel_bordro": "111100 - Personel & Bordro",
             "gib_ebelge": "181000 - e-Belge",
             "beyannameler": "191000 - Beyannameler",
+            "mali_takvim": "192000 - Mali Takvim",
             "genel_raporlar": "085100 - Mali Tablolar & Mizan",
             "firma_bilgileri": "501100 - Firma Tanıtım Kartı",
         }
@@ -1442,6 +1447,9 @@ class MikroMainWindow(QtWidgets.QMainWindow):
         if key == "beyannameler":
             from zirvepardus.ui.erp_forms.ik_edevlet_modules import ErpBeyannameMerkeziWidget
             return ErpBeyannameMerkeziWidget(self.repo, fid, close_cb, profil="MIKRO", parent=self)
+        if key == "mali_takvim":
+            from zirvepardus.ui.erp_forms.mali_takvim_module import ErpMaliTakvimWidget
+            return ErpMaliTakvimWidget(self.repo, fid, close_cb, profil="MIKRO", parent=self)
         if key == "genel_raporlar":
             from zirvepardus.ui.erp_forms.mali_raporlar_module import ErpMaliRaporlarWidget
             return ErpMaliRaporlarWidget(

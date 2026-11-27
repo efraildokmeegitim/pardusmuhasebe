@@ -629,6 +629,40 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertTrue({"satis_toplam", "alis_toplam", "kdv_toplam", "evrak_adedi"}.issubset(mfat._fat_kpi.keys()))
         wm.close()
 
+    def test_gelismis_muhasebeci_mali_takvimi(self) -> None:
+        from zirvepardus.apps.logo_tiger_app import launch_logo_tiger_app
+        from zirvepardus.apps.mikro_app import launch_mikro_app
+        from zirvepardus.ui.erp_forms.mali_takvim_module import ErpMaliTakvimWidget
+
+        wl = launch_logo_tiger_app(self.repo, quick=True)
+        assert wl is not None
+        tak = wl.open_module("mali_takvim")
+        self.assertIsInstance(tak, ErpMaliTakvimWidget)
+        self.assertTrue({"toplam", "yaklasan", "tamamlanan", "geciken"}.issubset(tak._takvim_kpi.keys()))
+        self.assertGreaterEqual(tak.table.rowCount(), 5)
+
+        onceki = tak.table.rowCount()
+        tak.txt_baslik.setText("Müşteri KDV Mizan Kontrolü")
+        tak.txt_ack.setText("SMMM Öncelikli Görev")
+        self.assertIsNotNone(tak.add_custom_task())
+        self.assertEqual(tak.table.rowCount(), onceki + 1)
+
+        tak.table.selectRow(0)
+        tak.toggle_selected_status()
+        self.assertIn("TAMAMLANDI", tak.table.item(0, 5).text())
+
+        tak_pdf = str(Path(self.tmp.name) / "mali_takvim.pdf")
+        self.assertEqual(tak.export_pdf(file_path=tak_pdf), tak_pdf)
+        self.assertTrue(Path(tak_pdf).read_bytes().startswith(b"%PDF-"))
+        wl.close()
+
+        wm = launch_mikro_app(self.repo, quick=True)
+        assert wm is not None
+        wm.txt_mikro_kod.setText("192000")
+        wm._on_code_entered()
+        self.assertIsInstance(wm._open_tabs.get("mali_takvim"), ErpMaliTakvimWidget)
+        wm.close()
+
 
 if __name__ == "__main__":
     unittest.main()
