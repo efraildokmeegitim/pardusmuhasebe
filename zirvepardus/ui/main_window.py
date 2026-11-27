@@ -2314,6 +2314,44 @@ class MainWindow(QtWidgets.QMainWindow):
             module_key = "genel_muhasebe"
             baslangic_sekme = 3
 
+        # Alt sekme veya özel yönlendirmeler (Mikro & Logo çoklu bağlantıları)
+        if module_key == "cari_ekstre":
+            module_key = "cari"
+            baslangic_sekme = 1
+        elif module_key == "cari_rapor":
+            module_key = "cari"
+            baslangic_sekme = 2
+        elif module_key == "cari_saticilar":
+            self.open_saticilar_dialog()
+            return self.dashboard_page
+        elif module_key == "stok_hareket":
+            module_key = "stok"
+            baslangic_sekme = 1
+        elif module_key == "stok_maliyet":
+            module_key = "stok"
+            baslangic_sekme = 2
+        elif module_key == "stok_transfer":
+            module_key = "stok"
+            baslangic_sekme = 3
+        elif module_key == "stok_sayim":
+            module_key = "stok"
+            baslangic_sekme = 4
+        elif module_key == "stok_depolar":
+            self.open_depolar_dialog()
+            return self.dashboard_page
+        elif module_key == "personel_tahakkuk":
+            module_key = "personel_bordro"
+            baslangic_sekme = 1
+        elif module_key == "personel_pusula":
+            module_key = "personel_bordro"
+            baslangic_sekme = 2
+        elif module_key == "personel_tazminat":
+            module_key = "personel_bordro"
+            baslangic_sekme = 3
+        elif module_key == "personel_puantaj":
+            module_key = "personel_bordro"
+            baslangic_sekme = 4
+
         existing = self._open_tabs.get(module_key)
         if existing is not None:
             idx = self.workspace_tabs.indexOf(existing)
