@@ -15,6 +15,37 @@ from zirvepardus.db.repository import Repository, fmt_money
 from zirvepardus.ui.erp_forms.pickers import ErpCariKodWidget, ErpStokPickerDialog, _theme_colors
 
 
+def _erp_kpi_strip(
+    specs: list[tuple[str, str, str]],
+) -> tuple[QtWidgets.QHBoxLayout, dict[str, QtWidgets.QLabel]]:
+    """Kurumsal 4'lü canlı KPI kartı şeridi üretir."""
+    row = QtWidgets.QHBoxLayout()
+    row.setSpacing(8)
+    labels: dict[str, QtWidgets.QLabel] = {}
+    for key, baslik, border_col in specs:
+        card = QtWidgets.QFrame()
+        card.setStyleSheet(
+            f"QFrame {{ background: #FFFFFF; border: 1px solid #CBD5E1; "
+            f"border-left: 4px solid {border_col}; border-radius: 4px; }}"
+        )
+        cv = QtWidgets.QVBoxLayout(card)
+        cv.setContentsMargins(10, 6, 10, 6)
+        cv.setSpacing(2)
+        lbl_t = QtWidgets.QLabel(baslik)
+        lbl_t.setStyleSheet(
+            "font-size: 8pt; font-weight: bold; color: #475569; border: none; background: transparent;"
+        )
+        lbl_v = QtWidgets.QLabel("0")
+        lbl_v.setStyleSheet(
+            f"font-size: 12pt; font-weight: bold; color: {border_col}; border: none; background: transparent;"
+        )
+        cv.addWidget(lbl_t)
+        cv.addWidget(lbl_v)
+        labels[key] = lbl_v
+        row.addWidget(card, 1)
+    return row, labels
+
+
 def _erp_header(profil: str, mikro_kod: str, title: str, right_hint: str) -> QtWidgets.QFrame:
     hdr_bg, accent, _, _ = _theme_colors(profil)
     badge = f"MİKRO {mikro_kod}" if profil == "MIKRO" else "LOGO TIGER 3"
@@ -376,11 +407,24 @@ class ErpIrsaliyeBrowser(QtWidgets.QWidget):
         self.firma_id = firma_id
         self.close_cb = close_cb
         self.profil = profil
-        is_mikro = profil == "MIKRO"
+        self.is_mikro = profil == "MIKRO"
+        hdr_bg, acc_col, _, light_bg = _theme_colors(profil)
+        self._hdr_bg = hdr_bg
+        self._acc_col = acc_col
+        self._light_bg = light_bg
 
         vbox = QtWidgets.QVBoxLayout(self)
         vbox.setContentsMargins(8, 8, 8, 8)
         vbox.setSpacing(6)
+
+        right_w = QtWidgets.QWidget()
+        rl = QtWidgets.QHBoxLayout(right_w)
+        rl.setContentsMargins(0, 0, 0, 0)
+        rl.setSpacing(6)
+        self.txt_ara = QtWidgets.QLineEdit()
+        self.txt_ara.setPlaceholderText("Evrak no veya cari ara...")
+        self.txt_ara.setMinimumWidth(190)
+        self.txt_ara.textChanged.connect(self.refresh_all)
         self.cmb_filtre = QtWidgets.QComboBox()
         self.cmb_filtre.addItem("Tümü", "TUMU")
         self.cmb_filtre.addItem("Satış İrsaliyesi", "IRSALIYE_SATIS")
@@ -388,7 +432,19 @@ class ErpIrsaliyeBrowser(QtWidgets.QWidget):
         self.cmb_filtre.addItem("Alınan Sipariş", "SIPARIS_ALINAN")
         self.cmb_filtre.addItem("Verilen Sipariş", "SIPARIS_VERILEN")
         self.cmb_filtre.currentIndexChanged.connect(self.refresh_all)
-        vbox.addWidget(_erp_browser_banner(profil, "062100", "İrsaliye ve Sipariş Evrakları", self.cmb_filtre))
+        rl.addWidget(self.txt_ara)
+        rl.addWidget(self.cmb_filtre)
+        vbox.addWidget(_erp_browser_banner(profil, "062100", "İrsaliye ve Sipariş Evrakları", right_w))
+
+        kpi_row, self._irs_kpi = _erp_kpi_strip(
+            [
+                ("toplam_belge", "TOPLAM EVRAK", self._hdr_bg),
+                ("bekleyen", "FATURALANACAK (BEKLEYEN)", self._acc_col),
+                ("faturalanan", "FATURALANDIRILAN", "#0F766E"),
+                ("toplam_tutar", "GENEL TOPLAM TUTAR", "#1D4ED8"),
+            ]
+        )
+        vbox.addLayout(kpi_row)
 
         self.table = QtWidgets.QTableWidget(0, 6)
         self.table.setHorizontalHeaderLabels(["Tarih", "Evrak No", "Evrak Türü", "Cari Ünvanı", "Durum", "Genel Toplam"])
@@ -406,23 +462,41 @@ class ErpIrsaliyeBrowser(QtWidgets.QWidget):
         self.table.setColumnWidth(5, 125)
         vbox.addWidget(self.table, 1)
 
+        self.lbl_ozet = QtWidgets.QLabel("İrsaliye / sipariş özetleri yükleniyor...")
+        self.lbl_ozet.setStyleSheet(
+            f"background: {light_bg}; border: 1px solid #CBD5E1; border-left: 4px solid {acc_col}; "
+            f"padding: 6px 12px; font-weight: bold; font-size: 11px; color: {hdr_bg};"
+        )
+        vbox.addWidget(self.lbl_ozet)
+
         act = QtWidgets.QHBoxLayout()
-        btn_s = _erp_btn("F4 • Yeni Sevk İrsaliyesi" if is_mikro else "Yeni Satış İrsaliyesi [Ins]", profil, accent=True)
+        btn_s = _erp_btn("F4 • Yeni Sevk İrsaliyesi" if self.is_mikro else "Yeni Satış İrsaliyesi [Ins]", profil, accent=True)
         btn_a = _erp_btn("Alış İrsaliyesi", profil)
         btn_fat = _erp_btn("F9 • Faturalaştır", profil)
         btn_d = _erp_btn("Sil", profil)
-        btn_c = _erp_btn("ESC • Çıkış" if is_mikro else "Kapat [Esc]", profil)
+        btn_pdf = _erp_btn("PDF / Yazdır [Ctrl+P]", profil)
+        btn_csv = _erp_btn("Excel / CSV [Ctrl+E]", profil)
+        btn_r = _erp_btn("Yenile [F5]", profil)
+        btn_c = _erp_btn("ESC • Çıkış" if self.is_mikro else "Kapat [Esc]", profil)
 
         btn_s.clicked.connect(lambda: self._open_dialog("IRSALIYE_SATIS"))
         btn_a.clicked.connect(lambda: self._open_dialog("IRSALIYE_ALIS"))
         btn_fat.clicked.connect(self.faturalastir_secili)
         btn_d.clicked.connect(self._delete_selected)
+        btn_pdf.clicked.connect(lambda: self.export_pdf())
+        btn_csv.clicked.connect(lambda: self.export_csv())
+        btn_r.clicked.connect(self.refresh_all)
         btn_c.clicked.connect(self.close_cb)
-        for b in (btn_s, btn_a, btn_fat, btn_d):
+        for b in (btn_s, btn_a, btn_fat, btn_d, btn_pdf, btn_csv, btn_r):
             act.addWidget(b)
         act.addStretch(1)
         act.addWidget(btn_c)
         vbox.addLayout(act)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("F5"), self, self.refresh_all)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+P"), self, self.export_pdf)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+E"), self, self.export_csv)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, self.close_cb)
         self.refresh_all()
 
     def _open_dialog(self, kat: str) -> None:
@@ -460,23 +534,88 @@ class ErpIrsaliyeBrowser(QtWidgets.QWidget):
 
     def refresh_all(self) -> None:
         rows = self.repo.list_irsaliye_siparis(self.firma_id, belge_kategorisi=self.cmb_filtre.currentData())
+        q = self.txt_ara.text().strip().lower()
+        if q:
+            rows = [
+                r
+                for r in rows
+                if q in str(r.get("belge_no") or "").lower()
+                or q in str(r.get("cari_unvan") or "").lower()
+                or q in str(r.get("belge_kategorisi") or "").lower()
+            ]
+
+        bold_font = QtGui.QFont()
+        bold_font.setBold(True)
+        ok_fg = QtGui.QColor("#0F766E")
+        wait_fg = QtGui.QColor("#B45309")
+
         self.table.setRowCount(len(rows))
+        bekleyen = faturalanan = 0
+        toplam_tutar = 0.0
         for i, b in enumerate(rows):
+            durum = str(b.get("durum") or "BEKLIYOR")
+            gtot = float(b.get("genel_toplam", 0.0))
+            toplam_tutar += gtot
+            if durum.upper() == "FATURALANDI":
+                faturalanan += 1
+            else:
+                bekleyen += 1
+
             vals = [
                 b.get("tarih") or "",
                 b.get("belge_no") or "",
                 b.get("belge_kategorisi") or "",
                 b.get("cari_unvan") or "",
-                b.get("durum") or "BEKLIYOR",
-                fmt_money(b.get("genel_toplam", 0.0)),
+                durum,
+                fmt_money(gtot),
             ]
             for j, v in enumerate(vals):
                 it = QtWidgets.QTableWidgetItem(str(v))
                 if j == 0:
                     it.setData(QtCore.Qt.UserRole, int(b["id"]))
+                if j == 4:
+                    it.setFont(bold_font)
+                    it.setForeground(ok_fg if durum.upper() == "FATURALANDI" else wait_fg)
                 if j == 5:
                     it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
                 self.table.setItem(i, j, it)
+
+        self._irs_kpi["toplam_belge"].setText(f"{len(rows)} Adet")
+        self._irs_kpi["bekleyen"].setText(f"{bekleyen} Adet")
+        self._irs_kpi["faturalanan"].setText(f"{faturalanan} Adet")
+        self._irs_kpi["toplam_tutar"].setText(f"{fmt_money(toplam_tutar)} ₺")
+        self.lbl_ozet.setText(
+            f"Evrak: {len(rows)}  |  Bekleyen: {bekleyen}  |  Faturalanan: {faturalanan}  |  "
+            f"Genel Toplam: {fmt_money(toplam_tutar)} ₺"
+        )
+
+    def export_pdf(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_pdf
+
+        firma = self.repo.get_firma(self.firma_id) or {}
+        kpis = [
+            ("Toplam Evrak", self._irs_kpi["toplam_belge"].text()),
+            ("Faturalanacak", self._irs_kpi["bekleyen"].text()),
+            ("Faturalandırılan", self._irs_kpi["faturalanan"].text()),
+            ("Genel Toplam", self._irs_kpi["toplam_tutar"].text()),
+        ]
+        return export_table_to_pdf(
+            self.table,
+            "İrsaliye ve Sipariş Listesi",
+            default_name="irsaliye_siparis_listesi",
+            firma_info=firma,
+            profil=self.profil,
+            summary_text=self.lbl_ozet.text(),
+            kpis=kpis,
+            include_signature=True,
+            parent=self,
+            file_path=file_path,
+        )
+
+    def export_csv(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
+
+        return export_table_to_csv(self.table, default_name="irsaliye_siparis", parent=self, file_path=file_path)
 
 
 # ---------------------------------------------------------------------------
@@ -697,12 +836,31 @@ class ErpCekSenetBrowser(QtWidgets.QWidget):
         self.firma_id = firma_id
         self.close_cb = close_cb
         self.profil = profil
-        is_mikro = profil == "MIKRO"
+        self.is_mikro = profil == "MIKRO"
+        hdr_bg, acc_col, _, light_bg = _theme_colors(profil)
+        self._hdr_bg = hdr_bg
+        self._acc_col = acc_col
+        self._light_bg = light_bg
 
         vbox = QtWidgets.QVBoxLayout(self)
         vbox.setContentsMargins(8, 8, 8, 8)
         vbox.setSpacing(6)
-        vbox.addWidget(_erp_browser_banner(profil, "074100", "Çek ve Senet Bordroları"))
+
+        self.txt_ara = QtWidgets.QLineEdit()
+        self.txt_ara.setPlaceholderText("Bordro no, tür veya cari ara...")
+        self.txt_ara.setMinimumWidth(220)
+        self.txt_ara.textChanged.connect(self.refresh_all)
+        vbox.addWidget(_erp_browser_banner(profil, "074100", "Çek ve Senet Bordroları", self.txt_ara))
+
+        kpi_row, self._cek_kpi = _erp_kpi_strip(
+            [
+                ("giris_toplam", "GİRİŞ BORDROLARI", self._hdr_bg),
+                ("cikis_toplam", "ÇIKIŞ / CİRO BORDROLARI", self._acc_col),
+                ("net_portfoy", "NET PORTFÖY BAKİYESİ", "#0F766E"),
+                ("evrak_adedi", "TOPLAM ÇEK / SENET ADEDİ", "#1D4ED8"),
+            ]
+        )
+        vbox.addLayout(kpi_row)
 
         self.table = QtWidgets.QTableWidget(0, 6)
         self.table.setHorizontalHeaderLabels(["Tarih", "Bordro No", "Bordro Türü", "Cari Ünvanı", "Evrak Adedi", "Toplam Tutar"])
@@ -720,20 +878,38 @@ class ErpCekSenetBrowser(QtWidgets.QWidget):
         self.table.setColumnWidth(5, 125)
         vbox.addWidget(self.table, 1)
 
+        self.lbl_ozet = QtWidgets.QLabel("Çek / Senet portföy özeti yükleniyor...")
+        self.lbl_ozet.setStyleSheet(
+            f"background: {light_bg}; border: 1px solid #CBD5E1; border-left: 4px solid {acc_col}; "
+            f"padding: 6px 12px; font-weight: bold; font-size: 11px; color: {hdr_bg};"
+        )
+        vbox.addWidget(self.lbl_ozet)
+
         act = QtWidgets.QHBoxLayout()
-        btn_g = _erp_btn("F4 • Çek/Senet Giriş" if is_mikro else "Çek Giriş Bordrosu [Ins]", profil, accent=True)
+        btn_g = _erp_btn("F4 • Çek/Senet Giriş" if self.is_mikro else "Çek Giriş Bordrosu [Ins]", profil, accent=True)
         btn_c = _erp_btn("Çek Çıkış (Ciro)", profil)
         btn_d = _erp_btn("Bordroyu Sil", profil)
-        btn_x = _erp_btn("ESC • Çıkış" if is_mikro else "Kapat [Esc]", profil)
+        btn_pdf = _erp_btn("PDF / Yazdır [Ctrl+P]", profil)
+        btn_csv = _erp_btn("Excel / CSV [Ctrl+E]", profil)
+        btn_r = _erp_btn("Yenile [F5]", profil)
+        btn_x = _erp_btn("ESC • Çıkış" if self.is_mikro else "Kapat [Esc]", profil)
         btn_g.clicked.connect(lambda: self._open_bordro("GIRIS"))
         btn_c.clicked.connect(lambda: self._open_bordro("CIKIS_CARI"))
         btn_d.clicked.connect(self._delete_selected)
+        btn_pdf.clicked.connect(lambda: self.export_pdf())
+        btn_csv.clicked.connect(lambda: self.export_csv())
+        btn_r.clicked.connect(self.refresh_all)
         btn_x.clicked.connect(self.close_cb)
-        for b in (btn_g, btn_c, btn_d):
+        for b in (btn_g, btn_c, btn_d, btn_pdf, btn_csv, btn_r):
             act.addWidget(b)
         act.addStretch(1)
         act.addWidget(btn_x)
         vbox.addLayout(act)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("F5"), self, self.refresh_all)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+P"), self, self.export_pdf)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+E"), self, self.export_csv)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, self.close_cb)
         self.refresh_all()
 
     def _open_bordro(self, tur: str) -> None:
@@ -754,20 +930,89 @@ class ErpCekSenetBrowser(QtWidgets.QWidget):
 
     def refresh_all(self) -> None:
         rows = self.repo.list_cek_senet_bordrolar(self.firma_id)
+        q = self.txt_ara.text().strip().lower()
+        if q:
+            rows = [
+                r
+                for r in rows
+                if q in str(r.get("bordro_no") or "").lower()
+                or q in str(r.get("bordro_turu") or "").lower()
+                or q in str(r.get("cari_unvan") or "").lower()
+            ]
+
+        bold_font = QtGui.QFont()
+        bold_font.setBold(True)
+        in_fg = QtGui.QColor("#0F766E")
+        out_fg = QtGui.QColor("#B45309")
+
         self.table.setRowCount(len(rows))
+        giris_tot = cikis_tot = 0.0
+        evrak_say = 0
         for i, b in enumerate(rows):
+            btur = str(b.get("bordro_turu") or "")
+            tutar = float(b.get("toplam_tutar", 0.0))
+            adet = int(b.get("belge_adedi", 0))
+            evrak_say += adet
+            if "GIRIS" in btur.upper():
+                giris_tot += tutar
+            else:
+                cikis_tot += tutar
+
             vals = [
                 b.get("tarih") or "",
                 b.get("bordro_no") or "",
-                b.get("bordro_turu") or "",
+                btur,
                 b.get("cari_unvan") or "",
-                str(b.get("belge_adedi", 0)),
-                fmt_money(b.get("toplam_tutar", 0.0)),
+                str(adet),
+                fmt_money(tutar),
             ]
             for j, v in enumerate(vals):
                 it = QtWidgets.QTableWidgetItem(str(v))
                 if j == 0:
                     it.setData(QtCore.Qt.UserRole, int(b["id"]))
+                if j == 2:
+                    it.setFont(bold_font)
+                    it.setForeground(in_fg if "GIRIS" in btur.upper() else out_fg)
                 if j >= 4:
                     it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
                 self.table.setItem(i, j, it)
+
+        net_portfoy = round(giris_tot - cikis_tot, 2)
+        self._cek_kpi["giris_toplam"].setText(f"{fmt_money(giris_tot)} ₺")
+        self._cek_kpi["cikis_toplam"].setText(f"{fmt_money(cikis_tot)} ₺")
+        self._cek_kpi["net_portfoy"].setText(
+            f"-{fmt_money(abs(net_portfoy))} ₺" if net_portfoy < -0.004 else f"{fmt_money(net_portfoy)} ₺"
+        )
+        self._cek_kpi["evrak_adedi"].setText(f"{evrak_say} Adet")
+        self.lbl_ozet.setText(
+            f"Bordro: {len(rows)}  |  Evrak: {evrak_say}  |  Giriş: {fmt_money(giris_tot)} ₺  |  "
+            f"Çıkış / Ciro: {fmt_money(cikis_tot)} ₺  |  Net Portföy: {self._cek_kpi['net_portfoy'].text()}"
+        )
+
+    def export_pdf(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_pdf
+
+        firma = self.repo.get_firma(self.firma_id) or {}
+        kpis = [
+            ("Giriş Bordroları", self._cek_kpi["giris_toplam"].text()),
+            ("Çıkış / Ciro", self._cek_kpi["cikis_toplam"].text()),
+            ("Net Portföy", self._cek_kpi["net_portfoy"].text()),
+            ("Evrak Adedi", self._cek_kpi["evrak_adedi"].text()),
+        ]
+        return export_table_to_pdf(
+            self.table,
+            "Çek ve Senet Bordro Listesi",
+            default_name="cek_senet_bordrolari",
+            firma_info=firma,
+            profil=self.profil,
+            summary_text=self.lbl_ozet.text(),
+            kpis=kpis,
+            include_signature=True,
+            parent=self,
+            file_path=file_path,
+        )
+
+    def export_csv(self, file_path: str | None = None) -> str | None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
+
+        return export_table_to_csv(self.table, default_name="cek_senet_bordrolari", parent=self, file_path=file_path)

@@ -460,6 +460,18 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         bey_babs_pdf = str(Path(self.tmp.name) / "bey_babs.pdf")
         self.assertEqual(bey.export_pdf(file_path=bey_babs_pdf), bey_babs_pdf)
         self.assertTrue(Path(bey_babs_pdf).read_bytes().startswith(b"%PDF-"))
+
+        irs = w.open_module("irsaliye")
+        self.assertTrue({"toplam_belge", "bekleyen", "faturalanan", "toplam_tutar"}.issubset(irs._irs_kpi.keys()))
+        irs_pdf = str(Path(self.tmp.name) / "irsaliye.pdf")
+        self.assertEqual(irs.export_pdf(file_path=irs_pdf), irs_pdf)
+        self.assertTrue(Path(irs_pdf).read_bytes().startswith(b"%PDF-"))
+
+        cek = w.open_module("cek_senet")
+        self.assertTrue({"giris_toplam", "cikis_toplam", "net_portfoy", "evrak_adedi"}.issubset(cek._cek_kpi.keys()))
+        cek_pdf = str(Path(self.tmp.name) / "cek_senet.pdf")
+        self.assertEqual(cek.export_pdf(file_path=cek_pdf), cek_pdf)
+        self.assertTrue(Path(cek_pdf).read_bytes().startswith(b"%PDF-"))
         w.close()
 
         yd = ErpYeniFirmaDialog(self.repo, profil="MIKRO")
