@@ -937,6 +937,7 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
             "QMenuBar::item:selected { background: #1B365D; color: #FFFFFF; }"
         )
         m_dosya = mb.addMenu("Dosya")
+        m_dosya.addAction("Yeni Firma / Şirket Oluştur...", self._create_new_firma)
         m_dosya.addAction("Firma / Dönem Değiştir", self._switch_firma)
         m_dosya.addAction("Firma Bilgileri", lambda: self.open_module("firma_bilgileri"))
         m_dosya.addSeparator()
@@ -1328,6 +1329,16 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
             from zirvepardus.ui.erp_forms.erp_ux_helpers import ErpFirmaBilgileriWidget
             return ErpFirmaBilgileriWidget(self.repo, fid, close_cb, profil="LOGO_TIGER", parent=self)
         raise ValueError(f"Desteklenmeyen Logo modülü: {key}")
+
+    def _create_new_firma(self) -> None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import ErpYeniFirmaDialog
+
+        dlg = ErpYeniFirmaDialog(self.repo, profil="LOGO_TIGER", parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted and dlg.created_firma_id:
+            self.firma_id = int(dlg.created_firma_id)
+            while self.workspace_tabs.count() > 1:
+                self._close_tab_by_index(1)
+            self._refresh_header()
 
     def _switch_firma(self) -> None:
         dlg = LogoTigerLoginDialog(self.repo, aktif_firma_id=self.firma_id, parent=self)

@@ -81,11 +81,13 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
         self.tab_muavin = self._build_muavin_tab()
         self.tab_gelir = self._build_gelir_tab()
         self.tab_bilanco = self._build_bilanco_tab()
+        self.tab_yevmiye = self._build_yevmiye_tab()
 
         self.tabs.addTab(self.tab_mizan, "085100 • Mizan" if self.is_mikro else "Mizan")
         self.tabs.addTab(self.tab_muavin, "085200 • Muavin Defter" if self.is_mikro else "Muavin Defter")
         self.tabs.addTab(self.tab_gelir, "085300 • Gelir Tablosu" if self.is_mikro else "Gelir Tablosu")
         self.tabs.addTab(self.tab_bilanco, "085300 • Bilanço" if self.is_mikro else "Bilanço")
+        self.tabs.addTab(self.tab_yevmiye, "085400 • Yevmiye Defteri" if self.is_mikro else "Yevmiye Defteri")
         self.tabs.currentChanged.connect(self._on_tab_changed)
         root.addWidget(self.tabs, 1)
 
@@ -114,7 +116,7 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
         QtWidgets.QShortcut(QtGui.QKeySequence("F5"), self, self.refresh_all)
         QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, self.close_cb)
 
-        idx = max(0, min(3, int(baslangic_sekme)))
+        idx = max(0, min(4, int(baslangic_sekme)))
         self.tabs.setCurrentIndex(idx)
         self._on_tab_changed(idx)
         self.refresh_all()
@@ -133,6 +135,7 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
                 1: ("MİKRO 085200", "Muavin Defter Dökümü"),
                 2: ("MİKRO 085300", "Gelir Tablosu (VUK / TDHP)"),
                 3: ("MİKRO 085300", "Aktif / Pasif Bilanço"),
+                4: ("MİKRO 085400", "Resmi Yevmiye Defteri (VUK 183)"),
             }
             badge, title = kod_map.get(idx, ("MİKRO 085100", "Mali Tablolar"))
             self.lbl_badge.setText(badge)
@@ -143,6 +146,7 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
                 1: "Genel Muhasebe — Muavin Defter",
                 2: "Genel Muhasebe — Gelir Tablosu",
                 3: "Genel Muhasebe — Bilanço",
+                4: "Genel Muhasebe — Resmi Yevmiye Defteri",
             }
             self.lbl_badge.setText("LOGO TIGER 3")
             self.lbl_banner_title.setText(title_map.get(idx, "Mali Tablolar & Raporlar"))
@@ -548,21 +552,135 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
             f"Denge Farkı: {fmt_money(abs(fark))} ₺"
         )
 
+    # --- Sekme 4: Resmi Yevmiye Defteri ---
+
+    def _build_yevmiye_tab(self) -> QtWidgets.QWidget:
+        w = QtWidgets.QWidget()
+        v = QtWidgets.QVBoxLayout(w)
+        v.setContentsMargins(8, 8, 8, 8)
+        v.setSpacing(8)
+
+        flt = QtWidgets.QHBoxLayout()
+        flt.addWidget(QtWidgets.QLabel("İlk Tarih:"))
+        self.dt_yev_bas = QtWidgets.QDateEdit(QtCore.QDate(self._yil, 1, 1))
+        self.dt_yev_bas.setCalendarPopup(True)
+        self.dt_yev_bas.setDisplayFormat("dd.MM.yyyy")
+        flt.addWidget(self.dt_yev_bas)
+
+        flt.addWidget(QtWidgets.QLabel("Son Tarih:"))
+        self.dt_yev_bit = QtWidgets.QDateEdit(QtCore.QDate.currentDate())
+        self.dt_yev_bit.setCalendarPopup(True)
+        self.dt_yev_bit.setDisplayFormat("dd.MM.yyyy")
+        flt.addWidget(self.dt_yev_bit)
+
+        btn_yev = _erp_btn("Yevmiye Listele", self.profil, accent=True)
+        btn_yev.clicked.connect(self.refresh_yevmiye)
+        flt.addWidget(btn_yev)
+        flt.addStretch(1)
+        v.addLayout(flt)
+
+        self.tbl_yevmiye = QtWidgets.QTableWidget(0, 8)
+        self.tbl_yevmiye.setHorizontalHeaderLabels(
+            ["Yevmiye", "Tarih", "Fiş No / Tür", "Hesap Kodu", "Hesap Adı", "Açıklama", "Borç (TL)", "Alacak (TL)"]
+        )
+        self.tbl_yevmiye.setStyleSheet(_erp_table_css(self.profil))
+        self.tbl_yevmiye.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl_yevmiye.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_yevmiye.setAlternatingRowColors(True)
+        self.tbl_yevmiye.verticalHeader().setVisible(False)
+        hh = self.tbl_yevmiye.horizontalHeader()
+        hh.setSectionResizeMode(5, QtWidgets.QHeaderView.Stretch)
+        self.tbl_yevmiye.setColumnWidth(0, 72)
+        self.tbl_yevmiye.setColumnWidth(1, 88)
+        self.tbl_yevmiye.setColumnWidth(2, 115)
+        self.tbl_yevmiye.setColumnWidth(3, 95)
+        self.tbl_yevmiye.setColumnWidth(4, 185)
+        self.tbl_yevmiye.setColumnWidth(6, 110)
+        self.tbl_yevmiye.setColumnWidth(7, 110)
+        v.addWidget(self.tbl_yevmiye, 1)
+
+        self.lbl_yevmiye_ozet = QtWidgets.QLabel("Yevmiye defteri yükleniyor...")
+        self.lbl_yevmiye_ozet.setStyleSheet(self._summary_label_css())
+        v.addWidget(self.lbl_yevmiye_ozet)
+        return w
+
+    def refresh_yevmiye(self) -> None:
+        bas = self.dt_yev_bas.date().toString("yyyy-MM-dd")
+        bit = self.dt_yev_bit.date().toString("yyyy-MM-dd")
+        fisler = self.repo.get_yevmiye_dokumu(self.firma_id, bas_tarih=bas, bit_tarih=bit)
+        flat_rows: list[tuple[str, str, str, str, str, str, float, float]] = []
+        tot_b = tot_a = 0.0
+        for fis in fisler:
+            yno = str(fis.get("yevmiye_no") or "")
+            tar = str(fis.get("tarih") or "")
+            fn_tur = f"#{fis.get('fis_no', '')} ({fis.get('fis_turu', '')})"
+            for s in fis.get("satirlar") or []:
+                b = float(s.get("borc") or 0.0)
+                a = float(s.get("alacak") or 0.0)
+                tot_b += b
+                tot_a += a
+                flat_rows.append((
+                    yno,
+                    tar,
+                    fn_tur,
+                    str(s.get("hesap_kodu") or ""),
+                    str(s.get("hesap_adi") or ""),
+                    str(s.get("aciklama") or fis.get("aciklama") or ""),
+                    b,
+                    a,
+                ))
+
+        self.tbl_yevmiye.setRowCount(len(flat_rows))
+        for i, (yno, tar, fnt, hkod, had, ack, b, a) in enumerate(flat_rows):
+            vals = [
+                yno,
+                tar,
+                fnt,
+                hkod,
+                had,
+                ack,
+                fmt_money(b) if b > 0 else "",
+                fmt_money(a) if a > 0 else "",
+            ]
+            for j, val in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(val)
+                if j in (0, 6, 7):
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.tbl_yevmiye.setItem(i, j, it)
+
+        self.lbl_yevmiye_ozet.setText(
+            f"Yevmiye Maddesi: {len(fisler)}  |  Satır: {len(flat_rows)}  |  "
+            f"Yevmiye Borç Toplamı: {fmt_money(tot_b)} ₺  |  Alacak Toplamı: {fmt_money(tot_a)} ₺"
+        )
+
     def active_report_table(self) -> tuple[QtWidgets.QTableWidget, str, str]:
         idx = self.tabs.currentIndex()
         tbl_map = {
             0: (self.tbl_mizan, "Genel / Detaylı Mizan", self.lbl_mizan_ozet.text()),
             1: (self.tbl_muavin, "Muavin Defter Dökümü", self.lbl_muavin_ozet.text()),
             2: (self.tbl_gelir, "Gelir Tablosu (VUK / TDHP)", self.lbl_gelir_ozet.text()),
-            3: (self.tbl_aktif, "Bilanço (Aktif)", self.lbl_bilanco_ozet.text()),
+            3: (self.tbl_aktif, "Aktif / Pasif Bilanço", self.lbl_bilanco_ozet.text()),
+            4: (self.tbl_yevmiye, "Resmi Yevmiye Defteri", self.lbl_yevmiye_ozet.text()),
         }
         return tbl_map.get(idx, (self.tbl_mizan, "Mali Tablolar", ""))
 
     def export_pdf(self, file_path: str | None = None) -> str | None:
-        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_pdf
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import export_bilanco_to_pdf, export_table_to_pdf
+
+        firma = self.repo.get_firma(self.firma_id) or {}
+        if self.tabs.currentIndex() == 3:
+            return export_bilanco_to_pdf(
+                self.tbl_aktif,
+                self.tbl_pasif,
+                title="Aktif / Pasif Bilanço",
+                firma_info=firma,
+                profil=self.profil,
+                summary_text=self.lbl_bilanco_ozet.text(),
+                parent=self,
+                file_path=file_path,
+            )
 
         tbl, baslik, summary = self.active_report_table()
-        firma = self.repo.get_firma(self.firma_id) or {}
         return export_table_to_pdf(
             tbl,
             baslik,
@@ -583,6 +701,7 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
             1: (self.tbl_muavin, "muavin"),
             2: (self.tbl_gelir, "gelir_tablosu"),
             3: (self.tbl_aktif, "bilanco_aktif"),
+            4: (self.tbl_yevmiye, "yevmiye_defteri"),
         }
         tbl, ad = tbl_map.get(idx, (self.tbl_mizan, "mali_rapor"))
         return export_table_to_csv(tbl, ad, parent=self, file_path=file_path)
@@ -592,3 +711,4 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
         self.refresh_muavin()
         self.refresh_gelir_tablosu()
         self.refresh_bilanco()
+        self.refresh_yevmiye()

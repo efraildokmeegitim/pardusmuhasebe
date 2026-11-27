@@ -686,3 +686,214 @@ class ErpKisayolRehberiDialog(QtWidgets.QDialog):
         btn_row.addWidget(btn_cls)
         bv.addLayout(btn_row)
         root.addWidget(body, 1)
+
+
+def _table_rows_html(table: QtWidgets.QTableWidget, light_bg: str) -> tuple[str, str]:
+    ths: list[str] = []
+    for c in range(table.columnCount()):
+        hi = table.horizontalHeaderItem(c)
+        ths.append(f"<th>{_html.escape(hi.text() if hi else f'Sütun {c + 1}')}</th>")
+    trs: list[str] = []
+    for r in range(table.rowCount()):
+        tds: list[str] = []
+        bg = light_bg if r % 2 == 1 else "#FFFFFF"
+        for c in range(table.columnCount()):
+            it = table.item(r, c)
+            txt = _html.escape(it.text() if it else "")
+            align = "right" if it and (int(it.textAlignment()) & int(QtCore.Qt.AlignRight)) else "left"
+            bold = "font-weight:bold;" if it and it.font().bold() else ""
+            tds.append(f'<td style="text-align:{align};{bold}">{txt}</td>')
+        trs.append(f'<tr style="background:{bg};">{"".join(tds)}</tr>')
+    return "".join(ths), "".join(trs)
+
+
+def export_bilanco_to_pdf(
+    tbl_aktif: QtWidgets.QTableWidget,
+    tbl_pasif: QtWidgets.QTableWidget,
+    title: str = "Aktif / Pasif Bilanço",
+    firma_info: dict[str, Any] | None = None,
+    profil: str = "LOGO_TIGER",
+    summary_text: str = "",
+    parent: QtWidgets.QWidget | None = None,
+    file_path: str | None = None,
+) -> str | None:
+    """Aktif ve Pasif tablolarını yan yana tek resmi A4 yatay PDF Bilanço olarak üretir."""
+    target = file_path
+    if not target:
+        selected, _ = QtWidgets.QFileDialog.getSaveFileName(
+            parent,
+            "Tam Bilanço PDF Kaydet",
+            "bilanco_aktif_pasif.pdf",
+            "PDF Dosyası (*.pdf);;Tüm Dosyalar (*)",
+        )
+        if not selected:
+            return None
+        target = selected if selected.lower().endswith(".pdf") else f"{selected}.pdf"
+
+    hdr_bg, acc_col, _, light_bg = _theme_colors(profil)
+    f = firma_info or {}
+    unvan = _html.escape(str(f.get("unvan") or "ZİRVE PARDUS ERP"))
+    vkn = _html.escape(str(f.get("vergi_no") or f.get("tc_kimlik_no") or "-"))
+    yil = _html.escape(str(f.get("donem_yili") or datetime.now().year))
+    tarih_str = datetime.now().strftime("%d.%m.%Y %H:%M")
+
+    ah, ab = _table_rows_html(tbl_aktif, light_bg)
+    ph, pb = _table_rows_html(tbl_pasif, light_bg)
+    ozet_html = (
+        f'<div style="margin-top:10px;padding:7px 10px;background:{light_bg};'
+        f'border-left:4px solid {acc_col};font-weight:bold;color:{hdr_bg};font-size:9.5pt;">'
+        f"{_html.escape(summary_text)}</div>"
+        if summary_text
+        else ""
+    )
+
+    html_doc = f"""
+    <html><head><meta charset="utf-8" />
+    <style>
+      body {{ font-family: 'DejaVu Sans', sans-serif; font-size: 8.5pt; color: #0F172A; }}
+      .hdr {{ border-bottom: 3px solid {acc_col}; padding-bottom: 6px; margin-bottom: 10px; }}
+      .ttl {{ font-size: 13pt; font-weight: bold; color: {hdr_bg}; }}
+      .meta {{ font-size: 8.5pt; color: #475569; margin-top: 2px; }}
+      table.outer {{ width: 100%; border: none; }}
+      table.side {{ width: 100%; border-collapse: collapse; }}
+      table.side th {{ background: {hdr_bg}; color: #FFFFFF; padding: 5px 6px; font-size: 8.5pt; border: 1px solid #334155; text-align: left; }}
+      table.side td {{ padding: 4px 6px; border: 1px solid #CBD5E1; font-size: 8pt; }}
+    </style></head><body>
+      <div class="hdr">
+        <div class="ttl">{unvan} — {_html.escape(title)}</div>
+        <div class="meta">VKN/TCKN: {vkn} &nbsp;|&nbsp; Mali Dönem: {yil} &nbsp;|&nbsp; Rapor Tarihi: {tarih_str}</div>
+      </div>
+      <table class="outer" cellspacing="0" cellpadding="0"><tr>
+        <td style="width:49%;vertical-align:top;padding-right:8px;">
+          <table class="side"><thead><tr>{ah}</tr></thead><tbody>{ab}</tbody></table>
+        </td>
+        <td style="width:49%;vertical-align:top;padding-left:8px;">
+          <table class="side"><thead><tr>{ph}</tr></thead><tbody>{pb}</tbody></table>
+        </td>
+      </tr></table>
+      {ozet_html}
+    </body></html>
+    """
+
+    printer = QtPrintSupport.QPrinter(QtPrintSupport.QPrinter.HighResolution)
+    printer.setPageSize(QtPrintSupport.QPrinter.A4)
+    printer.setOrientation(QtPrintSupport.QPrinter.Landscape)
+    printer.setOutputFormat(QtPrintSupport.QPrinter.PdfFormat)
+    printer.setOutputFileName(str(target))
+    doc = QtGui.QTextDocument()
+    doc.setHtml(html_doc)
+    doc.print_(printer)
+    return str(target)
+
+
+class ErpYeniFirmaDialog(QtWidgets.QDialog):
+    """Logo Tiger 3 ve Mikro Jump (501000) içinden yeni çalışma şirketi oluşturma sihirbazı."""
+
+    def __init__(
+        self,
+        repo: Any,
+        profil: str = "LOGO_TIGER",
+        parent: QtWidgets.QWidget | None = None,
+    ) -> None:
+        super().__init__(parent)
+        from zirvepardus.ui.erp_forms.irsaliye_cek_modules import _erp_btn, _erp_header
+
+        self.repo = repo
+        self.profil = profil
+        self.created_firma_id: int | None = None
+        is_mikro = profil == "MIKRO"
+        title = "501000 - Yeni Firma / Veri Tabanı Oluştur" if is_mikro else "YENİ FİRMA / ŞİRKET OLUŞTUR"
+        hint = "Alt+S Oluştur  •  ESC İptal" if is_mikro else "F2 Kaydet  •  ESC Vazgeç"
+        hdr_bg, acc_col, _, light_bg = _theme_colors(profil)
+
+        self.setModal(True)
+        self.setMinimumWidth(620)
+        self.setWindowTitle(title)
+
+        root = QtWidgets.QVBoxLayout(self)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(0)
+        root.addWidget(_erp_header(profil, "501000", title, hint))
+
+        body = QtWidgets.QWidget()
+        body.setStyleSheet("background: #F4F6F9;")
+        bv = QtWidgets.QVBoxLayout(body)
+        bv.setContentsMargins(14, 12, 14, 12)
+        bv.setSpacing(10)
+
+        grp = QtWidgets.QGroupBox("Yeni Çalışma Firması Parametreleri")
+        grp.setStyleSheet(
+            f"QGroupBox {{ background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 4px; "
+            f"margin-top: 8px; padding-top: 10px; font-weight: bold; color: {hdr_bg}; }}"
+        )
+        form = QtWidgets.QFormLayout(grp)
+        form.setContentsMargins(14, 14, 14, 12)
+        form.setSpacing(8)
+
+        self.txt_kod = QtWidgets.QLineEdit()
+        self.txt_kod.setPlaceholderText("Örn: 02_OGRENCI")
+        self.txt_unvan = QtWidgets.QLineEdit()
+        self.txt_unvan.setPlaceholderText("Örn: ÖRNEK UYGULAMA TİC. LTD. ŞTİ.")
+        self.spn_yil = QtWidgets.QSpinBox()
+        self.spn_yil.setRange(2000, 2100)
+        self.spn_yil.setValue(datetime.now().year)
+        self.cmb_defter = QtWidgets.QComboBox()
+        for t in ("BILANCO", "ISLETME", "SERBEST"):
+            self.cmb_defter.addItem(t, t)
+        self.txt_vd = QtWidgets.QLineEdit()
+        self.txt_vkn = QtWidgets.QLineEdit()
+        self.chk_tdhp = QtWidgets.QCheckBox("Standart Tekdüzen Hesap Planı (TDHP) Hazır Yüklensin")
+        self.chk_tdhp.setChecked(True)
+
+        form.addRow("Firma Kısa Kodu (*):", self.txt_kod)
+        form.addRow("Ticari Ünvanı (*):", self.txt_unvan)
+        form.addRow("Mali Yıl:", self.spn_yil)
+        form.addRow("Defter Türü:", self.cmb_defter)
+        form.addRow("Vergi Dairesi:", self.txt_vd)
+        form.addRow("Vergi Numarası (VKN):", self.txt_vkn)
+        form.addRow("", self.chk_tdhp)
+        bv.addWidget(grp)
+
+        note = QtWidgets.QLabel("Oluşturulan firmaya otomatik geçiş yapılır ve tüm muhasebe modülleri hazırlanır.")
+        note.setStyleSheet(
+            f"background: {light_bg}; border: 1px solid #CBD5E1; border-left: 4px solid {acc_col}; "
+            f"padding: 6px 10px; font-weight: bold; font-size: 11px; color: {hdr_bg};"
+        )
+        bv.addWidget(note)
+
+        btns = QtWidgets.QHBoxLayout()
+        btns.addStretch(1)
+        btn_ok = _erp_btn("Alt+S • Oluştur" if is_mikro else "Oluştur [F2]", profil, accent=True)
+        btn_no = _erp_btn("ESC • Çıkış" if is_mikro else "Vazgeç [Esc]", profil)
+        btn_ok.clicked.connect(self._on_save)
+        btn_no.clicked.connect(self.reject)
+        btns.addWidget(btn_ok)
+        btns.addWidget(btn_no)
+        bv.addLayout(btns)
+        root.addWidget(body, 1)
+
+        for seq in ("F2", "Alt+S"):
+            QtWidgets.QShortcut(QtGui.QKeySequence(seq), self, self._on_save)
+
+    def _on_save(self) -> None:
+        kod = self.txt_kod.text().strip().upper()
+        unvan = self.txt_unvan.text().strip()
+        if not kod or not unvan:
+            QtWidgets.QMessageBox.warning(self, "Eksik Bilgi", "Firma Kısa Kodu ve Ticari Ünvanı zorunludur.")
+            return
+        try:
+            self.created_firma_id = int(
+                self.repo.create_firma(
+                    kisa_kod=kod,
+                    unvan=unvan,
+                    donem_yili=int(self.spn_yil.value()),
+                    defter_turu=str(self.cmb_defter.currentData()),
+                    vergi_dairesi=self.txt_vd.text().strip(),
+                    vergi_no=self.txt_vkn.text().strip(),
+                    hazir_alt_hesaplar=self.chk_tdhp.isChecked(),
+                )
+            )
+        except Exception as exc:
+            QtWidgets.QMessageBox.warning(self, "Hata", str(exc))
+            return
+        self.accept()

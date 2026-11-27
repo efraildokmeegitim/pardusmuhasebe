@@ -408,6 +408,31 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         lk.close()
         mb.close()
 
+    def test_yevmiye_defteri_tam_bilanco_pdf_ve_yeni_firma_sihirbazi(self) -> None:
+        from zirvepardus.apps.logo_tiger_app import launch_logo_tiger_app
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import ErpYeniFirmaDialog
+
+        w = launch_logo_tiger_app(self.repo, quick=True)
+        assert w is not None
+        rap = w.open_module("genel_raporlar")
+        self.assertEqual(rap.tabs.count(), 5)
+        self.assertGreater(rap.tbl_yevmiye.rowCount(), 0)
+        rap.tabs.setCurrentIndex(3)  # Bilanço (Aktif + Pasif)
+        bil_pdf = str(Path(self.tmp.name) / "tam_bilanco.pdf")
+        self.assertEqual(rap.export_pdf(file_path=bil_pdf), bil_pdf)
+        self.assertTrue(Path(bil_pdf).read_bytes().startswith(b"%PDF-"))
+        w.close()
+
+        yd = ErpYeniFirmaDialog(self.repo, profil="MIKRO")
+        yd.txt_kod.setText("02_OGR")
+        yd.txt_unvan.setText("ÖĞRENCİ UYGULAMA A.Ş.")
+        yd._on_save()
+        self.assertIsNotNone(yd.created_firma_id)
+        assert yd.created_firma_id is not None
+        hesaplar = self.repo.list_hesap_plani(yd.created_firma_id)
+        self.assertGreater(len(hesaplar), 50)
+        yd.close()
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -821,6 +821,7 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             "111100 - Personel & Bordro",
             "181000 - GİB e-Belge Merkezi",
             "191000 - Beyannameler",
+            "501000 - Yeni Firma / Veri Tabanı Oluştur",
             "501100 - Firma Tanıtım Kartı",
         ]
         comp = QtWidgets.QCompleter(_mikro_kod_liste, self)
@@ -965,6 +966,7 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             "QMenuBar::item:selected { background: #00838F; color: #FFFFFF; }"
         )
         m_sis = mb.addMenu("Sistem")
+        m_sis.addAction("501000 - Yeni Firma / Veri Tabanı Oluştur...", self._create_new_firma)
         m_sis.addAction("Veri Tabanı Değiştir", self._switch_firma)
         m_sis.addAction("501100 - Firma Tanıtım Kartı", lambda: self.open_module("firma_bilgileri"))
         m_sis.addAction("Excel / CSV Dışa Aktar [Ctrl+E]", self._export_active_table)
@@ -1251,6 +1253,7 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             "111100": "personel_bordro",
             "181000": "gib_ebelge",
             "191000": "beyannameler",
+            "501000": "yeni_firma",
             "501100": "firma_bilgileri",
         }
         key = local_map.get(kod) or find_module_by_mikro_code(kod) or kod.lower()
@@ -1279,6 +1282,10 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             module_key = "cari"
         elif module_key in ("stok_hareket", "stok_transfer", "stok_sayim"):
             module_key = "stok"
+
+        if module_key == "yeni_firma":
+            self._create_new_firma()
+            return self.dashboard_page
 
         if module_key == "hizli_satis":
             from zirvepardus.ui.pos_entegrasyon_dialog import PosEntegrasyonDialog
@@ -1373,6 +1380,16 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             from zirvepardus.ui.erp_forms.erp_ux_helpers import ErpFirmaBilgileriWidget
             return ErpFirmaBilgileriWidget(self.repo, fid, close_cb, profil="MIKRO", parent=self)
         raise ValueError(f"Desteklenmeyen Mikro modülü: {key}")
+
+    def _create_new_firma(self) -> None:
+        from zirvepardus.ui.erp_forms.erp_ux_helpers import ErpYeniFirmaDialog
+
+        dlg = ErpYeniFirmaDialog(self.repo, profil="MIKRO", parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted and dlg.created_firma_id:
+            self.firma_id = int(dlg.created_firma_id)
+            while self.workspace_tabs.count() > 1:
+                self._close_tab_by_index(1)
+            self._refresh_header()
 
     def _switch_firma(self) -> None:
         dlg = MikroLoginDialog(self.repo, aktif_firma_id=self.firma_id, parent=self)
