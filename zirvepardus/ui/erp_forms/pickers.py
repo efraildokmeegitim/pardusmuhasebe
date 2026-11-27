@@ -290,3 +290,99 @@ class ErpCariPickerDialog(_BaseErpPickerDialog):
             return
         self.secilen_cari = self.table.item(r, 0).data(QtCore.Qt.UserRole)
         self.accept()
+
+
+class ErpCariKodWidget(QtWidgets.QWidget):
+    """QComboBox yerine gerçek ERP tarzı Cari Kodu + [F10] Rehber + Ünvan + [Temizle] bileşeni."""
+
+    cari_degisti = QtCore.pyqtSignal(object)
+
+    def __init__(
+        self,
+        repo: Repository,
+        firma_id: int,
+        profil: str = "LOGO_TIGER",
+        allow_empty: bool = True,
+        parent: QtWidgets.QWidget | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+        self.profil = profil
+        self.allow_empty = allow_empty
+        self.secilen_cari: dict[str, Any] | None = None
+
+        hl = QtWidgets.QHBoxLayout(self)
+        hl.setContentsMargins(0, 0, 0, 0)
+        hl.setSpacing(4)
+
+        self.txt_kod = QtWidgets.QLineEdit()
+        self.txt_kod.setFixedWidth(105)
+        self.txt_kod.setPlaceholderText("Cari Kodu [F10]")
+        self.txt_kod.returnPressed.connect(self._resolve_by_code)
+        self.txt_kod.installEventFilter(self)
+
+        self.btn_pick = QtWidgets.QPushButton("F10")
+        self.btn_pick.setFixedWidth(38)
+        self.btn_pick.setStyleSheet("padding: 3px 4px; font-weight: bold;")
+        self.btn_pick.clicked.connect(self.open_picker)
+
+        self.txt_unvan = QtWidgets.QLineEdit()
+        self.txt_unvan.setReadOnly(True)
+        self.txt_unvan.setPlaceholderText("Carisiz / Seçim Yok" if allow_empty else "Cari Hesap Ünvanı...")
+
+        hl.addWidget(self.txt_kod)
+        hl.addWidget(self.btn_pick)
+        hl.addWidget(self.txt_unvan, 1)
+
+        if allow_empty:
+            btn_clr = QtWidgets.QPushButton("×")
+            btn_clr.setFixedWidth(24)
+            btn_clr.setToolTip("Cari seçimini temizle")
+            btn_clr.setStyleSheet("padding: 2px 4px; font-weight: bold;")
+            btn_clr.clicked.connect(self.clear)
+            hl.addWidget(btn_clr)
+
+    def eventFilter(self, obj: QtCore.QObject, event: QtCore.QEvent) -> bool:
+        if obj is self.txt_kod and event.type() == QtCore.QEvent.KeyPress:
+            if event.key() in (QtCore.Qt.Key_F1, QtCore.Qt.Key_F10):  # type: ignore[attr-defined]
+                self.open_picker()
+                return True
+        return super().eventFilter(obj, event)
+
+    def apply_cari(self, cari: dict[str, Any] | None) -> None:
+        self.secilen_cari = cari
+        if cari:
+            self.txt_kod.setText(str(cari.get("kod") or ""))
+            self.txt_unvan.setText(str(cari.get("unvan") or ""))
+            self.txt_unvan.setCursorPosition(0)
+        else:
+            self.txt_kod.clear()
+            self.txt_unvan.clear()
+        self.cari_degisti.emit(cari)
+
+    def clear(self) -> None:
+        self.apply_cari(None)
+
+    def current_cari_id(self) -> int | None:
+        return int(self.secilen_cari["id"]) if self.secilen_cari else None
+
+    def _resolve_by_code(self) -> None:
+        q = self.txt_kod.text().strip().upper()
+        if not q:
+            if self.allow_empty:
+                self.clear()
+            else:
+                self.open_picker()
+            return
+        match = next((c for c in self.repo.list_cariler(self.firma_id) if str(c["kod"]).upper() == q), None)
+        if match:
+            self.apply_cari(match)
+        else:
+            self.open_picker(q)
+
+    def open_picker(self, initial_query: str = "") -> None:
+        q = initial_query or self.txt_kod.text().strip()
+        dlg = ErpCariPickerDialog(self.repo, self.firma_id, profil=self.profil, initial_query=q, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted and dlg.secilen_cari:
+            self.apply_cari(dlg.secilen_cari)

@@ -334,12 +334,14 @@ class LogoCariBrowser(QtWidgets.QWidget):
         btn_new = _logo_btn("Ekle [Ins]", accent=True)
         btn_edit = _logo_btn("Değiştir [F2]")
         btn_insp = _logo_btn("İncele")
+        btn_ext = _logo_btn("Ekstre [F8]")
         btn_del = _logo_btn("Çıkar")
         btn_f9 = _logo_btn("F9 • İşlemler ▾")
         f9_menu = QtWidgets.QMenu(btn_f9)
         f9_menu.addAction("Ekle [Ins]", lambda: self._open_card("NEW"))
         f9_menu.addAction("Değiştir", lambda: self._open_card("EDIT"))
         f9_menu.addAction("İncele", lambda: self._open_card("INSPECT"))
+        f9_menu.addAction("Hesap Özeti / Ekstre [F8]", self.open_ekstre)
         f9_menu.addSeparator()
         f9_menu.addAction("Kasa Tahsilat Fişi Aç", self._open_kasa_tahsilat)
         f9_menu.addAction("Yenile [F5]", self.refresh_all)
@@ -349,16 +351,18 @@ class LogoCariBrowser(QtWidgets.QWidget):
         btn_new.clicked.connect(lambda: self._open_card("NEW"))
         btn_edit.clicked.connect(lambda: self._open_card("EDIT"))
         btn_insp.clicked.connect(lambda: self._open_card("INSPECT"))
+        btn_ext.clicked.connect(self.open_ekstre)
         btn_del.clicked.connect(self._delete_selected)
         btn_cls.clicked.connect(self.close_cb)
 
-        for b in (btn_new, btn_edit, btn_insp, btn_del, btn_f9):
+        for b in (btn_new, btn_edit, btn_insp, btn_ext, btn_del, btn_f9):
             act.addWidget(b)
         act.addStretch(1)
         act.addWidget(btn_cls)
         vbox.addLayout(act)
 
         QtWidgets.QShortcut(QtGui.QKeySequence("Insert"), self, lambda: self._open_card("NEW"))
+        QtWidgets.QShortcut(QtGui.QKeySequence("F8"), self, self.open_ekstre)
         self.refresh_all()
 
     def _selected_cari(self) -> dict[str, Any] | None:
@@ -372,10 +376,19 @@ class LogoCariBrowser(QtWidgets.QWidget):
         m.addAction("Ekle [Ins]", lambda: self._open_card("NEW"))
         m.addAction("Değiştir", lambda: self._open_card("EDIT"))
         m.addAction("İncele", lambda: self._open_card("INSPECT"))
+        m.addAction("Hesap Özeti / Ekstre [F8]", self.open_ekstre)
         m.addSeparator()
         m.addAction("Kasa Tahsilat Fişi", self._open_kasa_tahsilat)
         m.addAction("Çıkar (Sil)", self._delete_selected)
         m.exec_(self.table.viewport().mapToGlobal(pos))
+
+    def open_ekstre(self) -> None:
+        c = self._selected_cari()
+        if not c:
+            return
+        from zirvepardus.ui.erp_forms.foy_dialogs import ErpCariFoyDialog
+
+        ErpCariFoyDialog(self.repo, self.firma_id, int(c["id"]), profil="LOGO_TIGER", parent=self).exec_()
 
     def _open_card(self, mode: str) -> None:
         c = None if mode == "NEW" else self._selected_cari()
@@ -462,21 +475,32 @@ class LogoMalzemeBrowser(QtWidgets.QWidget):
         btn_new = _logo_btn("Ekle [Ins]", accent=True)
         btn_edit = _logo_btn("Değiştir [F2]")
         btn_insp = _logo_btn("İncele")
+        btn_har = _logo_btn("Hareketler [F8]")
         btn_del = _logo_btn("Çıkar")
         btn_cls = _logo_btn("Kapat [Esc]")
 
         btn_new.clicked.connect(lambda: self._open_card("NEW"))
         btn_edit.clicked.connect(lambda: self._open_card("EDIT"))
         btn_insp.clicked.connect(lambda: self._open_card("INSPECT"))
+        btn_har.clicked.connect(self.open_hareketler)
         btn_del.clicked.connect(self._delete_selected)
         btn_cls.clicked.connect(self.close_cb)
 
-        for b in (btn_new, btn_edit, btn_insp, btn_del):
+        for b in (btn_new, btn_edit, btn_insp, btn_har, btn_del):
             act.addWidget(b)
         act.addStretch(1)
         act.addWidget(btn_cls)
         vbox.addLayout(act)
+        QtWidgets.QShortcut(QtGui.QKeySequence("F8"), self, self.open_hareketler)
         self.refresh_all()
+
+    def open_hareketler(self) -> None:
+        s = self._selected_stok()
+        if not s:
+            return
+        from zirvepardus.ui.erp_forms.foy_dialogs import ErpStokFoyDialog
+
+        ErpStokFoyDialog(self.repo, self.firma_id, int(s["id"]), profil="LOGO_TIGER", parent=self).exec_()
 
     def _selected_stok(self) -> dict[str, Any] | None:
         r = self.table.currentRow()

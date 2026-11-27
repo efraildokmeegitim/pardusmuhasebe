@@ -332,21 +332,32 @@ class MikroCariBrowser(QtWidgets.QWidget):
         btn_new = _mikro_btn("F4 • Yeni Kart", accent=True)
         btn_edit = _mikro_btn("F2 • Değiştir")
         btn_insp = _mikro_btn("İncele")
+        btn_foy = _mikro_btn("F8 • Hareket Föyü")
         btn_del = _mikro_btn("Sil")
         btn_cls = _mikro_btn("ESC • Çıkış")
 
         btn_new.clicked.connect(lambda: self._open_card("NEW"))
         btn_edit.clicked.connect(lambda: self._open_card("EDIT"))
         btn_insp.clicked.connect(lambda: self._open_card("INSPECT"))
+        btn_foy.clicked.connect(self.open_foy)
         btn_del.clicked.connect(self._delete_selected)
         btn_cls.clicked.connect(self.close_cb)
 
-        for b in (btn_new, btn_edit, btn_insp, btn_del):
+        for b in (btn_new, btn_edit, btn_insp, btn_foy, btn_del):
             act.addWidget(b)
         act.addStretch(1)
         act.addWidget(btn_cls)
         vbox.addLayout(act)
+        QtWidgets.QShortcut(QtGui.QKeySequence("F8"), self, self.open_foy)
         self.refresh_all()
+
+    def open_foy(self) -> None:
+        c = self._selected_cari()
+        if not c:
+            return
+        from zirvepardus.ui.erp_forms.foy_dialogs import ErpCariFoyDialog
+
+        ErpCariFoyDialog(self.repo, self.firma_id, int(c["id"]), profil="MIKRO", parent=self).exec_()
 
     def _selected_cari(self) -> dict[str, Any] | None:
         r = self.table.currentRow()
@@ -433,21 +444,32 @@ class MikroStokBrowser(QtWidgets.QWidget):
         btn_new = _mikro_btn("F4 • Yeni Stok", accent=True)
         btn_edit = _mikro_btn("F2 • Değiştir")
         btn_insp = _mikro_btn("İncele")
+        btn_foy = _mikro_btn("F8 • Stok Föyü")
         btn_del = _mikro_btn("Sil")
         btn_cls = _mikro_btn("ESC • Çıkış")
 
         btn_new.clicked.connect(lambda: self._open_card("NEW"))
         btn_edit.clicked.connect(lambda: self._open_card("EDIT"))
         btn_insp.clicked.connect(lambda: self._open_card("INSPECT"))
+        btn_foy.clicked.connect(self.open_foy)
         btn_del.clicked.connect(self._delete_selected)
         btn_cls.clicked.connect(self.close_cb)
 
-        for b in (btn_new, btn_edit, btn_insp, btn_del):
+        for b in (btn_new, btn_edit, btn_insp, btn_foy, btn_del):
             act.addWidget(b)
         act.addStretch(1)
         act.addWidget(btn_cls)
         vbox.addLayout(act)
+        QtWidgets.QShortcut(QtGui.QKeySequence("F8"), self, self.open_foy)
         self.refresh_all()
+
+    def open_foy(self) -> None:
+        s = self._selected_stok()
+        if not s:
+            return
+        from zirvepardus.ui.erp_forms.foy_dialogs import ErpStokFoyDialog
+
+        ErpStokFoyDialog(self.repo, self.firma_id, int(s["id"]), profil="MIKRO", parent=self).exec_()
 
     def _selected_stok(self) -> dict[str, Any] | None:
         r = self.table.currentRow()

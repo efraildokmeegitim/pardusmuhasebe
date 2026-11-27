@@ -12,7 +12,8 @@ from typing import Any
 from PyQt5 import QtCore, QtGui, QtWidgets
 
 from zirvepardus.db.repository import Repository, fmt_money
-from zirvepardus.ui.widgets import attach_combo_picker, attach_hesap_picker
+from zirvepardus.ui.erp_forms.pickers import ErpCariKodWidget
+from zirvepardus.ui.widgets import attach_hesap_picker
 
 _LOGO_STYLE = """
 QDialog {
@@ -644,10 +645,7 @@ class LogoKasaFisiForm(QtWidgets.QDialog):
             if idx >= 0:
                 self.cmb_kasa.setCurrentIndex(idx)
 
-        self.cmb_cari = QtWidgets.QComboBox()
-        self.cmb_cari.addItem("--- Carisiz İşlem ---", None)
-        for c in self.repo.list_cariler(self.firma_id):
-            self.cmb_cari.addItem(f"[{c['kod']}] {c['unvan']}", c["id"])
+        self.w_cari = ErpCariKodWidget(self.repo, self.firma_id, profil="LOGO_TIGER", allow_empty=True, parent=self)
 
         self.txt_karsi_muh = QtWidgets.QLineEdit()
         self.spn_tutar = QtWidgets.QDoubleSpinBox()
@@ -667,7 +665,7 @@ class LogoKasaFisiForm(QtWidgets.QDialog):
         fl.addRow("İşlem Türü:", self.cmb_tur)
         fl.addRow("Tarih / Fiş No:", w_tn)
         fl.addRow("Kasa Kodu:", self.cmb_kasa)
-        fl.addRow("Cari Hesap:", attach_combo_picker(self.cmb_cari, "Cari Seçimi", ["Kod", "Ünvan"], parent=self))
+        fl.addRow("Cari Hesap:", self.w_cari)
         fl.addRow("Karşı Muhasebe Kodu:", attach_hesap_picker(self.txt_karsi_muh, self.repo, self.firma_id, self))
         fl.addRow("Tutar:", self.spn_tutar)
         fl.addRow("Açıklama:", self.txt_ack)
@@ -728,7 +726,7 @@ class LogoKasaFisiForm(QtWidgets.QDialog):
                 islem_yonu=yon,
                 tutar=self.spn_tutar.value(),
                 aciklama=self.txt_ack.text().strip() or "Logo Kasa İşlemi",
-                cari_id=self.cmb_cari.currentData(),
+                cari_id=self.w_cari.current_cari_id(),
                 karsi_muh_kodu=self.txt_karsi_muh.text().strip(),
                 entegre_et=self.chk_entegre.isChecked(),
             )
@@ -793,10 +791,7 @@ class LogoBankaFisiForm(QtWidgets.QDialog):
             if idx >= 0:
                 self.cmb_banka.setCurrentIndex(idx)
 
-        self.cmb_cari = QtWidgets.QComboBox()
-        self.cmb_cari.addItem("--- Carisiz İşlem ---", None)
-        for c in self.repo.list_cariler(self.firma_id):
-            self.cmb_cari.addItem(f"[{c['kod']}] {c['unvan']}", c["id"])
+        self.w_cari = ErpCariKodWidget(self.repo, self.firma_id, profil="LOGO_TIGER", allow_empty=True, parent=self)
 
         self.txt_karsi_muh = QtWidgets.QLineEdit()
         self.spn_tutar = QtWidgets.QDoubleSpinBox()
@@ -816,7 +811,7 @@ class LogoBankaFisiForm(QtWidgets.QDialog):
         fl.addRow("Fiş Türü:", self.cmb_tur)
         fl.addRow("Tarih / Dekont No:", w_tn)
         fl.addRow("Banka Hesabı:", self.cmb_banka)
-        fl.addRow("Cari Hesap:", attach_combo_picker(self.cmb_cari, "Cari Seçimi", ["Kod", "Ünvan"], parent=self))
+        fl.addRow("Cari Hesap:", self.w_cari)
         fl.addRow("Karşı Muhasebe Kodu:", attach_hesap_picker(self.txt_karsi_muh, self.repo, self.firma_id, self))
         fl.addRow("Tutar:", self.spn_tutar)
         fl.addRow("Açıklama:", self.txt_ack)
@@ -877,7 +872,7 @@ class LogoBankaFisiForm(QtWidgets.QDialog):
                 islem_turu=self.cmb_tur.currentData(),
                 tutar=self.spn_tutar.value(),
                 aciklama=self.txt_ack.text().strip() or "Logo Banka Dekontu",
-                cari_id=self.cmb_cari.currentData(),
+                cari_id=self.w_cari.current_cari_id(),
                 karsi_muh_kodu=self.txt_karsi_muh.text().strip(),
                 entegre_et=self.chk_entegre.isChecked(),
             )
