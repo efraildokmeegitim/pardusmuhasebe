@@ -486,6 +486,19 @@ MODULE_PROFILE_META: dict[str, dict[str, Any]] = {
             "MIKRO": "044100 • Ctrl+P PDF • 646/656 Fişi",
         },
     },
+    "uretim_proje": {
+        "klasik_ad": "Üretim / Reçete (BOM) & Proje",
+        "logo_grup": "Stok & Üretim",
+        "logo_ad": "Üretim / Reçete (BOM) & Proje Kârlılığı",
+        "mikro_grup": "01 • Stok Yönetimi",
+        "mikro_kod": "021100",
+        "mikro_ad": "021100 • Üretim / BOM & Proje Kârlılığı",
+        "kisayollar": {
+            "KLASIK": "BOM Ekle • Üretim Emri • 150→152",
+            "LOGO_TIGER": "F5 Yenile • Ctrl+P PDF • 150→152",
+            "MIKRO": "021100 • Ctrl+P PDF • Üretim Emri",
+        },
+    },
     "gib_ebelge": {
         "klasik_ad": "GİB e-Belge / e-Arşiv",
         "logo_grup": "Beyanname & e-Dönüşüm",

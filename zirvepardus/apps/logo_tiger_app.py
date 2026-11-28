@@ -1098,7 +1098,7 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
         )
         tree_spec = [
             ("Ana Kayıtlar", [("Cari Hesaplar", "cari"), ("Malzemeler (Stok)", "stok"), ("Toplu Excel/CSV Aktarım", "veri_aktarim"), ("Firma Bilgileri", "firma_bilgileri")]),
-            ("Satınalma & Satış", [("Faturalar (Alış / Satış)", "fatura"), ("İrsaliyeler & Siparişler", "irsaliye"), ("Hızlı Satış (POS)", "hizli_satis")]),
+            ("Satınalma & Satış", [("Faturalar (Alış / Satış)", "fatura"), ("İrsaliyeler & Siparişler", "irsaliye"), ("Üretim / BOM & Proje", "uretim_proje"), ("Hızlı Satış (POS)", "hizli_satis")]),
             ("Finans", [("Kasa İşlemleri", "kasa"), ("Banka Fişleri", "banka"), ("Çek ve Senet Bordroları", "cek_senet"), ("Yaşlandırma, Mutabakat & Kur", "finans_analiz")]),
             ("Muhasebe", [("Muhasebe Fişleri (Yevmiye)", "genel_muhasebe"), ("Mizan & Mali Tablolar", "mizan_mali"), ("İşletme Defteri", "isletme_defteri"), ("Sabit Kıymet (Demirbaş)", "demirbas"), ("Dönem Sonu 7/A & Kapanış", "donem_sonu")]),
             ("İnsan Kaynakları", [("Sicil & Ücret Bordrosu", "personel_bordro")]),
@@ -1193,6 +1193,7 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
         m_tic = mb.addMenu("Satınalma ve Satış")
         m_tic.addAction("Faturalar", lambda: self.open_module("fatura"))
         m_tic.addAction("İrsaliyeler & Siparişler", lambda: self.open_module("irsaliye"))
+        m_tic.addAction("Üretim / Reçete (BOM) & Proje Kârlılığı", lambda: self.open_module("uretim_proje"))
         m_tic.addAction("Hızlı Satış (POS)", lambda: self.open_module("hizli_satis"))
 
         m_fin = mb.addMenu("Finans")
@@ -1559,6 +1560,7 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
             "banka": "Banka Fişleri",
             "fatura": "Faturalar",
             "irsaliye": "İrsaliyeler & Siparişler",
+            "uretim_proje": "Üretim / BOM & Proje",
             "cek_senet": "Çek / Senet Bordroları",
             "finans_analiz": "Yaşlandırma, Mutabakat & Kur",
             "genel_muhasebe": "Muhasebe Fişleri",
@@ -1595,6 +1597,9 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
         if key == "irsaliye":
             from zirvepardus.ui.erp_forms.irsaliye_cek_modules import ErpIrsaliyeBrowser
             return ErpIrsaliyeBrowser(self.repo, fid, close_cb, profil="LOGO_TIGER", parent=self)
+        if key == "uretim_proje":
+            from zirvepardus.ui.erp_forms.uretim_proje_module import ErpUretimProjeWidget
+            return ErpUretimProjeWidget(self.repo, fid, close_cb, profil="LOGO_TIGER", parent=self)
         if key == "cek_senet":
             from zirvepardus.ui.erp_forms.irsaliye_cek_modules import ErpCekSenetBrowser
             return ErpCekSenetBrowser(self.repo, fid, close_cb, profil="LOGO_TIGER", parent=self)

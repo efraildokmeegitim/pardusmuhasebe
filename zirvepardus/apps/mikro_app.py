@@ -1107,6 +1107,7 @@ class MikroMainWindow(QtWidgets.QMainWindow):
                 ("012100 - Stok Hareket Föyü", "stok_hareket"),
                 ("014100 - Depolar Arası Transfer", "stok_transfer"),
                 ("015100 - Stok Sayım Fişi", "stok_sayim"),
+                ("021100 - Üretim / BOM & Proje Kârlılığı", "uretim_proje"),
             ]),
             ("04 • Cari Hesap Yönetimi", [
                 ("041110 - Cari Hesap Tanıtım Kartı", "cari"),
@@ -1219,6 +1220,7 @@ class MikroMainWindow(QtWidgets.QMainWindow):
 
         m_stok = mb.addMenu("01 Stok")
         m_stok.addAction("011100 - Stok Tanıtım Kartları", lambda: self.open_module("stok"))
+        m_stok.addAction("021100 - Üretim / BOM & Proje Kârlılığı", lambda: self.open_module("uretim_proje"))
 
         m_cari = mb.addMenu("04 Cari")
         m_cari.addAction("041110 - Cari Hesaplar", lambda: self.open_module("cari"))
@@ -1532,6 +1534,7 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             "012100": "stok_hareket",
             "014100": "stok_transfer",
             "015100": "stok_sayim",
+            "021100": "uretim_proje",
             "041110": "cari",
             "041210": "cari_ekstre",
             "044100": "finans_analiz",
@@ -1620,6 +1623,7 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             "banka": "082100 - Banka Dekontları",
             "fatura": "061100 - Faturalar",
             "irsaliye": "062100 - İrsaliye & Sipariş",
+            "uretim_proje": "021100 - Üretim / BOM & Proje",
             "cek_senet": "074100 - Çek / Senet",
             "finans_analiz": "044100 - Yaşlandırma, Mutabakat & Kur",
             "genel_muhasebe": "081000 - Muhasebe Fişleri",
@@ -1656,6 +1660,9 @@ class MikroMainWindow(QtWidgets.QMainWindow):
         if key == "irsaliye":
             from zirvepardus.ui.erp_forms.irsaliye_cek_modules import ErpIrsaliyeBrowser
             return ErpIrsaliyeBrowser(self.repo, fid, close_cb, profil="MIKRO", parent=self)
+        if key == "uretim_proje":
+            from zirvepardus.ui.erp_forms.uretim_proje_module import ErpUretimProjeWidget
+            return ErpUretimProjeWidget(self.repo, fid, close_cb, profil="MIKRO", parent=self)
         if key == "cek_senet":
             from zirvepardus.ui.erp_forms.irsaliye_cek_modules import ErpCekSenetBrowser
             return ErpCekSenetBrowser(self.repo, fid, close_cb, profil="MIKRO", parent=self)

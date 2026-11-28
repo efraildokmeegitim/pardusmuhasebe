@@ -777,20 +777,40 @@ class MikroMuhasebeFisiDialog(QtWidgets.QDialog):
         bv.addWidget(self.tbl, 1)
 
         sat_bar = QtWidgets.QHBoxLayout()
-        btn_add = _mikro_btn("+ Satır Ekle")
-        btn_del_row = _mikro_btn("- Satır Sil")
-        btn_f1 = _mikro_btn("[F1] Hesap Seç")
-        btn_denge = _mikro_btn("Alt+D • Fişi Dengele")
+        btn_add = _mikro_btn("+ Satır")
+        btn_del_row = _mikro_btn("- Satır")
+        btn_dup = _mikro_btn("Kopyala [F4]")
+        btn_f1 = _mikro_btn("Hesap Seç [F1]")
+        btn_kdv = _mikro_btn("KDV %20 Ayır [Ctrl+K]")
+        btn_denge = _mikro_btn("Dengele [Alt+D / Ctrl+B]")
         btn_add.clicked.connect(lambda: self.tbl.insertRow(self.tbl.rowCount()))
         btn_del_row.clicked.connect(self._remove_row)
+        btn_dup.clicked.connect(self.duplicate_current_row)
         btn_f1.clicked.connect(self._pick_hesap)
+        btn_kdv.clicked.connect(self.split_kdv_current_row)
         btn_denge.clicked.connect(self._dengele_satir)
-        sat_bar.addWidget(btn_add)
-        sat_bar.addWidget(btn_del_row)
-        sat_bar.addWidget(btn_f1)
-        sat_bar.addWidget(btn_denge)
+        for w_item in (btn_add, btn_del_row, btn_dup, btn_f1, btn_kdv, btn_denge):
+            sat_bar.addWidget(w_item)
         sat_bar.addStretch(1)
         bv.addLayout(sat_bar)
+
+        sab_bar = QtWidgets.QHBoxLayout()
+        sab_bar.addWidget(QtWidgets.QLabel("Hazır Fiş Şablonu:"))
+        self.cmb_sablon = QtWidgets.QComboBox()
+        self.cmb_sablon.setMinimumWidth(220)
+        for s_ad, s_kod in [
+            ("Kira Stopaj Tahakkuku", "KIRA"),
+            ("Ofis Gideri (%20 KDV)", "OFIS"),
+            ("Banka EFT Tahsilatı", "EFT_IN"),
+            ("Kasa Tediyesi", "KASA_OUT"),
+        ]:
+            self.cmb_sablon.addItem(s_ad, s_kod)
+        btn_sab = _mikro_btn("Şablonu Uygula [F6]", accent=True)
+        btn_sab.clicked.connect(self.apply_selected_template)
+        sab_bar.addWidget(self.cmb_sablon)
+        sab_bar.addWidget(btn_sab)
+        sab_bar.addStretch(1)
+        bv.addLayout(sab_bar)
 
         btn_row = QtWidgets.QHBoxLayout()
         self.lbl_balance = QtWidgets.QLabel("Borç: 0,00 ₺  |  Alacak: 0,00 ₺  |  Bakiye Farkı: 0,00 ₺")
@@ -810,9 +830,93 @@ class MikroMuhasebeFisiDialog(QtWidgets.QDialog):
         root.addWidget(body, 1)
 
         QtWidgets.QShortcut(QtGui.QKeySequence("F1"), self, self._pick_hesap)
+        QtWidgets.QShortcut(QtGui.QKeySequence("F4"), self, self.duplicate_current_row)
+        QtWidgets.QShortcut(QtGui.QKeySequence("F6"), self, self.apply_selected_template)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+K"), self, self.split_kdv_current_row)
         QtWidgets.QShortcut(QtGui.QKeySequence("Alt+D"), self, self._dengele_satir)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+B"), self, self._dengele_satir)
         for seq in ("Alt+S", "F2"):
             QtWidgets.QShortcut(QtGui.QKeySequence(seq), self, self._on_save)
+
+    def apply_selected_template(self) -> int:
+        kod = str(self.cmb_sablon.currentData() or "OFIS")
+        sablonlar = {
+            "KIRA": [
+                ("770.01", "İşyeri Kira Gideri (Brüt)", 12500.0, 0.0),
+                ("360.01", "Ödenecek Kira Stopajı (%20)", 0.0, 2500.0),
+                ("102.01", "Net Kira Banka Ödemesi", 0.0, 10000.0),
+            ],
+            "OFIS": [
+                ("770.01", "Ofis Genel Gideri (Matrah)", 1000.0, 0.0),
+                ("191.20", "%20 İndirilecek KDV", 200.0, 0.0),
+                ("100.01", "Kasa Ödemesi", 0.0, 1200.0),
+            ],
+            "EFT_IN": [
+                ("102.01", "Gelen Müşteri EFT", 5000.0, 0.0),
+                ("120.01", "Alıcılar Cari Mahsubu", 0.0, 5000.0),
+            ],
+            "KASA_OUT": [
+                ("320.01", "Satıcıya Nakit Ödeme", 3000.0, 0.0),
+                ("100.01", "Merkez Kasa Çıkışı", 0.0, 3000.0),
+            ],
+        }
+        rows = sablonlar.get(kod, sablonlar["OFIS"])
+        self.tbl.blockSignals(True)
+        self.tbl.setRowCount(len(rows))
+        for i, (hk, ack, b, a) in enumerate(rows):
+            h = self.repo.get_hesap(self.firma_id, hk)
+            had = str(h["ad"]) if h else ack
+            self.tbl.setItem(i, 0, QtWidgets.QTableWidgetItem(hk))
+            self.tbl.setItem(i, 1, QtWidgets.QTableWidgetItem(had))
+            self.tbl.setItem(i, 2, QtWidgets.QTableWidgetItem(ack))
+            self.tbl.setItem(i, 3, QtWidgets.QTableWidgetItem(f"{b:.2f}" if b > 0 else ""))
+            self.tbl.setItem(i, 4, QtWidgets.QTableWidgetItem(f"{a:.2f}" if a > 0 else ""))
+        self.tbl.blockSignals(False)
+        self._recalc()
+        return len(rows)
+
+    def duplicate_current_row(self) -> int:
+        r = self.tbl.currentRow()
+        if r < 0:
+            r = 0
+        if self.tbl.rowCount() == 0:
+            return 0
+        self.tbl.blockSignals(True)
+        new_r = r + 1
+        self.tbl.insertRow(new_r)
+        for c in range(self.tbl.columnCount()):
+            src = self.tbl.item(r, c)
+            self.tbl.setItem(new_r, c, QtWidgets.QTableWidgetItem(src.text() if src else ""))
+        self.tbl.blockSignals(False)
+        self._recalc()
+        return new_r
+
+    def split_kdv_current_row(self, kdv_orani: float = 20.0) -> bool:
+        r = self.tbl.currentRow()
+        if r < 0:
+            r = 0
+        if r >= self.tbl.rowCount():
+            return False
+        try:
+            brut = float((self.tbl.item(r, 3).text() if self.tbl.item(r, 3) else "0").replace(",", ".") or 0.0)
+        except ValueError:
+            brut = 0.0
+        if brut <= 0:
+            return False
+        matrah = round(brut / (1.0 + kdv_orani / 100.0), 2)
+        kdv = round(brut - matrah, 2)
+        self.tbl.blockSignals(True)
+        self.tbl.setItem(r, 3, QtWidgets.QTableWidgetItem(f"{matrah:.2f}"))
+        nr = r + 1
+        self.tbl.insertRow(nr)
+        self.tbl.setItem(nr, 0, QtWidgets.QTableWidgetItem("191.20"))
+        self.tbl.setItem(nr, 1, QtWidgets.QTableWidgetItem("%20 İndirilecek KDV"))
+        self.tbl.setItem(nr, 2, QtWidgets.QTableWidgetItem("Otomatik Ayrılan %20 KDV"))
+        self.tbl.setItem(nr, 3, QtWidgets.QTableWidgetItem(f"{kdv:.2f}"))
+        self.tbl.setItem(nr, 4, QtWidgets.QTableWidgetItem(""))
+        self.tbl.blockSignals(False)
+        self._recalc()
+        return True
 
     def _remove_row(self) -> None:
         r = self.tbl.currentRow()

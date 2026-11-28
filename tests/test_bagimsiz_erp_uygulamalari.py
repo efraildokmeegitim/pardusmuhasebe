@@ -893,6 +893,55 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         wm._dispatch_active("REFRESH")
         wm.close()
 
+    def test_uretim_bom_proje_ve_muhasebe_sablonlari(self) -> None:
+        from zirvepardus.apps.logo_tiger_app import launch_logo_tiger_app
+        from zirvepardus.apps.mikro_app import launch_mikro_app
+        from zirvepardus.ui.erp_forms.logo_modules import LogoMuhasebeFisiDialog
+        from zirvepardus.ui.erp_forms.mikro_modules import MikroMuhasebeFisiDialog
+        from zirvepardus.ui.erp_forms.uretim_proje_module import ErpUretimProjeWidget
+
+        # 1. Muhasebe Fişi Şablonları, KDV Ayır ve Satır Kopyala
+        d_logo = LogoMuhasebeFisiDialog(self.repo, self.firma_id)
+        self.assertGreaterEqual(d_logo.apply_selected_template(), 2)
+        d_logo.tbl.selectRow(0)
+        onceki = d_logo.tbl.rowCount()
+        d_logo.duplicate_current_row()
+        self.assertEqual(d_logo.tbl.rowCount(), onceki + 1)
+        self.assertTrue(d_logo.split_kdv_current_row(20.0))
+        d_logo.close()
+
+        d_mik = MikroMuhasebeFisiDialog(self.repo, self.firma_id)
+        self.assertGreaterEqual(d_mik.apply_selected_template(), 2)
+        d_mik.close()
+
+        # 2. Üretim / Reçete (BOM) & Proje Kârlılığı (021100)
+        wl = launch_logo_tiger_app(self.repo, quick=True)
+        assert wl is not None
+        up = wl.open_module("uretim_proje")
+        self.assertIsInstance(up, ErpUretimProjeWidget)
+        self.assertEqual(up.tabs.count(), 3)
+        self.assertTrue({"recete_adedi", "uretim_emri", "toplam_maliyet", "aktif_proje"}.issubset(up._up_kpi.keys()))
+
+        self.assertIsNotNone(up.add_recete_line())
+        self.assertIsNotNone(up.create_uretim_emri())
+        self.assertIsNotNone(up.complete_selected_emir())
+        up.txt_prj_ad.setText("Kurumsal ERP Dönüşüm Projesi")
+        up.spn_prj_butce.setValue(100000.0)
+        up.spn_prj_gelir.setValue(140000.0)
+        up.spn_prj_gider.setValue(85000.0)
+        self.assertIsNotNone(up.add_proje())
+        up_pdf = str(Path(self.tmp.name) / "uretim_proje.pdf")
+        self.assertEqual(up.export_pdf(file_path=up_pdf), up_pdf)
+        self.assertTrue(Path(up_pdf).read_bytes().startswith(b"%PDF-"))
+        wl.close()
+
+        wm = launch_mikro_app(self.repo, quick=True)
+        assert wm is not None
+        wm.txt_mikro_kod.setText("021100")
+        wm._on_code_entered()
+        self.assertIsInstance(wm._open_tabs.get("uretim_proje"), ErpUretimProjeWidget)
+        wm.close()
+
 
 if __name__ == "__main__":
     unittest.main()
