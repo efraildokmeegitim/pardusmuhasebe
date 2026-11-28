@@ -1128,12 +1128,14 @@ class MikroMainWindow(QtWidgets.QMainWindow):
                 ("084000 - İşletme Defteri", "isletme_defteri"),
                 ("085100 - Mali Tablolar & Bilanço", "genel_raporlar"),
                 ("087000 - Sabit Kıymetler (Demirbaş)", "demirbas"),
+                ("088000 - Dönem Sonu 7/A & Kapanış", "donem_sonu"),
             ]),
             ("11 • Personel & e-Devlet", [
                 ("111100 - Personel Sicil Kartı & Bordro", "personel_bordro"),
                 ("181000 - GİB e-Belge Merkezi", "gib_ebelge"),
                 ("191000 - Beyannameler", "beyannameler"),
                 ("192000 - Mali Takvim (SMMM)", "mali_takvim"),
+                ("502100 - Toplu Excel/CSV Aktarım", "veri_aktarim"),
             ]),
         ]
         for grp, items in mikro_spec:
@@ -1196,6 +1198,7 @@ class MikroMainWindow(QtWidgets.QMainWindow):
         m_sis.addAction("501000 - Yeni Firma / Veri Tabanı Oluştur...", self._create_new_firma)
         m_sis.addAction("Veri Tabanı Değiştir", self._switch_firma)
         m_sis.addAction("501100 - Firma Tanıtım Kartı", lambda: self.open_module("firma_bilgileri"))
+        m_sis.addAction("502100 - Toplu Excel/CSV Veri Aktarım", lambda: self.open_module("veri_aktarim"))
         m_sis.addAction("Excel / CSV Dışa Aktar [Ctrl+E]", self._export_active_table)
         m_sis.addAction("PDF / Baskı Önizleme [Ctrl+P]", self._print_active_table)
         m_sis.addSeparator()
@@ -1222,6 +1225,7 @@ class MikroMainWindow(QtWidgets.QMainWindow):
         m_muh.addAction("084000 - İşletme Defteri", lambda: self.open_module("isletme_defteri"))
         m_muh.addAction("085100 - Mali Tablolar & Mizan", lambda: self.open_module("genel_raporlar"))
         m_muh.addAction("087000 - Sabit Kıymetler", lambda: self.open_module("demirbas"))
+        m_muh.addAction("088000 - Dönem Sonu 7/A & Kapanış", lambda: self.open_module("donem_sonu"))
 
         m_per = mb.addMenu("11 Personel")
         m_per.addAction("111100 - Personel Sicil & Bordro", lambda: self.open_module("personel_bordro"))
@@ -1506,12 +1510,14 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             "084000": "isletme_defteri",
             "085100": "genel_raporlar",
             "087000": "demirbas",
+            "088000": "donem_sonu",
             "111100": "personel_bordro",
             "181000": "gib_ebelge",
             "191000": "beyannameler",
             "192000": "mali_takvim",
             "501000": "yeni_firma",
             "501100": "firma_bilgileri",
+            "502100": "veri_aktarim",
         }
         key = local_map.get(kod) or find_module_by_mikro_code(kod) or kod.lower()
         self.open_module(key)
@@ -1586,6 +1592,8 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             "gib_ebelge": "181000 - e-Belge",
             "beyannameler": "191000 - Beyannameler",
             "mali_takvim": "192000 - Mali Takvim",
+            "veri_aktarim": "502100 - Excel / CSV Veri Aktarım",
+            "donem_sonu": "088000 - Dönem Sonu 7/A & Kapanış",
             "genel_raporlar": "085100 - Mali Tablolar & Mizan",
             "firma_bilgileri": "501100 - Firma Tanıtım Kartı",
         }
@@ -1640,6 +1648,12 @@ class MikroMainWindow(QtWidgets.QMainWindow):
         if key == "mali_takvim":
             from zirvepardus.ui.erp_forms.mali_takvim_module import ErpMaliTakvimWidget
             return ErpMaliTakvimWidget(self.repo, fid, close_cb, profil="MIKRO", parent=self)
+        if key == "veri_aktarim":
+            from zirvepardus.ui.erp_forms.donem_ve_aktarim_module import ErpVeriAktarimWidget
+            return ErpVeriAktarimWidget(self.repo, fid, close_cb, profil="MIKRO", parent=self)
+        if key == "donem_sonu":
+            from zirvepardus.ui.erp_forms.donem_ve_aktarim_module import ErpDonemSonuWidget
+            return ErpDonemSonuWidget(self.repo, fid, close_cb, profil="MIKRO", parent=self)
         if key == "genel_raporlar":
             from zirvepardus.ui.erp_forms.mali_raporlar_module import ErpMaliRaporlarWidget
             return ErpMaliRaporlarWidget(

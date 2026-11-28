@@ -447,6 +447,32 @@ MODULE_PROFILE_META: dict[str, dict[str, Any]] = {
             "MIKRO": "192000 • Ctrl+P PDF • Ctrl+E CSV",
         },
     },
+    "donem_sonu": {
+        "klasik_ad": "Dönem Sonu 7/A & 690 Kapanış",
+        "logo_grup": "Muhasebe & Defterler",
+        "logo_ad": "Dönem Sonu 7/A Yansıtma & Kapanış",
+        "mikro_grup": "08 • Genel & İşletme Muhasebesi",
+        "mikro_kod": "088000",
+        "mikro_ad": "088000 • Dönem Sonu 7/A & 690 Kapatma",
+        "kisayollar": {
+            "KLASIK": "Yansıtma • 690 • Kapanış Fişi",
+            "LOGO_TIGER": "F5 Yenile • Ctrl+P PDF • Ctrl+E CSV",
+            "MIKRO": "088000 • Ctrl+P PDF • Ctrl+E CSV",
+        },
+    },
+    "veri_aktarim": {
+        "klasik_ad": "Toplu Excel/CSV Veri Aktarım",
+        "logo_grup": "Sistem & Tanımlar",
+        "logo_ad": "Toplu Excel/CSV Veri Aktarım & Açılış",
+        "mikro_grup": "99 • Sistem & Kuruluş Ayarları",
+        "mikro_kod": "502100",
+        "mikro_ad": "502100 • Toplu Excel/CSV Veri Aktarım",
+        "kisayollar": {
+            "KLASIK": "Şablon İndir • CSV Yükle • Aktar",
+            "LOGO_TIGER": "Şablon CSV • Toplu Aktarım",
+            "MIKRO": "502100 • Toplu CSV Aktarım",
+        },
+    },
     "gib_ebelge": {
         "klasik_ad": "GİB e-Belge / e-Arşiv",
         "logo_grup": "Beyanname & e-Dönüşüm",

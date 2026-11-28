@@ -733,6 +733,68 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertGreaterEqual(z_tak.table.rowCount(), 5)
         wz.close()
 
+    def test_veri_aktarim_ve_donem_sonu_kapanis_sihirbazlari(self) -> None:
+        from zirvepardus.apps.logo_tiger_app import launch_logo_tiger_app
+        from zirvepardus.apps.mikro_app import launch_mikro_app
+        from zirvepardus.ui.erp_forms.donem_ve_aktarim_module import ErpDonemSonuWidget, ErpVeriAktarimWidget
+
+        wl = launch_logo_tiger_app(self.repo, quick=True)
+        assert wl is not None
+
+        # 1. Toplu Excel/CSV Veri Aktarım & Açılış Fişi Sihirbazı
+        akt = wl.open_module("veri_aktarim")
+        self.assertIsInstance(akt, ErpVeriAktarimWidget)
+        self.assertTrue({"mevcut_cari", "mevcut_stok", "hazir_satir", "son_islem"}.issubset(akt._akt_kpi.keys()))
+        tpl = str(Path(self.tmp.name) / "cari_sablon.csv")
+        self.assertEqual(akt.export_template_csv(0, file_path=tpl), tpl)
+        self.assertTrue(Path(tpl).exists())
+
+        akt.fill_sample_cari()
+        self.assertEqual(akt.import_cariler_from_table(), 2)
+        akt.fill_sample_stok()
+        self.assertEqual(akt.import_stoklar_from_table(), 2)
+        akt.fill_sample_mizan()
+        fis_id = akt.create_acilis_fisi_from_table()
+        self.assertIsNotNone(fis_id)
+
+        # 2. Dönem Sonu 7/A Yansıtma, 690 Kapatma ve Kapanış Sihirbazı
+        ds = wl.open_module("donem_sonu")
+        self.assertIsInstance(ds, ErpDonemSonuWidget)
+        self.assertTrue({"maliyet_7a", "gelir_6xx", "gider_6xx", "net_sonuc"}.issubset(ds._ds_kpi.keys()))
+
+        # 770.01'e örnek bir maliyet kaydı atıp 7/A -> 690 -> Kapanış zincirini uçtan uca test et
+        ds._ensure_detay_hesap("770.01", "Genel Yönetim Giderleri", "MALIYET")
+        ds._ensure_detay_hesap("100.01", "Merkez Kasa", "AKTIF")
+        self.repo.save_muhasebe_fisi(
+            self.firma_id,
+            "MAHSUP",
+            "2026-12-15",
+            "Örnek 7/A Genel Yönetim Gideri",
+            [
+                {"hesap_kodu": "770.01", "aciklama": "Yönetim Gideri", "borc": 5000.0, "alacak": 0.0},
+                {"hesap_kodu": "100.01", "aciklama": "Nakit Ödeme", "borc": 0.0, "alacak": 5000.0},
+            ],
+        )
+        self.assertIsNotNone(ds.post_yansitma_fisi())
+        self.assertIsNotNone(ds.post_690_kapatma_fisi())
+        self.assertIsNotNone(ds.post_kapanis_fisi())
+
+        ds_pdf = str(Path(self.tmp.name) / "donem_sonu.pdf")
+        self.assertEqual(ds.export_pdf(file_path=ds_pdf), ds_pdf)
+        self.assertTrue(Path(ds_pdf).read_bytes().startswith(b"%PDF-"))
+        wl.close()
+
+        # 3. Mikro Jump kodlarıyla erişim (088000 ve 502100)
+        wm = launch_mikro_app(self.repo, quick=True)
+        assert wm is not None
+        wm.txt_mikro_kod.setText("088000")
+        wm._on_code_entered()
+        self.assertIsInstance(wm._open_tabs.get("donem_sonu"), ErpDonemSonuWidget)
+        wm.txt_mikro_kod.setText("502100")
+        wm._on_code_entered()
+        self.assertIsInstance(wm._open_tabs.get("veri_aktarim"), ErpVeriAktarimWidget)
+        wm.close()
+
 
 if __name__ == "__main__":
     unittest.main()

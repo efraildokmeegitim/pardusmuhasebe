@@ -1097,10 +1097,10 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
             "QTreeWidget::item:selected { background: #1B365D; color: #FFFFFF; }"
         )
         tree_spec = [
-            ("Ana Kayıtlar", [("Cari Hesaplar", "cari"), ("Malzemeler (Stok)", "stok"), ("Firma Bilgileri", "firma_bilgileri")]),
+            ("Ana Kayıtlar", [("Cari Hesaplar", "cari"), ("Malzemeler (Stok)", "stok"), ("Toplu Excel/CSV Aktarım", "veri_aktarim"), ("Firma Bilgileri", "firma_bilgileri")]),
             ("Satınalma & Satış", [("Faturalar (Alış / Satış)", "fatura"), ("İrsaliyeler & Siparişler", "irsaliye"), ("Hızlı Satış (POS)", "hizli_satis")]),
             ("Finans", [("Kasa İşlemleri", "kasa"), ("Banka Fişleri", "banka"), ("Çek ve Senet Bordroları", "cek_senet")]),
-            ("Muhasebe", [("Muhasebe Fişleri (Yevmiye)", "genel_muhasebe"), ("Mizan & Mali Tablolar", "mizan_mali"), ("İşletme Defteri", "isletme_defteri"), ("Sabit Kıymet (Demirbaş)", "demirbas")]),
+            ("Muhasebe", [("Muhasebe Fişleri (Yevmiye)", "genel_muhasebe"), ("Mizan & Mali Tablolar", "mizan_mali"), ("İşletme Defteri", "isletme_defteri"), ("Sabit Kıymet (Demirbaş)", "demirbas"), ("Dönem Sonu 7/A & Kapanış", "donem_sonu")]),
             ("İnsan Kaynakları", [("Sicil & Ücret Bordrosu", "personel_bordro")]),
             ("e-Devlet & Raporlar", [("e-Fatura / e-Arşiv GİB", "gib_ebelge"), ("Beyannameler", "beyannameler"), ("Mali Takvim (SMMM)", "mali_takvim"), ("Yönetici Raporları", "genel_raporlar")]),
         ]
@@ -1173,6 +1173,7 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
         m_ana = mb.addMenu("Ana Kayıtlar")
         m_ana.addAction("Cari Hesaplar", lambda: self.open_module("cari"))
         m_ana.addAction("Malzemeler (Stok Kartları)", lambda: self.open_module("stok"))
+        m_ana.addAction("Toplu Excel/CSV Veri Aktarım & Açılış", lambda: self.open_module("veri_aktarim"))
 
         m_tic = mb.addMenu("Satınalma ve Satış")
         m_tic.addAction("Faturalar", lambda: self.open_module("fatura"))
@@ -1189,6 +1190,7 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
         m_muh.addAction("Mizan & Mali Tablolar", lambda: self.open_module("genel_raporlar"))
         m_muh.addAction("İşletme Defteri", lambda: self.open_module("isletme_defteri"))
         m_muh.addAction("Sabit Kıymetler (Demirbaş)", lambda: self.open_module("demirbas"))
+        m_muh.addAction("Dönem Sonu 7/A Yansıtma & Kapanış", lambda: self.open_module("donem_sonu"))
 
         m_dev = mb.addMenu("e-Devlet ve Raporlar")
         m_dev.addAction("Personel & Bordro", lambda: self.open_module("personel_bordro"))
@@ -1523,6 +1525,8 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
             "gib_ebelge": "e-Fatura / e-Arşiv GİB",
             "beyannameler": "Beyannameler",
             "mali_takvim": "Mali Takvim (SMMM)",
+            "veri_aktarim": "Excel / CSV Veri Aktarım",
+            "donem_sonu": "Dönem Sonu 7/A & Kapanış",
             "genel_raporlar": "Yönetici Raporları",
             "firma_bilgileri": "Firma Bilgileri",
         }
@@ -1577,6 +1581,12 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
         if key == "mali_takvim":
             from zirvepardus.ui.erp_forms.mali_takvim_module import ErpMaliTakvimWidget
             return ErpMaliTakvimWidget(self.repo, fid, close_cb, profil="LOGO_TIGER", parent=self)
+        if key == "veri_aktarim":
+            from zirvepardus.ui.erp_forms.donem_ve_aktarim_module import ErpVeriAktarimWidget
+            return ErpVeriAktarimWidget(self.repo, fid, close_cb, profil="LOGO_TIGER", parent=self)
+        if key == "donem_sonu":
+            from zirvepardus.ui.erp_forms.donem_ve_aktarim_module import ErpDonemSonuWidget
+            return ErpDonemSonuWidget(self.repo, fid, close_cb, profil="LOGO_TIGER", parent=self)
         if key == "genel_raporlar":
             from zirvepardus.ui.erp_forms.mali_raporlar_module import ErpMaliRaporlarWidget
             return ErpMaliRaporlarWidget(

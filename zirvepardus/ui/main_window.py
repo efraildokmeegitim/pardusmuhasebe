@@ -1161,6 +1161,7 @@ class MainWindow(QtWidgets.QMainWindow):
         m_muh.addSeparator()
         m_muh.addAction("Tekdüzen Hesap Planı [F1]", lambda: self._open_tdhp_direct())
         m_muh.addAction("7/A Yansıtma Fişi Kes", lambda: self._open_yansitma_direct())
+        m_muh.addAction("Dönem Sonu 7/A Yansıtma & 690 Kapanış Sihirbazı", lambda: self.open_module("donem_sonu"))
 
         # Express Aktarım Menüsü
         m_express = mb.addMenu("&Express Aktarım")
@@ -1209,6 +1210,7 @@ class MainWindow(QtWidgets.QMainWindow):
         m_arac.addSeparator()
         m_arac.addAction("📝 Ajanda & Kullanıcı Notları", self.open_ajanda_notlar)
         m_arac.addAction("📅 Gelişmiş Muhasebeci Mali Takvimi (SMMM)", lambda: self.open_module("mali_takvim"))
+        m_arac.addAction("📥 Toplu Excel/CSV Veri Aktarım & Açılış Fişi", lambda: self.open_module("veri_aktarim"))
         m_arac.addAction("🔔 Akıllı Uyarılar & Hatırlatmalar", self.open_uyarilar_dialog)
         m_arac.addAction("📁 Resmi Evrak ve Dijital Arşiv", self.open_arsiv_dialog)
         m_arac.addSeparator()
@@ -2453,6 +2455,14 @@ class MainWindow(QtWidgets.QMainWindow):
             from zirvepardus.ui.erp_forms.mali_takvim_module import ErpMaliTakvimWidget
 
             return ErpMaliTakvimWidget(self.repo, fid, close_cb, profil="ZIRVE", parent=self)
+        if module_key in ("veri_aktarim", "excel_aktarim"):
+            from zirvepardus.ui.erp_forms.donem_ve_aktarim_module import ErpVeriAktarimWidget
+
+            return ErpVeriAktarimWidget(self.repo, fid, close_cb, profil="ZIRVE", parent=self)
+        if module_key in ("donem_sonu", "kapanis", "yansitma"):
+            from zirvepardus.ui.erp_forms.donem_ve_aktarim_module import ErpDonemSonuWidget
+
+            return ErpDonemSonuWidget(self.repo, fid, close_cb, profil="ZIRVE", parent=self)
         if module_key in ("genel_raporlar", "raporlar"):
             return GenelRaporlarWidget(self.repo, fid, close_cb, self)
         if module_key in ("ayarlar", "ticari_ayarlar"):
