@@ -145,10 +145,26 @@ class LogoFaturaFisiDialog(QtWidgets.QDialog):
         self.dt_tarih.setDisplayFormat("dd.MM.yyyy")
 
         self.txt_cari_kod = QtWidgets.QLineEdit()
-        self.txt_cari_kod.setPlaceholderText("Cari Kodu [F10]")
-        self.txt_cari_kod.setFixedWidth(105)
+        self.txt_cari_kod.setPlaceholderText("Cari Kodu / Ad [F10]")
+        self.txt_cari_kod.setFixedWidth(120)
         self.txt_cari_kod.returnPressed.connect(self._resolve_cari_by_code)
         self.txt_cari_kod.installEventFilter(self)
+
+        self._cari_comp_map: dict[str, dict[str, Any]] = {}
+        comp_items: list[str] = []
+        for c_item in self.repo.list_cariler(self.firma_id):
+            c_lbl = f"{c_item['kod']} — {c_item['unvan']}"
+            comp_items.append(c_lbl)
+            self._cari_comp_map[c_lbl] = c_item
+        self._cari_completer = QtWidgets.QCompleter(comp_items, self.txt_cari_kod)
+        self._cari_completer.setCaseSensitivity(QtCore.Qt.CaseInsensitive)
+        self._cari_completer.setFilterMode(QtCore.Qt.MatchContains)
+        self._cari_completer.activated[str].connect(
+            lambda txt: QtCore.QTimer.singleShot(
+                0, lambda t=txt: self._apply_cari(self._cari_comp_map[t]) if t in self._cari_comp_map else None
+            )
+        )
+        self.txt_cari_kod.setCompleter(self._cari_completer)
 
         btn_cari_pick = QtWidgets.QPushButton("F10")
         btn_cari_pick.setFixedWidth(40)
@@ -161,6 +177,12 @@ class LogoFaturaFisiDialog(QtWidgets.QDialog):
         self.txt_cari_unvan.setPlaceholderText("Cari hesap ünvanı...")
         self.txt_cari_unvan.setStyleSheet("background: #F8FAFC; color: #1B365D; font-weight: bold;")
 
+        self.lbl_cari_bakiye = QtWidgets.QLabel("Bakiye: 0,00 ₺")
+        self.lbl_cari_bakiye.setStyleSheet(
+            "background: #EEF3FA; border: 1px solid #9FB6D4; border-radius: 3px; "
+            "padding: 2px 7px; font-size: 10.5px; font-weight: bold; color: #1B365D;"
+        )
+
         w_cari = QtWidgets.QWidget()
         hl_c = QtWidgets.QHBoxLayout(w_cari)
         hl_c.setContentsMargins(0, 0, 0, 0)
@@ -168,6 +190,7 @@ class LogoFaturaFisiDialog(QtWidgets.QDialog):
         hl_c.addWidget(self.txt_cari_kod)
         hl_c.addWidget(btn_cari_pick)
         hl_c.addWidget(self.txt_cari_unvan, 1)
+        hl_c.addWidget(self.lbl_cari_bakiye)
 
         self.txt_ambar = QtWidgets.QLineEdit("MERKEZ")
         self.txt_ozel_kod = QtWidgets.QLineEdit()
@@ -351,15 +374,38 @@ class LogoFaturaFisiDialog(QtWidgets.QDialog):
         self.txt_cari_kod.setText(str(c.get("kod") or ""))
         self.txt_cari_unvan.setText(str(c.get("unvan") or ""))
         self.txt_cari_unvan.setCursorPosition(0)
+        if hasattr(self, "lbl_cari_bakiye"):
+            bak = float(c.get("bakiye") or 0.0)
+            yon = c.get("bakiye_yonu") or ""
+            risk = float(c.get("risk_limiti") or 0.0)
+            asildi = risk > 0 and yon == "(B)" and bak > risk
+            self.lbl_cari_bakiye.setText(f"Bakiye: {fmt_money(bak)} ₺ {yon}".strip())
+            if asildi:
+                self.lbl_cari_bakiye.setStyleSheet(
+                    "background: #FEF2F2; border: 1px solid #FCA5A5; border-radius: 3px; "
+                    "padding: 2px 7px; font-size: 10.5px; font-weight: bold; color: #B91C1C;"
+                )
+            else:
+                self.lbl_cari_bakiye.setStyleSheet(
+                    "background: #EEF3FA; border: 1px solid #9FB6D4; border-radius: 3px; "
+                    "padding: 2px 7px; font-size: 10.5px; font-weight: bold; color: #1B365D;"
+                )
 
     def _resolve_cari_by_code(self) -> None:
-        q = self.txt_cari_kod.text().strip().upper()
+        from zirvepardus.ui.erp_forms.pickers import smart_match
+
+        q = self.txt_cari_kod.text().strip()
         if not q:
             self._open_cari_picker()
             return
-        match = next((c for c in self.repo.list_cariler(self.firma_id) if str(c["kod"]).upper() == q), None)
+        cariler = self.repo.list_cariler(self.firma_id)
+        match = next((c for c in cariler if str(c["kod"]).upper() == q.upper()), None)
         if match:
             self._apply_cari(match)
+            return
+        fuzzy = [c for c in cariler if smart_match(q, c.get("kod"), c.get("unvan"), c.get("vergi_no"))]
+        if len(fuzzy) == 1:
+            self._apply_cari(fuzzy[0])
         else:
             self._open_cari_picker(q)
 
@@ -427,16 +473,23 @@ class LogoFaturaFisiDialog(QtWidgets.QDialog):
         r = item.row()
         c = item.column()
         if c == 0:
-            q = item.text().strip().upper()
+            q = item.text().strip()
             if q:
+                stoklar = self.repo.list_stoklar(self.firma_id)
                 st = next(
                     (
                         s
-                        for s in self.repo.list_stoklar(self.firma_id)
-                        if str(s["kod"]).upper() == q or str(s.get("barkod") or "").upper() == q
+                        for s in stoklar
+                        if str(s["kod"]).upper() == q.upper() or str(s.get("barkod") or "").upper() == q.upper()
                     ),
                     None,
                 )
+                if not st:
+                    from zirvepardus.ui.erp_forms.pickers import smart_match
+
+                    fuzzy = [s for s in stoklar if smart_match(q, s.get("kod"), s.get("barkod"), s.get("ad"))]
+                    if len(fuzzy) == 1:
+                        st = fuzzy[0]
                 if st:
                     self._apply_stok_to_row(r, st)
                     return

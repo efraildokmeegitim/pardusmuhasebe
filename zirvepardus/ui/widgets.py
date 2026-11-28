@@ -695,6 +695,9 @@ class ItemPickerDialog(QtWidgets.QDialog):
         vbox.addWidget(self.table, 1)
 
         btn_row = QtWidgets.QHBoxLayout()
+        self.lbl_count = QtWidgets.QLabel("0 kayıt")
+        self.lbl_count.setStyleSheet("font-size: 11px; font-weight: bold; color: #334155;")
+        btn_row.addWidget(self.lbl_count)
         if self._on_add_new is not None:
             btn_add = QtWidgets.QPushButton(add_new_label)
             btn_add.clicked.connect(self._trigger_add_new)
@@ -710,8 +713,42 @@ class ItemPickerDialog(QtWidgets.QDialog):
         btn_row.addWidget(btn_cancel)
         vbox.addLayout(btn_row)
 
+        self.txt_ara.installEventFilter(self)
+        self.table.installEventFilter(self)
         self._filter_rows("")
         self.txt_ara.setFocus()
+
+    def eventFilter(self, obj: QtCore.QObject, event: QtCore.QEvent) -> bool:
+        if event.type() == QtCore.QEvent.KeyPress and obj in (self.txt_ara, self.table):
+            key = event.key()  # type: ignore[attr-defined]
+            if key in (QtCore.Qt.Key_Return, QtCore.Qt.Key_Enter):
+                self._accept_current()
+                return True
+            if obj is self.txt_ara and key in (
+                QtCore.Qt.Key_Down,
+                QtCore.Qt.Key_Up,
+                QtCore.Qt.Key_PageDown,
+                QtCore.Qt.Key_PageUp,
+            ):
+                rc = self.table.rowCount()
+                if rc > 0:
+                    cur = self.table.currentRow()
+                    if cur < 0:
+                        nxt = 0
+                    elif key == QtCore.Qt.Key_Down:
+                        nxt = min(rc - 1, cur + 1)
+                    elif key == QtCore.Qt.Key_Up:
+                        nxt = max(0, cur - 1)
+                    elif key == QtCore.Qt.Key_PageDown:
+                        nxt = min(rc - 1, cur + 10)
+                    else:
+                        nxt = max(0, cur - 10)
+                    self.table.selectRow(nxt)
+                    it = self.table.item(nxt, 0)
+                    if it:
+                        self.table.scrollToItem(it)
+                return True
+        return super().eventFilter(obj, event)
 
     def _trigger_add_new(self) -> None:
         if self._on_add_new is None:
@@ -726,11 +763,13 @@ class ItemPickerDialog(QtWidgets.QDialog):
         self._filter_rows(self.txt_ara.text())
 
     def _filter_rows(self, text: str) -> None:
-        q = text.strip().lower()
+        from zirvepardus.ui.erp_forms.pickers import smart_match
+
+        q = text.strip()
         filtered = [
             (data, cols)
             for data, cols in self._items
-            if not q or any(q in str(c).lower() for c in cols)
+            if smart_match(q, *cols)
         ]
         self.table.setRowCount(len(filtered))
         for r, (data, cols) in enumerate(filtered):
@@ -739,6 +778,8 @@ class ItemPickerDialog(QtWidgets.QDialog):
                 if c == 0:
                     it.setData(QtCore.Qt.UserRole, data)
                 self.table.setItem(r, c, it)
+        if hasattr(self, "lbl_count"):
+            self.lbl_count.setText(f"{len(filtered)} kayıt")
         if filtered:
             self.table.selectRow(0)
 
@@ -756,17 +797,58 @@ def attach_hesap_picker(
     firma_id: int,
     parent: QtWidgets.QWidget | None = None,
 ) -> QtWidgets.QWidget:
-    """QLineEdit yanına Tekdüzen Hesap Planı [🔍 / F1] seçici butonu ekler."""
+    """QLineEdit yanına QCompleter + Canlı Hesap Adı doğrulamalı Tekdüzen Hesap Planı [🔍 / F1] seçici ekler."""
     box = QtWidgets.QWidget()
     hl = QtWidgets.QHBoxLayout(box)
     hl.setContentsMargins(0, 0, 0, 0)
-    hl.setSpacing(3)
+    hl.setSpacing(4)
     hl.addWidget(line_edit, 1)
+
+    hesaplar = repo.list_hesap_plani(firma_id, sadece_detay=True)
+    comp_items = [f"{h['kod']} — {h['ad']}" for h in hesaplar]
+    completer = QtWidgets.QCompleter(comp_items, line_edit)
+    completer.setCaseSensitivity(QtCore.Qt.CaseInsensitive)
+    completer.setFilterMode(QtCore.Qt.MatchContains)
+    line_edit.setCompleter(completer)
+
+    def _on_comp(text: str) -> None:
+        kod = text.split(" — ")[0].strip()
+        QtCore.QTimer.singleShot(0, lambda k=kod: line_edit.setText(k))
+
+    completer.activated[str].connect(_on_comp)
 
     btn = QtWidgets.QPushButton("🔍")
     btn.setToolTip("Hesap Planından Seç [F1]")
     btn.setMaximumWidth(30)
     btn.setCursor(QtCore.Qt.PointingHandCursor)
+
+    lbl_hesap_ad = QtWidgets.QLabel("")
+    lbl_hesap_ad.setVisible(False)
+    box.lbl_hesap_ad = lbl_hesap_ad  # type: ignore[attr-defined]
+
+    def _sync_hesap_label(txt: str) -> None:
+        kod = txt.strip()
+        if not kod:
+            lbl_hesap_ad.clear()
+            lbl_hesap_ad.setVisible(False)
+            return
+        h = repo.get_hesap(firma_id, kod)
+        if h:
+            lbl_hesap_ad.setText(f"✓ {h['ad']}")
+            lbl_hesap_ad.setStyleSheet(
+                "background: #ECFDF5; color: #065F46; border: 1px solid #6EE7B7; "
+                "border-radius: 3px; padding: 2px 6px; font-size: 10.5px; font-weight: bold;"
+            )
+        else:
+            lbl_hesap_ad.setText("⚠ Tanımsız")
+            lbl_hesap_ad.setStyleSheet(
+                "background: #FEF2F2; color: #B91C1C; border: 1px solid #FCA5A5; "
+                "border-radius: 3px; padding: 2px 6px; font-size: 10.5px; font-weight: bold;"
+            )
+        lbl_hesap_ad.setVisible(True)
+
+    line_edit.textChanged.connect(_sync_hesap_label)
+    _sync_hesap_label(line_edit.text())
 
     def _pick() -> None:
         if line_edit.isReadOnly() or not line_edit.isEnabled():
@@ -783,6 +865,7 @@ def attach_hesap_picker(
     btn.clicked.connect(_pick)
     QtWidgets.QShortcut(QtGui.QKeySequence("F1"), line_edit, _pick, context=QtCore.Qt.WidgetShortcut)
     hl.addWidget(btn)
+    hl.addWidget(lbl_hesap_ad)
     return box
 
 

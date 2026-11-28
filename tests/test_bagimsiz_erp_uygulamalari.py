@@ -1118,6 +1118,92 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         sw.cmb_stok_durum.setCurrentIndex(sw.cmb_stok_durum.findData("KRITIK"))
         sw.close()
 
+    def test_akilli_item_picker_ve_form_secicileri(self) -> None:
+        from PyQt5 import QtWidgets
+        from zirvepardus.ui.erp_forms.logo_modules import LogoFaturaFisiDialog
+        from zirvepardus.ui.erp_forms.pickers import (
+            ErpCariKodWidget,
+            ErpCariPickerDialog,
+            ErpStokKodWidget,
+            ErpStokPickerDialog,
+            smart_match,
+        )
+        from zirvepardus.ui.widgets import ItemPickerDialog, attach_hesap_picker
+
+        # 1. Türkçe-duyarlı çok kelimeli arama
+        self.assertTrue(smart_match("sirket 120", "120.01.001", "Anadolu Şirketi"))
+        self.assertFalse(smart_match("ankara 999", "120.01.001", "Anadolu Şirketi"))
+
+        # Benzersiz cari ve stok ekle
+        self.repo.upsert_cari(self.firma_id, "120.99.001", "Eşsiz Güneş Enerji A.Ş.", cari_tipi="ALICI", risk_limiti=50000.0)
+        self.repo.upsert_stok(self.firma_id, "STK-999", "Özel Lazer Tarayıcı Pro", alis_fiyati=2000.0, satis_fiyati=3000.0, kdv_orani=20.0)
+
+        # 2. ErpStokPickerDialog
+        sp = ErpStokPickerDialog(self.repo, self.firma_id, profil="LOGO_TIGER")
+        self.assertGreaterEqual(sp.cmb_durum.count(), 3)
+        self.assertGreaterEqual(sp.cmb_sira.count(), 4)
+        sp.txt_ara.setText("lazer tarayici")
+        self.assertEqual(sp.table.rowCount(), 1)
+        self.assertIn("KDV Dahil Satış", sp.lbl_preview.text())
+        self.assertIn("1 malzeme", sp.lbl_count.text())
+        sp.close()
+
+        # 3. ErpCariPickerDialog
+        cp = ErpCariPickerDialog(self.repo, self.firma_id, profil="LOGO_TIGER")
+        self.assertGreaterEqual(cp.cmb_tip.count(), 6)
+        cp.txt_ara.setText("gunes enerji")
+        self.assertEqual(cp.table.rowCount(), 1)
+        self.assertIn("Bakiye:", cp.lbl_preview.text())
+        self.assertIn("1 cari", cp.lbl_count.text())
+        cp.close()
+
+        # 4. ErpCariKodWidget & ErpStokKodWidget akıllı tek-eşleşme + QCompleter + rozet
+        cw = ErpCariKodWidget(self.repo, self.firma_id)
+        self.assertIsNotNone(cw.txt_kod.completer())
+        cw.txt_kod.setText("gunes enerji")
+        cw._resolve_by_code()
+        self.assertEqual(cw.txt_kod.text(), "120.99.001")
+        self.assertFalse(cw.lbl_bakiye.isHidden())
+        self.assertIn("Bakiye:", cw.lbl_bakiye.text())
+
+        sw_kod = ErpStokKodWidget(self.repo, self.firma_id)
+        self.assertIsNotNone(sw_kod.txt_kod.completer())
+        sw_kod.txt_kod.setText("lazer tarayici")
+        sw_kod._resolve_by_code()
+        self.assertEqual(sw_kod.txt_kod.text(), "STK-999")
+        self.assertFalse(sw_kod.lbl_stok_bilgi.isHidden())
+        self.assertIn("Stok:", sw_kod.lbl_stok_bilgi.text())
+
+        # 5. attach_hesap_picker QCompleter & canlı doğrulama etiketi
+        le_hesap = QtWidgets.QLineEdit()
+        box = attach_hesap_picker(le_hesap, self.repo, self.firma_id)
+        self.assertIsNotNone(le_hesap.completer())
+        le_hesap.setText("100.01")
+        self.assertIn("✓", box.lbl_hesap_ad.text())
+        le_hesap.setText("999.99")
+        self.assertIn("Tanımsız", box.lbl_hesap_ad.text())
+
+        # 6. ItemPickerDialog Türkçe arama & sayaç
+        ip = ItemPickerDialog(
+            "Test Picker",
+            ["Kod", "Ad"],
+            [(1, ["100", "Çelik Çatı Profili"]), (2, ["200", "Alüminyum Ray"])],
+        )
+        ip.txt_ara.setText("celik cati")
+        self.assertEqual(ip.table.rowCount(), 1)
+        self.assertIn("1 kayıt", ip.lbl_count.text())
+        ip.close()
+
+        # 7. LogoFaturaFisiDialog akıllı tek-eşleşme cari/stok & bakiye rozeti
+        ff = LogoFaturaFisiDialog(self.repo, self.firma_id)
+        ff.txt_cari_kod.setText("gunes enerji")
+        ff._resolve_cari_by_code()
+        self.assertEqual(ff.txt_cari_kod.text(), "120.99.001")
+        self.assertIn("Bakiye:", ff.lbl_cari_bakiye.text())
+        ff.tbl.setItem(0, 0, QtWidgets.QTableWidgetItem("lazer tarayici"))
+        self.assertEqual(ff.tbl.item(0, 0).text(), "STK-999")
+        ff.close()
+
 
 if __name__ == "__main__":
     unittest.main()
