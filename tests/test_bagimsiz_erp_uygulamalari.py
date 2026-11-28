@@ -795,6 +795,55 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertIsInstance(wm._open_tabs.get("veri_aktarim"), ErpVeriAktarimWidget)
         wm.close()
 
+    def test_finans_yaslandirma_mutabakat_ve_kur_degerleme(self) -> None:
+        from zirvepardus.apps.logo_tiger_app import launch_logo_tiger_app
+        from zirvepardus.apps.mikro_app import launch_mikro_app
+        from zirvepardus.ui.erp_forms.finans_analiz_module import ErpFinansAnalizWidget
+
+        wl = launch_logo_tiger_app(self.repo, quick=True)
+        assert wl is not None
+        fa = wl.open_module("finans_analiz")
+        self.assertIsInstance(fa, ErpFinansAnalizWidget)
+        self.assertEqual(fa.tabs.count(), 4)
+        self.assertTrue({"toplam_alacak", "toplam_borc", "vade_90", "net_isletme"}.issubset(fa._fa_kpi.keys()))
+
+        # 1. Cari Yaşlandırma
+        self.assertGreater(fa.tbl_yaslandirma.rowCount(), 1)
+        self.assertIn(
+            "YAŞLANDIRMA GENEL TOPLAMI",
+            fa.tbl_yaslandirma.item(fa.tbl_yaslandirma.rowCount() - 1, 1).text(),
+        )
+
+        # 2. Mutabakat & Resmî Mutabakat Mektubu PDF
+        fa.tabs.setCurrentIndex(1)
+        self.assertGreater(fa.tbl_mutabakat.rowCount(), 0)
+        mut_pdf = str(Path(self.tmp.name) / "mutabakat_mektubu.pdf")
+        self.assertEqual(fa.export_mutabakat_mektubu_pdf(file_path=mut_pdf), mut_pdf)
+        self.assertTrue(Path(mut_pdf).read_bytes().startswith(b"%PDF-"))
+
+        # 3. Döviz & 646/656 Kur Değerleme Fişi
+        fa.tabs.setCurrentIndex(2)
+        fa.tbl_kur.item(0, 2).setText("1000")
+        fa.tbl_kur.item(0, 3).setText("38.00")
+        fa.tbl_kur.item(0, 4).setText("40.50")
+        kur_fis_id = fa.post_kur_degerleme_fisi()
+        self.assertIsNotNone(kur_fis_id)
+
+        # 4. CFO Rasyolar & Genel PDF
+        fa.tabs.setCurrentIndex(3)
+        self.assertGreaterEqual(fa.tbl_rasyo.rowCount(), 6)
+        fa_pdf = str(Path(self.tmp.name) / "finans_analiz.pdf")
+        self.assertEqual(fa.export_pdf(file_path=fa_pdf), fa_pdf)
+        self.assertTrue(Path(fa_pdf).read_bytes().startswith(b"%PDF-"))
+        wl.close()
+
+        wm = launch_mikro_app(self.repo, quick=True)
+        assert wm is not None
+        wm.txt_mikro_kod.setText("044100")
+        wm._on_code_entered()
+        self.assertIsInstance(wm._open_tabs.get("finans_analiz"), ErpFinansAnalizWidget)
+        wm.close()
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1141,6 +1141,7 @@ class MainWindow(QtWidgets.QMainWindow):
         m_ticari.addAction("Kasa İşlemleri ve Kasa Defteri", lambda: self.open_module("kasa"))
         m_ticari.addAction("Banka İşlemleri ve Ekstre", lambda: self.open_module("banka"))
         m_ticari.addAction("Çek / Senet Portföyü", lambda: self.open_module("cek_senet"))
+        m_ticari.addAction("Cari Yaşlandırma, Mutabakat & Kur Değerleme", lambda: self.open_module("finans_analiz"))
         m_ticari.addAction("Gelir - Gider Fişi", lambda: self.open_module("gelir_gider"))
         m_ticari.addSeparator()
         m_ticari.addAction("Gider Pusulası Düzenleme [VUK 234]", lambda: self.open_module("gider_pusulasi"))
@@ -2463,6 +2464,10 @@ class MainWindow(QtWidgets.QMainWindow):
             from zirvepardus.ui.erp_forms.donem_ve_aktarim_module import ErpDonemSonuWidget
 
             return ErpDonemSonuWidget(self.repo, fid, close_cb, profil="ZIRVE", parent=self)
+        if module_key in ("finans_analiz", "yaslandirma", "mutabakat", "kur_degerleme"):
+            from zirvepardus.ui.erp_forms.finans_analiz_module import ErpFinansAnalizWidget
+
+            return ErpFinansAnalizWidget(self.repo, fid, close_cb, profil="ZIRVE", parent=self)
         if module_key in ("genel_raporlar", "raporlar"):
             return GenelRaporlarWidget(self.repo, fid, close_cb, self)
         if module_key in ("ayarlar", "ticari_ayarlar"):

@@ -473,6 +473,19 @@ MODULE_PROFILE_META: dict[str, dict[str, Any]] = {
             "MIKRO": "502100 • Toplu CSV Aktarım",
         },
     },
+    "finans_analiz": {
+        "klasik_ad": "Cari Yaşlandırma, Mutabakat & Kur",
+        "logo_grup": "Finans & Hazine",
+        "logo_ad": "Cari Yaşlandırma, Mutabakat & Kur Değerleme",
+        "mikro_grup": "07 • Kasa & Çek/Senet",
+        "mikro_kod": "044100",
+        "mikro_ad": "044100 • Yaşlandırma, Mutabakat & Kur",
+        "kisayollar": {
+            "KLASIK": "0-90+ Yaşlandırma • Mutabakat PDF • 646/656",
+            "LOGO_TIGER": "F5 Yenile • Ctrl+P PDF • Mutabakat",
+            "MIKRO": "044100 • Ctrl+P PDF • 646/656 Fişi",
+        },
+    },
     "gib_ebelge": {
         "klasik_ad": "GİB e-Belge / e-Arşiv",
         "logo_grup": "Beyanname & e-Dönüşüm",

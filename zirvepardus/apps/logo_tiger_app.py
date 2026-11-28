@@ -1099,7 +1099,7 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
         tree_spec = [
             ("Ana Kayıtlar", [("Cari Hesaplar", "cari"), ("Malzemeler (Stok)", "stok"), ("Toplu Excel/CSV Aktarım", "veri_aktarim"), ("Firma Bilgileri", "firma_bilgileri")]),
             ("Satınalma & Satış", [("Faturalar (Alış / Satış)", "fatura"), ("İrsaliyeler & Siparişler", "irsaliye"), ("Hızlı Satış (POS)", "hizli_satis")]),
-            ("Finans", [("Kasa İşlemleri", "kasa"), ("Banka Fişleri", "banka"), ("Çek ve Senet Bordroları", "cek_senet")]),
+            ("Finans", [("Kasa İşlemleri", "kasa"), ("Banka Fişleri", "banka"), ("Çek ve Senet Bordroları", "cek_senet"), ("Yaşlandırma, Mutabakat & Kur", "finans_analiz")]),
             ("Muhasebe", [("Muhasebe Fişleri (Yevmiye)", "genel_muhasebe"), ("Mizan & Mali Tablolar", "mizan_mali"), ("İşletme Defteri", "isletme_defteri"), ("Sabit Kıymet (Demirbaş)", "demirbas"), ("Dönem Sonu 7/A & Kapanış", "donem_sonu")]),
             ("İnsan Kaynakları", [("Sicil & Ücret Bordrosu", "personel_bordro")]),
             ("e-Devlet & Raporlar", [("e-Fatura / e-Arşiv GİB", "gib_ebelge"), ("Beyannameler", "beyannameler"), ("Mali Takvim (SMMM)", "mali_takvim"), ("Yönetici Raporları", "genel_raporlar")]),
@@ -1184,6 +1184,7 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
         m_fin.addAction("Kasa İşlemleri", lambda: self.open_module("kasa"))
         m_fin.addAction("Banka Fişleri", lambda: self.open_module("banka"))
         m_fin.addAction("Çek ve Senet Bordroları", lambda: self.open_module("cek_senet"))
+        m_fin.addAction("Cari Yaşlandırma, Mutabakat & Kur Değerleme", lambda: self.open_module("finans_analiz"))
 
         m_muh = mb.addMenu("Genel Muhasebe")
         m_muh.addAction("Muhasebe Fişleri (Yevmiye)", lambda: self.open_module("genel_muhasebe"))
@@ -1518,6 +1519,7 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
             "fatura": "Faturalar",
             "irsaliye": "İrsaliyeler & Siparişler",
             "cek_senet": "Çek / Senet Bordroları",
+            "finans_analiz": "Yaşlandırma, Mutabakat & Kur",
             "genel_muhasebe": "Muhasebe Fişleri",
             "isletme_defteri": "İşletme Defteri",
             "demirbas": "Sabit Kıymetler",
@@ -1555,6 +1557,9 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
         if key == "cek_senet":
             from zirvepardus.ui.erp_forms.irsaliye_cek_modules import ErpCekSenetBrowser
             return ErpCekSenetBrowser(self.repo, fid, close_cb, profil="LOGO_TIGER", parent=self)
+        if key == "finans_analiz":
+            from zirvepardus.ui.erp_forms.finans_analiz_module import ErpFinansAnalizWidget
+            return ErpFinansAnalizWidget(self.repo, fid, close_cb, profil="LOGO_TIGER", parent=self)
         if key == "genel_muhasebe":
             if baslangic_sekme == 0:
                 from zirvepardus.ui.erp_forms.logo_modules import LogoMuhasebeBrowser

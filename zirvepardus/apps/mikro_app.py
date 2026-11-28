@@ -1120,6 +1120,7 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             ("07 • Kasa & Çek/Senet", [
                 ("072100 - Kasa Tahsilat / Tediye Makbuzu", "kasa"),
                 ("074100 - Çek / Senet Bordroları", "cek_senet"),
+                ("044100 - Yaşlandırma, Mutabakat & Kur", "finans_analiz"),
             ]),
             ("08 • Banka & Genel Muhasebe", [
                 ("082100 - Gelen / Giden Havale Dekontu", "banka"),
@@ -1218,6 +1219,7 @@ class MikroMainWindow(QtWidgets.QMainWindow):
         m_fin = mb.addMenu("07-08 Finans")
         m_fin.addAction("072100 - Kasa Makbuzları", lambda: self.open_module("kasa"))
         m_fin.addAction("074100 - Çek / Senet Bordroları", lambda: self.open_module("cek_senet"))
+        m_fin.addAction("044100 - Yaşlandırma, Mutabakat & Kur", lambda: self.open_module("finans_analiz"))
         m_fin.addAction("082100 - Banka Havale Dekontları", lambda: self.open_module("banka"))
 
         m_muh = mb.addMenu("08 Muhasebe")
@@ -1499,6 +1501,7 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             "015100": "stok_sayim",
             "041110": "cari",
             "041210": "cari_ekstre",
+            "044100": "finans_analiz",
             "061100": "fatura",
             "062100": "irsaliye",
             "065100": "hizli_satis",
@@ -1585,6 +1588,7 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             "fatura": "061100 - Faturalar",
             "irsaliye": "062100 - İrsaliye & Sipariş",
             "cek_senet": "074100 - Çek / Senet",
+            "finans_analiz": "044100 - Yaşlandırma, Mutabakat & Kur",
             "genel_muhasebe": "081000 - Muhasebe Fişleri",
             "isletme_defteri": "084000 - İşletme Defteri",
             "demirbas": "087000 - Sabit Kıymetler",
@@ -1622,6 +1626,9 @@ class MikroMainWindow(QtWidgets.QMainWindow):
         if key == "cek_senet":
             from zirvepardus.ui.erp_forms.irsaliye_cek_modules import ErpCekSenetBrowser
             return ErpCekSenetBrowser(self.repo, fid, close_cb, profil="MIKRO", parent=self)
+        if key == "finans_analiz":
+            from zirvepardus.ui.erp_forms.finans_analiz_module import ErpFinansAnalizWidget
+            return ErpFinansAnalizWidget(self.repo, fid, close_cb, profil="MIKRO", parent=self)
         if key == "genel_muhasebe":
             if baslangic_sekme == 0:
                 from zirvepardus.ui.erp_forms.mikro_modules import MikroMuhasebeBrowser
