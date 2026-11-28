@@ -6,12 +6,16 @@ Gelir Tablosu ve Bilanço (085300) ekranlarını aktif ERP temasına göre sunar
 
 from __future__ import annotations
 
+from datetime import datetime
+import hashlib
+from pathlib import Path
 from typing import Any, Callable
+from xml.sax.saxutils import escape
 
 from PyQt5 import QtCore, QtGui, QtWidgets
 
 from zirvepardus.db.repository import Repository, fmt_money
-from zirvepardus.ui.erp_forms.irsaliye_cek_modules import _erp_btn, _erp_table_css
+from zirvepardus.ui.erp_forms.irsaliye_cek_modules import _erp_btn, _erp_kpi_strip, _erp_table_css
 from zirvepardus.ui.erp_forms.pickers import _theme_colors
 
 
@@ -791,6 +795,16 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
         v.setContentsMargins(8, 8, 8, 8)
         v.setSpacing(8)
 
+        kpi_row, self._yev_kpi = _erp_kpi_strip(
+            [
+                ("madde", "YEVMİYE MADDE ADEDİ", self._hdr_bg),
+                ("borc", "YEVMİYE BORÇ TOPLAMI", "#0F766E"),
+                ("alacak", "YEVMİYE ALACAK TOPLAMI", "#1D4ED8"),
+                ("denge", "E-DEFTER / DENGE", "#15803D"),
+            ]
+        )
+        v.addLayout(kpi_row)
+
         flt = QtWidgets.QHBoxLayout()
         flt.addWidget(QtWidgets.QLabel("İlk Tarih:"))
         self.dt_yev_bas = QtWidgets.QDateEdit(QtCore.QDate(self._yil, 1, 1))
@@ -807,6 +821,19 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
         btn_yev = _erp_btn("Yevmiye Listele", self.profil, accent=True)
         btn_yev.clicked.connect(self.refresh_yevmiye)
         flt.addWidget(btn_yev)
+
+        btn_num = _erp_btn("Madde Numarala (1..N)", self.profil)
+        btn_num.clicked.connect(self.renumber_yevmiye)
+        flt.addWidget(btn_num)
+
+        btn_xbrl = _erp_btn("e-Defter XML (XBRL-GL)", self.profil)
+        btn_xbrl.clicked.connect(lambda: self.export_edefter_xml())
+        flt.addWidget(btn_xbrl)
+
+        btn_berat = _erp_btn("e-Defter Beratı XML", self.profil)
+        btn_berat.clicked.connect(lambda: self.export_berat_xml())
+        flt.addWidget(btn_berat)
+
         flt.addStretch(1)
         v.addLayout(flt)
 
@@ -835,6 +862,148 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
         v.addWidget(self.lbl_yevmiye_ozet)
         return w
 
+    def renumber_yevmiye(self) -> int:
+        count = self.repo.renumber_yevmiye(self.firma_id)
+        self.refresh_yevmiye()
+        self.veri_degisti.emit()
+        if QtWidgets.QApplication.platformName() != "offscreen":
+            QtWidgets.QMessageBox.information(
+                self,
+                "Yevmiye Numaralama",
+                f"{count} adet muhasebe fişi 1'den başlayarak tarih/fiş sırasına göre numaralandı.",
+            )
+        return count
+
+    def _build_edefter_xbrl_str(self) -> tuple[str, dict[str, Any]]:
+        firma = self.repo.get_firma(self.firma_id) or {}
+        vkn = str(firma.get("vergi_no") or "1111111111")
+        unvan = str(firma.get("unvan") or "MÜKELLEF FİRMA")
+        bas = self.dt_yev_bas.date().toString("yyyy-MM-dd")
+        bit = self.dt_yev_bit.date().toString("yyyy-MM-dd")
+        fisler = self.repo.get_yevmiye_dokumu(self.firma_id, bas_tarih=bas, bit_tarih=bit)
+
+        tot_b = tot_a = 0.0
+        y_nos: list[int] = []
+        entry_blocks: list[str] = []
+        for idx, fis in enumerate(fisler, start=1):
+            yno = int(fis.get("yevmiye_no") or idx)
+            y_nos.append(yno)
+            tar = str(fis.get("tarih") or bas)
+            fis_ack = escape(str(fis.get("aciklama") or ""))
+            fis_no = escape(str(fis.get("fis_no") or idx))
+            detail_blocks: list[str] = []
+            for s_idx, s in enumerate(fis.get("satirlar") or [], start=1):
+                b = float(s.get("borc") or 0.0)
+                a = float(s.get("alacak") or 0.0)
+                tot_b += b
+                tot_a += a
+                dk_flag = "D" if b >= a else "C"
+                tutar = b if b >= a else a
+                detail_blocks.append(
+                    f"      <gl-cor:entryDetail>\n"
+                    f"        <gl-cor:lineNumber>{s_idx}</gl-cor:lineNumber>\n"
+                    f"        <gl-cor:accountMainID>{escape(str(s.get('hesap_kodu') or ''))}</gl-cor:accountMainID>\n"
+                    f"        <gl-cor:accountMainDescription>{escape(str(s.get('hesap_adi') or ''))}</gl-cor:accountMainDescription>\n"
+                    f"        <gl-cor:amount>{tutar:.2f}</gl-cor:amount>\n"
+                    f"        <gl-cor:debitCreditCode>{dk_flag}</gl-cor:debitCreditCode>\n"
+                    f"        <gl-cor:detailComment>{escape(str(s.get('aciklama') or ''))}</gl-cor:detailComment>\n"
+                    f"      </gl-cor:entryDetail>"
+                )
+            details_xml = "\n".join(detail_blocks)
+            entry_blocks.append(
+                f"    <gl-cor:entryHeader>\n"
+                f"      <gl-cor:entryNumber>{yno}</gl-cor:entryNumber>\n"
+                f"      <gl-cor:enteredDate>{escape(tar)}</gl-cor:enteredDate>\n"
+                f"      <gl-cor:documentNumber>{fis_no}</gl-cor:documentNumber>\n"
+                f"      <gl-cor:entryComment>{fis_ack}</gl-cor:entryComment>\n"
+                f"{details_xml}\n"
+                f"    </gl-cor:entryHeader>"
+            )
+
+        entries_xml = "\n".join(entry_blocks)
+        xml_str = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<xbrli:xbrl xmlns:xbrli="http://www.xbrl.org/2003/instance"\n'
+            '            xmlns:gl-cor="http://www.xbrl.org/int/gl/cor/2006-10-25"\n'
+            '            xmlns:gl-bus="http://www.xbrl.org/int/gl/bus/2006-10-25"\n'
+            '            xmlns:edefter="http://www.edefter.gov.tr">\n'
+            '  <edefter:defter>\n'
+            f"    <edefter:VKN>{escape(vkn)}</edefter:VKN>\n"
+            f"    <edefter:Unvan>{escape(unvan)}</edefter:Unvan>\n"
+            f"    <edefter:BaslangicTarihi>{escape(bas)}</edefter:BaslangicTarihi>\n"
+            f"    <edefter:BitisTarihi>{escape(bit)}</edefter:BitisTarihi>\n"
+            f"    <edefter:YevmiyeMaddeSayisi>{len(fisler)}</edefter:YevmiyeMaddeSayisi>\n"
+            f"    <edefter:ToplamBorc>{tot_b:.2f}</edefter:ToplamBorc>\n"
+            f"    <edefter:ToplamAlacak>{tot_a:.2f}</edefter:ToplamAlacak>\n"
+            "  </edefter:defter>\n"
+            "  <gl-cor:accountingEntries>\n"
+            f"{entries_xml}\n"
+            "  </gl-cor:accountingEntries>\n"
+            "</xbrli:xbrl>\n"
+        )
+        sha256 = hashlib.sha256(xml_str.encode("utf-8")).hexdigest()
+        meta = {
+            "vkn": vkn,
+            "unvan": unvan,
+            "bas": bas,
+            "bit": bit,
+            "madde_sayisi": len(fisler),
+            "bas_no": min(y_nos) if y_nos else 0,
+            "bit_no": max(y_nos) if y_nos else 0,
+            "toplam_borc": round(tot_b, 2),
+            "toplam_alacak": round(tot_a, 2),
+            "sha256": sha256,
+        }
+        return xml_str, meta
+
+    def export_edefter_xml(self, file_path: str | None = None) -> str | None:
+        xml_str, meta = self._build_edefter_xbrl_str()
+        if not file_path:
+            yil_ay = self.dt_yev_bit.date().toString("yyyyMM")
+            default_fn = f"{meta['vkn']}-{yil_ay}-Y-000000.xml"
+            chosen, _ = QtWidgets.QFileDialog.getSaveFileName(
+                self, "GİB e-Defter Yevmiye XML Kaydet", default_fn, "XML Dosyaları (*.xml)"
+            )
+            if not chosen:
+                return None
+            file_path = chosen
+        Path(file_path).write_text(xml_str, encoding="utf-8")
+        return file_path
+
+    def export_berat_xml(self, file_path: str | None = None) -> str | None:
+        _xml_str, meta = self._build_edefter_xbrl_str()
+        now_iso = datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
+        berat_xml = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<edefter:berat xmlns:edefter="http://www.edefter.gov.tr"\n'
+            '               xmlns:ds="http://www.w3.org/2000/09/xmldsig#">\n'
+            f"  <edefter:VKN>{escape(meta['vkn'])}</edefter:VKN>\n"
+            f"  <edefter:Unvan>{escape(meta['unvan'])}</edefter:Unvan>\n"
+            "  <edefter:DefterTuru>YEVMIYE_BERATI</edefter:DefterTuru>\n"
+            f"  <edefter:DonemBaslangic>{escape(meta['bas'])}</edefter:DonemBaslangic>\n"
+            f"  <edefter:DonemBitis>{escape(meta['bit'])}</edefter:DonemBitis>\n"
+            f"  <edefter:YevmiyeBaslangicNo>{meta['bas_no']}</edefter:YevmiyeBaslangicNo>\n"
+            f"  <edefter:YevmiyeBitisNo>{meta['bit_no']}</edefter:YevmiyeBitisNo>\n"
+            f"  <edefter:MaddeSayisi>{meta['madde_sayisi']}</edefter:MaddeSayisi>\n"
+            f"  <edefter:ToplamBorc>{meta['toplam_borc']:.2f}</edefter:ToplamBorc>\n"
+            f"  <edefter:ToplamAlacak>{meta['toplam_alacak']:.2f}</edefter:ToplamAlacak>\n"
+            f"  <ds:DigestMethod Algorithm=\"http://www.w3.org/2001/04/xmlenc#sha256\" />\n"
+            f"  <ds:DigestValue>{meta['sha256']}</ds:DigestValue>\n"
+            f"  <edefter:OlusturmaZamani>{now_iso}</edefter:OlusturmaZamani>\n"
+            "</edefter:berat>\n"
+        )
+        if not file_path:
+            yil_ay = self.dt_yev_bit.date().toString("yyyyMM")
+            default_fn = f"{meta['vkn']}-{yil_ay}-YB-000000.xml"
+            chosen, _ = QtWidgets.QFileDialog.getSaveFileName(
+                self, "GİB e-Defter Beratı XML Kaydet", default_fn, "XML Dosyaları (*.xml)"
+            )
+            if not chosen:
+                return None
+            file_path = chosen
+        Path(file_path).write_text(berat_xml, encoding="utf-8")
+        return file_path
+
     def refresh_yevmiye(self) -> None:
         bas = self.dt_yev_bas.date().toString("yyyy-MM-dd")
         bit = self.dt_yev_bit.date().toString("yyyy-MM-dd")
@@ -861,7 +1030,7 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
                     a,
                 ))
 
-        self.tbl_yevmiye.setRowCount(len(flat_rows))
+        self.tbl_yevmiye.setRowCount(len(flat_rows) + 1)
         for i, (yno, tar, fnt, hkod, had, ack, b, a) in enumerate(flat_rows):
             vals = [
                 yno,
@@ -879,9 +1048,40 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
                     it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
                 self.tbl_yevmiye.setItem(i, j, it)
 
+        tot_row = len(flat_rows)
+        tot_bg = QtGui.QColor("#1B365D" if not self.is_mikro else "#263238")
+        tot_fg = QtGui.QColor("#FFFFFF")
+        tot_font = QtGui.QFont()
+        tot_font.setBold(True)
+        tot_vals = [
+            "",
+            "",
+            "",
+            "",
+            f"YEVMİYE GENEL TOPLAMI ({len(fisler)} Madde / {len(flat_rows)} Satır)",
+            "",
+            fmt_money(tot_b),
+            fmt_money(tot_a),
+        ]
+        for j, val in enumerate(tot_vals):
+            it = QtWidgets.QTableWidgetItem(val)
+            it.setFont(tot_font)
+            it.setBackground(tot_bg)
+            it.setForeground(tot_fg)
+            if j in (6, 7):
+                it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+            self.tbl_yevmiye.setItem(tot_row, j, it)
+
+        fark = round(tot_b - tot_a, 2)
+        denge_txt = "DENGELİ ✓" if abs(fark) < 0.005 else f"FARK: {fmt_money(fark)} ₺"
+        self._yev_kpi["madde"].setText(f"{len(fisler)} Madde")
+        self._yev_kpi["borc"].setText(f"{fmt_money(tot_b)} ₺")
+        self._yev_kpi["alacak"].setText(f"{fmt_money(tot_a)} ₺")
+        self._yev_kpi["denge"].setText(denge_txt)
+
         self.lbl_yevmiye_ozet.setText(
             f"Yevmiye Maddesi: {len(fisler)}  |  Satır: {len(flat_rows)}  |  "
-            f"Yevmiye Borç Toplamı: {fmt_money(tot_b)} ₺  |  Alacak Toplamı: {fmt_money(tot_a)} ₺"
+            f"Yevmiye Borç Toplamı: {fmt_money(tot_b)} ₺  |  Alacak Toplamı: {fmt_money(tot_a)} ₺  |  Durum: {denge_txt}"
         )
 
     def active_report_table(self) -> tuple[QtWidgets.QTableWidget, str, str]:
@@ -933,6 +1133,13 @@ class ErpMaliRaporlarWidget(QtWidgets.QWidget):
                 ("Brüt Kâr Marjı", self._gel_kpi["brut_marj"].text()),
                 ("Faaliyet Kârı", self._gel_kpi["faaliyet"].text()),
                 ("Dönem Net Kârı", self._gel_kpi["net_kar"].text()),
+            ]
+        elif idx == 4:
+            kpis = [
+                ("Yevmiye Madde", self._yev_kpi["madde"].text()),
+                ("Borç Toplamı", self._yev_kpi["borc"].text()),
+                ("Alacak Toplamı", self._yev_kpi["alacak"].text()),
+                ("e-Defter Dengesi", self._yev_kpi["denge"].text()),
             ]
         tbl, baslik, summary = self.active_report_table()
         return export_table_to_pdf(
