@@ -57,8 +57,13 @@ class ErpStokYonetimWidget(QtWidgets.QWidget):
         self.cmb_depo = QtWidgets.QComboBox()
         self.cmb_depo.setMinimumWidth(145)
         self.cmb_depo.currentIndexChanged.connect(self.refresh_stoklar)
+        self.cmb_stok_durum = QtWidgets.QComboBox()
+        for s_lbl, s_val in [("Tüm Stoklar", ""), ("Stokta Var", "STOKTA"), ("Kritik / Biten", "KRITIK")]:
+            self.cmb_stok_durum.addItem(s_lbl, s_val)
+        self.cmb_stok_durum.currentIndexChanged.connect(self.refresh_stoklar)
         rl.addWidget(self.txt_ara)
         rl.addWidget(self.cmb_depo)
+        rl.addWidget(self.cmb_stok_durum)
 
         baslik = (
             "Stok Kartları, Depolar, Transfer ve Sayım Yönetimi"
@@ -432,6 +437,16 @@ class ErpStokYonetimWidget(QtWidgets.QWidget):
             arama=self.txt_ara.text().strip(),
             depo_kodu=str(depo_kod) if depo_kod else None,
         )
+        durum_f = str(self.cmb_stok_durum.currentData() or "") if hasattr(self, "cmb_stok_durum") else ""
+        if durum_f == "STOKTA":
+            rows = [s for s in rows if float(s.get("mevcut_miktar") or 0.0) > 0.004]
+        elif durum_f == "KRITIK":
+            rows = [
+                s
+                for s in rows
+                if float(s.get("mevcut_miktar") or 0.0) <= 0.004
+                or (float(s.get("kritik_miktar") or 0.0) > 0 and float(s.get("mevcut_miktar") or 0.0) <= float(s.get("kritik_miktar") or 0.0))
+            ]
         bold_font = QtGui.QFont()
         bold_font.setBold(True)
         kritik_fg = QtGui.QColor("#B91C1C")

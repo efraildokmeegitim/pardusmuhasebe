@@ -12,7 +12,12 @@ from typing import Any, Callable
 from PyQt5 import QtCore, QtGui, QtWidgets
 
 from zirvepardus.db.repository import Repository, fmt_money
-from zirvepardus.ui.erp_forms.logo_tiger_forms import _LOGO_STYLE, _build_logo_header
+from zirvepardus.ui.erp_forms.logo_tiger_forms import (
+    _LOGO_STYLE,
+    _build_logo_header,
+    build_tiger_command_bar,
+    build_tiger_status_bar,
+)
 from zirvepardus.ui.erp_forms.pickers import ErpCariPickerDialog, ErpStokPickerDialog
 from zirvepardus.ui.widgets import HesapRehberiDialog
 
@@ -95,14 +100,24 @@ class LogoFaturaFisiDialog(QtWidgets.QDialog):
         self._updating_grid = False
 
         self.setModal(True)
-        self.setMinimumSize(940, 600)
+        self.setMinimumSize(1020, 640)
         self.setStyleSheet(_LOGO_STYLE)
         self.setWindowTitle("Fatura Fişi — Logo Tiger 3 Enterprise")
 
         root = QtWidgets.QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(0)
-        root.addWidget(_build_logo_header("SATIŞ / ALIŞ FATURASI", "F1/F10 Malzeme Rehberi  •  F2 Kaydet  •  ESC Vazgeç"))
+        root.addWidget(_build_logo_header("SATIŞ / ALIŞ FATURASI", "F1/F10 Malzeme Rehberi  •  F2 Kaydet  •  ESC Vazgeç", module_code="05"))
+        root.addWidget(
+            build_tiger_command_bar(
+                [
+                    ("F2 • Kaydet", self._on_save, True),
+                    ("[F10] Malzeme Seç", self._open_stok_picker_for_current, False),
+                    ("+ Satır", self._append_empty_row, False),
+                    ("Vazgeç [Esc]", self.reject, False),
+                ]
+            )
+        )
 
         body = QtWidgets.QWidget()
         bv = QtWidgets.QVBoxLayout(body)
@@ -160,6 +175,24 @@ class LogoFaturaFisiDialog(QtWidgets.QDialog):
         self.txt_aciklama = QtWidgets.QLineEdit()
         self.txt_aciklama.setPlaceholderText("Fatura genel açıklaması...")
 
+        self.cmb_doviz = QtWidgets.QComboBox()
+        self.cmb_doviz.addItems(["TRY", "USD", "EUR"])
+        self.spn_kur = QtWidgets.QDoubleSpinBox()
+        self.spn_kur.setRange(0.0001, 9999.0)
+        self.spn_kur.setDecimals(4)
+        self.spn_kur.setValue(1.0)
+        self.dt_vade = QtWidgets.QDateEdit(QtCore.QDate.currentDate().addDays(30))
+        self.dt_vade.setCalendarPopup(True)
+        self.dt_vade.setDisplayFormat("dd.MM.yyyy")
+        self.cmb_efat_senaryo = QtWidgets.QComboBox()
+        self.cmb_efat_senaryo.addItem("TICARIFATURA", "TICARIFATURA")
+        self.cmb_efat_senaryo.addItem("TEMELFATURA", "TEMELFATURA")
+        self.cmb_efat_senaryo.addItem("EARSIV", "EARSIV")
+        self.spn_genel_isk = QtWidgets.QDoubleSpinBox()
+        self.spn_genel_isk.setRange(0.0, 99.0)
+        self.spn_genel_isk.setSuffix(" %")
+        self.spn_genel_isk.valueChanged.connect(self._recalc_totals)
+
         hg.addWidget(QtWidgets.QLabel("Fatura Türü:"), 0, 0)
         hg.addWidget(self.cmb_tur, 0, 1)
         hg.addWidget(QtWidgets.QLabel("Fiş No:"), 0, 2)
@@ -177,8 +210,30 @@ class LogoFaturaFisiDialog(QtWidgets.QDialog):
         hl_ao.addWidget(self.txt_ozel_kod)
         hg.addWidget(w_ao, 1, 5)
 
-        hg.addWidget(QtWidgets.QLabel("Açıklama:"), 2, 0)
-        hg.addWidget(self.txt_aciklama, 2, 1, 1, 5)
+        hg.addWidget(QtWidgets.QLabel("Döviz / Kur:"), 2, 0)
+        w_dk = QtWidgets.QWidget()
+        hl_dk = QtWidgets.QHBoxLayout(w_dk)
+        hl_dk.setContentsMargins(0, 0, 0, 0)
+        hl_dk.setSpacing(4)
+        hl_dk.addWidget(self.cmb_doviz)
+        hl_dk.addWidget(self.spn_kur)
+        hg.addWidget(w_dk, 2, 1)
+        hg.addWidget(QtWidgets.QLabel("Vade / Senaryo:"), 2, 2)
+        w_vs = QtWidgets.QWidget()
+        hl_vs = QtWidgets.QHBoxLayout(w_vs)
+        hl_vs.setContentsMargins(0, 0, 0, 0)
+        hl_vs.setSpacing(4)
+        hl_vs.addWidget(self.dt_vade)
+        hl_vs.addWidget(self.cmb_efat_senaryo)
+        hg.addWidget(w_vs, 2, 3)
+        hg.addWidget(QtWidgets.QLabel("Genel İsk. %:"), 2, 4)
+        hg.addWidget(self.spn_genel_isk, 2, 5)
+
+        hg.addWidget(QtWidgets.QLabel("Açıklama:"), 3, 0)
+        hg.addWidget(self.txt_aciklama, 3, 1, 1, 5)
+        hg.setColumnStretch(1, 2)
+        hg.setColumnStretch(3, 2)
+        hg.setColumnStretch(5, 1)
         bv.addWidget(grp_hdr)
 
         # İlk cariyi varsayılan yükle
@@ -264,6 +319,7 @@ class LogoFaturaFisiDialog(QtWidgets.QDialog):
         btn_row.addWidget(btn_cancel)
         bv.addLayout(btn_row)
         root.addWidget(body, 1)
+        root.addWidget(build_tiger_status_bar("Satış / Alış Faturası  •  F1/F10 Rehber  •  F2 Kaydet"))
 
         QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, self._on_save)
         QtWidgets.QShortcut(QtGui.QKeySequence("F10"), self, self._open_stok_picker_for_current)
@@ -433,6 +489,13 @@ class LogoFaturaFisiDialog(QtWidgets.QDialog):
             brut_sum += b
             isk_sum += it
             kdv_sum += kt
+        gen_isk_oran = float(self.spn_genel_isk.value()) if hasattr(self, "spn_genel_isk") else 0.0
+        ara_toplam = round(brut_sum - isk_sum, 2)
+        if gen_isk_oran > 0 and ara_toplam > 0:
+            gen_isk_tutar = round(ara_toplam * gen_isk_oran / 100.0, 2)
+            carpan = max(0.0, 1.0 - gen_isk_oran / 100.0)
+            isk_sum = round(isk_sum + gen_isk_tutar, 2)
+            kdv_sum = round(kdv_sum * carpan, 2)
         net = round(brut_sum - isk_sum + kdv_sum, 2)
         self.lbl_brut.setText(f"{fmt_money(brut_sum)} ₺")
         self.lbl_isk.setText(f"{fmt_money(isk_sum)} ₺")
@@ -534,9 +597,17 @@ class LogoFaturaBrowser(QtWidgets.QWidget):
         self.table.verticalHeader().setVisible(False)
         self.table.horizontalHeader().setSectionResizeMode(3, QtWidgets.QHeaderView.Stretch)
         self.table.doubleClicked.connect(self._inspect_selected)
+        self.table.itemSelectionChanged.connect(self._update_fatura_detay)
         self.table.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
         self.table.customContextMenuRequested.connect(self._on_context_menu)
         vbox.addWidget(self.table, 1)
+
+        self.lbl_fatura_detay = QtWidgets.QLabel("Seçili Fatura: Henüz satır seçilmedi.")
+        self.lbl_fatura_detay.setStyleSheet(
+            "background: #F8FAFC; border: 1px solid #CBD5E1; border-left: 4px solid #1B365D; "
+            "padding: 5px 12px; font-size: 11px; color: #1E293B;"
+        )
+        vbox.addWidget(self.lbl_fatura_detay)
 
         self.lbl_ozet = QtWidgets.QLabel("Fatura özetleri yükleniyor...")
         self.lbl_ozet.setStyleSheet(
@@ -548,6 +619,7 @@ class LogoFaturaBrowser(QtWidgets.QWidget):
         act = QtWidgets.QHBoxLayout()
         btn_s = _logo_btn("Yeni Satış Faturası [Ins]", accent=True)
         btn_a = _logo_btn("Yeni Alış Faturası")
+        btn_tah = _logo_btn("Hızlı Tahsilat / Ödeme")
         btn_xml = _logo_btn("e-Fatura UBL XML")
         btn_pdf = _logo_btn("PDF / Yazdır [Ctrl+P]")
         btn_csv = _logo_btn("Excel / CSV [Ctrl+E]")
@@ -556,12 +628,13 @@ class LogoFaturaBrowser(QtWidgets.QWidget):
 
         btn_s.clicked.connect(lambda: self._open_fis("SATIS"))
         btn_a.clicked.connect(lambda: self._open_fis("ALIS"))
+        btn_tah.clicked.connect(self.open_tahsilat_for_selected)
         btn_xml.clicked.connect(lambda: self.export_ubl_xml())
         btn_pdf.clicked.connect(lambda: self.export_pdf())
         btn_csv.clicked.connect(lambda: self.export_csv())
         btn_d.clicked.connect(self._delete_selected)
         btn_c.clicked.connect(self.close_cb)
-        for b in (btn_s, btn_a, btn_xml, btn_pdf, btn_csv, btn_d):
+        for b in (btn_s, btn_a, btn_tah, btn_xml, btn_pdf, btn_csv, btn_d):
             act.addWidget(b)
         act.addStretch(1)
         act.addWidget(btn_c)
@@ -634,6 +707,7 @@ class LogoFaturaBrowser(QtWidgets.QWidget):
     def _on_context_menu(self, pos: QtCore.QPoint) -> None:
         m = QtWidgets.QMenu(self)
         m.addAction("İncele / Detay Göster", self._inspect_selected)
+        m.addAction("Hızlı Tahsilat / Ödeme Fişi", self.open_tahsilat_for_selected)
         m.addAction("Yeni Satış Faturası [Ins]", lambda: self._open_fis("SATIS"))
         m.addAction("Yeni Alış Faturası", lambda: self._open_fis("ALIS"))
         m.addSeparator()
@@ -641,6 +715,43 @@ class LogoFaturaBrowser(QtWidgets.QWidget):
         m.addAction("Excel / CSV Dışa Aktar [Ctrl+E]", self.export_csv)
         m.addAction("Faturayı Çıkar", self._delete_selected)
         m.exec_(self.table.viewport().mapToGlobal(pos))
+
+    def _update_fatura_detay(self) -> None:
+        r = self.table.currentRow()
+        if r < 0 or not self.table.item(r, 0):
+            self.lbl_fatura_detay.setText("Seçili Fatura: Henüz satır seçilmedi.")
+            return
+        fno = self.table.item(r, 1).text() if self.table.item(r, 1) else "-"
+        ftur = self.table.item(r, 2).text() if self.table.item(r, 2) else "-"
+        cari = self.table.item(r, 3).text() if self.table.item(r, 3) else "-"
+        net = self.table.item(r, 6).text() if self.table.item(r, 6) else "0,00"
+        self.lbl_fatura_detay.setText(f"Seçili Fatura: [{fno}] ({ftur})  •  Cari: {cari}  •  Net Toplam: {net} ₺")
+
+    def open_tahsilat_for_selected(self) -> None:
+        r = self.table.currentRow()
+        if r < 0 or not self.table.item(r, 0):
+            return
+        fid = self.table.item(r, 0).data(QtCore.Qt.UserRole)
+        if not fid:
+            return
+        fat = self.repo.get_fatura_detay(int(fid))
+        if not fat:
+            return
+        from zirvepardus.ui.erp_forms.logo_tiger_forms import LogoKasaFisiForm
+
+        ftur = str(fat.get("fatura_turu") or "").upper()
+        kasa_tur = "TAHSILAT" if "SATIS" in ftur else "TEDIYE"
+        dlg = LogoKasaFisiForm(self.repo, self.firma_id, parent=self, default_tur=kasa_tur)
+        if fat.get("cari_id"):
+            for c in self.repo.list_cariler(self.firma_id):
+                if int(c["id"]) == int(fat["cari_id"]):
+                    dlg.w_cari.apply_cari(c)
+                    break
+        dlg.spn_tutar.setValue(float(fat.get("genel_toplam") or 0.0))
+        dlg.txt_ack.setText(f"{fat.get('fatura_no', '')} nolu fatura mahsubu")
+        if dlg.exec_() == QtWidgets.QDialog.Accepted:
+            self.refresh_all()
+            self.veri_degisti.emit()
 
     def _open_fis(self, tur: str) -> None:
         dlg = LogoFaturaFisiDialog(self.repo, self.firma_id, default_tur=tur, parent=self)
@@ -730,7 +841,17 @@ class LogoMuhasebeFisiDialog(QtWidgets.QDialog):
         root = QtWidgets.QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(0)
-        root.addWidget(_build_logo_header("MUHASEBE FİŞİ", "F1 Hesap Rehberi  •  F2 Kaydet  •  ESC Vazgeç"))
+        root.addWidget(_build_logo_header("MUHASEBE FİŞİ", "F1 Hesap Rehberi  •  F2 Kaydet  •  ESC Vazgeç", module_code="08"))
+        root.addWidget(
+            build_tiger_command_bar(
+                [
+                    ("F2 • Kaydet", self._on_save, True),
+                    ("F1 • Hesap Rehberi", self._pick_hesap, False),
+                    ("F6 • Şablon Uygula", self.apply_selected_template, False),
+                    ("Vazgeç [Esc]", self.reject, False),
+                ]
+            )
+        )
 
         body = QtWidgets.QWidget()
         bv = QtWidgets.QVBoxLayout(body)
@@ -849,6 +970,7 @@ class LogoMuhasebeFisiDialog(QtWidgets.QDialog):
         btn_row.addWidget(btn_cancel)
         bv.addLayout(btn_row)
         root.addWidget(body, 1)
+        root.addWidget(build_tiger_status_bar("Muhasebe Fişi  •  F1 Hesap Rehberi  •  F2 Kaydet  •  F6 SMMM Şablon"))
 
         QtWidgets.QShortcut(QtGui.QKeySequence("F1"), self, self._pick_hesap)
         QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, self._on_save)

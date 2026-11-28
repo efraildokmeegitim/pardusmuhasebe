@@ -311,11 +311,36 @@ class LogoCariBrowser(QtWidgets.QWidget):
         vbox.setContentsMargins(8, 8, 8, 8)
         vbox.setSpacing(6)
 
+        flt_w = QtWidgets.QWidget()
+        flt_l = QtWidgets.QHBoxLayout(flt_w)
+        flt_l.setContentsMargins(0, 0, 0, 0)
+        flt_l.setSpacing(6)
         self.txt_ara = QtWidgets.QLineEdit()
         self.txt_ara.setPlaceholderText("Kod / Ünvan / VKN ara...")
-        self.txt_ara.setFixedWidth(240)
+        self.txt_ara.setFixedWidth(210)
         self.txt_ara.textChanged.connect(self.refresh_all)
-        vbox.addWidget(_logo_browser_banner("Cari Hesaplar (Alıcılar & Satıcılar)", self.txt_ara))
+        self.cmb_tip_filtre = QtWidgets.QComboBox()
+        for t_lbl, t_val in [
+            ("Tüm Türler", ""),
+            ("Alıcı (Müşteri)", "ALICI"),
+            ("Satıcı (Tedarikçi)", "SATICI"),
+            ("Alıcı + Satıcı", "ALICI_SATICI"),
+        ]:
+            self.cmb_tip_filtre.addItem(t_lbl, t_val)
+        self.cmb_tip_filtre.currentIndexChanged.connect(self.refresh_all)
+        self.cmb_bakiye_filtre = QtWidgets.QComboBox()
+        for b_lbl, b_val in [
+            ("Tüm Bakiyeler", ""),
+            ("Borçlu (B)", "BORCLU"),
+            ("Alacaklı (A)", "ALACAKLI"),
+            ("Risk Limiti Aşımı", "RISK_ASIMI"),
+        ]:
+            self.cmb_bakiye_filtre.addItem(b_lbl, b_val)
+        self.cmb_bakiye_filtre.currentIndexChanged.connect(self.refresh_all)
+        flt_l.addWidget(self.txt_ara)
+        flt_l.addWidget(self.cmb_tip_filtre)
+        flt_l.addWidget(self.cmb_bakiye_filtre)
+        vbox.addWidget(_logo_browser_banner("Cari Hesaplar (Alıcılar & Satıcılar)", flt_w))
 
         from zirvepardus.ui.erp_forms.irsaliye_cek_modules import _erp_kpi_strip
 
@@ -338,9 +363,55 @@ class LogoCariBrowser(QtWidgets.QWidget):
         self.table.verticalHeader().setVisible(False)
         self.table.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
         self.table.doubleClicked.connect(lambda: self._open_card("EDIT"))
+        self.table.itemSelectionChanged.connect(self._update_cari_preview)
         self.table.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
         self.table.customContextMenuRequested.connect(self._on_context_menu)
-        vbox.addWidget(self.table, 1)
+
+        self.pnl_cari_detay = QtWidgets.QFrame()
+        self.pnl_cari_detay.setFixedWidth(260)
+        self.pnl_cari_detay.setStyleSheet(
+            "QFrame { background: #FFFFFF; border: 1px solid #CBD5E1; border-top: 3px solid #E65100; border-radius: 4px; }"
+            "QLabel { background: transparent; border: none; color: #1E293B; font-size: 11px; }"
+        )
+        pv = QtWidgets.QVBoxLayout(self.pnl_cari_detay)
+        pv.setContentsMargins(12, 10, 12, 10)
+        pv.setSpacing(6)
+        lbl_ph = QtWidgets.QLabel("SEÇİLİ CARİ HIZLI KARTI")
+        lbl_ph.setStyleSheet("font-weight: bold; color: #1B365D; font-size: 11px;")
+        pv.addWidget(lbl_ph)
+        self.lbl_c_unvan = QtWidgets.QLabel("Cari seçiniz...")
+        self.lbl_c_unvan.setWordWrap(True)
+        self.lbl_c_unvan.setStyleSheet("font-weight: bold; color: #E65100; font-size: 12px;")
+        pv.addWidget(self.lbl_c_unvan)
+        self.lbl_c_meta = QtWidgets.QLabel("-")
+        self.lbl_c_meta.setWordWrap(True)
+        pv.addWidget(self.lbl_c_meta)
+        self.lbl_c_ilet = QtWidgets.QLabel("-")
+        self.lbl_c_ilet.setWordWrap(True)
+        pv.addWidget(self.lbl_c_ilet)
+        self.lbl_c_bak = QtWidgets.QLabel("Bakiye: 0,00 ₺")
+        self.lbl_c_bak.setStyleSheet("font-weight: bold; color: #1B365D; padding-top: 4px;")
+        pv.addWidget(self.lbl_c_bak)
+        self.prg_c_risk = QtWidgets.QProgressBar()
+        self.prg_c_risk.setRange(0, 100)
+        self.prg_c_risk.setValue(0)
+        self.prg_c_risk.setFormat("Risk Kullanımı: %p%")
+        pv.addWidget(self.prg_c_risk)
+        pv.addStretch(1)
+        b_p_ext = _logo_btn("Ekstre [F8]")
+        b_p_tah = _logo_btn("Tahsilat Fişi", accent=True)
+        b_p_edt = _logo_btn("Kartı Değiştir")
+        b_p_ext.clicked.connect(self.open_ekstre)
+        b_p_tah.clicked.connect(self._open_kasa_tahsilat)
+        b_p_edt.clicked.connect(lambda: self._open_card("EDIT"))
+        for bp in (b_p_ext, b_p_tah, b_p_edt):
+            pv.addWidget(bp)
+
+        split = QtWidgets.QSplitter(QtCore.Qt.Horizontal)
+        split.addWidget(self.table)
+        split.addWidget(self.pnl_cari_detay)
+        split.setStretchFactor(0, 1)
+        vbox.addWidget(split, 1)
 
         self.lbl_ozet = QtWidgets.QLabel("Cari özetleri yükleniyor...")
         self.lbl_ozet.setStyleSheet(
@@ -471,8 +542,53 @@ class LogoCariBrowser(QtWidgets.QWidget):
             if QtWidgets.QApplication.platformName() != "offscreen":
                 QtWidgets.QMessageBox.warning(self, "Silinemedi", str(exc))
 
+    def _update_cari_preview(self) -> None:
+        c = self._selected_cari()
+        if not c:
+            self.lbl_c_unvan.setText("Cari seçiniz...")
+            self.lbl_c_meta.setText("-")
+            self.lbl_c_ilet.setText("-")
+            self.lbl_c_bak.setText("Bakiye: 0,00 ₺")
+            self.prg_c_risk.setValue(0)
+            return
+        self.lbl_c_unvan.setText(f"[{c.get('kod', '')}] {c.get('unvan', '')}")
+        self.lbl_c_meta.setText(
+            f"Tür: {c.get('cari_tipi', '-')}\n"
+            f"VD / VKN: {c.get('vergi_dairesi') or '-'} / {c.get('vergi_no') or '-'}"
+        )
+        self.lbl_c_ilet.setText(
+            f"Tel: {c.get('telefon') or '-'}\n"
+            f"E-Posta: {c.get('eposta') or '-'}"
+        )
+        bak = float(c.get("bakiye") or 0.0)
+        yon = c.get("bakiye_yonu") or ""
+        self.lbl_c_bak.setText(
+            f"Borç: {fmt_money(c.get('toplam_borc', 0.0))} ₺\n"
+            f"Alacak: {fmt_money(c.get('toplam_alacak', 0.0))} ₺\n"
+            f"Bakiye: {fmt_money(bak)} ₺ {yon}"
+        )
+        risk = float(c.get("risk_limiti") or 0.0)
+        pct = min(100, int(round((bak / risk) * 100))) if risk > 0 and yon == "(B)" else 0
+        self.prg_c_risk.setValue(pct)
+
     def refresh_all(self) -> None:
         rows = self.repo.list_cariler(self.firma_id, self.txt_ara.text().strip())
+        tip_f = str(self.cmb_tip_filtre.currentData() or "") if hasattr(self, "cmb_tip_filtre") else ""
+        bak_f = str(self.cmb_bakiye_filtre.currentData() or "") if hasattr(self, "cmb_bakiye_filtre") else ""
+        if tip_f:
+            rows = [c for c in rows if str(c.get("cari_tipi") or "").upper() == tip_f]
+        if bak_f == "BORCLU":
+            rows = [c for c in rows if c.get("bakiye_yonu") == "(B)" and float(c.get("bakiye") or 0.0) > 0.004]
+        elif bak_f == "ALACAKLI":
+            rows = [c for c in rows if c.get("bakiye_yonu") == "(A)" and float(c.get("bakiye") or 0.0) > 0.004]
+        elif bak_f == "RISK_ASIMI":
+            rows = [
+                c
+                for c in rows
+                if float(c.get("risk_limiti") or 0.0) > 0
+                and c.get("bakiye_yonu") == "(B)"
+                and float(c.get("bakiye") or 0.0) > float(c.get("risk_limiti") or 0.0)
+            ]
         self.table.setRowCount(len(rows))
         tot_b = tot_a = 0.0
         for i, c in enumerate(rows):
@@ -506,6 +622,7 @@ class LogoCariBrowser(QtWidgets.QWidget):
             f"Cari Kartı: {len(rows)}  |  Toplam Borç: {fmt_money(tot_b)} ₺  |  "
             f"Toplam Alacak: {fmt_money(tot_a)} ₺  |  Net Bakiye: {self._cari_kpi['net_bakiye'].text()}"
         )
+        self._update_cari_preview()
 
 
 class LogoMalzemeBrowser(QtWidgets.QWidget):
@@ -654,12 +771,28 @@ class LogoKasaBrowser(QtWidgets.QWidget):
         vbox.setContentsMargins(8, 8, 8, 8)
         vbox.setSpacing(6)
 
+        flt_w = QtWidgets.QWidget()
+        flt_l = QtWidgets.QHBoxLayout(flt_w)
+        flt_l.setContentsMargins(0, 0, 0, 0)
+        flt_l.setSpacing(6)
         self.txt_ara = QtWidgets.QLineEdit()
         self.txt_ara.setPlaceholderText("Fiş no, kasa adı, tür veya açıklama ara...")
         self.txt_ara.setClearButtonEnabled(True)
-        self.txt_ara.setFixedWidth(260)
+        self.txt_ara.setFixedWidth(220)
         self.txt_ara.textChanged.connect(self.refresh_all)
-        vbox.addWidget(_logo_browser_banner("Kasa İşlemleri (Tahsilat / Ödeme Fişleri)", self.txt_ara))
+        self.cmb_kasa_filtre = QtWidgets.QComboBox()
+        self.cmb_kasa_filtre.addItem("Tüm Kasalar", "")
+        for k in self.repo.list_kasalar(self.firma_id):
+            self.cmb_kasa_filtre.addItem(f"[{k['kod']}] {k['ad']}", k["kod"])
+        self.cmb_kasa_filtre.currentIndexChanged.connect(self.refresh_all)
+        self.cmb_yon_filtre = QtWidgets.QComboBox()
+        for y_lbl, y_val in [("Tüm İşlemler", ""), ("Tahsilat (+)", "TAHSILAT"), ("Tediye (-)", "TEDIYE")]:
+            self.cmb_yon_filtre.addItem(y_lbl, y_val)
+        self.cmb_yon_filtre.currentIndexChanged.connect(self.refresh_all)
+        flt_l.addWidget(self.txt_ara)
+        flt_l.addWidget(self.cmb_kasa_filtre)
+        flt_l.addWidget(self.cmb_yon_filtre)
+        vbox.addWidget(_logo_browser_banner("Kasa İşlemleri (Tahsilat / Ödeme Fişleri)", flt_w))
 
         from zirvepardus.ui.erp_forms.irsaliye_cek_modules import _erp_kpi_strip
 
@@ -698,6 +831,15 @@ class LogoKasaBrowser(QtWidgets.QWidget):
         btn_pdf = _logo_btn("PDF / Yazdır [Ctrl+P]")
         btn_csv = _logo_btn("Excel / CSV [Ctrl+E]")
         btn_del = _logo_btn("Fişi Çıkar")
+        btn_f9 = _logo_btn("F9 • İşlemler ▾")
+        f9_menu = QtWidgets.QMenu(btn_f9)
+        f9_menu.addAction("Yeni Tahsilat Fişi (+)", lambda: self._open_fis("TAHSILAT"))
+        f9_menu.addAction("Yeni Ödeme Fişi (-)", lambda: self._open_fis("TEDIYE"))
+        f9_menu.addSeparator()
+        f9_menu.addAction("Yenile [F5]", self.refresh_all)
+        f9_menu.addAction("PDF / Yazdır [Ctrl+P]", self.export_pdf)
+        f9_menu.addAction("Excel / CSV [Ctrl+E]", self.export_csv)
+        btn_f9.setMenu(f9_menu)
         btn_cls = _logo_btn("Kapat [Esc]")
 
         btn_tah.clicked.connect(lambda: self._open_fis("TAHSILAT"))
@@ -707,7 +849,7 @@ class LogoKasaBrowser(QtWidgets.QWidget):
         btn_del.clicked.connect(self._delete_selected)
         btn_cls.clicked.connect(self.close_cb)
 
-        for b in (btn_tah, btn_ted, btn_pdf, btn_csv, btn_del):
+        for b in (btn_tah, btn_ted, btn_pdf, btn_csv, btn_del, btn_f9):
             act.addWidget(b)
         act.addStretch(1)
         act.addWidget(btn_cls)
@@ -774,7 +916,15 @@ class LogoKasaBrowser(QtWidgets.QWidget):
 
     def refresh_all(self) -> None:
         q = self.txt_ara.text().strip().lower() if hasattr(self, "txt_ara") else ""
+        k_filtre = str(self.cmb_kasa_filtre.currentData() or "") if hasattr(self, "cmb_kasa_filtre") else ""
+        y_filtre = str(self.cmb_yon_filtre.currentData() or "") if hasattr(self, "cmb_yon_filtre") else ""
         rows = self.repo.list_kasa_hareketleri(self.firma_id)
+        if k_filtre:
+            rows = [h for h in rows if str(h.get("kasa_kod") or "") == k_filtre]
+        if y_filtre == "TAHSILAT":
+            rows = [h for h in rows if float(h.get("giris", 0.0)) > 0]
+        elif y_filtre == "TEDIYE":
+            rows = [h for h in rows if float(h.get("cikis", 0.0)) > 0]
         if q:
             rows = [
                 h
@@ -834,12 +984,28 @@ class LogoBankaBrowser(QtWidgets.QWidget):
         vbox.setContentsMargins(8, 8, 8, 8)
         vbox.setSpacing(6)
 
+        flt_w = QtWidgets.QWidget()
+        flt_l = QtWidgets.QHBoxLayout(flt_w)
+        flt_l.setContentsMargins(0, 0, 0, 0)
+        flt_l.setSpacing(6)
         self.txt_ara = QtWidgets.QLineEdit()
         self.txt_ara.setPlaceholderText("Dekont no, banka adı, tür veya açıklama ara...")
         self.txt_ara.setClearButtonEnabled(True)
-        self.txt_ara.setFixedWidth(260)
+        self.txt_ara.setFixedWidth(220)
         self.txt_ara.textChanged.connect(self.refresh_all)
-        vbox.addWidget(_logo_browser_banner("Banka Fişleri (Gelen / Gönderilen Havale-EFT)", self.txt_ara))
+        self.cmb_banka_filtre = QtWidgets.QComboBox()
+        self.cmb_banka_filtre.addItem("Tüm Bankalar", "")
+        for bk in self.repo.list_bankalar(self.firma_id):
+            self.cmb_banka_filtre.addItem(f"[{bk['kod']}] {bk['banka_adi']}", bk["kod"])
+        self.cmb_banka_filtre.currentIndexChanged.connect(self.refresh_all)
+        self.cmb_yon_filtre = QtWidgets.QComboBox()
+        for y_lbl, y_val in [("Tüm İşlemler", ""), ("Gelen (+)", "GIRIS"), ("Giden (-)", "CIKIS")]:
+            self.cmb_yon_filtre.addItem(y_lbl, y_val)
+        self.cmb_yon_filtre.currentIndexChanged.connect(self.refresh_all)
+        flt_l.addWidget(self.txt_ara)
+        flt_l.addWidget(self.cmb_banka_filtre)
+        flt_l.addWidget(self.cmb_yon_filtre)
+        vbox.addWidget(_logo_browser_banner("Banka Fişleri (Gelen / Gönderilen Havale-EFT)", flt_w))
 
         from zirvepardus.ui.erp_forms.irsaliye_cek_modules import _erp_kpi_strip
 
@@ -878,6 +1044,15 @@ class LogoBankaBrowser(QtWidgets.QWidget):
         btn_pdf = _logo_btn("PDF / Yazdır [Ctrl+P]")
         btn_csv = _logo_btn("Excel / CSV [Ctrl+E]")
         btn_del = _logo_btn("Dekontu Çıkar")
+        btn_f9 = _logo_btn("F9 • İşlemler ▾")
+        f9_menu = QtWidgets.QMenu(btn_f9)
+        f9_menu.addAction("Gelen Havale/EFT (+)", lambda: self._open_fis("GIRIS"))
+        f9_menu.addAction("Gönderilen Havale/EFT (-)", lambda: self._open_fis("CIKIS"))
+        f9_menu.addSeparator()
+        f9_menu.addAction("Yenile [F5]", self.refresh_all)
+        f9_menu.addAction("PDF / Yazdır [Ctrl+P]", self.export_pdf)
+        f9_menu.addAction("Excel / CSV [Ctrl+E]", self.export_csv)
+        btn_f9.setMenu(f9_menu)
         btn_cls = _logo_btn("Kapat [Esc]")
 
         btn_in.clicked.connect(lambda: self._open_fis("GIRIS"))
@@ -887,7 +1062,7 @@ class LogoBankaBrowser(QtWidgets.QWidget):
         btn_del.clicked.connect(self._delete_selected)
         btn_cls.clicked.connect(self.close_cb)
 
-        for b in (btn_in, btn_out, btn_pdf, btn_csv, btn_del):
+        for b in (btn_in, btn_out, btn_pdf, btn_csv, btn_del, btn_f9):
             act.addWidget(b)
         act.addStretch(1)
         act.addWidget(btn_cls)
@@ -954,7 +1129,15 @@ class LogoBankaBrowser(QtWidgets.QWidget):
 
     def refresh_all(self) -> None:
         q = self.txt_ara.text().strip().lower() if hasattr(self, "txt_ara") else ""
+        b_filtre = str(self.cmb_banka_filtre.currentData() or "") if hasattr(self, "cmb_banka_filtre") else ""
+        y_filtre = str(self.cmb_yon_filtre.currentData() or "") if hasattr(self, "cmb_yon_filtre") else ""
         rows = self.repo.list_banka_hareketleri(self.firma_id)
+        if b_filtre:
+            rows = [h for h in rows if str(h.get("banka_kod") or "") == b_filtre]
+        if y_filtre == "GIRIS":
+            rows = [h for h in rows if float(h.get("giris", 0.0)) > 0]
+        elif y_filtre == "CIKIS":
+            rows = [h for h in rows if float(h.get("cikis", 0.0)) > 0]
         if q:
             rows = [
                 h

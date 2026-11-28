@@ -150,6 +150,10 @@ class ErpIrsaliyeDialog(QtWidgets.QDialog):
         self.setModal(True)
         self.setMinimumSize(940, 580)
         self.setWindowTitle(title)
+        if not is_mikro:
+            from zirvepardus.ui.erp_forms.logo_tiger_forms import _LOGO_STYLE
+
+            self.setStyleSheet(_LOGO_STYLE)
 
         root = QtWidgets.QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
@@ -255,6 +259,10 @@ class ErpIrsaliyeDialog(QtWidgets.QDialog):
         btns.addWidget(btn_cancel)
         bv.addLayout(btns)
         root.addWidget(body, 1)
+        if not is_mikro:
+            from zirvepardus.ui.erp_forms.logo_tiger_forms import build_tiger_status_bar
+
+            root.addWidget(build_tiger_status_bar("Satış / Satınalma İrsaliyesi  •  F10 Rehber  •  F2 Kaydet"))
 
         for seq in ("F2", "Alt+S"):
             QtWidgets.QShortcut(QtGui.QKeySequence(seq), self, self._on_save)
@@ -818,6 +826,10 @@ class ErpCekSenetBordroDialog(QtWidgets.QDialog):
         self.setModal(True)
         self.setMinimumSize(940, 540)
         self.setWindowTitle(title)
+        if not is_mikro:
+            from zirvepardus.ui.erp_forms.logo_tiger_forms import _LOGO_STYLE
+
+            self.setStyleSheet(_LOGO_STYLE)
 
         root = QtWidgets.QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
@@ -916,6 +928,10 @@ class ErpCekSenetBordroDialog(QtWidgets.QDialog):
         btns.addWidget(btn_cancel)
         bv.addLayout(btns)
         root.addWidget(body, 1)
+        if not is_mikro:
+            from zirvepardus.ui.erp_forms.logo_tiger_forms import build_tiger_status_bar
+
+            root.addWidget(build_tiger_status_bar("Çek / Senet Bordrosu  •  F2 Kaydet  •  ESC Vazgeç"))
 
         for seq in ("F2", "Alt+S"):
             QtWidgets.QShortcut(QtGui.QKeySequence(seq), self, self._on_save)

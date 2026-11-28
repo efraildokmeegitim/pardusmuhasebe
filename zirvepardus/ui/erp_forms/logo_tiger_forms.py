@@ -7,7 +7,7 @@ ve kısayolları (F2 Kaydet / ESC Vazgeç) ile tasarlanmıştır.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Callable
 
 from PyQt5 import QtCore, QtGui, QtWidgets
 
@@ -17,12 +17,12 @@ from zirvepardus.ui.widgets import attach_hesap_picker
 
 _LOGO_STYLE = """
 QDialog {
-    background-color: #F4F6F9;
+    background-color: #F0F4F8;
     font-family: "DejaVu Sans", "Segoe UI", Tahoma, sans-serif;
 }
 QGroupBox {
     background-color: #FFFFFF;
-    border: 1px solid #CBD5E1;
+    border: 1px solid #B8C7DB;
     border-radius: 4px;
     margin-top: 8px;
     padding-top: 10px;
@@ -32,8 +32,8 @@ QGroupBox {
 QGroupBox::title {
     subcontrol-origin: margin;
     left: 10px;
-    padding: 0 5px;
-    background-color: #F4F6F9;
+    padding: 0 6px;
+    background-color: #F0F4F8;
 }
 QLineEdit, QComboBox, QDoubleSpinBox, QSpinBox, QDateEdit, QPlainTextEdit {
     background-color: #FFFFFF;
@@ -43,12 +43,13 @@ QLineEdit, QComboBox, QDoubleSpinBox, QSpinBox, QDateEdit, QPlainTextEdit {
     font-size: 11px;
     color: #0F172A;
 }
-QLineEdit:focus, QComboBox:focus, QDoubleSpinBox:focus, QDateEdit:focus, QPlainTextEdit:focus {
+QLineEdit:focus, QComboBox:focus, QDoubleSpinBox:focus, QSpinBox:focus, QDateEdit:focus, QPlainTextEdit:focus {
     border: 1.5px solid #E65100;
+    background-color: #FFFDF5;
 }
 QTabWidget::pane {
     background-color: #FFFFFF;
-    border: 1px solid #CBD5E1;
+    border: 1px solid #B8C7DB;
     border-radius: 4px;
 }
 QTabBar::tab {
@@ -70,7 +71,7 @@ QTabBar::tab:selected {
 """
 
 
-def _build_logo_header(title: str, subtitle: str) -> QtWidgets.QFrame:
+def _build_logo_header(title: str, subtitle: str, module_code: str = "") -> QtWidgets.QFrame:
     bar = QtWidgets.QFrame()
     bar.setStyleSheet(
         "QFrame { background-color: #1B365D; border-bottom: 3px solid #E65100; } "
@@ -87,6 +88,14 @@ def _build_logo_header(title: str, subtitle: str) -> QtWidgets.QFrame:
     )
     hl.addWidget(badge)
 
+    if module_code:
+        code_lbl = QtWidgets.QLabel(f"[{module_code}]")
+        code_lbl.setStyleSheet(
+            "background-color: #2A4D7F; color: #E2E8F0; font-weight: bold; "
+            "font-size: 10px; padding: 3px 7px; border-radius: 3px; border: 1px solid #4A6FA5;"
+        )
+        hl.addWidget(code_lbl)
+
     lbl_t = QtWidgets.QLabel(title)
     lbl_t.setStyleSheet("color: #FFFFFF; font-weight: bold; font-size: 13px;")
     hl.addWidget(lbl_t)
@@ -95,6 +104,57 @@ def _build_logo_header(title: str, subtitle: str) -> QtWidgets.QFrame:
     lbl_sub = QtWidgets.QLabel(subtitle)
     lbl_sub.setStyleSheet("color: #CBD5E1; font-size: 10.5px; font-weight: bold;")
     hl.addWidget(lbl_sub)
+    return bar
+
+
+def build_tiger_command_bar(actions: list[tuple[str, Callable[[], None], bool]]) -> QtWidgets.QFrame:
+    """Logo Tiger 3 form üst komut ve kısayol şeridi."""
+    bar = QtWidgets.QFrame()
+    bar.setStyleSheet(
+        "QFrame { background-color: #E8EEF6; border-bottom: 1px solid #CBD5E1; }"
+    )
+    hl = QtWidgets.QHBoxLayout(bar)
+    hl.setContentsMargins(12, 5, 12, 5)
+    hl.setSpacing(6)
+    for label, cb, is_accent in actions:
+        btn = QtWidgets.QPushButton(label)
+        btn.setCursor(QtCore.Qt.PointingHandCursor)
+        if is_accent:
+            btn.setStyleSheet(
+                "QPushButton { background-color: #E65100; color: #FFFFFF; border: 1px solid #BF360C; "
+                "border-radius: 3px; padding: 4px 12px; font-weight: bold; font-size: 10.5px; }"
+                "QPushButton:hover { background-color: #F57C00; }"
+            )
+        else:
+            btn.setStyleSheet(
+                "QPushButton { background-color: #FFFFFF; color: #1B365D; border: 1px solid #9FB6D4; "
+                "border-radius: 3px; padding: 4px 11px; font-weight: bold; font-size: 10.5px; }"
+                "QPushButton:hover { background-color: #F1F5F9; border-color: #1B365D; }"
+            )
+        btn.clicked.connect(lambda _chk=False, fn=cb: fn())
+        hl.addWidget(btn)
+    hl.addStretch(1)
+    return bar
+
+
+def build_tiger_status_bar(
+    left_text: str,
+    right_text: str = "Kullanıcı: SERVER  |  İşyeri: 00 - Merkez  |  Dönem: 2026",
+) -> QtWidgets.QFrame:
+    """Logo Tiger 3 form alt durum çubuğu."""
+    bar = QtWidgets.QFrame()
+    bar.setStyleSheet(
+        "QFrame { background-color: #E2E8F0; border-top: 1px solid #CBD5E1; }"
+        "QLabel { background: transparent; border: none; color: #1B365D; font-size: 10px; font-weight: bold; }"
+    )
+    hl = QtWidgets.QHBoxLayout(bar)
+    hl.setContentsMargins(12, 4, 12, 4)
+    hl.setSpacing(8)
+    hl.addWidget(QtWidgets.QLabel(left_text))
+    hl.addStretch(1)
+    lbl_r = QtWidgets.QLabel(right_text)
+    lbl_r.setStyleSheet("color: #475569; font-size: 10px; font-weight: bold;")
+    hl.addWidget(lbl_r)
     return bar
 
 
@@ -126,7 +186,16 @@ class LogoCariKartForm(QtWidgets.QDialog):
         root.setSpacing(0)
 
         mod_txt = {"NEW": "Yeni Kayıt", "INSPECT": "İncele (Salt Okunur)", "EDIT": "Değiştir"}.get(mode, mode)
-        root.addWidget(_build_logo_header("CARİ HESAP KARTI", f"Mod: {mod_txt}  •  F2 Kaydet  •  ESC Vazgeç"))
+        root.addWidget(_build_logo_header("CARİ HESAP KARTI", f"Mod: {mod_txt}  •  F2 Kaydet  •  ESC Vazgeç", module_code="01"))
+        root.addWidget(
+            build_tiger_command_bar(
+                [
+                    ("F2 • Kaydet", self._on_save, True),
+                    ("Otomatik Kod", self.generate_next_cari_code, False),
+                    ("Vazgeç [Esc]", self.reject, False),
+                ]
+            )
+        )
 
         body = QtWidgets.QWidget()
         bv = QtWidgets.QVBoxLayout(body)
@@ -293,6 +362,7 @@ class LogoCariKartForm(QtWidgets.QDialog):
         btn_row.addWidget(btn_cancel)
         bv.addLayout(btn_row)
         root.addWidget(body, 1)
+        root.addWidget(build_tiger_status_bar("Cari Hesap Kartı  •  F2 Kaydet  •  ESC Vazgeç"))
 
         QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, self._on_save)
         self.cmb_tip.currentIndexChanged.connect(self._auto_muh)
@@ -304,6 +374,20 @@ class LogoCariKartForm(QtWidgets.QDialog):
             self.txt_kod.setText(f"CRI-{len(tum) + 1:03d}")
 
         self._set_readonly(mode == "INSPECT")
+
+    def generate_next_cari_code(self) -> str:
+        prefix = "320.01." if self.cmb_tip.currentData() == "SATICI" else "120.01."
+        mevcut = self.repo.list_cariler(self.firma_id)
+        max_no = 0
+        for c in mevcut:
+            k = str(c.get("kod") or "")
+            if k.startswith(prefix):
+                tail = k[len(prefix) :]
+                if tail.isdigit():
+                    max_no = max(max_no, int(tail))
+        yeni_kod = f"{prefix}{max_no + 1:03d}"
+        self.txt_kod.setText(yeni_kod)
+        return yeni_kod
 
     @staticmethod
     def _pair(w1: QtWidgets.QWidget, w2: QtWidgets.QWidget) -> QtWidgets.QWidget:
@@ -440,7 +524,16 @@ class LogoMalzemeKartForm(QtWidgets.QDialog):
         root.setSpacing(0)
 
         mod_txt = {"NEW": "Yeni Kayıt", "INSPECT": "İncele (Salt Okunur)", "EDIT": "Değiştir"}.get(mode, mode)
-        root.addWidget(_build_logo_header("MALZEME KARTI — (TM) Ticari Mal", f"Mod: {mod_txt}  •  F2 Kaydet"))
+        root.addWidget(_build_logo_header("MALZEME KARTI — (TM) Ticari Mal", f"Mod: {mod_txt}  •  F2 Kaydet", module_code="02"))
+        root.addWidget(
+            build_tiger_command_bar(
+                [
+                    ("F2 • Kaydet", self._on_save, True),
+                    ("EAN-13 Barkod Üret", self.generate_ean13_barcode, False),
+                    ("Vazgeç [Esc]", self.reject, False),
+                ]
+            )
+        )
 
         body = QtWidgets.QWidget()
         bv = QtWidgets.QVBoxLayout(body)
@@ -571,7 +664,9 @@ class LogoMalzemeKartForm(QtWidgets.QDialog):
         btn_row.addWidget(btn_cancel)
         bv.addLayout(btn_row)
         root.addWidget(body, 1)
+        root.addWidget(build_tiger_status_bar("Malzeme (Stok) Kartı  •  F2 Kaydet  •  ESC Vazgeç"))
 
+        self.lbl_fiyat_analiz = self.lbl_marj
         QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, self._on_save)
         QtWidgets.QShortcut(QtGui.QKeySequence("F6"), self, self._generate_ean13)
         self.spn_alis.valueChanged.connect(self._update_margin_preview)
@@ -584,6 +679,9 @@ class LogoMalzemeKartForm(QtWidgets.QDialog):
             self.txt_kod.setText(f"STK-{len(tum) + 1:03d}")
         self._update_margin_preview()
         self._set_readonly(mode == "INSPECT")
+
+    def generate_ean13_barcode(self) -> str:
+        return self._generate_ean13()
 
     def _generate_ean13(self) -> str:
         seed_n = len(self.repo.list_stoklar(self.firma_id)) + 1001
@@ -693,14 +791,23 @@ class LogoKasaFisiForm(QtWidgets.QDialog):
         self.repo = repo
         self.firma_id = firma_id
         self.setModal(True)
-        self.setMinimumSize(680, 440)
+        self.setMinimumSize(760, 540)
         self.setStyleSheet(_LOGO_STYLE)
         self.setWindowTitle("Kasa İşlemleri — Logo Tiger 3 Enterprise")
 
         root = QtWidgets.QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(0)
-        root.addWidget(_build_logo_header("KASA İŞLEM FİŞİ", "Cari Hesap Tahsilat / Ödeme  •  F2 Kaydet"))
+        root.addWidget(_build_logo_header("KASA İŞLEM FİŞİ", "Cari Hesap Tahsilat / Ödeme  •  F2 Kaydet", module_code="03"))
+        root.addWidget(
+            build_tiger_command_bar(
+                [
+                    ("F2 • Kaydet", self._on_save, True),
+                    ("Cari Bakiyesini Çek", self.fill_from_cari_balance, False),
+                    ("Vazgeç [Esc]", self.reject, False),
+                ]
+            )
+        )
 
         body = QtWidgets.QWidget()
         bv = QtWidgets.QVBoxLayout(body)
@@ -738,6 +845,14 @@ class LogoKasaFisiForm(QtWidgets.QDialog):
         self.spn_tutar.setRange(0.0, 999_999_999.0)
         self.spn_tutar.setGroupSeparatorShown(True)
         self.spn_tutar.setSuffix(" ₺")
+        self.cmb_doviz = QtWidgets.QComboBox()
+        self.cmb_doviz.addItems(["TRY", "USD", "EUR"])
+        self.spn_kur = QtWidgets.QDoubleSpinBox()
+        self.spn_kur.setRange(0.0001, 9999.0)
+        self.spn_kur.setDecimals(4)
+        self.spn_kur.setValue(1.0)
+        self.txt_ozel_kod = QtWidgets.QLineEdit()
+        self.txt_ozel_kod.setPlaceholderText("Özel Kod")
         self.txt_ack = QtWidgets.QLineEdit()
         self.chk_entegre = QtWidgets.QCheckBox("Otomatik Mahsup/Kasa Muhasebe Fişi Kes (100)")
         self.chk_entegre.setChecked(True)
@@ -748,12 +863,21 @@ class LogoKasaFisiForm(QtWidgets.QDialog):
         hl_tn.addWidget(self.dt_tarih)
         hl_tn.addWidget(self.txt_fis_no, 1)
 
+        w_dk = QtWidgets.QWidget()
+        hl_dk = QtWidgets.QHBoxLayout(w_dk)
+        hl_dk.setContentsMargins(0, 0, 0, 0)
+        hl_dk.setSpacing(6)
+        hl_dk.addWidget(self.cmb_doviz)
+        hl_dk.addWidget(self.spn_kur)
+        hl_dk.addWidget(self.txt_ozel_kod, 1)
+
         fl.addRow("İşlem Türü:", self.cmb_tur)
         fl.addRow("Tarih / Fiş No:", w_tn)
         fl.addRow("Kasa Kodu:", self.cmb_kasa)
         fl.addRow("Cari Hesap:", self.w_cari)
         fl.addRow("Karşı Muhasebe Kodu:", attach_hesap_picker(self.txt_karsi_muh, self.repo, self.firma_id, self))
         fl.addRow("Tutar:", self.spn_tutar)
+        fl.addRow("Döviz / Kur / Özel Kod:", w_dk)
         fl.addRow("Açıklama:", self.txt_ack)
         fl.addRow("", self.chk_entegre)
         bv.addWidget(grp)
@@ -783,11 +907,24 @@ class LogoKasaFisiForm(QtWidgets.QDialog):
         btn_row.addWidget(btn_cancel)
         bv.addLayout(btn_row)
         root.addWidget(body, 1)
+        root.addWidget(build_tiger_status_bar("Kasa İşlem Fişi  •  F2 Kaydet  •  ESC Vazgeç"))
 
         QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, self._on_save)
         self.spn_tutar.valueChanged.connect(self._refresh_preview)
         self.cmb_tur.currentIndexChanged.connect(self._refresh_preview)
         self._refresh_preview()
+
+    def fill_from_cari_balance(self) -> float:
+        cid = self.w_cari.current_cari_id()
+        if not cid:
+            return 0.0
+        for c in self.repo.list_cariler(self.firma_id):
+            if int(c.get("id") or 0) == int(cid):
+                tutar = round(abs(float(c.get("bakiye") or 0.0)), 2)
+                if tutar > 0:
+                    self.spn_tutar.setValue(tutar)
+                return tutar
+        return 0.0
 
     def _refresh_preview(self) -> None:
         tutar = fmt_money(self.spn_tutar.value())
@@ -837,14 +974,23 @@ class LogoBankaFisiForm(QtWidgets.QDialog):
         self.repo = repo
         self.firma_id = firma_id
         self.setModal(True)
-        self.setMinimumSize(680, 440)
+        self.setMinimumSize(760, 540)
         self.setStyleSheet(_LOGO_STYLE)
         self.setWindowTitle("Banka Fişi — Logo Tiger 3 Enterprise")
 
         root = QtWidgets.QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(0)
-        root.addWidget(_build_logo_header("BANKA FİŞİ", "Gelen / Gönderilen Havale-EFT  •  F2 Kaydet"))
+        root.addWidget(_build_logo_header("BANKA FİŞİ", "Gelen / Gönderilen Havale-EFT  •  F2 Kaydet", module_code="04"))
+        root.addWidget(
+            build_tiger_command_bar(
+                [
+                    ("F2 • Kaydet", self._on_save, True),
+                    ("Cari Bakiyesini Çek", self.fill_from_cari_balance, False),
+                    ("Vazgeç [Esc]", self.reject, False),
+                ]
+            )
+        )
 
         body = QtWidgets.QWidget()
         bv = QtWidgets.QVBoxLayout(body)
@@ -884,6 +1030,14 @@ class LogoBankaFisiForm(QtWidgets.QDialog):
         self.spn_tutar.setRange(0.0, 999_999_999.0)
         self.spn_tutar.setGroupSeparatorShown(True)
         self.spn_tutar.setSuffix(" ₺")
+        self.cmb_doviz = QtWidgets.QComboBox()
+        self.cmb_doviz.addItems(["TRY", "USD", "EUR"])
+        self.spn_kur = QtWidgets.QDoubleSpinBox()
+        self.spn_kur.setRange(0.0001, 9999.0)
+        self.spn_kur.setDecimals(4)
+        self.spn_kur.setValue(1.0)
+        self.txt_ozel_kod = QtWidgets.QLineEdit()
+        self.txt_ozel_kod.setPlaceholderText("Özel Kod")
         self.txt_ack = QtWidgets.QLineEdit()
         self.chk_entegre = QtWidgets.QCheckBox("Otomatik Mahsup Muhasebe Fişi Kes (102)")
         self.chk_entegre.setChecked(True)
@@ -894,12 +1048,21 @@ class LogoBankaFisiForm(QtWidgets.QDialog):
         hl_tn.addWidget(self.dt_tarih)
         hl_tn.addWidget(self.txt_dekont, 1)
 
+        w_dk = QtWidgets.QWidget()
+        hl_dk = QtWidgets.QHBoxLayout(w_dk)
+        hl_dk.setContentsMargins(0, 0, 0, 0)
+        hl_dk.setSpacing(6)
+        hl_dk.addWidget(self.cmb_doviz)
+        hl_dk.addWidget(self.spn_kur)
+        hl_dk.addWidget(self.txt_ozel_kod, 1)
+
         fl.addRow("Fiş Türü:", self.cmb_tur)
         fl.addRow("Tarih / Dekont No:", w_tn)
         fl.addRow("Banka Hesabı:", self.cmb_banka)
         fl.addRow("Cari Hesap:", self.w_cari)
         fl.addRow("Karşı Muhasebe Kodu:", attach_hesap_picker(self.txt_karsi_muh, self.repo, self.firma_id, self))
         fl.addRow("Tutar:", self.spn_tutar)
+        fl.addRow("Döviz / Kur / Özel Kod:", w_dk)
         fl.addRow("Açıklama:", self.txt_ack)
         fl.addRow("", self.chk_entegre)
         bv.addWidget(grp)
@@ -929,11 +1092,24 @@ class LogoBankaFisiForm(QtWidgets.QDialog):
         btn_row.addWidget(btn_cancel)
         bv.addLayout(btn_row)
         root.addWidget(body, 1)
+        root.addWidget(build_tiger_status_bar("Banka Fişi  •  F2 Kaydet  •  ESC Vazgeç"))
 
         QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, self._on_save)
         self.spn_tutar.valueChanged.connect(self._refresh_preview)
         self.cmb_tur.currentIndexChanged.connect(self._refresh_preview)
         self._refresh_preview()
+
+    def fill_from_cari_balance(self) -> float:
+        cid = self.w_cari.current_cari_id()
+        if not cid:
+            return 0.0
+        for c in self.repo.list_cariler(self.firma_id):
+            if int(c.get("id") or 0) == int(cid):
+                tutar = round(abs(float(c.get("bakiye") or 0.0)), 2)
+                if tutar > 0:
+                    self.spn_tutar.setValue(tutar)
+                return tutar
+        return 0.0
 
     def _refresh_preview(self) -> None:
         tutar = fmt_money(self.spn_tutar.value())

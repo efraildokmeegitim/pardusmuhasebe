@@ -1034,6 +1034,90 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertIsNotNone(br_mik.create_ters_kayit_selected())
         br_mik.close()
 
+    def test_gelismis_ana_moduller_ve_tiger_form_gorunumu(self) -> None:
+        from zirvepardus.apps.logo_tiger_app import (
+            LogoBankaBrowser,
+            LogoCariBrowser,
+            LogoKasaBrowser,
+        )
+        from zirvepardus.ui.erp_forms.logo_modules import LogoFaturaBrowser, LogoFaturaFisiDialog
+        from zirvepardus.ui.erp_forms.logo_tiger_forms import (
+            LogoBankaFisiForm,
+            LogoCariKartForm,
+            LogoKasaFisiForm,
+            LogoMalzemeKartForm,
+        )
+        from zirvepardus.ui.erp_forms.stok_depo_module import ErpStokYonetimWidget
+
+        # 1. LogoCariKartForm otomatik kod üretimi
+        c_frm = LogoCariKartForm(self.repo, self.firma_id)
+        kod1 = c_frm.generate_next_cari_code()
+        self.assertTrue(kod1.startswith("120.01."))
+        c_frm.cmb_tip.setCurrentIndex(c_frm.cmb_tip.findData("SATICI"))
+        kod2 = c_frm.generate_next_cari_code()
+        self.assertTrue(kod2.startswith("320.01."))
+        c_frm.close()
+
+        # 2. LogoMalzemeKartForm EAN-13 barkod ve fiyat/marj analizi
+        m_frm = LogoMalzemeKartForm(self.repo, self.firma_id)
+        barkod = m_frm.generate_ean13_barcode()
+        self.assertEqual(len(barkod), 13)
+        self.assertTrue(barkod.startswith("869"))
+        m_frm.spn_alis.setValue(100.0)
+        m_frm.spn_satis.setValue(150.0)
+        self.assertIn("KDV Dahil", m_frm.lbl_fiyat_analiz.text())
+        self.assertIn("50,0", m_frm.lbl_fiyat_analiz.text())
+        m_frm.close()
+
+        # 3. LogoKasaFisiForm & LogoBankaFisiForm döviz + cari bakiye çekme
+        k_frm = LogoKasaFisiForm(self.repo, self.firma_id)
+        self.assertGreaterEqual(k_frm.cmb_doviz.count(), 3)
+        self.assertGreaterEqual(k_frm.fill_from_cari_balance(), 0.0)
+        k_frm.close()
+
+        b_frm = LogoBankaFisiForm(self.repo, self.firma_id)
+        self.assertGreaterEqual(b_frm.cmb_doviz.count(), 3)
+        b_frm.close()
+
+        # 4. LogoFaturaFisiDialog genel iskonto + döviz + senaryo
+        f_frm = LogoFaturaFisiDialog(self.repo, self.firma_id)
+        self.assertGreaterEqual(f_frm.cmb_doviz.count(), 3)
+        self.assertGreaterEqual(f_frm.cmb_efat_senaryo.count(), 3)
+        stoklar = self.repo.list_stoklar(self.firma_id)
+        if stoklar:
+            f_frm._apply_stok_to_row(0, stoklar[0])
+            net_iskontosuz = f_frm.lbl_net.text()
+            f_frm.spn_genel_isk.setValue(10.0)
+            self.assertNotEqual(f_frm.lbl_net.text(), net_iskontosuz)
+        f_frm.close()
+
+        # 5. Ana Browser modülleri (Cari, Kasa, Banka, Fatura, Stok)
+        cb = LogoCariBrowser(self.repo, self.firma_id, close_cb=lambda: None)
+        self.assertTrue(cb.pnl_cari_detay.isEnabled())
+        self.assertGreaterEqual(cb.cmb_tip_filtre.count(), 4)
+        self.assertGreaterEqual(cb.cmb_bakiye_filtre.count(), 4)
+        cb.cmb_tip_filtre.setCurrentIndex(cb.cmb_tip_filtre.findData("ALICI"))
+        cb.close()
+
+        kb = LogoKasaBrowser(self.repo, self.firma_id, close_cb=lambda: None)
+        self.assertGreaterEqual(kb.cmb_kasa_filtre.count(), 1)
+        self.assertGreaterEqual(kb.cmb_yon_filtre.count(), 3)
+        kb.close()
+
+        bb = LogoBankaBrowser(self.repo, self.firma_id, close_cb=lambda: None)
+        self.assertGreaterEqual(bb.cmb_banka_filtre.count(), 1)
+        self.assertGreaterEqual(bb.cmb_yon_filtre.count(), 3)
+        bb.close()
+
+        fb = LogoFaturaBrowser(self.repo, self.firma_id, close_cb=lambda: None)
+        self.assertIn("Seçili Fatura", fb.lbl_fatura_detay.text())
+        fb.close()
+
+        sw = ErpStokYonetimWidget(self.repo, self.firma_id, close_cb=lambda: None, profil="LOGO_TIGER")
+        self.assertGreaterEqual(sw.cmb_stok_durum.count(), 3)
+        sw.cmb_stok_durum.setCurrentIndex(sw.cmb_stok_durum.findData("KRITIK"))
+        sw.close()
+
 
 if __name__ == "__main__":
     unittest.main()
