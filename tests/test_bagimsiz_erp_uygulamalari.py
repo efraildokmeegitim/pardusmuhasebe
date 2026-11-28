@@ -942,6 +942,98 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertIsInstance(wm._open_tabs.get("uretim_proje"), ErpUretimProjeWidget)
         wm.close()
 
+    def test_akilli_smmm_muhasebe_fisi_araclari(self) -> None:
+        from PyQt5 import QtWidgets
+        from zirvepardus.ui.erp_forms.logo_modules import LogoMuhasebeBrowser, LogoMuhasebeFisiDialog
+        from zirvepardus.ui.erp_forms.mikro_modules import MikroMuhasebeBrowser, MikroMuhasebeFisiDialog
+        from zirvepardus.ui.erp_forms.smmm_fis_tools import (
+            SMMM_SABLONLAR,
+            audit_voucher_rows,
+            build_smmm_template_rows,
+        )
+
+        # 1. Tüm SMMM şablonları dengeli ve geçerli satır üretmeli
+        self.assertEqual(len(SMMM_SABLONLAR), 8)
+        for key, _, _, _ in SMMM_SABLONLAR:
+            res = build_smmm_template_rows(self.repo, self.firma_id, key, tutar=15000.0)
+            satirlar = res["satirlar"]
+            self.assertGreaterEqual(len(satirlar), 2)
+            tb = round(sum(float(s["borc"]) for s in satirlar), 2)
+            ta = round(sum(float(s["alacak"]) for s in satirlar), 2)
+            self.assertAlmostEqual(tb, ta, places=2, msg=f"{key} şablonu dengeli değil")
+
+        # 2. Canlı SMMM Denetim kuralları
+        a_err = audit_voucher_rows(
+            self.repo,
+            self.firma_id,
+            [{"hesap_kodu": "999.99", "borc": 100.0, "alacak": 0.0}],
+        )
+        self.assertEqual(a_err["durum"], "error")
+
+        a_warn = audit_voucher_rows(
+            self.repo,
+            self.firma_id,
+            [
+                {"hesap_kodu": "100.01", "borc": 8500.0, "alacak": 0.0},
+                {"hesap_kodu": "120.01", "borc": 0.0, "alacak": 8500.0},
+            ],
+        )
+        self.assertEqual(a_warn["durum"], "warning")
+
+        a_ok = audit_voucher_rows(
+            self.repo,
+            self.firma_id,
+            [
+                {"hesap_kodu": "102.01", "borc": 8500.0, "alacak": 0.0},
+                {"hesap_kodu": "120.01", "borc": 0.0, "alacak": 8500.0},
+            ],
+        )
+        self.assertEqual(a_ok["durum"], "ok")
+
+        # 3. LogoMuhasebeFisiDialog akıllı araçlar + kaydet + ters kayıt
+        d_logo = LogoMuhasebeFisiDialog(self.repo, self.firma_id)
+        d_logo.cmb_sablon.setCurrentIndex(d_logo.cmb_sablon.findData("MAAS"))
+        d_logo.spn_sablon_tutar.setValue(20000.0)
+        self.assertEqual(d_logo.apply_selected_template(), 4)
+        self.assertIn("SMMM Denetim Tamam", d_logo.lbl_audit.text())
+
+        # Col 0 yazınca Hesap Adı otomatik dolmalı
+        d_logo.tbl.setItem(0, 0, QtWidgets.QTableWidgetItem("102.01"))
+        self.assertIn("BANKA", d_logo.tbl.item(0, 1).text().upper())
+
+        # %10 KDV ayırma
+        d_logo.tbl.selectRow(0)
+        self.assertTrue(d_logo.split_kdv_current_row(10.0))
+        self.assertEqual(d_logo.tbl.item(1, 0).text(), "191.10")
+
+        # Ters çevirme ve kaydetme
+        self.assertGreaterEqual(d_logo.reverse_all_rows(), 2)
+        d_logo.apply_selected_template()
+        d_logo._on_save()
+        self.assertIsNotNone(d_logo.saved_fis_id)
+
+        br_logo = LogoMuhasebeBrowser(self.repo, self.firma_id, close_cb=lambda: None)
+        br_logo.table.selectRow(0)
+        ters_id = br_logo.create_ters_kayit_selected()
+        self.assertIsNotNone(ters_id)
+        ters_fis = self.repo.get_muhasebe_fisi(int(ters_id))
+        self.assertIsNotNone(ters_fis)
+        self.assertIn("TERS KAYIT", ters_fis["aciklama"])
+        br_logo.close()
+
+        # 4. MikroMuhasebeFisiDialog + MikroMuhasebeBrowser Ters Kayıt
+        d_mik = MikroMuhasebeFisiDialog(self.repo, self.firma_id)
+        d_mik.cmb_sablon.setCurrentIndex(d_mik.cmb_sablon.findData("POS_TAHSIL"))
+        d_mik.spn_sablon_tutar.setValue(10000.0)
+        self.assertEqual(d_mik.apply_selected_template(), 3)
+        d_mik._on_save()
+        self.assertIsNotNone(d_mik.saved_fis_id)
+
+        br_mik = MikroMuhasebeBrowser(self.repo, self.firma_id, close_cb=lambda: None)
+        br_mik.table.selectRow(0)
+        self.assertIsNotNone(br_mik.create_ters_kayit_selected())
+        br_mik.close()
+
 
 if __name__ == "__main__":
     unittest.main()

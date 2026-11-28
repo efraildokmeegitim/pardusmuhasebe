@@ -773,44 +773,62 @@ class MikroMuhasebeFisiDialog(QtWidgets.QDialog):
         self.tbl.setColumnWidth(1, 185)
         self.tbl.setColumnWidth(3, 125)
         self.tbl.setColumnWidth(4, 125)
-        self.tbl.itemChanged.connect(self._recalc)
+        self.tbl.itemChanged.connect(self._on_tbl_item_changed)
         bv.addWidget(self.tbl, 1)
 
         sat_bar = QtWidgets.QHBoxLayout()
         btn_add = _mikro_btn("+ Satır")
         btn_del_row = _mikro_btn("- Satır")
         btn_dup = _mikro_btn("Kopyala [F4]")
-        btn_f1 = _mikro_btn("Hesap Seç [F1]")
-        btn_kdv = _mikro_btn("KDV %20 Ayır [Ctrl+K]")
-        btn_denge = _mikro_btn("Dengele [Alt+D / Ctrl+B]")
+        btn_f1 = _mikro_btn("Hesap [F1]")
+        self.cmb_kdv_oran = QtWidgets.QComboBox()
+        for k_lbl, k_val in [("%20", 20.0), ("%10", 10.0), ("%1", 1.0)]:
+            self.cmb_kdv_oran.addItem(k_lbl, k_val)
+        self.cmb_kdv_oran.setFixedWidth(68)
+        btn_kdv = _mikro_btn("KDV Ayır [Ctrl+K]")
+        btn_denge = _mikro_btn("Dengele [Alt+D]")
+        btn_ters = _mikro_btn("Ters Çevir [Ctrl+T]")
         btn_add.clicked.connect(lambda: self.tbl.insertRow(self.tbl.rowCount()))
         btn_del_row.clicked.connect(self._remove_row)
         btn_dup.clicked.connect(self.duplicate_current_row)
         btn_f1.clicked.connect(self._pick_hesap)
-        btn_kdv.clicked.connect(self.split_kdv_current_row)
+        btn_kdv.clicked.connect(lambda: self.split_kdv_current_row())
         btn_denge.clicked.connect(self._dengele_satir)
-        for w_item in (btn_add, btn_del_row, btn_dup, btn_f1, btn_kdv, btn_denge):
+        btn_ters.clicked.connect(self.reverse_all_rows)
+        for w_item in (btn_add, btn_del_row, btn_dup, btn_f1, self.cmb_kdv_oran, btn_kdv, btn_denge, btn_ters):
             sat_bar.addWidget(w_item)
         sat_bar.addStretch(1)
         bv.addLayout(sat_bar)
 
+        from zirvepardus.ui.erp_forms.smmm_fis_tools import SMMM_SABLONLAR
+
         sab_bar = QtWidgets.QHBoxLayout()
-        sab_bar.addWidget(QtWidgets.QLabel("Hazır Fiş Şablonu:"))
+        sab_bar.addWidget(QtWidgets.QLabel("SMMM Fiş Şablonu:"))
         self.cmb_sablon = QtWidgets.QComboBox()
-        self.cmb_sablon.setMinimumWidth(220)
-        for s_ad, s_kod in [
-            ("Kira Stopaj Tahakkuku", "KIRA"),
-            ("Ofis Gideri (%20 KDV)", "OFIS"),
-            ("Banka EFT Tahsilatı", "EFT_IN"),
-            ("Kasa Tediyesi", "KASA_OUT"),
-        ]:
+        self.cmb_sablon.setMinimumWidth(250)
+        for s_kod, s_ad, _, _ in SMMM_SABLONLAR:
             self.cmb_sablon.addItem(s_ad, s_kod)
+        sab_bar.addWidget(self.cmb_sablon)
+        sab_bar.addWidget(QtWidgets.QLabel("Tutar:"))
+        self.spn_sablon_tutar = QtWidgets.QDoubleSpinBox()
+        self.spn_sablon_tutar.setRange(1.0, 99999999.0)
+        self.spn_sablon_tutar.setDecimals(2)
+        self.spn_sablon_tutar.setValue(12000.0)
+        self.spn_sablon_tutar.setSuffix(" ₺")
+        self.spn_sablon_tutar.setFixedWidth(135)
+        sab_bar.addWidget(self.spn_sablon_tutar)
         btn_sab = _mikro_btn("Şablonu Uygula [F6]", accent=True)
         btn_sab.clicked.connect(self.apply_selected_template)
-        sab_bar.addWidget(self.cmb_sablon)
         sab_bar.addWidget(btn_sab)
         sab_bar.addStretch(1)
         bv.addLayout(sab_bar)
+
+        self.lbl_audit = QtWidgets.QLabel("SMMM Denetim: Fiş satırları bekleniyor.")
+        self.lbl_audit.setStyleSheet(
+            "background: #F8FAFC; border: 1px solid #CBD5E1; border-left: 4px solid #64748B; "
+            "padding: 5px 10px; font-size: 11px; color: #334155;"
+        )
+        bv.addWidget(self.lbl_audit)
 
         btn_row = QtWidgets.QHBoxLayout()
         self.lbl_balance = QtWidgets.QLabel("Borç: 0,00 ₺  |  Alacak: 0,00 ₺  |  Bakiye Farkı: 0,00 ₺")
@@ -832,48 +850,64 @@ class MikroMuhasebeFisiDialog(QtWidgets.QDialog):
         QtWidgets.QShortcut(QtGui.QKeySequence("F1"), self, self._pick_hesap)
         QtWidgets.QShortcut(QtGui.QKeySequence("F4"), self, self.duplicate_current_row)
         QtWidgets.QShortcut(QtGui.QKeySequence("F6"), self, self.apply_selected_template)
-        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+K"), self, self.split_kdv_current_row)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+K"), self, lambda: self.split_kdv_current_row())
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+T"), self, self.reverse_all_rows)
         QtWidgets.QShortcut(QtGui.QKeySequence("Alt+D"), self, self._dengele_satir)
         QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+B"), self, self._dengele_satir)
         for seq in ("Alt+S", "F2"):
             QtWidgets.QShortcut(QtGui.QKeySequence(seq), self, self._on_save)
+        self._recalc()
+
+    def _on_tbl_item_changed(self, item: QtWidgets.QTableWidgetItem) -> None:
+        if item.column() == 0:
+            kod = item.text().strip()
+            if kod:
+                h = self.repo.get_hesap(self.firma_id, kod)
+                ad_txt = str(h["ad"]) if h else "Tanımsız Hesap!"
+                self.tbl.blockSignals(True)
+                self.tbl.setItem(item.row(), 1, QtWidgets.QTableWidgetItem(ad_txt))
+                self.tbl.blockSignals(False)
+        self._recalc()
 
     def apply_selected_template(self) -> int:
+        from zirvepardus.ui.erp_forms.smmm_fis_tools import build_smmm_template_rows
+
         kod = str(self.cmb_sablon.currentData() or "OFIS")
-        sablonlar = {
-            "KIRA": [
-                ("770.01", "İşyeri Kira Gideri (Brüt)", 12500.0, 0.0),
-                ("360.01", "Ödenecek Kira Stopajı (%20)", 0.0, 2500.0),
-                ("102.01", "Net Kira Banka Ödemesi", 0.0, 10000.0),
-            ],
-            "OFIS": [
-                ("770.01", "Ofis Genel Gideri (Matrah)", 1000.0, 0.0),
-                ("191.20", "%20 İndirilecek KDV", 200.0, 0.0),
-                ("100.01", "Kasa Ödemesi", 0.0, 1200.0),
-            ],
-            "EFT_IN": [
-                ("102.01", "Gelen Müşteri EFT", 5000.0, 0.0),
-                ("120.01", "Alıcılar Cari Mahsubu", 0.0, 5000.0),
-            ],
-            "KASA_OUT": [
-                ("320.01", "Satıcıya Nakit Ödeme", 3000.0, 0.0),
-                ("100.01", "Merkez Kasa Çıkışı", 0.0, 3000.0),
-            ],
-        }
-        rows = sablonlar.get(kod, sablonlar["OFIS"])
+        tutar = float(self.spn_sablon_tutar.value())
+        res = build_smmm_template_rows(self.repo, self.firma_id, kod, tutar=tutar)
+        rows = res["satirlar"]
+        idx_tur = self.cmb_tur.findData(res["fis_turu"])
+        if idx_tur >= 0:
+            self.cmb_tur.setCurrentIndex(idx_tur)
+        if not self.txt_ack.text().strip() or self.txt_ack.text().strip().startswith("Aylık") or self.txt_ack.text().strip().startswith("KDV"):
+            self.txt_ack.setText(res["aciklama"])
         self.tbl.blockSignals(True)
         self.tbl.setRowCount(len(rows))
-        for i, (hk, ack, b, a) in enumerate(rows):
-            h = self.repo.get_hesap(self.firma_id, hk)
-            had = str(h["ad"]) if h else ack
-            self.tbl.setItem(i, 0, QtWidgets.QTableWidgetItem(hk))
-            self.tbl.setItem(i, 1, QtWidgets.QTableWidgetItem(had))
-            self.tbl.setItem(i, 2, QtWidgets.QTableWidgetItem(ack))
+        for i, row in enumerate(rows):
+            self.tbl.setItem(i, 0, QtWidgets.QTableWidgetItem(row["hesap_kodu"]))
+            self.tbl.setItem(i, 1, QtWidgets.QTableWidgetItem(row["hesap_adi"]))
+            self.tbl.setItem(i, 2, QtWidgets.QTableWidgetItem(row["aciklama"]))
+            b = float(row["borc"])
+            a = float(row["alacak"])
             self.tbl.setItem(i, 3, QtWidgets.QTableWidgetItem(f"{b:.2f}" if b > 0 else ""))
             self.tbl.setItem(i, 4, QtWidgets.QTableWidgetItem(f"{a:.2f}" if a > 0 else ""))
         self.tbl.blockSignals(False)
         self._recalc()
         return len(rows)
+
+    def reverse_all_rows(self) -> int:
+        cnt = 0
+        self.tbl.blockSignals(True)
+        for r in range(self.tbl.rowCount()):
+            b_txt = self.tbl.item(r, 3).text() if self.tbl.item(r, 3) else ""
+            a_txt = self.tbl.item(r, 4).text() if self.tbl.item(r, 4) else ""
+            if b_txt or a_txt:
+                self.tbl.setItem(r, 3, QtWidgets.QTableWidgetItem(a_txt))
+                self.tbl.setItem(r, 4, QtWidgets.QTableWidgetItem(b_txt))
+                cnt += 1
+        self.tbl.blockSignals(False)
+        self._recalc()
+        return cnt
 
     def duplicate_current_row(self) -> int:
         r = self.tbl.currentRow()
@@ -891,7 +925,9 @@ class MikroMuhasebeFisiDialog(QtWidgets.QDialog):
         self._recalc()
         return new_r
 
-    def split_kdv_current_row(self, kdv_orani: float = 20.0) -> bool:
+    def split_kdv_current_row(self, kdv_orani: float | None = None) -> bool:
+        if kdv_orani is None or isinstance(kdv_orani, bool):
+            kdv_orani = float(self.cmb_kdv_oran.currentData() or 20.0)
         r = self.tbl.currentRow()
         if r < 0:
             r = 0
@@ -905,13 +941,19 @@ class MikroMuhasebeFisiDialog(QtWidgets.QDialog):
             return False
         matrah = round(brut / (1.0 + kdv_orani / 100.0), 2)
         kdv = round(brut - matrah, 2)
+        oran_int = int(round(kdv_orani))
+        kdv_kod = f"191.{oran_int:02d}"
+        from zirvepardus.ui.erp_forms.smmm_fis_tools import ensure_smmm_account
+
+        hesap = ensure_smmm_account(self.repo, self.firma_id, kdv_kod)
+        kdv_ad = str(hesap["ad"]) if hesap else f"%{oran_int} İndirilecek KDV"
         self.tbl.blockSignals(True)
         self.tbl.setItem(r, 3, QtWidgets.QTableWidgetItem(f"{matrah:.2f}"))
         nr = r + 1
         self.tbl.insertRow(nr)
-        self.tbl.setItem(nr, 0, QtWidgets.QTableWidgetItem("191.20"))
-        self.tbl.setItem(nr, 1, QtWidgets.QTableWidgetItem("%20 İndirilecek KDV"))
-        self.tbl.setItem(nr, 2, QtWidgets.QTableWidgetItem("Otomatik Ayrılan %20 KDV"))
+        self.tbl.setItem(nr, 0, QtWidgets.QTableWidgetItem(kdv_kod))
+        self.tbl.setItem(nr, 1, QtWidgets.QTableWidgetItem(kdv_ad))
+        self.tbl.setItem(nr, 2, QtWidgets.QTableWidgetItem(f"Otomatik Ayrılan %{oran_int} KDV"))
         self.tbl.setItem(nr, 3, QtWidgets.QTableWidgetItem(f"{kdv:.2f}"))
         self.tbl.setItem(nr, 4, QtWidgets.QTableWidgetItem(""))
         self.tbl.blockSignals(False)
@@ -965,9 +1007,11 @@ class MikroMuhasebeFisiDialog(QtWidgets.QDialog):
             self.tbl.blockSignals(False)
 
     def _recalc(self) -> None:
-        tb = 0.0
-        ta = 0.0
+        from zirvepardus.ui.erp_forms.smmm_fis_tools import audit_voucher_rows
+
+        rows_data: list[dict[str, Any]] = []
         for r in range(self.tbl.rowCount()):
+            kod = self.tbl.item(r, 0).text().strip() if self.tbl.item(r, 0) else ""
             try:
                 b = float((self.tbl.item(r, 3).text() if self.tbl.item(r, 3) else "0").replace(",", ".") or 0.0)
             except ValueError:
@@ -976,9 +1020,28 @@ class MikroMuhasebeFisiDialog(QtWidgets.QDialog):
                 a = float((self.tbl.item(r, 4).text() if self.tbl.item(r, 4) else "0").replace(",", ".") or 0.0)
             except ValueError:
                 a = 0.0
-            tb += b
-            ta += a
+            rows_data.append({"hesap_kodu": kod, "borc": b, "alacak": a})
+        audit = audit_voucher_rows(self.repo, self.firma_id, rows_data)
+        tb = audit["toplam_borc"]
+        ta = audit["toplam_alacak"]
         self.lbl_balance.setText(f"Borç: {fmt_money(tb)} ₺  |  Alacak: {fmt_money(ta)} ₺  |  Bakiye Farkı: {fmt_money(tb - ta)} ₺")
+        if hasattr(self, "lbl_audit"):
+            self.lbl_audit.setText(audit["ozet"])
+            if audit["durum"] == "error":
+                self.lbl_audit.setStyleSheet(
+                    "background: #FEF2F2; border: 1px solid #FCA5A5; border-left: 4px solid #DC2626; "
+                    "padding: 5px 10px; font-size: 11px; font-weight: bold; color: #991B1B;"
+                )
+            elif audit["durum"] == "warning":
+                self.lbl_audit.setStyleSheet(
+                    "background: #FFFBEB; border: 1px solid #FCD34D; border-left: 4px solid #D97706; "
+                    "padding: 5px 10px; font-size: 11px; font-weight: bold; color: #92400E;"
+                )
+            else:
+                self.lbl_audit.setStyleSheet(
+                    "background: #ECFDF5; border: 1px solid #6EE7B7; border-left: 4px solid #059669; "
+                    "padding: 5px 10px; font-size: 11px; font-weight: bold; color: #065F46;"
+                )
 
     def _on_save(self) -> None:
         satirlar: list[dict[str, Any]] = []
@@ -1086,6 +1149,7 @@ class MikroMuhasebeBrowser(QtWidgets.QWidget):
         btn_t = _mikro_btn("Tahsil Fişi")
         btn_td = _mikro_btn("Tediye Fişi")
         btn_inc = _mikro_btn("İncele")
+        btn_ters = _mikro_btn("Ters Kayıt (İptal)")
         btn_pdf = _mikro_btn("PDF / Yazdır [Ctrl+P]")
         btn_csv = _mikro_btn("Excel / CSV [Ctrl+E]")
         btn_d = _mikro_btn("Fişi Sil")
@@ -1094,11 +1158,12 @@ class MikroMuhasebeBrowser(QtWidgets.QWidget):
         btn_t.clicked.connect(lambda: self._open_fis("TAHSIL"))
         btn_td.clicked.connect(lambda: self._open_fis("TEDIYE"))
         btn_inc.clicked.connect(self._inspect_selected)
+        btn_ters.clicked.connect(self.create_ters_kayit_selected)
         btn_pdf.clicked.connect(lambda: self.export_pdf())
         btn_csv.clicked.connect(lambda: self.export_csv())
         btn_d.clicked.connect(self._delete_selected)
         btn_c.clicked.connect(self.close_cb)
-        for b in (btn_m, btn_t, btn_td, btn_inc, btn_pdf, btn_csv, btn_d):
+        for b in (btn_m, btn_t, btn_td, btn_inc, btn_ters, btn_pdf, btn_csv, btn_d):
             act.addWidget(b)
         act.addStretch(1)
         act.addWidget(btn_c)
@@ -1151,6 +1216,7 @@ class MikroMuhasebeBrowser(QtWidgets.QWidget):
     def _on_context_menu(self, pos: QtCore.QPoint) -> None:
         m = QtWidgets.QMenu(self)
         m.addAction("Fişi İncele / Detay Göster", self._inspect_selected)
+        m.addAction("Ters Kayıt Oluştur (İptal Mahsubu)", self.create_ters_kayit_selected)
         m.addAction("F4 • Yeni Mahsup Fişi", lambda: self._open_fis("MAHSUP"))
         m.addAction("Tahsil Fişi", lambda: self._open_fis("TAHSIL"))
         m.addAction("Tediye Fişi", lambda: self._open_fis("TEDIYE"))
@@ -1160,6 +1226,20 @@ class MikroMuhasebeBrowser(QtWidgets.QWidget):
         m.addAction("Excel / CSV Dışa Aktar [Ctrl+E]", self.export_csv)
         m.addAction("Fişi Sil", self._delete_selected)
         m.exec_(self.table.viewport().mapToGlobal(pos))
+
+    def create_ters_kayit_selected(self) -> int | None:
+        r = self.table.currentRow()
+        if r < 0 or not self.table.item(r, 0):
+            return None
+        fid = self.table.item(r, 0).data(QtCore.Qt.UserRole)
+        if not fid:
+            return None
+        from zirvepardus.ui.erp_forms.smmm_fis_tools import create_ters_kayit_fisi
+
+        yeni_id = create_ters_kayit_fisi(self.repo, self.firma_id, int(fid))
+        self.refresh_all()
+        self.veri_degisti.emit()
+        return yeni_id
 
     def _open_fis(self, tur: str) -> None:
         dlg = MikroMuhasebeFisiDialog(self.repo, self.firma_id, default_tur=tur, parent=self)
