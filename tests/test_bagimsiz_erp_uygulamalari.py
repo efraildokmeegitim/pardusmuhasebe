@@ -86,6 +86,11 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertIn("net_kar", win._kpi_labels)
         self.assertGreater(win.tbl_dash_fat.rowCount(), 0)
         self.assertGreater(win.tbl_dash_fis.rowCount(), 0)
+        self.assertTrue(hasattr(win, "dash_chart"))
+        self.assertEqual(len(win.dash_chart.chart._series), 6)
+        self.assertFalse(win.dash_chart.chart.grab().isNull())
+        self.assertTrue(hasattr(win, "dash_alerts"))
+        self.assertGreater(win.dash_alerts.table.rowCount(), 0)
 
         cari_w = win.open_module("cari")
         self.assertIsInstance(cari_w, LogoCariBrowser)
@@ -190,6 +195,11 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertTrue(hasattr(win, "fkey_bar"))
         self.assertTrue({"nakit", "satis", "kar", "kart"}.issubset(win._kpi_labels.keys()))
         self.assertGreater(win.tbl_dash_evrak.rowCount(), 0)
+        self.assertTrue(hasattr(win, "dash_chart"))
+        self.assertEqual(len(win.dash_chart.chart._series), 6)
+        self.assertFalse(win.dash_chart.chart.grab().isNull())
+        self.assertTrue(hasattr(win, "dash_alerts"))
+        self.assertGreater(win.dash_alerts.table.rowCount(), 0)
 
         # 6 haneli Mikro kodlarıyla gezinme testi
         win.txt_mikro_kod.setText("041110")

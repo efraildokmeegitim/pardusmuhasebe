@@ -1303,11 +1303,16 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             self._close_tab_by_index(idx)
 
     def _build_mikro_dashboard(self) -> QtWidgets.QWidget:
+        scroll = QtWidgets.QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QtWidgets.QFrame.NoFrame)
+        scroll.setStyleSheet("QScrollArea { background: #EFF5F5; border: none; }")
+
         w = QtWidgets.QWidget()
         w.setStyleSheet("background: #EFF5F5;")
         vl = QtWidgets.QVBoxLayout(w)
         vl.setContentsMargins(18, 16, 18, 16)
-        vl.setSpacing(14)
+        vl.setSpacing(12)
 
         lbl = QtWidgets.QLabel("Mikro Jump / Fly v17 — Kontrol ve Menü Merkezi")
         lbl.setStyleSheet("font-size: 17px; font-weight: bold; color: #006064;")
@@ -1352,22 +1357,38 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             ("041110", "Cari Hesap Kartları", "cari", 0, 0),
             ("011100", "Stok Tanıtım Kartları", "stok", 0, 1),
             ("061100", "Alış / Satış Faturaları", "fatura", 0, 2),
+            ("085100", "Mali Tablolar / Mizan", "genel_raporlar", 0, 3),
             ("072100", "Kasa Tahsilat / Tediye", "kasa", 1, 0),
             ("082100", "Banka Havale Dekontları", "banka", 1, 1),
             ("081000", "Genel Muhasebe Fişleri", "genel_muhasebe", 1, 2),
+            ("192000", "Mali Takvim (SMMM)", "mali_takvim", 1, 3),
         ]
+        for col_idx in range(4):
+            grid.setColumnStretch(col_idx, 1)
         for kod, ad, key, r, c in cards:
-            btn = QtWidgets.QPushButton(f"[{kod}] {ad}")
+            btn = QtWidgets.QPushButton(f"[{kod}]\n{ad}")
             btn.setCursor(QtCore.Qt.PointingHandCursor)
-            btn.setMinimumHeight(72)
+            btn.setMinimumHeight(64)
+            btn.setMinimumWidth(0)
             btn.setStyleSheet(
                 "QPushButton { background: #FFFFFF; color: #263238; border: 1px solid #80CBC4; "
-                "border-left: 5px solid #00838F; border-radius: 4px; text-align: left; padding: 12px; font-weight: bold; font-size: 12px; }"
+                "border-left: 5px solid #00838F; border-radius: 4px; text-align: left; padding: 8px 10px; font-weight: bold; font-size: 11px; }"
                 "QPushButton:hover { background: #E0F2F1; }"
             )
             btn.clicked.connect(lambda _c=False, k=key: self.open_module(k))
             grid.addWidget(btn, r, c)
         vl.addWidget(grp)
+
+        # Yönetici Kokpiti: Canlı Finansal Grafik + SMMM Akıllı Uyarılar
+        from zirvepardus.ui.erp_forms.dashboard_widgets import ErpExecutiveChartCard, ErpSmartAlertsPanel
+
+        exec_row = QtWidgets.QHBoxLayout()
+        exec_row.setSpacing(12)
+        self.dash_chart = ErpExecutiveChartCard(profil="MIKRO", parent=w)
+        self.dash_alerts = ErpSmartAlertsPanel(self.open_module, profil="MIKRO", parent=w)
+        exec_row.addWidget(self.dash_chart, 5)
+        exec_row.addWidget(self.dash_alerts, 6)
+        vl.addLayout(exec_row)
 
         grp_evr = QtWidgets.QGroupBox("Son İşlem Evrakları (Çift Tıkla Aç)")
         grp_evr.setStyleSheet(grp.styleSheet())
@@ -1382,6 +1403,7 @@ class MikroMainWindow(QtWidgets.QMainWindow):
         self.tbl_dash_evrak.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
         self.tbl_dash_evrak.setAlternatingRowColors(True)
         self.tbl_dash_evrak.verticalHeader().setVisible(False)
+        self.tbl_dash_evrak.setMinimumHeight(190)
         ehh = self.tbl_dash_evrak.horizontalHeader()
         ehh.setSectionResizeMode(3, QtWidgets.QHeaderView.Stretch)
         self.tbl_dash_evrak.setColumnWidth(0, 90)
@@ -1391,7 +1413,9 @@ class MikroMainWindow(QtWidgets.QMainWindow):
         self.tbl_dash_evrak.doubleClicked.connect(self._open_dash_evrak)
         ve.addWidget(self.tbl_dash_evrak)
         vl.addWidget(grp_evr, 1)
-        return w
+
+        scroll.setWidget(w)
+        return scroll
 
     def _open_dash_evrak(self) -> None:
         r = self.tbl_dash_evrak.currentRow()
@@ -1454,6 +1478,10 @@ class MikroMainWindow(QtWidgets.QMainWindow):
                 if j == 4:
                     it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
                 self.tbl_dash_evrak.setItem(i, j, it)
+        if hasattr(self, "dash_chart"):
+            self.dash_chart.refresh_from_repo(self.repo, self.firma_id)
+        if hasattr(self, "dash_alerts"):
+            self.dash_alerts.refresh_from_repo(self.repo, self.firma_id)
 
     def _on_code_entered(self) -> None:
         raw = self.txt_mikro_kod.text().strip()

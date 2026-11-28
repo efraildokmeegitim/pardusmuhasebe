@@ -1271,11 +1271,16 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
             self._close_tab_by_index(idx)
 
     def _build_logo_dashboard(self) -> QtWidgets.QWidget:
+        scroll = QtWidgets.QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QtWidgets.QFrame.NoFrame)
+        scroll.setStyleSheet("QScrollArea { background: #F4F6F9; border: none; }")
+
         w = QtWidgets.QWidget()
         w.setStyleSheet("background: #F4F6F9;")
         vl = QtWidgets.QVBoxLayout(w)
         vl.setContentsMargins(18, 16, 18, 16)
-        vl.setSpacing(14)
+        vl.setSpacing(12)
 
         lbl_w = QtWidgets.QLabel("Logo Tiger 3 Enterprise — Çalışma Alanı")
         lbl_w.setStyleSheet("font-size: 17px; font-weight: bold; color: #1B365D;")
@@ -1308,7 +1313,7 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
             kpi_row.addWidget(card)
         vl.addLayout(kpi_row)
 
-        # Hızlı Modül Kartları
+        # Hızlı Modül Kartları (8 Modül)
         grp = QtWidgets.QGroupBox("Hızlı Erişim — Logo Tiger 3 Modülleri")
         grp.setStyleSheet(
             "QGroupBox { background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 5px; "
@@ -1319,24 +1324,37 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
         grid.setSpacing(10)
         quick_mods = [
             ("Cari Hesaplar", "Alıcı / Satıcı Browser ve F9 İşlemler", "cari", 0, 0),
-            ("Malzemeler", "(TM) Ticari Mal Kartları ve Fiyatlar", "stok", 0, 1),
+            ("Malzemeler", "(TM) Ticari Mal Kartları ve Depo", "stok", 0, 1),
             ("Faturalar", "Alış, Satış ve İade Faturaları", "fatura", 0, 2),
+            ("Mali Tablolar / Mizan", "Mizan, Gelir Tablosu, Bilanço", "genel_raporlar", 0, 3),
             ("Kasa İşlemleri", "Tahsilat ve Ödeme Fişleri", "kasa", 1, 0),
             ("Banka Fişleri", "Havale, EFT ve Dekont İşlemleri", "banka", 1, 1),
             ("Muhasebe Fişleri", "Yevmiye, Defter-i Kebir ve Mizan", "genel_muhasebe", 1, 2),
+            ("Mali Takvim (SMMM)", "GİB, SGK, e-Defter Son Günler", "mali_takvim", 1, 3),
         ]
         for bas, alt, key, r, c in quick_mods:
             btn = QtWidgets.QPushButton(f"{bas}\n{alt}")
             btn.setCursor(QtCore.Qt.PointingHandCursor)
-            btn.setMinimumHeight(74)
+            btn.setMinimumHeight(68)
             btn.setStyleSheet(
                 "QPushButton { background: #F8FAFC; color: #1B365D; border: 1px solid #CBD5E1; "
-                "border-left: 4px solid #E65100; border-radius: 4px; text-align: left; padding: 10px 14px; font-weight: bold; }"
+                "border-left: 4px solid #E65100; border-radius: 4px; text-align: left; padding: 10px 12px; font-weight: bold; }"
                 "QPushButton:hover { background: #FFF7ED; border-color: #E65100; }"
             )
             btn.clicked.connect(lambda _c=False, k=key: self.open_module(k))
             grid.addWidget(btn, r, c)
         vl.addWidget(grp)
+
+        # Yönetici Kokpiti: Canlı Finansal Grafik + SMMM Akıllı Uyarılar
+        from zirvepardus.ui.erp_forms.dashboard_widgets import ErpExecutiveChartCard, ErpSmartAlertsPanel
+
+        exec_row = QtWidgets.QHBoxLayout()
+        exec_row.setSpacing(12)
+        self.dash_chart = ErpExecutiveChartCard(profil="LOGO_TIGER", parent=w)
+        self.dash_alerts = ErpSmartAlertsPanel(self.open_module, profil="LOGO_TIGER", parent=w)
+        exec_row.addWidget(self.dash_chart, 5)
+        exec_row.addWidget(self.dash_alerts, 6)
+        vl.addLayout(exec_row)
 
         # Canlı İzleme Tabloları: Son Faturalar & Son Muhasebe Fişleri
         live_row = QtWidgets.QHBoxLayout()
@@ -1353,6 +1371,7 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
         self.tbl_dash_fat.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
         self.tbl_dash_fat.setAlternatingRowColors(True)
         self.tbl_dash_fat.verticalHeader().setVisible(False)
+        self.tbl_dash_fat.setMinimumHeight(190)
         fhh = self.tbl_dash_fat.horizontalHeader()
         fhh.setSectionResizeMode(3, QtWidgets.QHeaderView.Stretch)
         self.tbl_dash_fat.setColumnWidth(0, 86)
@@ -1373,6 +1392,7 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
         self.tbl_dash_fis.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
         self.tbl_dash_fis.setAlternatingRowColors(True)
         self.tbl_dash_fis.verticalHeader().setVisible(False)
+        self.tbl_dash_fis.setMinimumHeight(190)
         mhh = self.tbl_dash_fis.horizontalHeader()
         mhh.setSectionResizeMode(3, QtWidgets.QHeaderView.Stretch)
         self.tbl_dash_fis.setColumnWidth(0, 86)
@@ -1385,7 +1405,9 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
         live_row.addWidget(grp_fat, 1)
         live_row.addWidget(grp_fis, 1)
         vl.addLayout(live_row, 1)
-        return w
+
+        scroll.setWidget(w)
+        return scroll
 
     def _refresh_header(self) -> None:
         f = self.repo.get_firma(self.firma_id) or {}
@@ -1439,6 +1461,10 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
                 if j in (1, 4):
                     it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
                 self.tbl_dash_fis.setItem(i, j, it)
+        if hasattr(self, "dash_chart"):
+            self.dash_chart.refresh_from_repo(self.repo, self.firma_id)
+        if hasattr(self, "dash_alerts"):
+            self.dash_alerts.refresh_from_repo(self.repo, self.firma_id)
 
     def _on_tree_clicked(self, item: QtWidgets.QTreeWidgetItem) -> None:
         key = item.data(0, QtCore.Qt.UserRole)
