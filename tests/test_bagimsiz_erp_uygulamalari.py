@@ -844,6 +844,55 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertIsInstance(wm._open_tabs.get("finans_analiz"), ErpFinansAnalizWidget)
         wm.close()
 
+    def test_fonksiyon_tuslari_ve_zengin_formlar(self) -> None:
+        from zirvepardus.apps.logo_tiger_app import launch_logo_tiger_app
+        from zirvepardus.apps.mikro_app import launch_mikro_app
+        from zirvepardus.ui.erp_forms.logo_tiger_forms import LogoMalzemeKartForm
+        from zirvepardus.ui.erp_forms.mikro_forms import MikroCariKartForm, MikroStokKartForm
+
+        lm = LogoMalzemeKartForm(self.repo, self.firma_id)
+        self.assertEqual(lm.tabs.count(), 3)
+        ean = lm._generate_ean13()
+        self.assertEqual(len(ean), 13)
+        self.assertTrue(ean.startswith("869"))
+        lm.spn_alis.setValue(1000.0)
+        lm._apply_markup(35)
+        self.assertEqual(lm.spn_satis.value(), 1350.0)
+        self.assertIn("35,0", lm.lbl_marj.text())
+        lm.close()
+
+        ms = MikroStokKartForm(self.repo, self.firma_id)
+        self.assertEqual(ms.tabs.count(), 3)
+        ms_ean = ms._generate_ean13()
+        self.assertEqual(len(ms_ean), 13)
+        ms.spn_alis.setValue(200.0)
+        ms._apply_markup(50)
+        self.assertEqual(ms.spn_satis.value(), 300.0)
+        ms.close()
+
+        mc = MikroCariKartForm(self.repo, self.firma_id)
+        self.assertEqual(mc.tabs.count(), 3)
+        mc.txt_vkn.setText("1234567890")
+        self.assertIn("VKN", mc.lbl_vkn_durum.text())
+        mc.txt_vkn.setText("12345678901")
+        self.assertIn("TCKN", mc.lbl_vkn_durum.text())
+        mc.close()
+
+        wl = launch_logo_tiger_app(self.repo, quick=True)
+        assert wl is not None
+        wl.open_module("cari")
+        wl._dispatch_active("FIND")
+        wl._dispatch_active("REFRESH")
+        wl.close()
+
+        wm = launch_mikro_app(self.repo, quick=True)
+        assert wm is not None
+        wm._dispatch_active("MENU_CODE")
+        wm.open_module("cari")
+        wm._dispatch_active("FIND")
+        wm._dispatch_active("REFRESH")
+        wm.close()
+
 
 if __name__ == "__main__":
     unittest.main()

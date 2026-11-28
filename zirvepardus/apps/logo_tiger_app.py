@@ -1142,17 +1142,32 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
             [
                 ("Ins", "Ekle", lambda: self._dispatch_active("NEW")),
                 ("F2", "Değiştir", lambda: self._dispatch_active("EDIT")),
+                ("F3", "Bul", lambda: self._dispatch_active("FIND")),
+                ("F4", "İncele", lambda: self._dispatch_active("INSPECT")),
                 ("F5", "Yenile", lambda: self._dispatch_active("REFRESH")),
-                ("F8", "Ekstre / Föy", lambda: self._dispatch_active("FOY")),
-                ("Ctrl+E", "Excel / CSV", self._export_active_table),
-                ("Ctrl+P", "Yazdır / PDF", self._print_active_table),
+                ("F8", "Ekstre/Föy", lambda: self._dispatch_active("FOY")),
+                ("F9", "İşlemler", lambda: self._dispatch_active("CONTEXT")),
+                ("Del", "Çıkar", lambda: self._dispatch_active("DELETE")),
+                ("Ctrl+E", "Excel/CSV", self._export_active_table),
+                ("Ctrl+P", "Yazdır/PDF", self._print_active_table),
                 ("Esc", "Kapat", self._close_active_tab),
             ],
             parent=self,
         )
         root.addWidget(self.fkey_bar)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Insert"), self, lambda: self._dispatch_active("NEW"))
+        QtWidgets.QShortcut(QtGui.QKeySequence("F1"), self, self._open_kisayol_rehberi)
+        QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, lambda: self._dispatch_active("EDIT"))
+        QtWidgets.QShortcut(QtGui.QKeySequence("F3"), self, lambda: self._dispatch_active("FIND"))
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+F"), self, lambda: self._dispatch_active("FIND"))
+        QtWidgets.QShortcut(QtGui.QKeySequence("F4"), self, lambda: self._dispatch_active("INSPECT"))
+        QtWidgets.QShortcut(QtGui.QKeySequence("F5"), self, lambda: self._dispatch_active("REFRESH"))
+        QtWidgets.QShortcut(QtGui.QKeySequence("F8"), self, lambda: self._dispatch_active("FOY"))
+        QtWidgets.QShortcut(QtGui.QKeySequence("F9"), self, lambda: self._dispatch_active("CONTEXT"))
+        QtWidgets.QShortcut(QtGui.QKeySequence("Delete"), self, lambda: self._dispatch_active("DELETE"))
         QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+E"), self, self._export_active_table)
         QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+P"), self, self._print_active_table)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, self._close_active_tab)
 
     def _build_menu_bar(self) -> None:
         mb = self.menuBar()
@@ -1217,14 +1232,40 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
             elif hasattr(w, "refresh_all"):
                 w.refresh_all()
         elif action == "NEW":
+            for fn_name, args in (
+                ("_open_card", ("NEW",)),
+                ("_open_fis", ("TAHSILAT",)),
+                ("_new_demirbas", ()),
+                ("_new_personel", ()),
+                ("_new_fatura", ()),
+            ):
+                if hasattr(w, fn_name):
+                    getattr(w, fn_name)(*args)
+                    return
+        elif action == "EDIT":
             if hasattr(w, "_open_card"):
-                w._open_card("NEW")
-            elif hasattr(w, "_new_demirbas"):
-                w._new_demirbas()
-            elif hasattr(w, "_new_personel"):
-                w._new_personel()
-        elif action == "EDIT" and hasattr(w, "_open_card"):
-            w._open_card("EDIT")
+                w._open_card("EDIT")
+            elif hasattr(w, "_inspect_selected"):
+                w._inspect_selected()
+        elif action == "INSPECT":
+            if hasattr(w, "_open_card"):
+                w._open_card("INSPECT")
+            elif hasattr(w, "_inspect_selected"):
+                w._inspect_selected()
+        elif action == "FIND":
+            for attr in ("txt_ara", "txt_yas_ara", "txt_mizan_ara"):
+                le = getattr(w, attr, None)
+                if le is not None:
+                    le.setFocus()
+                    le.selectAll()
+                    return
+        elif action == "DELETE":
+            if hasattr(w, "_delete_selected"):
+                w._delete_selected()
+        elif action == "CONTEXT":
+            tbl = getattr(w, "table", None)
+            if tbl is not None and hasattr(w, "_on_context_menu"):
+                w._on_context_menu(tbl.viewport().rect().center())
         elif action == "FOY":
             if hasattr(w, "open_ekstre"):
                 w.open_ekstre()

@@ -1173,20 +1173,32 @@ class MikroMainWindow(QtWidgets.QMainWindow):
         self.fkey_bar = ErpFunctionKeyBar(
             "MIKRO",
             [
-                ("F4", "Yeni Kart", lambda: self._dispatch_active("NEW")),
+                ("F4", "Yeni", lambda: self._dispatch_active("NEW")),
                 ("F2", "Değiştir", lambda: self._dispatch_active("EDIT")),
+                ("F3", "Ara", lambda: self._dispatch_active("FIND")),
                 ("F5", "Yenile", lambda: self._dispatch_active("REFRESH")),
-                ("F8", "Hareket Föyü", lambda: self._dispatch_active("FOY")),
-                ("F10", "Menü Kodu", lambda: self.txt_mikro_kod.setFocus()),
-                ("Ctrl+E", "Excel / CSV", self._export_active_table),
-                ("Ctrl+P", "Yazdır / PDF", self._print_active_table),
+                ("F7", "Sil", lambda: self._dispatch_active("DELETE")),
+                ("F8", "Föy", lambda: self._dispatch_active("FOY")),
+                ("F10", "Menü Kodu", lambda: self._dispatch_active("MENU_CODE")),
+                ("Ctrl+E", "Excel/CSV", self._export_active_table),
+                ("Ctrl+P", "Yazdır/PDF", self._print_active_table),
                 ("Esc", "Çıkış", self._close_active_tab),
             ],
             parent=self,
         )
         root.addWidget(self.fkey_bar)
+        QtWidgets.QShortcut(QtGui.QKeySequence("F1"), self, self._open_kisayol_rehberi)
+        QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, lambda: self._dispatch_active("EDIT"))
+        QtWidgets.QShortcut(QtGui.QKeySequence("F3"), self, lambda: self._dispatch_active("FIND"))
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+F"), self, lambda: self._dispatch_active("FIND"))
+        QtWidgets.QShortcut(QtGui.QKeySequence("F4"), self, lambda: self._dispatch_active("NEW"))
+        QtWidgets.QShortcut(QtGui.QKeySequence("F5"), self, lambda: self._dispatch_active("REFRESH"))
+        QtWidgets.QShortcut(QtGui.QKeySequence("F7"), self, lambda: self._dispatch_active("DELETE"))
+        QtWidgets.QShortcut(QtGui.QKeySequence("F8"), self, lambda: self._dispatch_active("FOY"))
+        QtWidgets.QShortcut(QtGui.QKeySequence("F10"), self, lambda: self._dispatch_active("MENU_CODE"))
         QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+E"), self, self._export_active_table)
         QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+P"), self, self._print_active_table)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, self._close_active_tab)
 
     def _build_menu_bar(self) -> None:
         mb = self.menuBar()
@@ -1246,6 +1258,10 @@ class MikroMainWindow(QtWidgets.QMainWindow):
         ErpKisayolRehberiDialog(profil="MIKRO", parent=self).exec_()
 
     def _dispatch_active(self, action: str) -> None:
+        if action == "MENU_CODE":
+            self.txt_mikro_kod.setFocus()
+            self.txt_mikro_kod.selectAll()
+            return
         w = self.workspace_tabs.currentWidget()
         if w is None:
             return
@@ -1255,14 +1271,31 @@ class MikroMainWindow(QtWidgets.QMainWindow):
             elif hasattr(w, "refresh_all"):
                 w.refresh_all()
         elif action == "NEW":
+            for fn_name, args in (
+                ("_open_card", ("NEW",)),
+                ("_open_fis", ("TAHSILAT",)),
+                ("_new_demirbas", ()),
+                ("_new_personel", ()),
+                ("_new_fatura", ()),
+            ):
+                if hasattr(w, fn_name):
+                    getattr(w, fn_name)(*args)
+                    return
+        elif action == "EDIT":
             if hasattr(w, "_open_card"):
-                w._open_card("NEW")
-            elif hasattr(w, "_new_demirbas"):
-                w._new_demirbas()
-            elif hasattr(w, "_new_personel"):
-                w._new_personel()
-        elif action == "EDIT" and hasattr(w, "_open_card"):
-            w._open_card("EDIT")
+                w._open_card("EDIT")
+            elif hasattr(w, "_inspect_selected"):
+                w._inspect_selected()
+        elif action == "FIND":
+            for attr in ("txt_ara", "txt_yas_ara", "txt_mizan_ara"):
+                le = getattr(w, attr, None)
+                if le is not None:
+                    le.setFocus()
+                    le.selectAll()
+                    return
+        elif action == "DELETE":
+            if hasattr(w, "_delete_selected"):
+                w._delete_selected()
         elif action == "FOY" and hasattr(w, "open_foy"):
             w.open_foy()
 

@@ -135,6 +135,10 @@ class MikroCariKartForm(QtWidgets.QDialog):
         self.spn_risk.setGroupSeparatorShown(True)
         self.spn_risk.setSuffix(" ₺")
         self.txt_adres = QtWidgets.QLineEdit()
+        self.txt_yetkili = QtWidgets.QLineEdit()
+        self.spn_vade_gun = QtWidgets.QSpinBox()
+        self.spn_vade_gun.setRange(0, 365)
+        self.spn_vade_gun.setSuffix(" Gün")
         self.cmb_efatura = QtWidgets.QComboBox()
         self.cmb_efatura.addItem("e-Arşiv Fatura", "EARSIV")
         self.cmb_efatura.addItem("e-Fatura Temel", "TEMEL")
@@ -152,10 +156,19 @@ class MikroCariKartForm(QtWidgets.QDialog):
         g1.addWidget(self.txt_unvan, 1, 1, 1, 3)
         g1.addWidget(QtWidgets.QLabel("Vergi Dairesi:"), 2, 0)
         g1.addWidget(self.txt_vd, 2, 1)
+        vkn_box = QtWidgets.QHBoxLayout()
+        vkn_box.setContentsMargins(0, 0, 0, 0)
+        vkn_box.setSpacing(6)
+        vkn_box.addWidget(self.txt_vkn, 1)
+        self.lbl_vkn_durum = QtWidgets.QLabel("VKN/TCKN")
+        self.lbl_vkn_durum.setStyleSheet("font-size: 10.5px; font-weight: bold; color: #64748B;")
+        vkn_box.addWidget(self.lbl_vkn_durum)
         g1.addWidget(QtWidgets.QLabel("VKN / TCKN:"), 2, 2)
-        g1.addWidget(self.txt_vkn, 2, 3)
+        g1.addLayout(vkn_box, 2, 3)
         g1.addWidget(QtWidgets.QLabel("Grup Kodu:"), 3, 0)
         g1.addWidget(self.txt_grup, 3, 1)
+        g1.addWidget(QtWidgets.QLabel("Yetkili Kişi:"), 3, 2)
+        g1.addWidget(self.txt_yetkili, 3, 3)
         g1.setRowStretch(4, 1)
         self.tabs.addTab(t_genel, "Genel ve Kimlik")
 
@@ -181,7 +194,9 @@ class MikroCariKartForm(QtWidgets.QDialog):
         g3.addWidget(QtWidgets.QLabel("Risk Limiti:"), 0, 2)
         g3.addWidget(self.spn_risk, 0, 3)
         g3.addWidget(QtWidgets.QLabel("e-Belge Senaryosu:"), 1, 0)
-        g3.addWidget(self.cmb_efatura, 1, 1, 1, 3)
+        g3.addWidget(self.cmb_efatura, 1, 1)
+        g3.addWidget(QtWidgets.QLabel("Ödeme Vadesi:"), 1, 2)
+        g3.addWidget(self.spn_vade_gun, 1, 3)
         g3.setRowStretch(2, 1)
         self.tabs.addTab(t_fin, "Muhasebe ve Finans")
 
@@ -215,13 +230,30 @@ class MikroCariKartForm(QtWidgets.QDialog):
         for seq in ("Alt+S", "F2"):
             QtWidgets.QShortcut(QtGui.QKeySequence(seq), self, self._on_save)
         self.cmb_tip.currentIndexChanged.connect(self._auto_muh)
+        self.txt_vkn.textChanged.connect(self._validate_vkn_live)
 
         if cari_data:
             self._load_data(cari_data)
         else:
             tum = self.repo.list_cariler(self.firma_id)
             self.txt_kod.setText(f"CRI-{len(tum) + 1:03d}")
+        self._validate_vkn_live()
         self._set_readonly(mode == "INSPECT")
+
+    def _validate_vkn_live(self) -> None:
+        v = self.txt_vkn.text().strip()
+        if not v:
+            self.lbl_vkn_durum.setText("Boş")
+            self.lbl_vkn_durum.setStyleSheet("font-size: 10.5px; font-weight: bold; color: #64748B;")
+        elif v.isdigit() and len(v) == 10:
+            self.lbl_vkn_durum.setText("VKN ✓")
+            self.lbl_vkn_durum.setStyleSheet("font-size: 10.5px; font-weight: bold; color: #0F766E;")
+        elif v.isdigit() and len(v) == 11:
+            self.lbl_vkn_durum.setText("TCKN ✓")
+            self.lbl_vkn_durum.setStyleSheet("font-size: 10.5px; font-weight: bold; color: #0F766E;")
+        else:
+            self.lbl_vkn_durum.setText("10/11 Hane!")
+            self.lbl_vkn_durum.setStyleSheet("font-size: 10.5px; font-weight: bold; color: #B45309;")
 
     def _auto_muh(self) -> None:
         if self._cari_id:
@@ -242,6 +274,8 @@ class MikroCariKartForm(QtWidgets.QDialog):
         self.txt_eposta.setText(str(c.get("eposta") or ""))
         self.spn_risk.setValue(float(c.get("risk_limiti") or 0.0))
         self.txt_adres.setText(str(c.get("adres") or ""))
+        self.txt_yetkili.setText(str(c.get("yetkili") or ""))
+        self.spn_vade_gun.setValue(int(c.get("vade_gun") or 0))
         ef_idx = self.cmb_efatura.findData(c.get("efatura_senaryo") or "EARSIV")
         if ef_idx >= 0:
             self.cmb_efatura.setCurrentIndex(ef_idx)
@@ -279,6 +313,8 @@ class MikroCariKartForm(QtWidgets.QDialog):
                 muhasebe_kodu=self.txt_muh.text().strip() or "120.01",
                 eposta=self.txt_eposta.text().strip(),
                 cari_id=self._cari_id,
+                yetkili=self.txt_yetkili.text().strip(),
+                vade_gun=int(self.spn_vade_gun.value()),
                 grup_kodu=self.txt_grup.text().strip(),
                 efatura_senaryo=self.cmb_efatura.currentData() or "EARSIV",
             )
@@ -352,15 +388,41 @@ class MikroStokKartForm(QtWidgets.QDialog):
         s1 = QtWidgets.QGridLayout(t_genel)
         s1.setContentsMargins(14, 14, 14, 14)
         s1.setSpacing(10)
+        self.cmb_birim2 = QtWidgets.QComboBox()
+        self.cmb_birim2.addItems(["", "Koli", "Paket", "Kutu", "Palet"])
+        self.spn_birim2_kat = QtWidgets.QDoubleSpinBox()
+        self.spn_birim2_kat.setRange(1.0, 999_999.0)
+        self.spn_birim2_kat.setValue(1.0)
+        self.txt_depo = QtWidgets.QLineEdit("Merkez Depo")
+        self.chk_seri = QtWidgets.QCheckBox("Seri / Lot Takibi")
         s1.addWidget(QtWidgets.QLabel("Stok Kodu (*):"), 0, 0)
         s1.addWidget(self.txt_kod, 0, 1)
         s1.addWidget(QtWidgets.QLabel("Ana Birim:"), 0, 2)
         s1.addWidget(self.cmb_birim, 0, 3)
         s1.addWidget(QtWidgets.QLabel("Stok İsmi (*):"), 1, 0)
         s1.addWidget(self.txt_ad, 1, 1, 1, 3)
+        b_box = QtWidgets.QHBoxLayout()
+        b_box.setContentsMargins(0, 0, 0, 0)
+        b_box.setSpacing(6)
+        b_box.addWidget(self.txt_barkod, 1)
+        self.btn_gen_barkod = QtWidgets.QPushButton("Barkod Üret [F6]")
+        self.btn_gen_barkod.clicked.connect(self._generate_ean13)
+        b_box.addWidget(self.btn_gen_barkod)
         s1.addWidget(QtWidgets.QLabel("Barkod:"), 2, 0)
-        s1.addWidget(self.txt_barkod, 2, 1, 1, 3)
-        s1.setRowStretch(3, 1)
+        s1.addLayout(b_box, 2, 1, 1, 3)
+        s1.addWidget(QtWidgets.QLabel("2. Birim / Katsayı:"), 3, 0)
+        b2_box = QtWidgets.QHBoxLayout()
+        b2_box.setContentsMargins(0, 0, 0, 0)
+        b2_box.addWidget(self.cmb_birim2, 1)
+        b2_box.addWidget(self.spn_birim2_kat, 1)
+        s1.addLayout(b2_box, 3, 1)
+        s1.addWidget(QtWidgets.QLabel("Depo / Seri:"), 3, 2)
+        dp_box = QtWidgets.QHBoxLayout()
+        dp_box.setContentsMargins(0, 0, 0, 0)
+        dp_box.addWidget(self.txt_depo, 1)
+        dp_box.addWidget(self.chk_seri)
+        s1.addLayout(dp_box, 3, 3)
+        s1.setRowStretch(4, 1)
         self.tabs.addTab(t_genel, "Genel ve Birim")
 
         t_fiyat = QtWidgets.QWidget()
@@ -370,12 +432,29 @@ class MikroStokKartForm(QtWidgets.QDialog):
         s2.addWidget(QtWidgets.QLabel("Alış Fiyatı:"), 0, 0)
         s2.addWidget(self.spn_alis, 0, 1)
         s2.addWidget(QtWidgets.QLabel("Satış Fiyatı:"), 0, 2)
-        s2.addWidget(self.spn_satis, 0, 3)
+        sat_box = QtWidgets.QHBoxLayout()
+        sat_box.setContentsMargins(0, 0, 0, 0)
+        sat_box.setSpacing(4)
+        sat_box.addWidget(self.spn_satis, 1)
+        self._markup_btns: list[QtWidgets.QPushButton] = []
+        for pct in (25, 35, 50):
+            mb = QtWidgets.QPushButton(f"+%{pct}")
+            mb.setMinimumWidth(52)
+            mb.clicked.connect(lambda _c=False, p=pct: self._apply_markup(p))
+            sat_box.addWidget(mb)
+            self._markup_btns.append(mb)
+        s2.addLayout(sat_box, 0, 3)
         s2.addWidget(QtWidgets.QLabel("KDV Oranı:"), 1, 0)
         s2.addWidget(self.cmb_kdv, 1, 1)
         s2.addWidget(QtWidgets.QLabel("Minimum Stok:"), 1, 2)
         s2.addWidget(self.spn_kritik, 1, 3)
-        s2.setRowStretch(2, 1)
+        self.lbl_marj = QtWidgets.QLabel("Kâr Marjı: % 0,0  |  KDV Dahil Satış: 0,00 ₺")
+        self.lbl_marj.setStyleSheet(
+            "background: #E0F2F1; border: 1px solid #80CBC4; border-left: 4px solid #00838F; "
+            "padding: 6px 10px; font-weight: bold; color: #263238;"
+        )
+        s2.addWidget(self.lbl_marj, 2, 0, 1, 4)
+        s2.setRowStretch(3, 1)
         self.tabs.addTab(t_fiyat, "Fiyat ve Vergi")
 
         t_muh = QtWidgets.QWidget()
@@ -417,12 +496,40 @@ class MikroStokKartForm(QtWidgets.QDialog):
 
         for seq in ("Alt+S", "F2"):
             QtWidgets.QShortcut(QtGui.QKeySequence(seq), self, self._on_save)
+        QtWidgets.QShortcut(QtGui.QKeySequence("F6"), self, self._generate_ean13)
+        self.spn_alis.valueChanged.connect(self._update_margin_preview)
+        self.spn_satis.valueChanged.connect(self._update_margin_preview)
+        self.cmb_kdv.currentIndexChanged.connect(self._update_margin_preview)
         if stok_data:
             self._load_data(stok_data)
         else:
             tum = self.repo.list_stoklar(self.firma_id)
             self.txt_kod.setText(f"STK-{len(tum) + 1:03d}")
+        self._update_margin_preview()
         self._set_readonly(mode == "INSPECT")
+
+    def _generate_ean13(self) -> str:
+        seed_n = len(self.repo.list_stoklar(self.firma_id)) + 2001
+        base = f"869000{seed_n:06d}"[:12]
+        s = sum(int(d) * (1 if i % 2 == 0 else 3) for i, d in enumerate(base))
+        chk = (10 - (s % 10)) % 10
+        code = f"{base}{chk}"
+        self.txt_barkod.setText(code)
+        return code
+
+    def _apply_markup(self, pct: int) -> None:
+        alis = self.spn_alis.value()
+        if alis > 0:
+            self.spn_satis.setValue(round(alis * (1.0 + pct / 100.0), 2))
+
+    def _update_margin_preview(self) -> None:
+        alis = self.spn_alis.value()
+        satis = self.spn_satis.value()
+        kdv = float(self.cmb_kdv.currentData() or 0.0)
+        kdv_dahil = round(satis * (1.0 + kdv / 100.0), 2)
+        marj = ((satis - alis) / alis * 100.0) if alis > 0 else 0.0
+        marj_txt = f"{marj:,.1f}".replace(".", ",")
+        self.lbl_marj.setText(f"Kâr Marjı: % {marj_txt}  |  KDV Dahil Satış: {fmt_money(kdv_dahil)} ₺")
 
     def _load_data(self, s: dict[str, Any]) -> None:
         self.txt_kod.setText(str(s.get("kod") or ""))
@@ -439,6 +546,12 @@ class MikroStokKartForm(QtWidgets.QDialog):
         self.spn_kritik.setValue(float(s.get("kritik_miktar") or 5.0))
         self.txt_alis_muh.setText(str(s.get("alis_muh_kodu") or "153.20"))
         self.txt_satis_muh.setText(str(s.get("satis_muh_kodu") or "600.20"))
+        b2_idx = self.cmb_birim2.findText(str(s.get("birim_2") or ""))
+        if b2_idx >= 0:
+            self.cmb_birim2.setCurrentIndex(b2_idx)
+        self.spn_birim2_kat.setValue(max(1.0, float(s.get("birim_2_katsayi") or 1.0)))
+        self.txt_depo.setText(str(s.get("depo") or "Merkez Depo"))
+        self.chk_seri.setChecked(bool(int(s.get("seri_no_kullan") or 0)))
 
     def _set_readonly(self, ro: bool) -> None:
         for w in self.findChildren(QtWidgets.QLineEdit):
@@ -447,6 +560,10 @@ class MikroStokKartForm(QtWidgets.QDialog):
             w.setReadOnly(ro)
         for w in self.findChildren(QtWidgets.QComboBox):
             w.setEnabled(not ro)
+        self.chk_seri.setEnabled(not ro)
+        self.btn_gen_barkod.setEnabled(not ro)
+        for mb in self._markup_btns:
+            mb.setEnabled(not ro)
         self.btn_save.setVisible(not ro)
         self.btn_switch_edit.setVisible(ro)
 
@@ -470,9 +587,13 @@ class MikroStokKartForm(QtWidgets.QDialog):
                 satis_fiyati=self.spn_satis.value(),
                 kdv_orani=float(self.cmb_kdv.currentData()),
                 kritik_miktar=self.spn_kritik.value(),
+                depo=self.txt_depo.text().strip() or "Merkez Depo",
                 alis_muh_kodu=self.txt_alis_muh.text().strip() or "153.20",
                 satis_muh_kodu=self.txt_satis_muh.text().strip() or "600.20",
                 stok_id=self._stok_id,
+                seri_no_kullan=1 if self.chk_seri.isChecked() else 0,
+                birim_2=self.cmb_birim2.currentText(),
+                birim_2_katsayi=self.spn_birim2_kat.value(),
             )
             self.accept()
         except Exception as exc:
