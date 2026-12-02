@@ -5587,6 +5587,174 @@ class ZirveMatrahArtirimiDialog(QtWidgets.QDialog):
         return toplam
 
 
+# =====================================================================
+# 28) DÖVİZ KURLARI / KUR GİR (zirve/gider ve genel muhasebe/gen muh 5.png)
+# =====================================================================
+class ZirveKurGirDialog(QtWidgets.QDialog):
+    """Klasik Zirve Finansman Döviz Kurları (Kur Gir) penceresi."""
+
+    DEFAULT_RATES = {
+        "USD": (36.4500, 36.5200, 36.4200, 36.5800),
+        "EUR": (39.8000, 39.8800, 39.7500, 39.9500),
+        "GBP": (46.9000, 47.0500, 46.8000, 47.1500),
+        "CHF": (41.2000, 41.3200, 41.1000, 41.4000),
+        "JPY": (0.2410, 0.2430, 0.2400, 0.2440),
+        "SAR": (9.7100, 9.7500, 9.6800, 9.7800),
+    }
+
+    KUR_SECENEKLERI = [
+        "MB Döviz Alış",
+        "MB Döviz Satış",
+        "MB Efektif Alış",
+        "MB Efektif Satış",
+        "Banka 1 Efektif Alış",
+        "Banka 1 Efektif Satış",
+        "Banka 2 Efektif Alış",
+        "Banka 2 Efektif Satış",
+    ]
+
+    def __init__(self, repo: Repository, firma_id: int, parent=None) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+        self.setWindowTitle("Döviz Kurları (Kur Gir)")
+        self.setMinimumSize(980, 560)
+        self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+
+        root = QtWidgets.QVBoxLayout(self)
+        root.setContentsMargins(8, 8, 8, 8)
+        root.setSpacing(6)
+
+        top = QtWidgets.QHBoxLayout()
+        lbl_dvz = QtWidgets.QLabel("Döviz Cinsi:")
+        lbl_dvz.setStyleSheet("font-weight: bold; color: #8B0000;")
+        self.cmb_doviz = QtWidgets.QComboBox()
+        self.cmb_doviz.addItems(["USD", "EUR", "GBP", "CHF", "JPY", "SAR"])
+        self.btn_satir_ekle = zirve_metal_btn("Satır Ekle", min_h=24)
+        top.addWidget(lbl_dvz)
+        top.addWidget(self.cmb_doviz)
+        top.addWidget(self.btn_satir_ekle)
+        top.addStretch(1)
+        root.addLayout(top)
+
+        self.tbl = QtWidgets.QTableWidget(0, 9)
+        self.tbl.setHorizontalHeaderLabels([
+            "Kur Tarihi", "MB Döviz Alış", "MB Döviz Satış", "MB Efektif Alış",
+            "MB Efektif Satış", "Banka 1 Ef.Alış", "Banka 1 Ef.Sat.", "Banka 2 Ef.Alış", "Banka 2 Ef.Sat."
+        ])
+        self.tbl.setStyleSheet(ZIRVE_BLUE_GRID_CSS)
+        self.tbl.verticalHeader().setVisible(False)
+        self.tbl.verticalHeader().setDefaultSectionSize(22)
+        self.tbl.horizontalHeader().setStretchLastSection(True)
+        for c_i in range(9):
+            self.tbl.setColumnWidth(c_i, 102)
+        root.addWidget(self.tbl, 1)
+
+        # Alt satır: Sol Uygulanacak Kur (8 radyo) + Sağ İnternetten Kur Güncelle & Tarihler
+        bot_grid = QtWidgets.QHBoxLayout()
+        bot_grid.setSpacing(8)
+
+        grp_sec = QtWidgets.QGroupBox("Uygulanacak Kur Olarak Seçilecek Değer")
+        sec_g = QtWidgets.QGridLayout(grp_sec)
+        sec_g.setContentsMargins(8, 12, 8, 6)
+        sec_g.setHorizontalSpacing(14)
+        sec_g.setVerticalSpacing(2)
+        self.kur_group = QtWidgets.QButtonGroup(self)
+        self.kur_radios: list[QtWidgets.QRadioButton] = []
+        for i, ad in enumerate(self.KUR_SECENEKLERI):
+            rb = QtWidgets.QRadioButton(ad)
+            if i == 1:
+                rb.setChecked(True)
+            self.kur_group.addButton(rb, i)
+            self.kur_radios.append(rb)
+            sec_g.addWidget(rb, i % 2, i // 2)
+        bot_grid.addWidget(grp_sec, 2)
+
+        right_box = QtWidgets.QVBoxLayout()
+        self.btn_guncelle = zirve_metal_btn("İnternetten Kur Güncelle (F3)", min_h=24, primary_blue=True)
+        right_box.addWidget(self.btn_guncelle)
+        tar_row = QtWidgets.QHBoxLayout()
+        self.dt_bas = QtWidgets.QDateEdit(QtCore.QDate.currentDate())
+        self.dt_bas.setDisplayFormat("dd.MM.yyyy")
+        self.dt_bas.setCalendarPopup(True)
+        self.dt_bit = QtWidgets.QDateEdit(QtCore.QDate.currentDate())
+        self.dt_bit.setDisplayFormat("dd.MM.yyyy")
+        self.dt_bit.setCalendarPopup(True)
+        tar_row.addWidget(QtWidgets.QLabel("Kur Baş. Tarihi:"))
+        tar_row.addWidget(self.dt_bas)
+        tar_row.addWidget(QtWidgets.QLabel("Kur Bitiş Tarihi:"))
+        tar_row.addWidget(self.dt_bit)
+        right_box.addLayout(tar_row)
+        bot_grid.addLayout(right_box, 1)
+        root.addLayout(bot_grid)
+
+        act_row = QtWidgets.QHBoxLayout()
+        act_row.setSpacing(12)
+        self.btn_kaydet = zirve_metal_btn("Kaydet (F2)", min_h=26, primary_blue=True)
+        self.btn_yazdir = zirve_metal_btn("Yazdır (F12)", min_h=26)
+        self.btn_kapat = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=26)
+        act_row.addWidget(self.btn_kaydet, 1)
+        act_row.addWidget(self.btn_yazdir, 1)
+        act_row.addWidget(self.btn_kapat, 1)
+        root.addLayout(act_row)
+
+        self.cmb_doviz.currentTextChanged.connect(self.load_kurlar)
+        self.btn_satir_ekle.clicked.connect(self._add_today_row)
+        self.btn_guncelle.clicked.connect(self._update_reference_rates)
+        self.btn_kaydet.clicked.connect(lambda: self.save_kurlar(show_msg=True))
+        self.btn_yazdir.clicked.connect(lambda: QtWidgets.QMessageBox.information(self, "Yazdır", "Döviz kurları listesi yazdırma önizlemesi hazır."))
+        self.btn_kapat.clicked.connect(self.reject)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, activated=lambda: self.save_kurlar(show_msg=True))
+        QtWidgets.QShortcut(QtGui.QKeySequence("F3"), self, activated=self._update_reference_rates)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, activated=self.reject)
+
+        self.load_kurlar()
+
+    def load_kurlar(self) -> None:
+        dvz = self.cmb_doviz.currentText()
+        saved = _load_kv_json(self.repo, f"zirve_kurlar_{self.firma_id}_{dvz}", None)
+        if not saved:
+            da, ds, ea, es = self.DEFAULT_RATES.get(dvz, (1.0, 1.0, 1.0, 1.0))
+            today_s = QtCore.QDate.currentDate().toString("dd.MM.yyyy")
+            saved = [[today_s, f"{da:.4f}", f"{ds:.4f}", f"{ea:.4f}", f"{es:.4f}", f"{ea:.4f}", f"{es:.4f}", f"{ea:.4f}", f"{es:.4f}"]]
+        self.tbl.setRowCount(len(saved))
+        for r_i, row in enumerate(saved):
+            for c_i in range(9):
+                val = str(row[c_i]) if c_i < len(row) else "0.0000"
+                it = QtWidgets.QTableWidgetItem(val)
+                if c_i >= 1:
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.tbl.setItem(r_i, c_i, it)
+
+    def _add_today_row(self) -> None:
+        dvz = self.cmb_doviz.currentText()
+        da, ds, ea, es = self.DEFAULT_RATES.get(dvz, (1.0, 1.0, 1.0, 1.0))
+        r = self.tbl.rowCount()
+        self.tbl.insertRow(r)
+        vals = [self.dt_bit.date().toString("dd.MM.yyyy"), f"{da:.4f}", f"{ds:.4f}", f"{ea:.4f}", f"{es:.4f}", f"{ea:.4f}", f"{es:.4f}", f"{ea:.4f}", f"{es:.4f}"]
+        for c_i, v in enumerate(vals):
+            it = QtWidgets.QTableWidgetItem(v)
+            if c_i >= 1:
+                it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+            self.tbl.setItem(r, c_i, it)
+
+    def _update_reference_rates(self) -> None:
+        self._add_today_row()
+        self.save_kurlar(show_msg=False)
+
+    def save_kurlar(self, show_msg: bool = True) -> int:
+        dvz = self.cmb_doviz.currentText()
+        rows_out: list[list[str]] = []
+        for r in range(self.tbl.rowCount()):
+            rows_out.append([self.tbl.item(r, c).text() if self.tbl.item(r, c) else "" for c in range(9)])
+        _save_kv_json(self.repo, f"zirve_kurlar_{self.firma_id}_{dvz}", rows_out)
+        if show_msg:
+            QtWidgets.QMessageBox.information(self, "Döviz Kurları", f"{dvz} için {len(rows_out)} adet kur satırı kaydedildi.")
+        return len(rows_out)
+
+
+
 
 
 

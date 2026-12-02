@@ -1634,6 +1634,32 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         fb.close()
         win_mock.close()
 
+    def test_zirve_kur_gir_ve_genel_muhasebe_donem_sonu_menusu(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveKurGirDialog
+        from zirvepardus.ui.genel_muhasebe import GenelMuhasebeWidget
+
+        # 1. Döviz Kurları (Kur Gir)
+        d_kur = ZirveKurGirDialog(self.repo, self.firma_id)
+        self.assertEqual(len(d_kur.kur_radios), 8)
+        self.assertGreaterEqual(d_kur.tbl.rowCount(), 1)
+        d_kur._update_reference_rates()
+        self.assertGreaterEqual(d_kur.tbl.rowCount(), 2)
+        saved_rows = d_kur.save_kurlar(show_msg=False)
+        self.assertGreaterEqual(saved_rows, 2)
+        d_kur.close()
+
+        # 2. Genel Muhasebe KLASIK üst çubuk (Dönem Sonu menüsü, Kur Gir, Aylık Özet)
+        win_mock = QtWidgets.QWidget()
+        win_mock.arayuz_profili = "KLASIK"
+        gm = GenelMuhasebeWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_mock)
+        self.assertTrue(hasattr(gm, "zb_oto"))
+        self.assertIsNotNone(gm.zb_oto.menu())
+        self.assertGreaterEqual(len(gm.zb_oto.menu().actions()), 16)
+        self.assertTrue(hasattr(gm, "zb_kur"))
+        self.assertTrue(hasattr(gm, "zb_aylik"))
+        gm.close()
+        win_mock.close()
+
 
 if __name__ == "__main__":
     unittest.main()
