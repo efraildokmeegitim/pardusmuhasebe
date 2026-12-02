@@ -1429,6 +1429,51 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         iw.close()
         win_mock.close()
 
+    def test_zirve_gider_karti_rapor_ve_isletme_hesap_ozeti(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import (
+            ZirveGiderKartiDialog,
+            ZirveGiderRaporDialog,
+            ZirveIsletmeHesapOzetiDialog,
+        )
+        from zirvepardus.ui.gider_mustahsil import GiderPusulasiModuleWidget
+        from zirvepardus.ui.isletme_defteri import IsletmeDefteriWidget
+
+        # 1. Gider Kartı
+        d_gk = ZirveGiderKartiDialog(self.repo, self.firma_id)
+        d_gk.ed_kod.setText("GENEL-ELEKTRIK")
+        d_gk.ed_ad.setText("ELEKTRİK GİDERLERİ")
+        d_gk.sp_fiyat_tl.setValue(1250.0)
+        self.assertTrue(d_gk.save_card(close_after=False, show_msg=False))
+        self.assertIsNotNone(d_gk.saved_card)
+        self.assertEqual(d_gk.saved_card["kod"], "GENEL-ELEKTRIK")
+        d_gk.close()
+
+        # 2. Gider Raporları (14 rapor radyo butonu + kaydedilen kart/hareket)
+        d_gr = ZirveGiderRaporDialog(self.repo, self.firma_id)
+        self.assertEqual(len(d_gr.report_radios), 14)
+        self.assertGreaterEqual(d_gr.tbl.rowCount(), 1)
+        d_gr.close()
+
+        # 3. İşletme Hesap Özeti (canlı hesaplama + anlık görüntü kaydı)
+        d_io = ZirveIsletmeHesapOzetiDialog(self.repo, self.firma_id)
+        snap = d_io.save_snapshot(show_msg=False)
+        self.assertIn("donem_kari", snap)
+        self.assertGreaterEqual(d_io.tbl_kayitli.rowCount(), 1)
+        d_io.close()
+
+        # 4. Modül araç çubuğu bağlantıları (KLASIK profil)
+        win_mock = QtWidgets.QWidget()
+        win_mock.arayuz_profili = "KLASIK"
+        gm = GiderPusulasiModuleWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_mock)
+        self.assertTrue(hasattr(gm, "zb_kart"))
+        self.assertTrue(hasattr(gm, "zb_rap"))
+        gm.close()
+
+        islet = IsletmeDefteriWidget(self.repo, self.firma_id, close_callback=lambda: None, parent=win_mock)
+        self.assertTrue(hasattr(islet, "zb_ozet"))
+        islet.close()
+        win_mock.close()
+
 
 if __name__ == "__main__":
     unittest.main()

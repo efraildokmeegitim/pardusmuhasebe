@@ -87,10 +87,18 @@ class GiderPusulasiModuleWidget(QtWidgets.QWidget):
             zb1 = zirve_metal_btn("Yeni Gider / Pusula (F3)", min_h=24, primary_blue=True)
             zb2 = zirve_metal_btn("Yazdır / Önizle (F12)", min_h=24)
             zb3 = zirve_metal_btn("Sil (Ctrl+Del)", min_h=24)
+            zb_kart = zirve_metal_btn("Gider Kartı (F4)", min_h=24)
+            zb_rap = zirve_metal_btn("Raporlar (F5)", min_h=24)
             zb1.clicked.connect(self.new_form)
             zb2.clicked.connect(self.print_selected)
             zb3.clicked.connect(self.delete_selected)
+            zb_kart.clicked.connect(self.open_gider_karti_dialog)
+            zb_rap.clicked.connect(self.open_gider_rapor_dialog)
+            self.zb_kart = zb_kart
+            self.zb_rap = zb_rap
             z_bar.addWidget(zb1, 1)
+            z_bar.addWidget(zb_kart, 1)
+            z_bar.addWidget(zb_rap, 1)
             z_bar.addWidget(zb2, 1)
             z_bar.addWidget(zb3, 1)
             if self.close_cb:
@@ -393,6 +401,20 @@ class GiderPusulasiModuleWidget(QtWidgets.QWidget):
         self.lbl_stopaj_tutari.setText(fmt_money(calc["stopaj_tutari"]))
         self.lbl_kdv_tutari.setText(fmt_money(calc["kdv_tutari"]))
         self.lbl_net_tutar.setText(fmt_money(calc["net_tutar"]))
+
+    def open_gider_karti_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveGiderKartiDialog
+
+        dlg = ZirveGiderKartiDialog(self.repo, self.firma_id, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted:
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def open_gider_rapor_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveGiderRaporDialog
+
+        dlg = ZirveGiderRaporDialog(self.repo, self.firma_id, parent=self)
+        dlg.exec_()
 
     def new_form(self) -> None:
         self.txt_pusula_no.setText(self.repo.next_gider_pusulasi_no(self.firma_id))

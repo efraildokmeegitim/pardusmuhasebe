@@ -1319,7 +1319,8 @@ class IsletmeDefteriWidget(QtWidgets.QWidget):
             zb_ekl.clicked.connect(self.handle_f3)
             zb_sil.clicked.connect(self.handle_delete)
             zb_kdv.clicked.connect(lambda: self.tabs.setCurrentIndex(3))
-            zb_ozet.clicked.connect(lambda: self.tabs.setCurrentIndex(2))
+            zb_ozet.clicked.connect(self.open_hesap_ozeti_dialog)
+            self.zb_ozet = zb_ozet
             zb_rap.clicked.connect(self.print_ozet)
             zb_kap.clicked.connect(self.handle_esc)
             for zb in (zb_kay, zb_ekl, zb_sil, zb_kdv, zb_ozet, zb_rap, zb_kap):
@@ -1620,6 +1621,12 @@ class IsletmeDefteriWidget(QtWidgets.QWidget):
         self.tbl_kdv_aylik.setItem(12, 2, it_t2)
         self.tbl_kdv_aylik.setItem(12, 3, it_t3)
         self.tbl_kdv_aylik.setItem(12, 4, it_t4)
+
+    def open_hesap_ozeti_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveIsletmeHesapOzetiDialog
+
+        dlg = ZirveIsletmeHesapOzetiDialog(self.repo, self.firma_id, parent=self)
+        dlg.exec_()
 
     def print_ozet(self) -> None:
         self.refresh_ozet()
