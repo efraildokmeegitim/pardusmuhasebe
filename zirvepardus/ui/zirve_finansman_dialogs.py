@@ -4111,3 +4111,511 @@ class ZirveIsletmeHesapOzetiDialog(QtWidgets.QDialog):
             self._refresh_snapshots()
 
 
+# =====================================================================
+# 21) İRSALİYE RAPORLARI PENCERESİ (zirve/irsaliye/irsaliye3.png)
+# =====================================================================
+class ZirveIrsaliyeRaporDialog(QtWidgets.QDialog):
+    """Klasik Zirve Finansman İrsaliye Raporları penceresi."""
+
+    RAPOR_LISTESI = [
+        "1 - İrsaliye ve Stok Fişleri Listesi",
+        "2 - Faturalanmamış İrsaliyelerin Cari Dağılımı",
+        "3 - İrsaliye ve Stok Fişleri Listesi (Detaylı)",
+        "4 - Stoklara Göre İrsaliye Durumu",
+        "5 - Carilere Göre İrsaliye Durumu",
+    ]
+
+    TUR_LISTESI = [
+        "Satış",
+        "Satış İade",
+        "Alış",
+        "Alış İade",
+        "Konsinye Çıkış",
+        "Konsinye Çıkış İade",
+        "Konsinye Giriş",
+        "Konsinye Giriş İade",
+        "Depo Sayım Fazlası",
+        "Depo Sayım Eksiği",
+        "Depo Transfer",
+        "Üretimden Giriş",
+        "Üretime Sevk",
+        "Üretime Sevk-İade",
+        "Fire",
+        "Sarf",
+        "Açılış",
+    ]
+
+    def __init__(self, repo: Repository, firma_id: int, parent=None) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+        self.setWindowTitle("İrsaliye Raporları")
+        self.setMinimumSize(1060, 660)
+        self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+
+        root = QtWidgets.QVBoxLayout(self)
+        root.setContentsMargins(6, 6, 6, 6)
+        root.setSpacing(6)
+
+        top_row = QtWidgets.QHBoxLayout()
+        top_row.setSpacing(6)
+
+        # Sol: Rapor Seçimi + Filtre Yazılsın + Göster/Kapat
+        left_col = QtWidgets.QVBoxLayout()
+        left_col.setSpacing(6)
+
+        grp_rap = QtWidgets.QGroupBox("RAPOR SEÇİMİ")
+        grp_rap.setFixedWidth(300)
+        rap_l = QtWidgets.QVBoxLayout(grp_rap)
+        rap_l.setContentsMargins(6, 14, 6, 6)
+        rap_l.setSpacing(3)
+
+        self.btn_group = QtWidgets.QButtonGroup(self)
+        self.report_radios: list[QtWidgets.QRadioButton] = []
+        for idx, title in enumerate(self.RAPOR_LISTESI):
+            rb = QtWidgets.QRadioButton(title)
+            if idx == 0:
+                rb.setChecked(True)
+            self.btn_group.addButton(rb, idx)
+            self.report_radios.append(rb)
+            rap_l.addWidget(rb)
+        rap_l.addStretch(1)
+        left_col.addWidget(grp_rap)
+
+        grp_yaz = QtWidgets.QGroupBox("Filtre Seçenekleri Rapora Yazılsın")
+        grp_yaz.setFixedWidth(300)
+        yaz_l = QtWidgets.QHBoxLayout(grp_yaz)
+        yaz_l.setContentsMargins(8, 12, 8, 6)
+        self.rb_flt_evet = QtWidgets.QRadioButton("Evet")
+        self.rb_flt_hayir = QtWidgets.QRadioButton("Hayır")
+        self.rb_flt_hayir.setChecked(True)
+        yaz_l.addWidget(self.rb_flt_evet)
+        yaz_l.addWidget(self.rb_flt_hayir)
+        yaz_l.addStretch(1)
+        left_col.addWidget(grp_yaz)
+
+        left_btns = QtWidgets.QHBoxLayout()
+        self.btn_goster = zirve_metal_btn("Göster (F2)", min_h=24, primary_blue=True)
+        self.btn_kapat = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
+        left_btns.addWidget(self.btn_goster)
+        left_btns.addWidget(self.btn_kapat)
+        left_col.addLayout(left_btns)
+        top_row.addLayout(left_col)
+
+        # Sağ: Rapor Filtreleri
+        grp_flt = QtWidgets.QGroupBox("RAPOR FİLTRELERİ")
+        flt_l = QtWidgets.QVBoxLayout(grp_flt)
+        flt_l.setContentsMargins(8, 14, 8, 8)
+        flt_l.setSpacing(5)
+
+        grid = QtWidgets.QGridLayout()
+        grid.setHorizontalSpacing(8)
+        grid.setVerticalSpacing(4)
+
+        self.chk_tarih = QtWidgets.QCheckBox("İrsaliye Tarihi")
+        self.dt_bas = QtWidgets.QDateEdit(QtCore.QDate(QtCore.QDate.currentDate().year(), 1, 1))
+        self.dt_bas.setDisplayFormat("dd.MM.yyyy")
+        self.dt_bas.setCalendarPopup(True)
+        self.dt_bit = QtWidgets.QDateEdit(QtCore.QDate.currentDate())
+        self.dt_bit.setDisplayFormat("dd.MM.yyyy")
+        self.dt_bit.setCalendarPopup(True)
+        grid.addWidget(self.chk_tarih, 0, 0)
+        grid.addWidget(self.dt_bas, 0, 1)
+        grid.addWidget(QtWidgets.QLabel("—"), 0, 2)
+        grid.addWidget(self.dt_bit, 0, 3)
+
+        self.chk_tam_fat = QtWidgets.QCheckBox("Tamamı Faturalanan")
+        self.chk_kismi_fat = QtWidgets.QCheckBox("Kısmi Faturalanan")
+        self.chk_faturasiz = QtWidgets.QCheckBox("Faturalanmayan")
+        self.chk_tam_fat.setChecked(True)
+        self.chk_kismi_fat.setChecked(True)
+        self.chk_faturasiz.setChecked(True)
+        fat_row = QtWidgets.QHBoxLayout()
+        fat_row.addWidget(self.chk_tam_fat)
+        fat_row.addWidget(self.chk_kismi_fat)
+        fat_row.addWidget(self.chk_faturasiz)
+        grid.addWidget(QtWidgets.QLabel("İrsaliyeler:"), 1, 0)
+        grid.addLayout(fat_row, 1, 1, 1, 3)
+
+        self.ed_cari_bas = QtWidgets.QLineEdit()
+        self.ed_cari_bas.setPlaceholderText("Başlangıç Cari Kodu")
+        self.ed_cari_bit = QtWidgets.QLineEdit()
+        self.ed_cari_bit.setPlaceholderText("Bitiş Cari Kodu")
+        grid.addWidget(QtWidgets.QLabel("Başlangıç Cari:"), 2, 0)
+        grid.addWidget(self.ed_cari_bas, 2, 1)
+        grid.addWidget(QtWidgets.QLabel("Bitiş Cari:"), 2, 2)
+        grid.addWidget(self.ed_cari_bit, 2, 3)
+
+        self.cmb_sube = QtWidgets.QComboBox()
+        self.cmb_sube.addItems(["<-- Hepsi -->", "MERKEZ", "ŞUBE 1"])
+        self.cmb_depo = QtWidgets.QComboBox()
+        self.cmb_depo.addItems(["<-- Hepsi -->", "MERKEZ", "DEPO2", "SUBE1"])
+        self.ed_satici = QtWidgets.QLineEdit()
+        self.ed_satici.setPlaceholderText("Satıcı Kodu")
+        grid.addWidget(QtWidgets.QLabel("Şube Kodu:"), 3, 0)
+        grid.addWidget(self.cmb_sube, 3, 1)
+        grid.addWidget(QtWidgets.QLabel("Depo:"), 3, 2)
+        grid.addWidget(self.cmb_depo, 3, 3)
+        grid.addWidget(QtWidgets.QLabel("Satıcı:"), 4, 0)
+        grid.addWidget(self.ed_satici, 4, 1)
+        self.chk_ent1 = QtWidgets.QCheckBox("Ent. 1")
+        self.chk_ent2 = QtWidgets.QCheckBox("Ent. 2")
+        ent_r = QtWidgets.QHBoxLayout()
+        ent_r.addWidget(self.chk_ent1)
+        ent_r.addWidget(self.chk_ent2)
+        grid.addLayout(ent_r, 4, 2, 1, 2)
+        flt_l.addLayout(grid)
+
+        grp_tur = QtWidgets.QGroupBox("İrsaliye Türü")
+        tur_g = QtWidgets.QGridLayout(grp_tur)
+        tur_g.setContentsMargins(8, 12, 8, 6)
+        tur_g.setHorizontalSpacing(8)
+        tur_g.setVerticalSpacing(2)
+        self.tur_checks: list[QtWidgets.QCheckBox] = []
+        for i, ad in enumerate(self.TUR_LISTESI):
+            ck = QtWidgets.QCheckBox(ad)
+            if i < 4:
+                ck.setChecked(True)
+            self.tur_checks.append(ck)
+            tur_g.addWidget(ck, i % 4, i // 4)
+        flt_l.addWidget(grp_tur)
+
+        flt_btns = QtWidgets.QHBoxLayout()
+        self.btn_temizle = zirve_metal_btn("Filtreleri Temizle", min_h=24)
+        self.btn_excel = zirve_metal_btn("Excel / CSV", min_h=24)
+        flt_btns.addWidget(self.btn_temizle)
+        flt_btns.addWidget(self.btn_excel)
+        flt_btns.addStretch(1)
+        flt_l.addLayout(flt_btns)
+
+        top_row.addWidget(grp_flt, 1)
+        root.addLayout(top_row)
+
+        self.tbl = QtWidgets.QTableWidget(0, 7)
+        self.tbl.setHorizontalHeaderLabels([
+            "Tarih", "Belge No", "Kategori", "Cari Ünvanı", "Depo", "Durum", "Genel Toplam"
+        ])
+        self.tbl.setStyleSheet(ZIRVE_BLUE_GRID_CSS)
+        self.tbl.verticalHeader().setVisible(False)
+        self.tbl.verticalHeader().setDefaultSectionSize(22)
+        self.tbl.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl.horizontalHeader().setStretchLastSection(True)
+        self.tbl.setColumnWidth(0, 95)
+        self.tbl.setColumnWidth(1, 120)
+        self.tbl.setColumnWidth(2, 145)
+        self.tbl.setColumnWidth(3, 270)
+        self.tbl.setColumnWidth(4, 100)
+        self.tbl.setColumnWidth(5, 110)
+        root.addWidget(self.tbl, 1)
+
+        self.lbl_ozet = QtWidgets.QLabel("Kayıt: 0 | Toplam: 0,00 ₺")
+        self.lbl_ozet.setStyleSheet("font-weight: bold; color: #0B2545; padding: 3px 6px;")
+        root.addWidget(self.lbl_ozet)
+
+        self.btn_goster.clicked.connect(self.run_report)
+        self.btn_temizle.clicked.connect(self.clear_filters)
+        self.btn_excel.clicked.connect(self.export_csv)
+        self.btn_kapat.clicked.connect(self.reject)
+        self.btn_group.idClicked.connect(lambda _id: self.run_report())
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, activated=self.run_report)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, activated=self.reject)
+
+        self.run_report()
+
+    def clear_filters(self) -> None:
+        self.chk_tarih.setChecked(False)
+        self.ed_cari_bas.clear()
+        self.ed_cari_bit.clear()
+        self.cmb_sube.setCurrentIndex(0)
+        self.cmb_depo.setCurrentIndex(0)
+        self.ed_satici.clear()
+        for i, ck in enumerate(self.tur_checks):
+            ck.setChecked(i < 4)
+        self.run_report()
+
+    def run_report(self) -> None:
+        rows = self.repo.list_irsaliye_siparis(self.firma_id)
+        depo_flt = self.cmb_depo.currentText().strip().upper()
+        c_bas = self.ed_cari_bas.text().strip().upper()
+        c_bit = self.ed_cari_bit.text().strip().upper()
+        sat_flt = self.ed_satici.text().strip().upper()
+        d_bas = self.dt_bas.date().toString("yyyy-MM-dd")
+        d_bit = self.dt_bit.date().toString("yyyy-MM-dd")
+
+        filtered: list[dict] = []
+        for r in rows:
+            if self.chk_tarih.isChecked():
+                tar = str(r.get("tarih") or "")[:10]
+                if tar < d_bas or tar > d_bit:
+                    continue
+            if depo_flt and "HEPSI" not in depo_flt:
+                if str(r.get("depo_kodu") or "MERKEZ").upper() != depo_flt:
+                    continue
+            cunv = str(r.get("cari_unvan") or "").upper()
+            if c_bas and c_bas not in cunv:
+                continue
+            if c_bit and cunv > c_bit and c_bit not in cunv:
+                continue
+            if sat_flt and sat_flt not in str(r.get("satici_kodu") or "").upper():
+                continue
+            filtered.append(r)
+
+        self.tbl.setRowCount(len(filtered))
+        tot = 0.0
+        for idx, r in enumerate(filtered):
+            genel = float(r.get("genel_toplam") or 0.0)
+            tot += genel
+            vals = [
+                str(r.get("tarih") or "")[:10],
+                str(r.get("belge_no") or ""),
+                str(r.get("belge_kategorisi") or ""),
+                str(r.get("cari_unvan") or ""),
+                str(r.get("depo_kodu") or "MERKEZ"),
+                str(r.get("durum") or "BEKLIYOR"),
+                fmt_money(genel),
+            ]
+            for c_i, v in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(v)
+                if c_i == 6:
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.tbl.setItem(idx, c_i, it)
+
+        rid = self.btn_group.checkedId()
+        r_ad = self.RAPOR_LISTESI[rid] if 0 <= rid < len(self.RAPOR_LISTESI) else "İrsaliye Raporu"
+        self.lbl_ozet.setText(f"{r_ad}  |  Kayıt: {len(filtered)}  |  Genel Toplam: {fmt_money(tot)} ₺")
+
+    def export_csv(self) -> None:
+        path, _ = QtWidgets.QFileDialog.getSaveFileName(self, "İrsaliye Raporu Dışa Aktar", "irsaliye_raporu.csv", "CSV (*.csv)")
+        if not path:
+            return
+        import csv
+        with open(path, "w", newline="", encoding="utf-8-sig") as f:
+            w = csv.writer(f, delimiter=";")
+            w.writerow([self.tbl.horizontalHeaderItem(c).text() for c in range(self.tbl.columnCount())])
+            for r in range(self.tbl.rowCount()):
+                w.writerow([self.tbl.item(r, c).text() if self.tbl.item(r, c) else "" for c in range(self.tbl.columnCount())])
+        QtWidgets.QMessageBox.information(self, "Dışa Aktar", f"Rapor kaydedildi:\n{path}")
+
+
+# =====================================================================
+# 22) ÖDEME / TAHSİLAT TABLOSU PENCERESİ (zirve/KASA/18.png)
+# =====================================================================
+class ZirveOdemeTahsilatTablosuDialog(QtWidgets.QDialog):
+    """Klasik Zirve Finansman Ödeme / Tahsilat Tablosu penceresi."""
+
+    def __init__(self, repo: Repository, firma_id: int, parent=None) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+        self.setWindowTitle("Ödeme / Tahsilat Tablosu")
+        self.setMinimumSize(1100, 660)
+        self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+
+        root = QtWidgets.QVBoxLayout(self)
+        root.setContentsMargins(6, 6, 6, 6)
+        root.setSpacing(6)
+
+        # Üst metal buton şeridi
+        top_btns = QtWidgets.QHBoxLayout()
+        top_btns.setSpacing(5)
+        self.btn_yeni = zirve_metal_btn("Yeni Kayıt (F3)", min_h=24, primary_blue=True)
+        self.btn_incele = zirve_metal_btn("İncele (F4)", min_h=24)
+        self.btn_duzelt = zirve_metal_btn("Düzelt (F7)", min_h=24)
+        self.btn_sil = zirve_metal_btn("Sil (Ctrl+Del)", min_h=24)
+        self.btn_rapor = zirve_metal_btn("Raporlar (F5)", min_h=24)
+        self.btn_kapat = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
+        for b in (self.btn_yeni, self.btn_incele, self.btn_duzelt, self.btn_sil, self.btn_rapor, self.btn_kapat):
+            top_btns.addWidget(b, 1)
+        root.addLayout(top_btns)
+
+        # Filtre satırı
+        flt_row = QtWidgets.QHBoxLayout()
+        flt_row.setSpacing(6)
+        self.chk_tarih = QtWidgets.QCheckBox("Başlangıç / Bitiş Tarihi")
+        self.dt_bas = QtWidgets.QDateEdit(QtCore.QDate(QtCore.QDate.currentDate().year(), 1, 1))
+        self.dt_bas.setDisplayFormat("dd.MM.yyyy")
+        self.dt_bas.setCalendarPopup(True)
+        self.dt_bit = QtWidgets.QDateEdit(QtCore.QDate(QtCore.QDate.currentDate().year(), 12, 31))
+        self.dt_bit.setDisplayFormat("dd.MM.yyyy")
+        self.dt_bit.setCalendarPopup(True)
+        self.ed_cari = QtWidgets.QLineEdit()
+        self.ed_cari.setPlaceholderText("Cari Ünvanı")
+        self.cmb_tur = QtWidgets.QComboBox()
+        self.cmb_tur.addItems(["Hepsi", "Fatura", "Kasa", "Çek / Senet"])
+        self.btn_filtrele = zirve_metal_btn("Filtrele", min_h=24)
+        flt_row.addWidget(self.chk_tarih)
+        flt_row.addWidget(self.dt_bas)
+        flt_row.addWidget(self.dt_bit)
+        flt_row.addWidget(QtWidgets.QLabel("Cari Ünvanı:"))
+        flt_row.addWidget(self.ed_cari, 1)
+        flt_row.addWidget(QtWidgets.QLabel("İşlem Türü:"))
+        flt_row.addWidget(self.cmb_tur)
+        flt_row.addWidget(self.btn_filtrele)
+        root.addLayout(flt_row)
+
+        # Orta splitter: Sol ÖDEMELER | Sağ TAHSİLATLAR
+        split_lr = QtWidgets.QSplitter(QtCore.Qt.Horizontal)
+
+        w_od = QtWidgets.QWidget()
+        od_l = QtWidgets.QVBoxLayout(w_od)
+        od_l.setContentsMargins(0, 0, 0, 0)
+        od_l.setSpacing(4)
+        od_hdr = QtWidgets.QHBoxLayout()
+        lbl_od = QtWidgets.QLabel("ÖDEMELER")
+        lbl_od.setStyleSheet("font-weight: bold; color: #8B0000;")
+        self.rb_od_odenmeyen = QtWidgets.QRadioButton("Ödenmeyenler")
+        self.rb_od_odenen = QtWidgets.QRadioButton("Ödenenler")
+        self.rb_od_hepsi = QtWidgets.QRadioButton("Hepsi")
+        self.rb_od_hepsi.setChecked(True)
+        od_hdr.addWidget(lbl_od)
+        od_hdr.addStretch(1)
+        od_hdr.addWidget(self.rb_od_odenmeyen)
+        od_hdr.addWidget(self.rb_od_odenen)
+        od_hdr.addWidget(self.rb_od_hepsi)
+        od_l.addLayout(od_hdr)
+
+        self.tbl_odeme = QtWidgets.QTableWidget(0, 7)
+        self.tbl_odeme.setHorizontalHeaderLabels(["Vade Tarihi", "İşlem Türü", "Evrak No", "Cari", "Tutar (TL)", "Kalan (TL)", "Ödenen (TL)"])
+        self.tbl_odeme.setStyleSheet(ZIRVE_BLUE_GRID_CSS)
+        self.tbl_odeme.verticalHeader().setVisible(False)
+        self.tbl_odeme.verticalHeader().setDefaultSectionSize(22)
+        self.tbl_odeme.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_odeme.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl_odeme.horizontalHeader().setStretchLastSection(True)
+        od_l.addWidget(self.tbl_odeme, 1)
+        split_lr.addWidget(w_od)
+
+        w_th = QtWidgets.QWidget()
+        th_l = QtWidgets.QVBoxLayout(w_th)
+        th_l.setContentsMargins(0, 0, 0, 0)
+        th_l.setSpacing(4)
+        th_hdr = QtWidgets.QHBoxLayout()
+        lbl_th = QtWidgets.QLabel("TAHSİLATLAR")
+        lbl_th.setStyleSheet("font-weight: bold; color: #0B4F6C;")
+        self.rb_th_edilmeyen = QtWidgets.QRadioButton("Tahsil Edilmeyenler")
+        self.rb_th_edilen = QtWidgets.QRadioButton("Tahsil Edilenler")
+        self.rb_th_hepsi = QtWidgets.QRadioButton("Hepsi")
+        self.rb_th_hepsi.setChecked(True)
+        th_hdr.addWidget(lbl_th)
+        th_hdr.addStretch(1)
+        th_hdr.addWidget(self.rb_th_edilmeyen)
+        th_hdr.addWidget(self.rb_th_edilen)
+        th_hdr.addWidget(self.rb_th_hepsi)
+        th_l.addLayout(th_hdr)
+
+        self.tbl_tahsilat = QtWidgets.QTableWidget(0, 7)
+        self.tbl_tahsilat.setHorizontalHeaderLabels(["Vade Tarihi", "İşlem Türü", "Evrak No", "Cari", "Tutar (TL)", "Kalan (TL)", "Tahsil Edl. (TL)"])
+        self.tbl_tahsilat.setStyleSheet(ZIRVE_BLUE_GRID_CSS)
+        self.tbl_tahsilat.verticalHeader().setVisible(False)
+        self.tbl_tahsilat.verticalHeader().setDefaultSectionSize(22)
+        self.tbl_tahsilat.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_tahsilat.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl_tahsilat.horizontalHeader().setStretchLastSection(True)
+        th_l.addWidget(self.tbl_tahsilat, 1)
+        split_lr.addWidget(w_th)
+
+        root.addWidget(split_lr, 2)
+
+        # Alt detay tablosu (Kasa hareketleri)
+        self.tbl_detay = QtWidgets.QTableWidget(0, 7)
+        self.tbl_detay.setHorizontalHeaderLabels(["Tarih", "İşlem Türü", "Evrak No", "Açıklama", "Dvz", "Tutar (TL)", "Kasa"])
+        self.tbl_detay.setStyleSheet(ZIRVE_BLUE_GRID_CSS)
+        self.tbl_detay.verticalHeader().setVisible(False)
+        self.tbl_detay.verticalHeader().setDefaultSectionSize(22)
+        self.tbl_detay.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_detay.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl_detay.horizontalHeader().setStretchLastSection(True)
+        root.addWidget(self.tbl_detay, 1)
+
+        self.lbl_ozet = QtWidgets.QLabel("Ödeme: 0,00 ₺  |  Tahsilat: 0,00 ₺  |  Kasa Hareketi: 0")
+        self.lbl_ozet.setStyleSheet("font-weight: bold; color: #0B2545; padding: 3px 6px;")
+        root.addWidget(self.lbl_ozet)
+
+        self.btn_filtrele.clicked.connect(self.refresh_data)
+        self.btn_kapat.clicked.connect(self.reject)
+        self.btn_yeni.clicked.connect(self.refresh_data)
+        self.btn_incele.clicked.connect(self.refresh_data)
+        self.btn_duzelt.clicked.connect(self.refresh_data)
+        self.btn_rapor.clicked.connect(self.refresh_data)
+        for rb in (self.rb_od_odenmeyen, self.rb_od_odenen, self.rb_od_hepsi, self.rb_th_edilmeyen, self.rb_th_edilen, self.rb_th_hepsi):
+            rb.toggled.connect(self.refresh_data)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, activated=self.reject)
+
+        self.refresh_data()
+
+    def refresh_data(self) -> None:
+        cari_flt = self.ed_cari.text().strip().upper()
+        d_bas = self.dt_bas.date().toString("yyyy-MM-dd")
+        d_bit = self.dt_bit.date().toString("yyyy-MM-dd")
+
+        faturalar = self.repo.list_faturalar(self.firma_id)
+        odemeler: list[dict] = []
+        tahsilatlar: list[dict] = []
+        for f in faturalar:
+            if cari_flt and cari_flt not in str(f.get("cari_unvan") or "").upper():
+                continue
+            tar = str(f.get("vade_tarihi") or f.get("tarih") or "")[:10]
+            if self.chk_tarih.isChecked() and (tar < d_bas or tar > d_bit):
+                continue
+            ft = str(f.get("fatura_turu") or "").upper()
+            if ft in ("ALIS", "SATIS_IADE"):
+                odemeler.append(f)
+            else:
+                tahsilatlar.append(f)
+
+        def _fill_ft(tbl: QtWidgets.QTableWidget, items: list[dict]) -> float:
+            tbl.setRowCount(len(items))
+            tot = 0.0
+            for i, f in enumerate(items):
+                tutar = float(f.get("genel_toplam") or 0.0)
+                odenen = float(f.get("odenen_tutar") or 0.0)
+                kalan = max(0.0, round(tutar - odenen, 2))
+                tot += tutar
+                vals = [
+                    str(f.get("vade_tarihi") or f.get("tarih") or "")[:10],
+                    str(f.get("fatura_turu") or ""),
+                    str(f.get("fatura_no") or ""),
+                    str(f.get("cari_unvan") or ""),
+                    fmt_money(tutar),
+                    fmt_money(kalan),
+                    fmt_money(odenen),
+                ]
+                for c_i, v in enumerate(vals):
+                    it = QtWidgets.QTableWidgetItem(v)
+                    if c_i >= 4:
+                        it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                    tbl.setItem(i, c_i, it)
+            return tot
+
+        tot_od = _fill_ft(self.tbl_odeme, odemeler)
+        tot_th = _fill_ft(self.tbl_tahsilat, tahsilatlar)
+
+        kasa_hrk = self.repo.list_kasa_hareketleri(self.firma_id)
+        self.tbl_detay.setRowCount(len(kasa_hrk))
+        for i, h in enumerate(kasa_hrk):
+            tutar = float(h.get("giris") or 0.0) or float(h.get("cikis") or 0.0)
+            tur = "TAHSİLAT" if float(h.get("giris") or 0.0) > 0 else "ÖDEME"
+            vals = [
+                str(h.get("tarih") or "")[:10],
+                tur,
+                str(h.get("belge_no") or ""),
+                str(h.get("aciklama") or ""),
+                str(h.get("doviz") or "TL"),
+                fmt_money(tutar),
+                str(h.get("kasa_adi") or ""),
+            ]
+            for c_i, v in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(v)
+                if c_i == 5:
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.tbl_detay.setItem(i, c_i, it)
+
+        self.lbl_ozet.setText(
+            f"Ödemeler Toplamı: {fmt_money(tot_od)} ₺  |  Tahsilatlar Toplamı: {fmt_money(tot_th)} ₺  |  Kasa Hareketi: {len(kasa_hrk)}"
+        )
+
+
+

@@ -2592,9 +2592,12 @@ class IrsaliyeSiparisWidget(QtWidgets.QWidget):
         tbar.addWidget(self.btn_kaydet)
         self.btn_satir_ekle.clicked.connect(self.add_empty_row)
         tbar.addWidget(self.btn_satir_ekle)
-        self.btn_raporlar.clicked.connect(
-            lambda: __import__("zirvepardus.ui.raporlar", fromlist=["ModulRaporlarDialog"]).ModulRaporlarDialog(self.repo, self.firma_id, "irsaliye", self).exec_()
-        )
+        if self._is_zirve_classic:
+            self.btn_raporlar.clicked.connect(self.open_irsaliye_rapor_dialog)
+        else:
+            self.btn_raporlar.clicked.connect(
+                lambda: __import__("zirvepardus.ui.raporlar", fromlist=["ModulRaporlarDialog"]).ModulRaporlarDialog(self.repo, self.firma_id, "irsaliye", self).exec_()
+            )
         tbar.addWidget(self.btn_raporlar)
         self.btn_stok_rehber.clicked.connect(self.open_stok_rehberi)
         tbar.addWidget(self.btn_stok_rehber)
@@ -2603,7 +2606,26 @@ class IrsaliyeSiparisWidget(QtWidgets.QWidget):
         self.btn_yeni_belge = btn_yeni_belge
         if self._is_zirve_classic:
             belge_menu = QtWidgets.QMenu(btn_yeni_belge)
-            belge_menu.addAction("Yeni İrsaliye / Sipariş", self.reset_form)
+            belge_menu.addAction("Satış İrsaliyesi (Ctrl+F1)", lambda: self.start_yeni_belge("IRSALIYE_SATIS"))
+            belge_menu.addAction("Satış İade İrsaliyesi (Ctrl+F2)", lambda: self.start_yeni_belge("IRSALIYE_ALIS"))
+            belge_menu.addAction("Alış İrsaliyesi (Ctrl+F3)", lambda: self.start_yeni_belge("IRSALIYE_ALIS"))
+            belge_menu.addAction("Alış İade İrsaliyesi (Ctrl+F4)", lambda: self.start_yeni_belge("IRSALIYE_SATIS"))
+            belge_menu.addSeparator()
+            belge_menu.addAction("Konsinye Çıkış İrsaliyesi (Ctrl+F5)", lambda: self.start_yeni_belge("IRSALIYE_SATIS"))
+            belge_menu.addAction("Konsinye Giriş İrsaliyesi (Ctrl+F7)", lambda: self.start_yeni_belge("IRSALIYE_ALIS"))
+            belge_menu.addSeparator()
+            belge_menu.addAction("Depo Sayım Fazlası (Ctrl+F9)", lambda: self.start_yeni_belge("IRSALIYE_ALIS"))
+            belge_menu.addAction("Depo Sayım Eksiği (Shift+F1)", lambda: self.start_yeni_belge("IRSALIYE_SATIS"))
+            belge_menu.addAction("Depo Transfer Fişi (Shift+F2)", lambda: self.start_yeni_belge("IRSALIYE_SATIS"))
+            belge_menu.addAction("Üretimden Giriş Fişi (Shift+F3)", lambda: self.start_yeni_belge("IRSALIYE_ALIS"))
+            belge_menu.addAction("Üretime Sevk Fişi (Shift+F4)", lambda: self.start_yeni_belge("IRSALIYE_SATIS"))
+            belge_menu.addAction("Fire Fişi (Shift+F5)", lambda: self.start_yeni_belge("IRSALIYE_SATIS"))
+            belge_menu.addAction("Sarf Fişi (Shift+F6)", lambda: self.start_yeni_belge("IRSALIYE_SATIS"))
+            belge_menu.addAction("Açılış Fişi (Shift+F7)", lambda: self.start_yeni_belge("IRSALIYE_ALIS"))
+            belge_menu.addAction("Stok (Depo) Sayım Fişleri (Shift+F8)", lambda: self.start_yeni_belge("IRSALIYE_ALIS"))
+            belge_menu.addSeparator()
+            belge_menu.addAction("Alınan Müşteri Siparişi", lambda: self.start_yeni_belge("SIPARIS_ALINAN"))
+            belge_menu.addAction("Verilen Tedarikçi Siparişi", lambda: self.start_yeni_belge("SIPARIS_VERILEN"))
             belge_menu.addAction("Toplu Sipariş Oluşturma", self.open_toplu_siparis_dialog)
             belge_menu.addAction("Sipariş Raporları", self.open_siparis_rapor_dialog)
             btn_yeni_belge.setMenu(belge_menu)
@@ -3026,6 +3048,18 @@ class IrsaliyeSiparisWidget(QtWidgets.QWidget):
         from zirvepardus.ui.zirve_finansman_dialogs import ZirveSiparisRaporDialog
 
         dlg = ZirveSiparisRaporDialog(self.repo, self.firma_id, parent=self)
+        dlg.exec_()
+
+    def start_yeni_belge(self, belge_kategorisi: str = "IRSALIYE_SATIS") -> None:
+        idx = self.cmb_kat.findData(belge_kategorisi)
+        if idx >= 0:
+            self.cmb_kat.setCurrentIndex(idx)
+        self.reset_form()
+
+    def open_irsaliye_rapor_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveIrsaliyeRaporDialog
+
+        dlg = ZirveIrsaliyeRaporDialog(self.repo, self.firma_id, parent=self)
         dlg.exec_()
 
     def _set_belge_mode(self, mode: str) -> None:

@@ -1474,6 +1474,60 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         islet.close()
         win_mock.close()
 
+    def test_zirve_irsaliye_raporu_ve_odeme_tahsilat_tablosu(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import (
+            ZirveIrsaliyeRaporDialog,
+            ZirveOdemeTahsilatTablosuDialog,
+        )
+        from zirvepardus.ui.fatura_irsaliye import IrsaliyeSiparisWidget
+        from zirvepardus.ui.finans_kasa_banka import KasaModuleWidget
+
+        c1 = self.repo.upsert_cari(self.firma_id, "120.01.001", "MÜŞTERİ A.Ş.", "ALICI")
+        s1 = self.repo.upsert_stok(self.firma_id, "STK001", "ÜRÜN 1", "Adet", 20.0, 100.0, 150.0)
+        self.repo.save_irsaliye_siparis(
+            firma_id=self.firma_id,
+            belge_no="IRS-RPR-01",
+            belge_kategorisi="IRSALIYE_SATIS",
+            tarih="2026-04-01",
+            cari_id=c1,
+            kalemler=[{"stok_id": s1, "stok_kodu": "STK001", "stok_adi": "ÜRÜN 1", "miktar": 3.0, "birim": "Adet", "birim_fiyat": 150.0, "kdv_orani": 20.0}],
+        )
+        self.repo.save_fatura(
+            firma_id=self.firma_id,
+            fatura_no="FAT-OD-01",
+            fatura_turu="SATIS",
+            tarih="2026-04-02",
+            cari_id=c1,
+            kalemler=[{"stok_id": s1, "stok_kodu": "STK001", "stok_adi": "ÜRÜN 1", "miktar": 2.0, "birim": "Adet", "birim_fiyat": 150.0, "kdv_orani": 20.0}],
+        )
+
+        # 1. İrsaliye Raporları (5 rapor + 17 tür onay kutusu + canlı veri)
+        d_ir = ZirveIrsaliyeRaporDialog(self.repo, self.firma_id)
+        self.assertEqual(len(d_ir.report_radios), 5)
+        self.assertEqual(len(d_ir.tur_checks), 17)
+        self.assertGreaterEqual(d_ir.tbl.rowCount(), 1)
+        d_ir.close()
+
+        # 2. Ödeme / Tahsilat Tablosu
+        d_ot = ZirveOdemeTahsilatTablosuDialog(self.repo, self.firma_id)
+        self.assertGreaterEqual(d_ot.tbl_tahsilat.rowCount(), 1)
+        d_ot.close()
+
+        # 3. Modül menü bağlantıları (KLASIK profil)
+        win_mock = QtWidgets.QWidget()
+        win_mock.arayuz_profili = "KLASIK"
+        iw = IrsaliyeSiparisWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_mock)
+        self.assertIsNotNone(iw.btn_yeni_belge.menu())
+        self.assertGreaterEqual(len(iw.btn_yeni_belge.menu().actions()), 18)
+        iw.start_yeni_belge("IRSALIYE_ALIS")
+        self.assertEqual(iw.cmb_kat.currentData(), "IRSALIYE_ALIS")
+        iw.close()
+
+        km = KasaModuleWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_mock)
+        self.assertTrue(any("Ödeme / Tahsilat Tablosu" in a.text() for a in km.b_kfis.menu().actions()))
+        km.close()
+        win_mock.close()
+
 
 if __name__ == "__main__":
     unittest.main()

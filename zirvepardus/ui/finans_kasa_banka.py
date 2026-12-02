@@ -306,7 +306,10 @@ class KasaModuleWidget(QtWidgets.QWidget):
         kfis_menu.addSeparator()
         kfis_menu.addAction("Kasa Virman Fişi", self.open_kasa_virman_dialog)
         kfis_menu.addAction("Kasa Açılış Fişi", self.open_kasa_acilis_dialog)
+        kfis_menu.addSeparator()
+        kfis_menu.addAction("Ödeme / Tahsilat Tablosu", self.open_odeme_tahsilat_tablosu)
         b_kfis.setMenu(kfis_menu)
+        self.b_kfis = b_kfis
         b_cfis = zirve_metal_btn("Cari Fiş İşlemleri (F8)", min_h=23)
         b_bfis = zirve_metal_btn("Banka Fiş İşlemleri (F9)", min_h=23)
         b_csen = zirve_metal_btn("Çek / Senet İşlemleri (F6)", min_h=23)
@@ -525,6 +528,12 @@ class KasaModuleWidget(QtWidgets.QWidget):
         if dlg.exec_() == QtWidgets.QDialog.Accepted or dlg.saved_ids:
             self.refresh_all()
             self.veri_degisti.emit()
+
+    def open_odeme_tahsilat_tablosu(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveOdemeTahsilatTablosuDialog
+
+        dlg = ZirveOdemeTahsilatTablosuDialog(self.repo, self.firma_id, parent=self)
+        dlg.exec_()
 
     # Tarih Hızlı Filtreleri
     def _set_today(self) -> None:
