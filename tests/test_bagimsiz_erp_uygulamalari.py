@@ -1528,6 +1528,64 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         km.close()
         win_mock.close()
 
+    def test_zirve_cek_senet_durum_degistirme_ve_banka_kredisi(self) -> None:
+        from PyQt5 import QtCore
+        from zirvepardus.ui.zirve_finansman_dialogs import (
+            ZirveCekSenetDurumDegistirDialog,
+            ZirveBankaKredisiDialog,
+        )
+        from zirvepardus.ui.cek_senet import CekSenetModuleWidget
+        from zirvepardus.ui.finans_kasa_banka import BankaModuleWidget
+
+        c1 = self.repo.upsert_cari(self.firma_id, "120.01.001", "MÜŞTERİ A.Ş.", "ALICI")
+        self.repo.save_cek_senet(
+            self.firma_id,
+            "PRT-001",
+            "MUSTERI_CEKI",
+            "2026-04-01",
+            "2026-06-01",
+            "CEK-9901",
+            "ZİRAAT BANKASI",
+            "MÜŞTERİ A.Ş.",
+            c1,
+            25000.0,
+        )
+
+        # 1. Çek / Senet Durum Değiştirme
+        d_dd = ZirveCekSenetDurumDegistirDialog(self.repo, self.firma_id)
+        self.assertGreaterEqual(d_dd.tbl.rowCount(), 1)
+        target_row = next(
+            (r for r in range(d_dd.tbl.rowCount()) if d_dd.tbl.item(r, 3) and d_dd.tbl.item(r, 3).text() == "PRT-001"),
+            0,
+        )
+        d_dd.tbl.item(target_row, 0).setCheckState(QtCore.Qt.Checked)
+        d_dd.cmb_yeni_durum.setCurrentIndex(0)  # TAHSIL_EDILDI
+        updated = d_dd.apply_status_change(close_after=False, show_msg=False)
+        self.assertEqual(updated, 1)
+        cekler = self.repo.list_cek_senetler(self.firma_id)
+        self.assertTrue(any(c.get("portfoy_no") == "PRT-001" and c.get("durum") == "TAHSIL_EDILDI" for c in cekler))
+        d_dd.close()
+
+        # 2. Banka Kredisi ve Taksit Planı
+        d_bk = ZirveBankaKredisiDialog(self.repo, self.firma_id)
+        self.assertEqual(d_bk.tbl_taksit.rowCount(), 12)
+        kredi = d_bk.save_kredi(show_msg=False)
+        self.assertIsNotNone(kredi)
+        self.assertEqual(len(kredi["plan"]), 12)
+        d_bk.close()
+
+        # 3. Modül buton bağlantıları (KLASIK profil)
+        win_mock = QtWidgets.QWidget()
+        win_mock.arayuz_profili = "KLASIK"
+        cs_w = CekSenetModuleWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_mock)
+        self.assertTrue(hasattr(cs_w, "b_dur"))
+        cs_w.close()
+
+        bk_w = BankaModuleWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_mock)
+        self.assertTrue(hasattr(bk_w, "btn_yeni_kredi"))
+        bk_w.close()
+        win_mock.close()
+
 
 if __name__ == "__main__":
     unittest.main()

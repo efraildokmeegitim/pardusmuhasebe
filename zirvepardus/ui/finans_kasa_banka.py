@@ -1623,6 +1623,9 @@ class BankaModuleWidget(QtWidgets.QWidget):
         frm.addWidget(QtWidgets.QLabel("Vade:"))
         frm.addWidget(self.spn_kredi_vade)
         frm.addWidget(btn_hesapla)
+        self.btn_yeni_kredi = QtWidgets.QPushButton("Yeni Kredi")
+        self.btn_yeni_kredi.clicked.connect(self.open_banka_kredisi_dialog)
+        frm.addWidget(self.btn_yeni_kredi)
         frm.addStretch(1)
         v.addLayout(frm)
 
@@ -1635,6 +1638,12 @@ class BankaModuleWidget(QtWidgets.QWidget):
         v.addWidget(self.tbl_kredi_plan, 1)
         self.hesapla_kredi_plani()
         return w
+
+    def open_banka_kredisi_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveBankaKredisiDialog
+
+        dlg = ZirveBankaKredisiDialog(self.repo, self.firma_id, parent=self)
+        dlg.exec_()
 
     def hesapla_kredi_plani(self) -> int:
         anapara = float(self.spn_kredi_anapara.value())

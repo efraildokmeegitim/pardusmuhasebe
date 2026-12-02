@@ -4618,4 +4618,429 @@ class ZirveOdemeTahsilatTablosuDialog(QtWidgets.QDialog):
         )
 
 
+# =====================================================================
+# 23) ÇEK / SENET -- DURUM DEĞİŞTİRME (zirve/KASA/19.png)
+# =====================================================================
+class ZirveCekSenetDurumDegistirDialog(QtWidgets.QDialog):
+    """Klasik Zirve Finansman Çek / Senet Durum Değiştirme penceresi."""
+
+    DURUMLAR = [
+        ("Tahsil Edildi (Kasaya)", "TAHSIL_EDILDI"),
+        ("Bankaya Tahsile Verildi", "BANKA_TAHSIL"),
+        ("Bankaya Teminata Verildi", "BANKA_TEMINAT"),
+        ("Ciro Edildi", "CIROLU"),
+        ("Ödendi (Kendi Çek/Senet)", "ODENDI"),
+        ("Karşılıksız", "KARSILIKSIZ"),
+        ("İade Edildi", "IADE"),
+        ("Portföyde", "PORTFOYDE"),
+    ]
+
+    def __init__(self, repo: Repository, firma_id: int, parent=None) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+        self.updated_count = 0
+        self.setWindowTitle("Çek / Senet — Durum Değiştirme")
+        self.setMinimumSize(1040, 640)
+        self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+
+        root = QtWidgets.QVBoxLayout(self)
+        root.setContentsMargins(8, 8, 8, 8)
+        root.setSpacing(6)
+
+        lbl_head = QtWidgets.QLabel("Durum Değiştirme")
+        lbl_head.setAlignment(QtCore.Qt.AlignCenter)
+        lbl_head.setStyleSheet("font-size: 15px; font-weight: bold; color: #8B0000;")
+        root.addWidget(lbl_head)
+
+        # Üst form gridi
+        grp_top = QtWidgets.QGroupBox()
+        g = QtWidgets.QGridLayout(grp_top)
+        g.setContentsMargins(8, 8, 8, 8)
+        g.setHorizontalSpacing(8)
+        g.setVerticalSpacing(5)
+
+        self.dt_bordro = QtWidgets.QDateEdit(QtCore.QDate.currentDate())
+        self.dt_bordro.setDisplayFormat("dd.MM.yyyy")
+        self.dt_bordro.setCalendarPopup(True)
+        self.ed_bordro_no = QtWidgets.QLineEdit("DD0001")
+        self.cmb_ent = QtWidgets.QComboBox()
+        self.cmb_ent.addItems(["1", "2", "1,2"])
+        self.tm_saat = QtWidgets.QTimeEdit(QtCore.QTime.currentTime())
+        self.tm_saat.setDisplayFormat("HH:mm:ss")
+        self.cmb_devir = QtWidgets.QComboBox()
+        self.cmb_devir.addItems(["Hayır", "Evet"])
+        self.ed_departman = QtWidgets.QLineEdit()
+
+        g.addWidget(QtWidgets.QLabel("Bordro Tarihi:"), 0, 0)
+        g.addWidget(self.dt_bordro, 0, 1)
+        g.addWidget(QtWidgets.QLabel("Bordro No:"), 0, 2)
+        g.addWidget(self.ed_bordro_no, 0, 3)
+        g.addWidget(QtWidgets.QLabel("Ent. Kodu:"), 0, 4)
+        g.addWidget(self.cmb_ent, 0, 5)
+        g.addWidget(QtWidgets.QLabel("Saat:"), 0, 6)
+        g.addWidget(self.tm_saat, 0, 7)
+        g.addWidget(QtWidgets.QLabel("Devir?:"), 0, 8)
+        g.addWidget(self.cmb_devir, 0, 9)
+        g.addWidget(QtWidgets.QLabel("Departman:"), 0, 10)
+        g.addWidget(self.ed_departman, 0, 11)
+
+        self.rb_musteri = QtWidgets.QRadioButton("Çek/Senet")
+        self.rb_kendi = QtWidgets.QRadioButton("Kendi Çekimiz/Senetimiz")
+        self.rb_musteri.setChecked(True)
+        self.cmb_yeni_durum = QtWidgets.QComboBox()
+        for lbl, code in self.DURUMLAR:
+            self.cmb_yeni_durum.addItem(lbl, code)
+
+        g.addWidget(self.rb_musteri, 1, 0, 1, 2)
+        g.addWidget(self.rb_kendi, 1, 2, 1, 3)
+        g.addWidget(QtWidgets.QLabel("Yeni Durum:"), 1, 5)
+        g.addWidget(self.cmb_yeni_durum, 1, 6, 1, 6)
+
+        self.cmb_kasa = QtWidgets.QComboBox()
+        self.cmb_kasa.addItem("Seçiniz...", None)
+        for k in self.repo.list_kasalar(self.firma_id):
+            self.cmb_kasa.addItem(f"{k['kod']} - {k['ad']}", int(k["id"]))
+        self.ed_muh_kasa = QtWidgets.QLineEdit("100.01")
+
+        self.cmb_banka = QtWidgets.QComboBox()
+        self.cmb_banka.addItem("Seçiniz...", None)
+        for b in self.repo.list_bankalar(self.firma_id):
+            self.cmb_banka.addItem(f"{b['kod']} - {b['banka_adi']}", int(b["id"]))
+        self.ed_muh_banka = QtWidgets.QLineEdit("102.01")
+
+        g.addWidget(QtWidgets.QLabel("Kasa Adı:"), 2, 0)
+        g.addWidget(self.cmb_kasa, 2, 1, 1, 5)
+        g.addWidget(QtWidgets.QLabel("Muh. Kodu (F1):"), 2, 6)
+        g.addWidget(self.ed_muh_kasa, 2, 7, 1, 5)
+
+        g.addWidget(QtWidgets.QLabel("Banka Adı:"), 3, 0)
+        g.addWidget(self.cmb_banka, 3, 1, 1, 5)
+        g.addWidget(QtWidgets.QLabel("Muh. Kodu (F1):"), 3, 6)
+        g.addWidget(self.ed_muh_banka, 3, 7, 1, 5)
+
+        self.ed_islem_yapan = QtWidgets.QLineEdit()
+        self.ed_aciklama = QtWidgets.QLineEdit()
+        self.sp_masraf = QtWidgets.QDoubleSpinBox()
+        self.sp_masraf.setRange(0.0, 9999999.0)
+        self.sp_masraf.setDecimals(2)
+        self.ed_gider_muh = QtWidgets.QLineEdit("770.01")
+
+        g.addWidget(QtWidgets.QLabel("İşlemi Yapan:"), 4, 0)
+        g.addWidget(self.ed_islem_yapan, 4, 1, 1, 3)
+        g.addWidget(QtWidgets.QLabel("Açıklama:"), 4, 4)
+        g.addWidget(self.ed_aciklama, 4, 5, 1, 7)
+
+        g.addWidget(QtWidgets.QLabel("Masraf (TL):"), 5, 0)
+        g.addWidget(self.sp_masraf, 5, 1, 1, 2)
+        g.addWidget(QtWidgets.QLabel("Gider Muh. Kodu:"), 5, 6)
+        g.addWidget(self.ed_gider_muh, 5, 7, 1, 5)
+        root.addWidget(grp_top)
+
+        # Araç düğmeleri
+        mid_tb = QtWidgets.QHBoxLayout()
+        self.btn_tumunu = zirve_metal_btn("Tümünü Seç (F4)", min_h=24)
+        self.btn_yenile = zirve_metal_btn("Evrak Listesini Yenile", min_h=24)
+        mid_tb.addWidget(self.btn_tumunu)
+        mid_tb.addWidget(self.btn_yenile)
+        mid_tb.addStretch(1)
+        root.addLayout(mid_tb)
+
+        # Çek/Senet seçim tablosu
+        self.tbl = QtWidgets.QTableWidget(0, 9)
+        self.tbl.setHorizontalHeaderLabels([
+            "Seç", "Tür", "Vade Tarihi", "Portföy No", "Para Cinsi", "Tutar (TL)", "Çek/Senet No", "Mevcut Durum", "Borçlu / Keşideci"
+        ])
+        self.tbl.setStyleSheet(ZIRVE_BLUE_GRID_CSS)
+        self.tbl.verticalHeader().setVisible(False)
+        self.tbl.verticalHeader().setDefaultSectionSize(22)
+        self.tbl.horizontalHeader().setStretchLastSection(True)
+        self.tbl.setColumnWidth(0, 40)
+        self.tbl.setColumnWidth(1, 120)
+        self.tbl.setColumnWidth(2, 95)
+        self.tbl.setColumnWidth(3, 105)
+        self.tbl.setColumnWidth(4, 75)
+        self.tbl.setColumnWidth(5, 105)
+        self.tbl.setColumnWidth(6, 110)
+        self.tbl.setColumnWidth(7, 115)
+        root.addWidget(self.tbl, 1)
+
+        bot = QtWidgets.QHBoxLayout()
+        bot.setSpacing(8)
+        self.btn_kaydet_cik = zirve_metal_btn("Kaydet / Çık (F2)", min_h=26, primary_blue=True)
+        self.btn_kaydet_yeni = zirve_metal_btn("Kaydet / Yeni Bordro (F6)", min_h=26)
+        self.btn_kapat = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=26)
+        bot.addStretch(1)
+        bot.addWidget(self.btn_kaydet_cik)
+        bot.addWidget(self.btn_kaydet_yeni)
+        bot.addWidget(self.btn_kapat)
+        bot.addStretch(1)
+        root.addLayout(bot)
+
+        self.btn_tumunu.clicked.connect(self._toggle_all)
+        self.btn_yenile.clicked.connect(self.load_evraklar)
+        self.btn_kaydet_cik.clicked.connect(lambda: self.apply_status_change(close_after=True, show_msg=True))
+        self.btn_kaydet_yeni.clicked.connect(lambda: self.apply_status_change(close_after=False, show_msg=True))
+        self.btn_kapat.clicked.connect(self.reject)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, activated=lambda: self.apply_status_change(close_after=True, show_msg=True))
+        QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, activated=self.reject)
+
+        self.load_evraklar()
+
+    def load_evraklar(self) -> None:
+        rows = self.repo.list_cek_senetler(self.firma_id)
+        self.tbl.setRowCount(len(rows))
+        for i, r in enumerate(rows):
+            chk = QtWidgets.QTableWidgetItem("")
+            chk.setFlags(QtCore.Qt.ItemIsUserCheckable | QtCore.Qt.ItemIsEnabled | QtCore.Qt.ItemIsSelectable)
+            chk.setCheckState(QtCore.Qt.Unchecked)
+            chk.setData(QtCore.Qt.UserRole, int(r["id"]))
+            self.tbl.setItem(i, 0, chk)
+            vals = [
+                str(r.get("evrak_tipi") or ""),
+                str(r.get("vade_tarihi") or "")[:10],
+                str(r.get("portfoy_no") or ""),
+                str(r.get("doviz") or "TL"),
+                fmt_money(float(r.get("tutar") or 0.0)),
+                str(r.get("evrak_no") or ""),
+                str(r.get("durum") or ""),
+                str(r.get("kesideci") or r.get("cari_unvan") or ""),
+            ]
+            for c_i, v in enumerate(vals, start=1):
+                it = QtWidgets.QTableWidgetItem(v)
+                if c_i == 5:
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.tbl.setItem(i, c_i, it)
+
+    def _toggle_all(self) -> None:
+        all_chk = all(
+            self.tbl.item(r, 0) and self.tbl.item(r, 0).checkState() == QtCore.Qt.Checked
+            for r in range(self.tbl.rowCount())
+        ) if self.tbl.rowCount() > 0 else False
+        st = QtCore.Qt.Unchecked if all_chk else QtCore.Qt.Checked
+        for r in range(self.tbl.rowCount()):
+            if self.tbl.item(r, 0):
+                self.tbl.item(r, 0).setCheckState(st)
+
+    def apply_status_change(self, close_after: bool = True, show_msg: bool = True) -> int:
+        yeni_durum = str(self.cmb_yeni_durum.currentData() or "TAHSIL_EDILDI")
+        tarih = self.dt_bordro.date().toString("yyyy-MM-dd")
+        banka_id = self.cmb_banka.currentData()
+        cnt = 0
+        for r in range(self.tbl.rowCount()):
+            it0 = self.tbl.item(r, 0)
+            if it0 and it0.checkState() == QtCore.Qt.Checked:
+                cs_id = int(it0.data(QtCore.Qt.UserRole) or 0)
+                if cs_id > 0:
+                    self.repo.cek_senet_islem_yap(cs_id, yeni_durum, tarih, banka_id=banka_id)
+                    cnt += 1
+        if cnt == 0:
+            if show_msg:
+                QtWidgets.QMessageBox.warning(self, "Seçim Yok", "Durumu değiştirilecek en az bir çek/senet seçiniz.")
+            return 0
+        self.updated_count = cnt
+        self.load_evraklar()
+        if show_msg:
+            QtWidgets.QMessageBox.information(self, "Durum Değiştirme", f"{cnt} adet çek/senet durumu '{yeni_durum}' olarak güncellendi.")
+        if close_after:
+            self.accept()
+        return cnt
+
+
+# =====================================================================
+# 24) BANKA KREDİSİ VE TAKSİT PLANI (zirve/banka/120358.png)
+# =====================================================================
+class ZirveBankaKredisiDialog(QtWidgets.QDialog):
+    """Klasik Zirve Finansman Banka Kredisi ve Taksit Planı penceresi."""
+
+    def __init__(self, repo: Repository, firma_id: int, parent=None) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+        self.saved_kredi: dict | None = None
+        self.setWindowTitle("Banka Kredisi ve Taksit Planı")
+        self.setMinimumSize(980, 600)
+        self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+
+        root = QtWidgets.QVBoxLayout(self)
+        root.setContentsMargins(8, 8, 8, 8)
+        root.setSpacing(6)
+
+        grp = QtWidgets.QGroupBox("Kredi Bilgileri")
+        g = QtWidgets.QGridLayout(grp)
+        g.setContentsMargins(8, 14, 8, 8)
+        g.setHorizontalSpacing(8)
+        g.setVerticalSpacing(5)
+
+        self.dt_tarih = QtWidgets.QDateEdit(QtCore.QDate.currentDate())
+        self.dt_tarih.setDisplayFormat("dd.MM.yyyy")
+        self.dt_tarih.setCalendarPopup(True)
+        self.ed_kredi_no = QtWidgets.QLineEdit("KRD-2026-001")
+        self.cmb_banka = QtWidgets.QComboBox()
+        for b in self.repo.list_bankalar(self.firma_id):
+            self.cmb_banka.addItem(f"{b['kod']} - {b['banka_adi']}", int(b["id"]))
+        self.sp_faiz = QtWidgets.QDoubleSpinBox()
+        self.sp_faiz.setRange(0.0, 50.0)
+        self.sp_faiz.setDecimals(2)
+        self.sp_faiz.setValue(3.49)
+        self.cmb_doviz = QtWidgets.QComboBox()
+        self.cmb_doviz.addItems(["TL", "USD", "EUR"])
+        self.sp_tutar = QtWidgets.QDoubleSpinBox()
+        self.sp_tutar.setRange(100.0, 999999999.0)
+        self.sp_tutar.setDecimals(2)
+        self.sp_tutar.setValue(120000.0)
+        self.sp_taksit = QtWidgets.QSpinBox()
+        self.sp_taksit.setRange(1, 120)
+        self.sp_taksit.setValue(12)
+        self.sp_bsmv = QtWidgets.QDoubleSpinBox()
+        self.sp_bsmv.setRange(0.0, 30.0)
+        self.sp_bsmv.setValue(5.0)
+        self.sp_kkdf = QtWidgets.QDoubleSpinBox()
+        self.sp_kkdf.setRange(0.0, 30.0)
+        self.sp_kkdf.setValue(0.0)
+        self.ed_aciklama = QtWidgets.QLineEdit()
+        self.btn_plan = zirve_metal_btn("Taksit Planı Oluştur", min_h=24, primary_blue=True)
+
+        g.addWidget(QtWidgets.QLabel("Tarih:"), 0, 0)
+        g.addWidget(self.dt_tarih, 0, 1)
+        g.addWidget(QtWidgets.QLabel("Kredi No:"), 0, 2)
+        g.addWidget(self.ed_kredi_no, 0, 3)
+        g.addWidget(QtWidgets.QLabel("Banka:"), 0, 4)
+        g.addWidget(self.cmb_banka, 0, 5, 1, 3)
+
+        g.addWidget(QtWidgets.QLabel("Kredi Tutarı:"), 1, 0)
+        g.addWidget(self.sp_tutar, 1, 1)
+        g.addWidget(QtWidgets.QLabel("Faiz Oranı (%):"), 1, 2)
+        g.addWidget(self.sp_faiz, 1, 3)
+        g.addWidget(QtWidgets.QLabel("Taksit Sayısı:"), 1, 4)
+        g.addWidget(self.sp_taksit, 1, 5)
+        g.addWidget(QtWidgets.QLabel("Döviz Cinsi:"), 1, 6)
+        g.addWidget(self.cmb_doviz, 1, 7)
+
+        g.addWidget(QtWidgets.QLabel("BSMV (%):"), 2, 0)
+        g.addWidget(self.sp_bsmv, 2, 1)
+        g.addWidget(QtWidgets.QLabel("KKDF (%):"), 2, 2)
+        g.addWidget(self.sp_kkdf, 2, 3)
+        g.addWidget(QtWidgets.QLabel("Açıklama:"), 2, 4)
+        g.addWidget(self.ed_aciklama, 2, 5, 1, 2)
+        g.addWidget(self.btn_plan, 2, 7)
+        root.addWidget(grp)
+
+        self.tbl_taksit = QtWidgets.QTableWidget(0, 8)
+        self.tbl_taksit.setHorizontalHeaderLabels([
+            "No", "Taksit Tarihi", "Ödendi mi?", "Taksit Tutarı", "Ana Para Tutarı", "Faiz Tutarı", "BSMV Tutarı", "KKDF Tutarı"
+        ])
+        self.tbl_taksit.setStyleSheet(ZIRVE_BLUE_GRID_CSS)
+        self.tbl_taksit.verticalHeader().setVisible(False)
+        self.tbl_taksit.verticalHeader().setDefaultSectionSize(22)
+        self.tbl_taksit.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_taksit.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl_taksit.horizontalHeader().setStretchLastSection(True)
+        root.addWidget(self.tbl_taksit, 1)
+
+        bot = QtWidgets.QHBoxLayout()
+        bot.setSpacing(8)
+        self.btn_odeme = zirve_metal_btn("Taksit Ödemesi İşle", min_h=24)
+        self.btn_kaydet = zirve_metal_btn("Kaydet / Çık (F2)", min_h=24, primary_blue=True)
+        self.btn_kapat = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
+        bot.addWidget(self.btn_odeme)
+        bot.addStretch(1)
+        bot.addWidget(self.btn_kaydet)
+        bot.addWidget(self.btn_kapat)
+        root.addLayout(bot)
+
+        self.btn_plan.clicked.connect(self.generate_plan)
+        self.btn_odeme.clicked.connect(self._mark_selected_paid)
+        self.btn_kaydet.clicked.connect(lambda: self.save_kredi(show_msg=True))
+        self.btn_kapat.clicked.connect(self.reject)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, activated=lambda: self.save_kredi(show_msg=True))
+        QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, activated=self.reject)
+
+        self.generate_plan()
+
+    def generate_plan(self) -> list[dict]:
+        p = float(self.sp_tutar.value())
+        n = int(self.sp_taksit.value())
+        r = float(self.sp_faiz.value()) / 100.0
+        bsmv_r = float(self.sp_bsmv.value()) / 100.0
+        kkdf_r = float(self.sp_kkdf.value()) / 100.0
+
+        if r > 0:
+            base_taksit = p * (r * (1.0 + r) ** n) / (((1.0 + r) ** n) - 1.0)
+        else:
+            base_taksit = p / max(1, n)
+
+        kalan = p
+        plan: list[dict] = []
+        bas_tar = self.dt_tarih.date()
+        self.tbl_taksit.setRowCount(n)
+        for i in range(1, n + 1):
+            faiz = round(kalan * r, 2)
+            anapara = round(min(kalan, base_taksit - faiz), 2) if i < n else round(kalan, 2)
+            bsmv = round(faiz * bsmv_r, 2)
+            kkdf = round(faiz * kkdf_r, 2)
+            taksit = round(anapara + faiz + bsmv + kkdf, 2)
+            kalan = max(0.0, round(kalan - anapara, 2))
+            vade = bas_tar.addMonths(i).toString("dd.MM.yyyy")
+            row_d = {
+                "no": i,
+                "tarih": vade,
+                "odendi": "Hayır",
+                "taksit": taksit,
+                "anapara": anapara,
+                "faiz": faiz,
+                "bsmv": bsmv,
+                "kkdf": kkdf,
+            }
+            plan.append(row_d)
+            vals = [
+                str(i), vade, "Hayır",
+                fmt_money(taksit), fmt_money(anapara), fmt_money(faiz), fmt_money(bsmv), fmt_money(kkdf),
+            ]
+            for c_i, v in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(v)
+                if c_i >= 3:
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.tbl_taksit.setItem(i - 1, c_i, it)
+        return plan
+
+    def _mark_selected_paid(self) -> None:
+        r = self.tbl_taksit.currentRow()
+        if r >= 0 and self.tbl_taksit.item(r, 2):
+            self.tbl_taksit.item(r, 2).setText("Evet")
+
+    def save_kredi(self, show_msg: bool = True) -> dict:
+        plan = []
+        for r in range(self.tbl_taksit.rowCount()):
+            plan.append({
+                "no": int(self.tbl_taksit.item(r, 0).text() if self.tbl_taksit.item(r, 0) else r + 1),
+                "tarih": self.tbl_taksit.item(r, 1).text() if self.tbl_taksit.item(r, 1) else "",
+                "odendi": self.tbl_taksit.item(r, 2).text() if self.tbl_taksit.item(r, 2) else "Hayır",
+                "taksit": self.tbl_taksit.item(r, 3).text() if self.tbl_taksit.item(r, 3) else "0,00",
+            })
+        kredi = {
+            "tarih": self.dt_tarih.date().toString("yyyy-MM-dd"),
+            "kredi_no": self.ed_kredi_no.text().strip() or "KRD-2026-001",
+            "banka": self.cmb_banka.currentText(),
+            "tutar": float(self.sp_tutar.value()),
+            "faiz_orani": float(self.sp_faiz.value()),
+            "taksit_sayisi": int(self.sp_taksit.value()),
+            "doviz": self.cmb_doviz.currentText(),
+            "aciklama": self.ed_aciklama.text().strip(),
+            "plan": plan,
+        }
+        key = f"zirve_banka_kredileri_{self.firma_id}"
+        krediler = _load_kv_json(self.repo, key, [])
+        krediler.append(kredi)
+        _save_kv_json(self.repo, key, krediler)
+        self.saved_kredi = kredi
+        if show_msg:
+            QtWidgets.QMessageBox.information(self, "Banka Kredisi", f"Kredi planı kaydedildi: {kredi['kredi_no']}")
+            self.accept()
+        return kredi
+
+
+
 

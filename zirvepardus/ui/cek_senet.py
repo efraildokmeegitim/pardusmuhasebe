@@ -120,7 +120,8 @@ class CekSenetModuleWidget(QtWidgets.QWidget):
 
             b_gir.clicked.connect(lambda: (self.tabs.setCurrentIndex(1), self.add_kalem_row("MUSTERI_CEKI")))
             b_cik.clicked.connect(lambda: self.tabs.setCurrentIndex(1))
-            b_dur.clicked.connect(lambda: self.tabs.setCurrentIndex(2))
+            b_dur.clicked.connect(self.open_durum_degistirme_dialog)
+            self.b_dur = b_dur
             b_kap.clicked.connect(self.close_cb)
             b_bul.clicked.connect(lambda: self.tabs.setCurrentIndex(0))
             b_inc.clicked.connect(self.edit_selected_bordro)
@@ -479,6 +480,14 @@ class CekSenetModuleWidget(QtWidgets.QWidget):
     # ------------------------------------------------------------------
     # YENİLEME VE VERİ DOLDURMA
     # ------------------------------------------------------------------
+    def open_durum_degistirme_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveCekSenetDurumDegistirDialog
+
+        dlg = ZirveCekSenetDurumDegistirDialog(self.repo, self.firma_id, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted or dlg.updated_count:
+            self.refresh_all()
+            self.veri_degisti.emit()
+
     def refresh_all(self) -> None:
         self._refresh_kpis()
         self._populate_cariler()
