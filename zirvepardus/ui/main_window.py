@@ -2683,6 +2683,11 @@ class MainWindow(QtWidgets.QMainWindow):
             if int(dlg.secilen_firma_id) != self.firma_id:
                 self.close_all_module_tabs()
                 self.firma_id = int(dlg.secilen_firma_id)
+            hedef_profil = getattr(dlg, "secilen_profil", "KLASIK")
+            if hedef_profil in ("LOGO_TIGER", "MIKRO") and QtWidgets.QApplication.platformName() != "offscreen":
+                self.refresh_firma_context()
+                self.launch_standalone_erp(hedef_profil)
+                return
             if hasattr(dlg, "secilen_profil") and dlg.secilen_profil != self.arayuz_profili:
                 self.set_arayuz_profili(dlg.secilen_profil)
             self.refresh_firma_context()

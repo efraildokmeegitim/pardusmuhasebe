@@ -49,6 +49,30 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+def create_app_window_for_profile(
+    repo,
+    firma_id: int,
+    kullanici_adi: str = "PARDUS",
+    profil: str = "KLASIK",
+):
+    """Seçilen giriş sekmesine göre ilgili ERP uygulamasının kendi bağımsız ana penceresini oluşturur."""
+    from zirvepardus.erp_profiles import normalize_profile_code
+
+    kod = normalize_profile_code(profil)
+    if kod == "LOGO_TIGER":
+        from zirvepardus.apps.logo_tiger_app import LogoTigerMainWindow
+
+        return LogoTigerMainWindow(repo, firma_id=int(firma_id), kullanici_adi=kullanici_adi)
+    if kod == "MIKRO":
+        from zirvepardus.apps.mikro_app import MikroMainWindow
+
+        return MikroMainWindow(repo, firma_id=int(firma_id), kullanici_adi=kullanici_adi)
+
+    from zirvepardus.ui.main_window import MainWindow
+
+    return MainWindow(repo, firma_id=int(firma_id), kullanici_adi=kullanici_adi, arayuz_profili="KLASIK")
+
+
 def main(argv: list[str] | None = None) -> int:
     _ensure_runtime_dir()
     args = parse_args(argv)
@@ -125,7 +149,12 @@ def main(argv: list[str] | None = None) -> int:
         kullanici = dlg.txt_kullanici.text().strip() or "PARDUS"
         secilen_profil = getattr(dlg, "secilen_profil", "KLASIK")
 
-    win = MainWindow(repo, firma_id=secilen_id, kullanici_adi=kullanici, arayuz_profili=secilen_profil)
+    win = create_app_window_for_profile(
+        repo,
+        firma_id=secilen_id,
+        kullanici_adi=kullanici,
+        profil=secilen_profil,
+    )
     win.show()
     rc = app.exec_()
     repo.close()

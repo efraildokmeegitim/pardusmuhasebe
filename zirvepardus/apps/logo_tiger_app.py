@@ -1276,6 +1276,16 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
         )
         btn_to_mikro.clicked.connect(lambda: self._switch_standalone_app("MIKRO"))
         tl.addWidget(btn_to_mikro)
+
+        btn_login = QtWidgets.QPushButton("Giriş Ekranı")
+        btn_login.setCursor(QtCore.Qt.PointingHandCursor)
+        btn_login.setToolTip("Ortak sekmeli firma ve ERP giriş ekranını aç")
+        btn_login.setStyleSheet(
+            "QPushButton { background: #334155; color: #FFFFFF; border-radius: 3px; padding: 4px 9px; font-weight: bold; font-size: 10.5px; }"
+            "QPushButton:hover { background: #475569; }"
+        )
+        btn_login.clicked.connect(self._open_shared_login_dialog)
+        tl.addWidget(btn_login)
         root.addWidget(top)
 
         # Ana Gövde: Sol Logo Ağacı + Sağ Sekmeli Çalışma Alanı
@@ -1897,6 +1907,33 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
                 self._peer_window = w
                 w.showMaximized()
                 self.hide()
+
+    def _open_shared_login_dialog(self) -> None:
+        from zirvepardus.ui.login_firma import FirmaSecimDialog
+        from zirvepardus.app import create_app_window_for_profile
+
+        dlg = FirmaSecimDialog(
+            self.repo,
+            aktif_firma_id=self.firma_id,
+            parent=self,
+            varsayilan_profil=self.arayuz_profili,
+        )
+        if dlg.exec_() != QtWidgets.QDialog.Accepted or not dlg.secilen_firma_id:
+            return
+        yeni_fid = int(dlg.secilen_firma_id)
+        yeni_user = dlg.txt_kullanici.text().strip() or self.kullanici_adi
+        hedef = getattr(dlg, "secilen_profil", "KLASIK")
+        if hedef == "LOGO_TIGER":
+            self.firma_id = yeni_fid
+            self.kullanici_adi = yeni_user
+            while self.workspace_tabs.count() > 1:
+                self._close_tab_by_index(1)
+            self._refresh_header()
+            return
+        w = create_app_window_for_profile(self.repo, firma_id=yeni_fid, kullanici_adi=yeni_user, profil=hedef)
+        self._peer_window = w
+        w.showMaximized()
+        self.hide()
 
     def closeEvent(self, event: QtGui.QCloseEvent) -> None:
         zirve_parent = getattr(self, "_zirve_parent_window", None)

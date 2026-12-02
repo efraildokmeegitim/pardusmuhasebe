@@ -1259,6 +1259,32 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertEqual(bm.hesapla_kredi_plani(), 6)
         bm.close()
 
+    def test_ortak_sekmeli_giris_ile_bagimsiz_uygulama_baslatma(self) -> None:
+        from zirvepardus.app import create_app_window_for_profile
+        from zirvepardus.apps.logo_tiger_app import LogoTigerMainWindow
+        from zirvepardus.apps.mikro_app import MikroMainWindow
+        from zirvepardus.ui.login_firma import FirmaSecimDialog
+        from zirvepardus.ui.main_window import MainWindow
+
+        dlg = FirmaSecimDialog(self.repo, aktif_firma_id=self.firma_id)
+        dlg.erp_login_tabs.setCurrentIndex(1)
+        self.assertEqual(dlg.secilen_profil, "LOGO_TIGER")
+        dlg.erp_login_tabs.setCurrentIndex(2)
+        self.assertEqual(dlg.secilen_profil, "MIKRO")
+        dlg.erp_login_tabs.setCurrentIndex(0)
+        self.assertEqual(dlg.secilen_profil, "KLASIK")
+        dlg.close()
+
+        w_zirve = create_app_window_for_profile(self.repo, self.firma_id, "SERVER", "KLASIK")
+        w_logo = create_app_window_for_profile(self.repo, self.firma_id, "SERVER", "LOGO_TIGER")
+        w_mikro = create_app_window_for_profile(self.repo, self.firma_id, "SERVER", "MIKRO")
+        self.assertIsInstance(w_zirve, MainWindow)
+        self.assertIsInstance(w_logo, LogoTigerMainWindow)
+        self.assertIsInstance(w_mikro, MikroMainWindow)
+        w_zirve.close()
+        w_logo.close()
+        w_mikro.close()
+
 
 if __name__ == "__main__":
     unittest.main()
