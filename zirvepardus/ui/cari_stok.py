@@ -542,12 +542,21 @@ class CariKartDialog(QtWidgets.QDialog):
         vbox.setSpacing(8)
 
         from zirvepardus.ui.erp_adapter import attach_erp_dialog_header, get_active_erp_profile
+        from zirvepardus.ui.zirve_classic_theme import (
+            ZIRVE_FORM_DIALOG_QSS,
+            zirve_field_label,
+            zirve_hline,
+            zirve_metal_btn,
+        )
 
         self._profil = get_active_erp_profile(module)
         if self._profil == "KLASIK":
-            from zirvepardus.ui.zirve_classic_theme import ZIRVE_FORM_DIALOG_QSS
-
+            self.setWindowTitle("CARİ KARTI — Zirve Finansman")
+            self.resize(1120, 680)
+            self.setMinimumSize(1020, 620)
             self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+            vbox.setContentsMargins(10, 8, 10, 8)
+            vbox.setSpacing(5)
         self.erp_header = attach_erp_dialog_header(
             self,
             vbox,
@@ -559,11 +568,13 @@ class CariKartDialog(QtWidgets.QDialog):
             on_save=self._on_save,
             profil=self._profil,
         )
+        if self._profil == "KLASIK" and self.erp_header is not None:
+            self.erp_header.setVisible(False)
 
         # Mod Bilgi Şeridi
         self.mode_banner = QtWidgets.QFrame()
         mb_l = QtWidgets.QHBoxLayout(self.mode_banner)
-        mb_l.setContentsMargins(10, 5, 10, 5)
+        mb_l.setContentsMargins(10, 4, 10, 4)
         mb_l.setSpacing(8)
         self.lbl_mode = QtWidgets.QLabel("")
         self.lbl_mode.setStyleSheet("font-weight: bold; border: none;")
@@ -573,26 +584,30 @@ class CariKartDialog(QtWidgets.QDialog):
         self.btn_switch_edit.setObjectName("PrimaryBtn")
         self.btn_switch_edit.clicked.connect(lambda: self.set_mode("EDIT"))
         mb_l.addWidget(self.btn_switch_edit)
+        if self._profil == "KLASIK":
+            self.mode_banner.setVisible(False)
         vbox.addWidget(self.mode_banner)
 
-        # VKN/TCKN Doğrulama Bandı
-        self.lbl_vkn_durum = QtWidgets.QLabel("ℹ️ VKN (10 hane) veya TCKN (11 hane) giriniz")
-        self.lbl_vkn_durum.setStyleSheet(
-            "background: #F0F6FC; border: 1px solid #B6D0E8; border-radius: 3px; "
-            "padding: 5px 8px; font-size: 11px; color: #1E3A8A; font-weight: bold;"
-        )
-        vbox.addWidget(self.lbl_vkn_durum)
+        # --- Üst Başlık ve Kimlik Alanları (Gerçek Zirve Cari Kartı Düzeni) ---
+        self.txt_ana_cari_kodu = QtWidgets.QLineEdit()
+        self.cmb_detay = QtWidgets.QComboBox()
+        self.cmb_detay.addItems(["E", "H"])
+        self.cmb_detay.setFixedWidth(54)
+        self.cmb_listede_gorunsun = QtWidgets.QComboBox()
+        self.cmb_listede_gorunsun.addItems(["E", "H"])
+        self.cmb_listede_gorunsun.setFixedWidth(54)
+        self.cmb_kilitli = QtWidgets.QComboBox()
+        self.cmb_kilitli.addItems(["H", "E"])
+        self.cmb_kilitli.setFixedWidth(68)
 
-        # --- Sekme 1: Genel & Kimlik ---
         self.txt_kod = QtWidgets.QLineEdit()
-        self.txt_kod.setPlaceholderText("Örn: CRI-001")
+        self.txt_kod.setPlaceholderText("Örn: 120.01")
         self.txt_kod.setClearButtonEnabled(True)
         self.txt_unvan = QtWidgets.QLineEdit()
         self.txt_unvan.setPlaceholderText("Şirket / Kişi Resmi Ticari Ünvanı")
         self.txt_unvan.setClearButtonEnabled(True)
         self.txt_kisa_ad = QtWidgets.QLineEdit()
         self.txt_kisa_ad.setPlaceholderText("Kısa ad / Tabela ünvanı (Opsiyonel)")
-        self.txt_kisa_ad.setClearButtonEnabled(True)
 
         self.cmb_tip = QtWidgets.QComboBox()
         self.cmb_tip.addItem("Alıcı (Müşteri - 120)", "ALICI")
@@ -602,264 +617,539 @@ class CariKartDialog(QtWidgets.QDialog):
         self.cmb_tip.addItem("Plasiyer / Satış Temsilcisi", "PLASIYER")
         self.cmb_tip.currentIndexChanged.connect(self.module._auto_muh_kodu)
 
+        self.cmb_cari_kart_tipi = QtWidgets.QComboBox()
+        self.cmb_cari_kart_tipi.addItems(["ALICI", "SATICI", "ALICI + SATICI", "PERSONEL", "DİĞER"])
+
         self.cmb_mukellef = QtWidgets.QComboBox()
         self.cmb_mukellef.addItem("Tüzel Kişi (Şirket / Kurum)", "TUZEL")
         self.cmb_mukellef.addItem("Gerçek Kişi (TCKN)", "GERCEK")
         self.cmb_mukellef.addItem("Şahıs İşletmesi", "SAHIS")
         self.cmb_mukellef.addItem("Yurt Dışı / İhracat", "YURTDISI")
 
-        self.txt_vd = QtWidgets.QLineEdit()
-        self.txt_vd.setPlaceholderText("Örn: Marmara Kurumlar")
-        self.txt_vd.setClearButtonEnabled(True)
-        self.txt_vkn = QtWidgets.QLineEdit()
-        self.txt_vkn.setPlaceholderText("10 haneli VKN veya 11 haneli TCKN")
-        self.txt_vkn.setMaxLength(11)
-        self.txt_vkn.setClearButtonEnabled(True)
+        self.cmb_pb = QtWidgets.QComboBox()
+        self.cmb_pb.addItems(["TL", "TRY", "USD", "EUR", "GBP"])
 
-        self.txt_grup_kodu = QtWidgets.QLineEdit()
-        self.txt_grup_kodu.setPlaceholderText("Örn: VIP, BAYİ, TOPTAN")
+        self.txt_yetkili = QtWidgets.QLineEdit()
+        self.txt_yetkili_gorev = QtWidgets.QLineEdit()
+        self.txt_istihbarat = QtWidgets.QLineEdit()
+
+        self.txt_muh = QtWidgets.QLineEdit("120.01")
+        self.txt_muh.setMinimumWidth(78)
+        self.txt_tevkifat_muh = QtWidgets.QLineEdit()
+        self.txt_tevkifat_muh.setMinimumWidth(78)
+
         self.txt_ozel_kod = QtWidgets.QLineEdit()
-        self.txt_ozel_kod.setPlaceholderText("Özel raporlama kodu")
-
-        self.cmb_efatura_senaryo = QtWidgets.QComboBox()
-        self.cmb_efatura_senaryo.addItem("e-Arşiv Fatura", "EARSIV")
-        self.cmb_efatura_senaryo.addItem("Temel e-Fatura", "TEMELFATURA")
-        self.cmb_efatura_senaryo.addItem("Ticari e-Fatura", "TICARIFATURA")
-        self.cmb_efatura_senaryo.addItem("İhracat e-Fatura", "IHRACAT")
-        self.txt_efatura_pk = QtWidgets.QLineEdit()
-        self.txt_efatura_pk.setPlaceholderText("urn:mail:defaultpk@...")
+        self.txt_ozel_kod2 = QtWidgets.QLineEdit()
+        self.cmb_satici = QtWidgets.QComboBox()
+        self.txt_departman = QtWidgets.QLineEdit()
+        self.txt_grup_kodu = QtWidgets.QLineEdit()
+        self.txt_grup_kodu2 = QtWidgets.QLineEdit()
+        self.txt_grup_kodu3 = QtWidgets.QLineEdit()
 
         self.chk_aktif = QtWidgets.QCheckBox("Cari Kart Aktif (İşlemlerde Kullanılabilir)")
         self.chk_aktif.setChecked(True)
+        self.cmb_kilitli.currentTextChanged.connect(lambda v: self.chk_aktif.setChecked(v != "E"))
+        self.chk_aktif.toggled.connect(lambda ok: self.cmb_kilitli.setCurrentText("H" if ok else "E"))
 
-        # --- Sekme 2: Adres & İletişim ---
-        self.txt_yetkili = QtWidgets.QLineEdit()
-        self.txt_yetkili.setPlaceholderText("İrtibat kurulacak yetkili adı soyadı")
-        self.txt_tel = QtWidgets.QLineEdit()
-        self.txt_tel.setPlaceholderText("0 (212) 000 00 00")
-        self.txt_tel.setClearButtonEnabled(True)
-        self.txt_tel2 = QtWidgets.QLineEdit()
-        self.txt_tel2.setPlaceholderText("0 (5xx) 000 00 00")
-        self.txt_tel2.setClearButtonEnabled(True)
-        self.txt_faks = QtWidgets.QLineEdit()
-        self.txt_faks.setPlaceholderText("0 (212) 000 00 00")
-        self.txt_eposta = QtWidgets.QLineEdit()
-        self.txt_eposta.setPlaceholderText("muhasebe@firma.com.tr")
-        self.txt_eposta.setClearButtonEnabled(True)
-        self.txt_web = QtWidgets.QLineEdit()
-        self.txt_web.setPlaceholderText("https://www.firma.com.tr")
+        # --- Adres ve Kimlik Alanları ---
         self.txt_adres = QtWidgets.QLineEdit()
-        self.txt_adres.setPlaceholderText("Mahalle, cadde, sokak, bina no...")
-        self.txt_adres.setClearButtonEnabled(True)
         self.txt_ilce = QtWidgets.QLineEdit()
-        self.txt_ilce.setPlaceholderText("İlçe")
         self.txt_il = QtWidgets.QLineEdit()
-        self.txt_il.setPlaceholderText("İl (Şehir)")
+        self.txt_ulke_kodu = QtWidgets.QLineEdit("TR")
+        self.txt_ulke_kodu.setFixedWidth(52)
         self.txt_ulke = QtWidgets.QLineEdit("TÜRKİYE")
         self.txt_posta_kodu = QtWidgets.QLineEdit()
-        self.txt_posta_kodu.setPlaceholderText("34000")
+        self.txt_tel_alan = QtWidgets.QLineEdit()
+        self.txt_tel_alan.setFixedWidth(48)
+        self.txt_tel = QtWidgets.QLineEdit()
+        self.txt_faks_alan = QtWidgets.QLineEdit()
+        self.txt_faks_alan.setFixedWidth(48)
+        self.txt_faks = QtWidgets.QLineEdit()
+        self.txt_vd = QtWidgets.QLineEdit()
+        self.txt_vd_kodu = QtWidgets.QLineEdit()
+        self.txt_vd_kodu.setFixedWidth(60)
+        self.txt_vkn = QtWidgets.QLineEdit()
+        self.txt_vkn.setMaxLength(11)
+        self.txt_gsm_alan = QtWidgets.QLineEdit()
+        self.txt_gsm_alan.setFixedWidth(48)
+        self.txt_tel2 = QtWidgets.QLineEdit()
+        self.txt_gsm2 = QtWidgets.QLineEdit()
+        self.txt_eposta = QtWidgets.QLineEdit()
+        self.txt_tel_ek2 = QtWidgets.QLineEdit()
+        self.txt_tel_ek3 = QtWidgets.QLineEdit()
+        self.txt_web = QtWidgets.QLineEdit()
+
         self.txt_sevk_adresi = QtWidgets.QLineEdit()
-        self.txt_sevk_adresi.setPlaceholderText("Fatura adresinden farklıysa teslimat/depo adresi...")
+        self.txt_ilce2 = QtWidgets.QLineEdit()
+        self.txt_il2 = QtWidgets.QLineEdit()
+        self.txt_posta_kodu2 = QtWidgets.QLineEdit()
+        self.txt_ulke2 = QtWidgets.QLineEdit()
+        self.txt_tel_adr2 = QtWidgets.QLineEdit()
+        self.txt_faks_adr2 = QtWidgets.QLineEdit()
+        self.txt_gsm_adr2 = QtWidgets.QLineEdit()
+        self.txt_tel2_adr2 = QtWidgets.QLineEdit()
 
-        # --- Sekme 3: Finans, Risk & Ticari Şartlar ---
-        self.txt_muh = QtWidgets.QLineEdit("120.01")
-        self.cmb_satici = QtWidgets.QComboBox()
-        self.cmb_pb = QtWidgets.QComboBox()
-        self.cmb_pb.addItems(["TRY", "USD", "EUR", "GBP"])
+        self.txt_sahis_soyad = QtWidgets.QLineEdit()
+        self.txt_sahis_ad = QtWidgets.QLineEdit()
+        self.txt_baba_adi = QtWidgets.QLineEdit()
+        self.txt_ana_adi = QtWidgets.QLineEdit()
+        self.txt_dogum_yeri = QtWidgets.QLineEdit()
+        self.txt_dogum_yili = QtWidgets.QLineEdit()
+        self.txt_dogum_yili.setFixedWidth(64)
+        self.cmb_cinsiyet = QtWidgets.QComboBox()
+        self.cmb_cinsiyet.addItems(["", "ERKEK", "KADIN"])
+        self.txt_kimlik_seri = QtWidgets.QLineEdit()
+        self.txt_ssk_bagkur = QtWidgets.QLineEdit()
 
+        # --- Diğer Bilgiler ---
         self.spn_risk = QtWidgets.QDoubleSpinBox()
         self.spn_risk.setRange(0.0, 999_999_999.0)
         self.spn_risk.setDecimals(2)
         self.spn_risk.setGroupSeparatorShown(True)
         self.spn_risk.setSuffix(" ₺")
-
         self.spn_vade_gun = QtWidgets.QSpinBox()
         self.spn_vade_gun.setRange(0, 3650)
         self.spn_vade_gun.setSuffix(" Gün")
-
         self.spn_iskonto = QtWidgets.QDoubleSpinBox()
         self.spn_iskonto.setRange(0.0, 100.0)
         self.spn_iskonto.setDecimals(2)
         self.spn_iskonto.setSuffix(" %")
-
         self.spn_faiz = QtWidgets.QDoubleSpinBox()
         self.spn_faiz.setRange(0.0, 100.0)
         self.spn_faiz.setDecimals(2)
         self.spn_faiz.setSuffix(" %")
-
         self.cmb_fiyat_grubu = QtWidgets.QComboBox()
         self.cmb_fiyat_grubu.addItem("1. Satış Fiyatı (Standart)", "1")
         self.cmb_fiyat_grubu.addItem("2. Satış Fiyatı (Toptan)", "2")
         self.cmb_fiyat_grubu.addItem("3. Satış Fiyatı (Bayi/VIP)", "3")
         self.cmb_fiyat_grubu.addItem("Alış Fiyatı", "ALIS")
-
         self.cmb_odeme_sekli = QtWidgets.QComboBox()
         self.cmb_odeme_sekli.addItem("Açık Hesap (Vadeli)", "ACIK_HESAP")
         self.cmb_odeme_sekli.addItem("Nakit / Peşin", "NAKIT")
         self.cmb_odeme_sekli.addItem("Havale / EFT", "HAVALE")
         self.cmb_odeme_sekli.addItem("Çek / Senet", "CEK_SENET")
         self.cmb_odeme_sekli.addItem("Kredi Kartı / POS", "KREDI_KARTI")
-
+        self.cmb_efatura_senaryo = QtWidgets.QComboBox()
+        self.cmb_efatura_senaryo.addItem("e-Arşiv Fatura", "EARSIV")
+        self.cmb_efatura_senaryo.addItem("Temel e-Fatura", "TEMELFATURA")
+        self.cmb_efatura_senaryo.addItem("Ticari e-Fatura", "TICARIFATURA")
+        self.cmb_efatura_senaryo.addItem("İhracat e-Fatura", "IHRACAT")
+        self.txt_efatura_pk = QtWidgets.QLineEdit()
         self.txt_banka_adi = QtWidgets.QLineEdit()
-        self.txt_banka_adi.setPlaceholderText("Örn: T. İş Bankası")
         self.txt_banka_sube = QtWidgets.QLineEdit()
-        self.txt_banka_sube.setPlaceholderText("Şube Adı / Kodu")
         self.txt_iban = QtWidgets.QLineEdit()
-        self.txt_iban.setPlaceholderText("TR00 0000 0000 0000 0000 0000 00")
-
-        # --- Sekme 4: Notlar & Sicil ---
         self.txt_ticaret_sicil = QtWidgets.QLineEdit()
-        self.txt_ticaret_sicil.setPlaceholderText("Ticaret Sicil Numarası")
         self.txt_mersis = QtWidgets.QLineEdit()
-        self.txt_mersis.setPlaceholderText("16 haneli MERSİS No")
         self.txt_notlar = QtWidgets.QPlainTextEdit()
-        self.txt_notlar.setPlaceholderText("Cari hesap hakkında özel anlaşma şartları, teslimat notları vb...")
-
-        def _update_vkn_badge(text: str) -> None:
-            digits = "".join(ch for ch in text if ch.isdigit())
-            if not digits:
-                self.lbl_vkn_durum.setText("ℹ️ VKN (10 hane) veya TCKN (11 hane) giriniz")
-                self.lbl_vkn_durum.setStyleSheet(
-                    "background: #F0F6FC; border: 1px solid #B6D0E8; border-radius: 3px; "
-                    "padding: 5px 8px; font-size: 11px; color: #1E3A8A; font-weight: bold;"
-                )
-            elif len(digits) == 10 and len(digits) == len(text.strip()):
-                self.lbl_vkn_durum.setText("✅ Geçerli Kurumsal VKN formatı (10 hane)")
-                self.lbl_vkn_durum.setStyleSheet(
-                    "background: #DCFCE7; border: 1px solid #16A34A; border-radius: 3px; "
-                    "padding: 5px 8px; font-size: 11px; color: #166534; font-weight: bold;"
-                )
-            elif len(digits) == 11 and len(digits) == len(text.strip()):
-                self.lbl_vkn_durum.setText("✅ Geçerli Şahıs / TCKN formatı (11 hane)")
-                self.lbl_vkn_durum.setStyleSheet(
-                    "background: #DCFCE7; border: 1px solid #16A34A; border-radius: 3px; "
-                    "padding: 5px 8px; font-size: 11px; color: #166534; font-weight: bold;"
-                )
-            else:
-                self.lbl_vkn_durum.setText(f"⚠️ VKN/TCKN 10 veya 11 rakam olmalıdır (Şu an: {len(text.strip())} karakter)")
-                self.lbl_vkn_durum.setStyleSheet(
-                    "background: #FEF3C7; border: 1px solid #D97706; border-radius: 3px; "
-                    "padding: 5px 8px; font-size: 11px; color: #92400E; font-weight: bold;"
-                )
-
-        self.txt_vkn.textChanged.connect(_update_vkn_badge)
 
         def _pair(w1: QtWidgets.QWidget, w2: QtWidgets.QWidget) -> QtWidgets.QWidget:
             box = QtWidgets.QWidget()
             hl = QtWidgets.QHBoxLayout(box)
             hl.setContentsMargins(0, 0, 0, 0)
-            hl.setSpacing(6)
+            hl.setSpacing(4)
             hl.addWidget(w1, 1)
             hl.addWidget(w2, 1)
             return box
 
-        self.form_tabs = QtWidgets.QTabWidget()
+        # Üst Grid Yerleşimi
+        top_grid = QtWidgets.QGridLayout()
+        top_grid.setContentsMargins(2, 2, 2, 2)
+        top_grid.setHorizontalSpacing(8)
+        top_grid.setVerticalSpacing(4)
 
-        tab_kimlik = QtWidgets.QWidget()
-        fl1 = QtWidgets.QFormLayout(tab_kimlik)
-        fl1.setContentsMargins(10, 10, 10, 10)
-        fl1.setSpacing(7)
-        fl1.addRow("Cari Kodu (*):", _pair(self.txt_kod, self.cmb_tip))
-        fl1.addRow("Cari Ünvanı (*):", self.txt_unvan)
-        fl1.addRow("Kısa Ad / Tabela:", self.txt_kisa_ad)
-        fl1.addRow("Mükellef Türü:", self.cmb_mukellef)
-        fl1.addRow("Vergi Dairesi / VKN:", _pair(self.txt_vd, self.txt_vkn))
-        fl1.addRow("Grup / Özel Kod:", _pair(self.txt_grup_kodu, self.txt_ozel_kod))
-        fl1.addRow("e-Fatura Senaryo:", self.cmb_efatura_senaryo)
-        fl1.addRow("e-Fatura PK (Alias):", self.txt_efatura_pk)
-        fl1.addRow("Kart Durumu:", self.chk_aktif)
-        self.form_tabs.addTab(tab_kimlik, "1. 🏢 Genel & Kimlik")
+        top_grid.addWidget(zirve_field_label("Ana Cari Kodu", "maroon"), 0, 0)
+        top_grid.addWidget(self.txt_ana_cari_kodu, 0, 1, 1, 2)
+        top_grid.addWidget(zirve_field_label("Detay (E/H)", "red"), 0, 3)
+        top_grid.addWidget(self.cmb_detay, 0, 4)
+        top_grid.addWidget(zirve_field_label("Listede Görünsün", "red"), 0, 5)
+        top_grid.addWidget(self.cmb_listede_gorunsun, 0, 6)
+        top_grid.addWidget(zirve_field_label("Cari Hesap Kilitli", "red"), 0, 7)
+        top_grid.addWidget(self.cmb_kilitli, 0, 8)
 
-        tab_adres = QtWidgets.QWidget()
-        fl2 = QtWidgets.QFormLayout(tab_adres)
-        fl2.setContentsMargins(10, 10, 10, 10)
-        fl2.setSpacing(7)
-        fl2.addRow("Yetkili Kişi:", self.txt_yetkili)
-        fl2.addRow("Telefon 1 / GSM:", _pair(self.txt_tel, self.txt_tel2))
-        fl2.addRow("Faks / Web Sitesi:", _pair(self.txt_faks, self.txt_web))
-        fl2.addRow("E-posta (e-Belge):", self.txt_eposta)
-        fl2.addRow("Fatura Adresi:", self.txt_adres)
-        fl2.addRow("İlçe / İl (Şehir):", _pair(self.txt_ilce, self.txt_il))
-        fl2.addRow("Ülke / Posta Kodu:", _pair(self.txt_ulke, self.txt_posta_kodu))
-        fl2.addRow("Sevk Adresi:", self.txt_sevk_adresi)
-        self.form_tabs.addTab(tab_adres, "2. 📍 Adres & İletişim")
+        w_kod = QtWidgets.QWidget()
+        hk = QtWidgets.QHBoxLayout(w_kod)
+        hk.setContentsMargins(0, 0, 0, 0)
+        hk.setSpacing(3)
+        hk.addWidget(self.txt_kod, 1)
+        btn_kod_pick = zirve_metal_btn("...", min_h=21)
+        btn_kod_pick.setFixedWidth(26)
+        btn_kod_pick.setStyleSheet(btn_kod_pick.styleSheet() + "QPushButton { padding: 1px 3px; }")
+        hk.addWidget(btn_kod_pick)
 
-        tab_ticari = QtWidgets.QWidget()
-        fl3 = QtWidgets.QFormLayout(tab_ticari)
-        fl3.setContentsMargins(10, 10, 10, 10)
-        fl3.setSpacing(7)
+        top_grid.addWidget(zirve_field_label("Cari Kodu (F1)"), 1, 0)
+        top_grid.addWidget(w_kod, 1, 1, 1, 2)
+        top_grid.addWidget(zirve_field_label("Mükellef Türü"), 1, 3)
+        top_grid.addWidget(self.cmb_mukellef, 1, 4)
+        top_grid.addWidget(zirve_field_label("Tip"), 1, 5)
+        top_grid.addWidget(self.cmb_tip, 1, 6)
+        top_grid.addWidget(zirve_field_label("Takip Dvz. Cinsi"), 1, 7)
+        top_grid.addWidget(self.cmb_pb, 1, 8)
+
+        top_grid.addWidget(zirve_field_label("Cari Adı (F1)"), 2, 0)
+        top_grid.addWidget(self.txt_unvan, 2, 1, 1, 6)
+        top_grid.addWidget(zirve_field_label("Cari Kart Tipi"), 2, 7)
+        top_grid.addWidget(self.cmb_cari_kart_tipi, 2, 8)
+
+        top_grid.addWidget(zirve_hline(), 3, 0, 1, 9)
+
+        top_grid.addWidget(zirve_field_label("Yetkili Adı/Soyadı"), 4, 0)
+        top_grid.addWidget(self.txt_yetkili, 4, 1, 1, 2)
+        top_grid.addWidget(zirve_field_label("Görevi"), 4, 3)
+        top_grid.addWidget(self.txt_yetkili_gorev, 4, 4, 1, 2)
+        top_grid.addWidget(zirve_field_label("İstihbarat", "red"), 4, 6)
+        top_grid.addWidget(self.txt_istihbarat, 4, 7, 1, 2)
+
+        top_grid.addWidget(zirve_hline(), 5, 0, 1, 9)
+
+        top_grid.addWidget(zirve_field_label("Muh. Kodu (F1)", "blue"), 6, 0)
+        top_grid.addWidget(
+            attach_hesap_picker(self.txt_muh, self.module.repo, self.module.firma_id, self),
+            6,
+            1,
+            1,
+            3,
+        )
+        top_grid.addWidget(zirve_field_label("Tevkifat Hesap Kodu (F1)", "blue"), 6, 4, 1, 2)
+        top_grid.addWidget(
+            attach_hesap_picker(self.txt_tevkifat_muh, self.module.repo, self.module.firma_id, self),
+            6,
+            6,
+            1,
+            3,
+        )
+
+        top_grid.addWidget(zirve_hline(), 7, 0, 1, 9)
+
         def _add_new_cari_satici_action() -> Any:
             from zirvepardus.ui.main_window import ZirveSaticiYonetimiDialog
+
             dlg = ZirveSaticiYonetimiDialog(self.module.repo, self.module.firma_id, parent=self)
             dlg._clear_form()
             dlg.exec_()
             self.module._refresh_satici_combo()
             return getattr(dlg, "last_saved_satici_kod", None)
 
-        fl3.addRow(
-            "Muhasebe / Plasiyer:",
-            _pair(
-                attach_hesap_picker(self.txt_muh, self.module.repo, self.module.firma_id, self),
-                attach_combo_picker(
-                    self.cmb_satici,
-                    "Satıcı / Plasiyer Seçimi",
-                    ["Satıcı / Plasiyer"],
-                    parent=self,
-                    on_add_new=_add_new_cari_satici_action,
-                    add_new_label="➕ Yeni Satıcı Kartı [F3]",
-                ),
-            ),
+        satici_w = attach_combo_picker(
+            self.cmb_satici,
+            "Satıcı / Plasiyer Seçimi",
+            ["Satıcı / Plasiyer"],
+            parent=self,
+            on_add_new=_add_new_cari_satici_action,
+            add_new_label="➕ Yeni Satıcı Kartı [F3]",
         )
-        fl3.addRow("Para Birimi / Vade:", _pair(self.cmb_pb, self.spn_vade_gun))
-        fl3.addRow("Risk Limiti:", self.spn_risk)
-        fl3.addRow("İskonto / Gecikme Faizi:", _pair(self.spn_iskonto, self.spn_faiz))
-        fl3.addRow("Fiyat Grubu / Ödeme:", _pair(self.cmb_fiyat_grubu, self.cmb_odeme_sekli))
-        fl3.addRow("Banka Adı / Şube:", _pair(self.txt_banka_adi, self.txt_banka_sube))
-        fl3.addRow("IBAN No:", self.txt_iban)
-        lbl_hint = QtWidgets.QLabel(
-            "💡 Risk limiti aşımında fatura ve sipariş girişlerinde uyarı verilir. "
-            "İskonto ve vade bilgileri yeni faturalara otomatik yansıtılır."
-        )
-        lbl_hint.setWordWrap(True)
-        lbl_hint.setStyleSheet("color: #64748B; font-size: 10.5px; font-weight: normal; padding-top: 4px;")
-        fl3.addRow(lbl_hint)
-        self.form_tabs.addTab(tab_ticari, "3. 💼 Finans, Risk & Banka")
+        top_grid.addWidget(zirve_metal_btn("Özel Kod 1", min_h=21), 8, 0)
+        top_grid.addWidget(self.txt_ozel_kod, 8, 1, 1, 2)
+        top_grid.addWidget(zirve_metal_btn("Özel Kod 2", min_h=21), 8, 3)
+        top_grid.addWidget(self.txt_ozel_kod2, 8, 4)
+        top_grid.addWidget(zirve_metal_btn("Satıcı (Alt+I)", min_h=21), 8, 5)
+        top_grid.addWidget(satici_w, 8, 6)
+        top_grid.addWidget(zirve_metal_btn("Departman", min_h=21), 8, 7)
+        top_grid.addWidget(self.txt_departman, 8, 8)
 
+        top_grid.addWidget(zirve_metal_btn("Grup Kodu 1", min_h=21), 9, 0)
+        top_grid.addWidget(self.txt_grup_kodu, 9, 1, 1, 2)
+        top_grid.addWidget(zirve_metal_btn("Grup Kodu 2", min_h=21), 9, 3)
+        top_grid.addWidget(self.txt_grup_kodu2, 9, 4)
+        top_grid.addWidget(zirve_metal_btn("Grup Kodu 3", min_h=21), 9, 5)
+        top_grid.addWidget(self.txt_grup_kodu3, 9, 6)
+        top_grid.setColumnStretch(1, 1)
+        top_grid.setColumnStretch(4, 1)
+        top_grid.setColumnStretch(6, 1)
+        top_grid.setColumnStretch(8, 1)
+        vbox.addLayout(top_grid)
+
+        # --- 6 Sekmeli Zirve TabWidget ---
+        self.form_tabs = QtWidgets.QTabWidget()
+        self.form_tabs.setUsesScrollButtons(False)
+        self.form_tabs.tabBar().setExpanding(False)
+
+        # Sekme 1: Adres ve Kimlik Bilgileri (F10)
+        tab_adres = QtWidgets.QWidget()
+        ag = QtWidgets.QGridLayout(tab_adres)
+        ag.setContentsMargins(8, 8, 8, 8)
+        ag.setHorizontalSpacing(6)
+        ag.setVerticalSpacing(4)
+
+        ag.addWidget(zirve_field_label("Adres 1", "blue"), 0, 0)
+        ag.addWidget(self.txt_adres, 0, 1, 1, 7)
+        ag.addWidget(zirve_metal_btn("Adres Detayları (Alt+R)", min_h=21), 0, 8, 1, 2)
+
+        w_ulke = QtWidgets.QWidget()
+        hu = QtWidgets.QHBoxLayout(w_ulke)
+        hu.setContentsMargins(0, 0, 0, 0)
+        hu.setSpacing(3)
+        hu.addWidget(self.txt_ulke_kodu)
+        btn_u = zirve_metal_btn("...", min_h=21)
+        btn_u.setFixedWidth(24)
+        btn_u.setStyleSheet(btn_u.styleSheet() + "QPushButton { padding: 1px 3px; }")
+        hu.addWidget(btn_u)
+
+        ag.addWidget(zirve_field_label("İlçe", "blue"), 1, 0)
+        ag.addWidget(self.txt_ilce, 1, 1)
+        ag.addWidget(zirve_field_label("Şehir", "blue"), 1, 2)
+        ag.addWidget(self.txt_il, 1, 3)
+        ag.addWidget(zirve_field_label("Ülke Kodu", "blue"), 1, 4)
+        ag.addWidget(w_ulke, 1, 5)
+        ag.addWidget(zirve_field_label("Ülke", "blue"), 1, 6)
+        ag.addWidget(self.txt_ulke, 1, 7)
+        ag.addWidget(zirve_field_label("Posta Kodu", "blue"), 1, 8)
+        ag.addWidget(self.txt_posta_kodu, 1, 9)
+
+        def _num_pair(a: QtWidgets.QLineEdit, b: QtWidgets.QLineEdit) -> QtWidgets.QWidget:
+            w = QtWidgets.QWidget()
+            hl = QtWidgets.QHBoxLayout(w)
+            hl.setContentsMargins(0, 0, 0, 0)
+            hl.setSpacing(3)
+            hl.addWidget(a)
+            hl.addWidget(b, 1)
+            return w
+
+        w_vkn = QtWidgets.QWidget()
+        hv = QtWidgets.QHBoxLayout(w_vkn)
+        hv.setContentsMargins(0, 0, 0, 0)
+        hv.setSpacing(3)
+        hv.addWidget(self.txt_vkn, 1)
+        btn_vkn = zirve_metal_btn("...", min_h=21)
+        btn_vkn.setFixedWidth(24)
+        btn_vkn.setStyleSheet(btn_vkn.styleSheet() + "QPushButton { padding: 1px 3px; }")
+        hv.addWidget(btn_vkn)
+
+        ag.addWidget(zirve_field_label("Telefon", "blue"), 2, 0)
+        ag.addWidget(_num_pair(self.txt_tel_alan, self.txt_tel), 2, 1)
+        ag.addWidget(zirve_field_label("Faks", "blue"), 2, 2)
+        ag.addWidget(_num_pair(self.txt_faks_alan, self.txt_faks), 2, 3)
+        ag.addWidget(zirve_field_label("Vergi D. (F1)", "blue"), 2, 4)
+        ag.addWidget(self.txt_vd, 2, 5)
+        ag.addWidget(self.txt_vd_kodu, 2, 6)
+        ag.addWidget(zirve_field_label("Vergi/TC.Kimlik No", "blue"), 2, 7)
+        ag.addWidget(w_vkn, 2, 8, 1, 2)
+
+        ag.addWidget(zirve_field_label("GSM", "blue"), 3, 0)
+        ag.addWidget(_num_pair(self.txt_gsm_alan, self.txt_tel2), 3, 1)
+        ag.addWidget(zirve_field_label("GSM (2)", "blue"), 3, 2)
+        ag.addWidget(self.txt_gsm2, 3, 3)
+        ag.addWidget(zirve_field_label("E - Posta", "blue"), 3, 4)
+        ag.addWidget(self.txt_eposta, 3, 5, 1, 5)
+
+        ag.addWidget(zirve_field_label("Tel. (2)", "blue"), 4, 0)
+        ag.addWidget(self.txt_tel_ek2, 4, 1)
+        ag.addWidget(zirve_field_label("Tel. (3)", "blue"), 4, 2)
+        ag.addWidget(self.txt_tel_ek3, 4, 3)
+        ag.addWidget(zirve_field_label("Web Adresi", "blue"), 4, 4)
+        ag.addWidget(self.txt_web, 4, 5, 1, 5)
+
+        ag.addWidget(zirve_hline(), 5, 0, 1, 10)
+
+        ag.addWidget(zirve_field_label("Adres 2", "maroon"), 6, 0)
+        ag.addWidget(self.txt_sevk_adresi, 6, 1, 1, 9)
+
+        ag.addWidget(zirve_field_label("İlçe", "maroon"), 7, 0)
+        ag.addWidget(self.txt_ilce2, 7, 1)
+        ag.addWidget(zirve_field_label("Şehir", "maroon"), 7, 2)
+        ag.addWidget(self.txt_il2, 7, 3)
+        ag.addWidget(zirve_field_label("Posta Kodu", "maroon"), 7, 4)
+        ag.addWidget(self.txt_posta_kodu2, 7, 5)
+        ag.addWidget(zirve_field_label("Ülke", "maroon"), 7, 8)
+        ag.addWidget(self.txt_ulke2, 7, 9)
+
+        ag.addWidget(zirve_field_label("Telefon", "maroon"), 8, 0)
+        ag.addWidget(self.txt_tel_adr2, 8, 1)
+        ag.addWidget(zirve_field_label("Faks", "maroon"), 8, 2)
+        ag.addWidget(self.txt_faks_adr2, 8, 3)
+        ag.addWidget(zirve_field_label("GSM", "maroon"), 8, 4)
+        ag.addWidget(self.txt_gsm_adr2, 8, 5, 1, 3)
+        ag.addWidget(zirve_field_label("Tel. (2)", "maroon"), 8, 8)
+        ag.addWidget(self.txt_tel2_adr2, 8, 9)
+
+        ag.addWidget(zirve_hline(), 9, 0, 1, 10)
+
+        ag.addWidget(zirve_field_label("Soyadı", "maroon"), 10, 0)
+        ag.addWidget(self.txt_sahis_soyad, 10, 1)
+        ag.addWidget(zirve_field_label("Adı", "maroon"), 10, 2)
+        ag.addWidget(self.txt_sahis_ad, 10, 3)
+        ag.addWidget(zirve_field_label("Baba Adı", "maroon"), 10, 4)
+        ag.addWidget(self.txt_baba_adi, 10, 5, 1, 2)
+        ag.addWidget(zirve_field_label("Ana Adı", "maroon"), 10, 8)
+        ag.addWidget(self.txt_ana_adi, 10, 9)
+
+        ag.addWidget(zirve_field_label("D.Yeri/Yılı", "maroon"), 11, 0)
+        ag.addWidget(_num_pair(self.txt_dogum_yeri, self.txt_dogum_yili), 11, 1)
+        ag.addWidget(zirve_field_label("Cinsiyeti", "maroon"), 11, 2)
+        ag.addWidget(self.cmb_cinsiyet, 11, 3)
+        ag.addWidget(zirve_field_label("Seri No", "maroon"), 11, 4)
+        ag.addWidget(self.txt_kimlik_seri, 11, 5, 1, 2)
+        ag.addWidget(zirve_field_label("SSK/Bağkur No", "maroon"), 11, 8)
+        ag.addWidget(self.txt_ssk_bagkur, 11, 9)
+        for c in (1, 3, 5, 7, 9):
+            ag.setColumnStretch(c, 1)
+        self.form_tabs.addTab(tab_adres, "Adres ve Kimlik Bilgileri (F10)")
+
+        # Sekme 2: Diğer Bilgiler (F10)
+        tab_diger = QtWidgets.QWidget()
+        fl3 = QtWidgets.QFormLayout(tab_diger)
+        fl3.setContentsMargins(10, 10, 10, 10)
+        fl3.setSpacing(6)
+        fl3.addRow("Risk Limiti / Vade Günü:", _pair(self.spn_risk, self.spn_vade_gun))
+        fl3.addRow("İskonto / Gecikme Faizi:", _pair(self.spn_iskonto, self.spn_faiz))
+        fl3.addRow("Fiyat Grubu / Ödeme Şekli:", _pair(self.cmb_fiyat_grubu, self.cmb_odeme_sekli))
+        fl3.addRow("e-Fatura Senaryo / PK:", _pair(self.cmb_efatura_senaryo, self.txt_efatura_pk))
+        fl3.addRow("Banka Adı / Şube:", _pair(self.txt_banka_adi, self.txt_banka_sube))
+        fl3.addRow("IBAN Numarası:", self.txt_iban)
+        fl3.addRow("Ticaret Sicil / MERSİS:", _pair(self.txt_ticaret_sicil, self.txt_mersis))
+        fl3.addRow("Kısa Ad / Kart Durumu:", _pair(self.txt_kisa_ad, self.chk_aktif))
+        self.form_tabs.addTab(tab_diger, "Diğer Bilgiler (F10)")
+
+        # Sekme 3: Şube Bilgileri (F10)
+        tab_subeler = QtWidgets.QWidget()
+        sv = QtWidgets.QVBoxLayout(tab_subeler)
+        sv.setContentsMargins(8, 8, 8, 8)
+        self.tbl_subeler = QtWidgets.QTableWidget(0, 5)
+        self.tbl_subeler.setHorizontalHeaderLabels(["Şube Kodu", "Şube Adı", "Yetkili", "Telefon", "Adres"])
+        self.tbl_subeler.horizontalHeader().setSectionResizeMode(4, QtWidgets.QHeaderView.Stretch)
+        sv.addWidget(self.tbl_subeler, 1)
+        sh = QtWidgets.QHBoxLayout()
+        btn_sube_add = zirve_metal_btn("Şube Satırı Ekle", min_h=22)
+        btn_sube_add.clicked.connect(lambda: self.tbl_subeler.insertRow(self.tbl_subeler.rowCount()))
+        btn_sube_del = zirve_metal_btn("Seçili Şubeyi Sil", min_h=22)
+        btn_sube_del.clicked.connect(lambda: self.tbl_subeler.removeRow(self.tbl_subeler.currentRow()))
+        sh.addWidget(btn_sube_add)
+        sh.addWidget(btn_sube_del)
+        sh.addStretch(1)
+        sv.addLayout(sh)
+        self.form_tabs.addTab(tab_subeler, "Şube Bilgileri (F10)")
+
+        # Sekme 4: Notlar (F10)
         tab_notlar = QtWidgets.QWidget()
-        fl4 = QtWidgets.QFormLayout(tab_notlar)
-        fl4.setContentsMargins(10, 10, 10, 10)
-        fl4.setSpacing(7)
-        fl4.addRow("Ticaret Sicil / MERSİS:", _pair(self.txt_ticaret_sicil, self.txt_mersis))
-        fl4.addRow("Özel Notlar:", self.txt_notlar)
-        self.form_tabs.addTab(tab_notlar, "4. 📝 Notlar & Sicil")
+        nv = QtWidgets.QVBoxLayout(tab_notlar)
+        nv.setContentsMargins(8, 8, 8, 8)
+        nv.addWidget(self.txt_notlar, 1)
+        self.form_tabs.addTab(tab_notlar, "Notlar (F10)")
+
+        # Sekme 5: Firma Görevlileri (F10)
+        tab_gor = QtWidgets.QWidget()
+        gv = QtWidgets.QVBoxLayout(tab_gor)
+        gv.setContentsMargins(8, 8, 8, 8)
+        self.tbl_gorevliler = QtWidgets.QTableWidget(0, 5)
+        self.tbl_gorevliler.setHorizontalHeaderLabels(["Adı Soyadı", "Görevi", "Telefon", "GSM", "E-Posta"])
+        self.tbl_gorevliler.horizontalHeader().setSectionResizeMode(0, QtWidgets.QHeaderView.Stretch)
+        gv.addWidget(self.tbl_gorevliler, 1)
+        gh = QtWidgets.QHBoxLayout()
+        btn_gor_add = zirve_metal_btn("Görevli Ekle", min_h=22)
+        btn_gor_add.clicked.connect(lambda: self.tbl_gorevliler.insertRow(self.tbl_gorevliler.rowCount()))
+        gh.addWidget(btn_gor_add)
+        gh.addStretch(1)
+        gv.addLayout(gh)
+        self.form_tabs.addTab(tab_gor, "Firma Görevlileri (F10)")
+
+        # Sekme 6: Karta Özel Dosyalar (F10)
+        tab_dosya = QtWidgets.QWidget()
+        dv = QtWidgets.QVBoxLayout(tab_dosya)
+        dv.setContentsMargins(8, 8, 8, 8)
+        self.tbl_dosyalar = QtWidgets.QTableWidget(0, 4)
+        self.tbl_dosyalar.setHorizontalHeaderLabels(["Dosya Adı", "Tür", "Tarih", "Açıklama"])
+        self.tbl_dosyalar.horizontalHeader().setSectionResizeMode(0, QtWidgets.QHeaderView.Stretch)
+        dv.addWidget(self.tbl_dosyalar, 1)
+        self.form_tabs.addTab(tab_dosya, "Karta Özel Dosyalar (F10)")
 
         vbox.addWidget(self.form_tabs, 1)
 
-        if getattr(self, "_profil", "KLASIK") == "KLASIK":
-            from zirvepardus.ui.zirve_classic_theme import zirve_form_bottom_bar, zirve_hline
+        # --- Bilgi Bandı (2025 VKN / TCKN Yasal Uyarı + Canlı Doğrulama) ---
+        info_frame = QtWidgets.QFrame()
+        info_frame.setStyleSheet("QFrame { background: #FFFFFF; border: 1px solid #BDBDBD; }")
+        inf_l = QtWidgets.QHBoxLayout(info_frame)
+        inf_l.setContentsMargins(8, 5, 8, 5)
+        inf_l.setSpacing(8)
+        lbl_i = QtWidgets.QLabel("i")
+        lbl_i.setAlignment(QtCore.Qt.AlignCenter)
+        lbl_i.setFixedSize(22, 22)
+        lbl_i.setStyleSheet(
+            "background: #1D4ED8; color: #FFFFFF; font-weight: bold; font-size: 13px; border-radius: 11px;"
+        )
+        inf_l.addWidget(lbl_i)
+        self.lbl_vkn_durum = QtWidgets.QLabel(
+            "2025 yılı itibarıyla, 9.900 TL ve üzeri faturalar için alıcının adı, soyadı ve TC kimlik numarası "
+            "(veya firma adı ve VKN) bilgilerinin doğru şekilde girilmesi zorunludur!"
+        )
+        self.lbl_vkn_durum.setWordWrap(True)
+        self.lbl_vkn_durum.setStyleSheet("border: none; background: transparent; color: #111111; font-size: 10.5px;")
+        inf_l.addWidget(self.lbl_vkn_durum, 1)
+        vbox.addWidget(info_frame)
 
-            vbox.addWidget(zirve_hline())
-            btn_bar, self.btn_save, btn_save_new, btn_close = zirve_form_bottom_bar(
-                "Kaydet / Çık (F2)", "Kaydet / Yeni Kart (F6)", "Kapat (Esc)"
-            )
-            self.btn_save.clicked.connect(self._on_save)
-            btn_save_new.clicked.connect(self._on_save_new)
-            btn_close.clicked.connect(self.reject)
-            vbox.addLayout(btn_bar)
-            QtWidgets.QShortcut(QtGui.QKeySequence("F6"), self, self._on_save_new)
-        else:
-            btn_bar = QtWidgets.QHBoxLayout()
-            btn_bar.setSpacing(6)
-            save_label = "💾 Sakla [Alt+S]" if getattr(self, "_profil", "KLASIK") == "MIKRO" else "💾 Kaydet [F2]"
-            self.btn_save = QtWidgets.QPushButton(save_label)
-            self.btn_save.setObjectName("PrimaryBtn")
-            self.btn_save.clicked.connect(self._on_save)
-            btn_close = QtWidgets.QPushButton("Kapat [Esc]")
-            btn_close.clicked.connect(self.reject)
-            btn_bar.addStretch(1)
-            btn_bar.addWidget(self.btn_save)
-            btn_bar.addWidget(btn_close)
-            vbox.addLayout(btn_bar)
+        def _update_vkn_badge(text: str) -> None:
+            digits = "".join(ch for ch in text if ch.isdigit())
+            if not digits:
+                self.lbl_vkn_durum.setText(
+                    "2025 yılı itibarıyla, 9.900 TL ve üzeri faturalar için alıcının adı, soyadı ve TC kimlik numarası "
+                    "(veya firma adı ve VKN) bilgilerinin doğru şekilde girilmesi zorunludur!"
+                )
+                self.lbl_vkn_durum.setStyleSheet("border: none; background: transparent; color: #111111; font-size: 10.5px;")
+            elif len(digits) == 10 and len(digits) == len(text.strip()):
+                self.lbl_vkn_durum.setText("✅ Geçerli Kurumsal VKN formatı (10 hane)")
+                self.lbl_vkn_durum.setStyleSheet("border: none; background: transparent; color: #166534; font-weight: bold; font-size: 10.5px;")
+            elif len(digits) == 11 and len(digits) == len(text.strip()):
+                self.lbl_vkn_durum.setText("✅ Geçerli Şahıs / TCKN formatı (11 hane)")
+                self.lbl_vkn_durum.setStyleSheet("border: none; background: transparent; color: #166534; font-weight: bold; font-size: 10.5px;")
+            else:
+                self.lbl_vkn_durum.setText(f"⚠️ VKN/TCKN 10 veya 11 rakam olmalıdır (Şu an: {len(text.strip())} karakter)")
+                self.lbl_vkn_durum.setStyleSheet("border: none; background: transparent; color: #92400E; font-weight: bold; font-size: 10.5px;")
+
+        self.txt_vkn.textChanged.connect(_update_vkn_badge)
+
+        # --- Alt Onay Kutuları + 4 Metalik Buton + Kayıt Gezgini ---
+        bot_grid = QtWidgets.QHBoxLayout()
+        bot_grid.setSpacing(10)
+
+        left_bot = QtWidgets.QVBoxLayout()
+        left_bot.setSpacing(4)
+        chk_row = QtWidgets.QHBoxLayout()
+        chk_row.setSpacing(24)
+        self.chk_sms_bilgi = QtWidgets.QCheckBox("SMS ile bilgilendirilmek istiyorum")
+        self.chk_mail_bilgi = QtWidgets.QCheckBox("Mail ile bilgilendirilmek istiyorum")
+        self.chk_kagit_fatura = QtWidgets.QCheckBox("Faturalarımın kağıt fatura olarak gönderilmesini istiyorum")
+        chk_row.addWidget(self.chk_sms_bilgi)
+        chk_row.addWidget(self.chk_mail_bilgi)
+        chk_row.addWidget(self.chk_kagit_fatura)
+        chk_row.addStretch(1)
+        left_bot.addLayout(chk_row)
+
+        btn_bar = QtWidgets.QHBoxLayout()
+        btn_bar.setSpacing(10)
+        self.btn_save = zirve_metal_btn("Kaydet (F2)", text_color="#111111", min_h=27, primary_blue=True)
+        self.btn_save_new = zirve_metal_btn("Kaydet / Yeni Kart (F6)", text_color="#111111", min_h=27)
+        self.btn_copy_card = zirve_metal_btn("Kart Kopyala (F5)", text_color="#111111", min_h=27)
+        btn_close = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=27)
+        self.btn_save.clicked.connect(self._on_save)
+        self.btn_save_new.clicked.connect(self._on_save_new)
+        self.btn_copy_card.clicked.connect(self._on_copy_card)
+        btn_close.clicked.connect(self.reject)
+        btn_bar.addWidget(self.btn_save, 1)
+        btn_bar.addWidget(self.btn_save_new, 1)
+        btn_bar.addWidget(self.btn_copy_card, 1)
+        btn_bar.addWidget(btn_close, 1)
+        left_bot.addLayout(btn_bar)
+        bot_grid.addLayout(left_bot, 1)
+
+        nav_box = QtWidgets.QGroupBox("Kayıt Gezgini")
+        nav_box.setStyleSheet("QGroupBox { color: #111111; font-weight: normal; margin-top: 6px; padding-top: 8px; }")
+        nh = QtWidgets.QHBoxLayout(nav_box)
+        nh.setContentsMargins(10, 4, 10, 4)
+        nh.setSpacing(6)
+        for sym, act in [("⏮", "FIRST"), ("◀", "PREV"), ("▶", "NEXT"), ("⏭", "LAST")]:
+            nb = zirve_metal_btn(sym, text_color="#1D4ED8", min_h=24)
+            nb.setFixedWidth(28)
+            nb.clicked.connect(lambda _c=False, a=act: self._navigate_cari(a))
+            nh.addWidget(nb)
+        bot_grid.addWidget(nav_box)
+        vbox.addLayout(bot_grid)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, self._on_save)
+        QtWidgets.QShortcut(QtGui.QKeySequence("F5"), self, self._on_copy_card)
+        QtWidgets.QShortcut(QtGui.QKeySequence("F6"), self, self._on_save_new)
+        QtWidgets.QShortcut(
+            QtGui.QKeySequence("F10"),
+            self,
+            lambda: self.form_tabs.setCurrentIndex((self.form_tabs.currentIndex() + 1) % self.form_tabs.count()),
+        )
 
     def _on_save(self) -> None:
         if self.module.save_cari():
@@ -870,21 +1160,49 @@ class CariKartDialog(QtWidgets.QDialog):
             self.module.prepare_new_cari()
             self.set_mode("NEW")
 
+    def _on_copy_card(self) -> None:
+        mevcut = self.txt_kod.text().strip()
+        self.module.secili_cari_id = None
+        if mevcut:
+            self.txt_kod.setText(f"{mevcut}_KOPYA")
+        self.set_mode("NEW")
+
+    def _navigate_cari(self, action: str) -> None:
+        tbl = self.module.tbl_cariler
+        cnt = tbl.rowCount()
+        if cnt <= 0:
+            return
+        cur = max(0, tbl.currentRow())
+        if action == "FIRST":
+            target = 0
+        elif action == "PREV":
+            target = max(0, cur - 1)
+        elif action == "NEXT":
+            target = min(cnt - 1, cur + 1)
+        else:
+            target = cnt - 1
+        tbl.selectRow(target)
+        self.module.on_cari_selected()
+
     def set_mode(self, mode: str) -> None:
         self._mode = mode
         is_inspect = mode == "INSPECT"
-        for w in self.form_tabs.findChildren(QtWidgets.QLineEdit):
+        for w in self.findChildren(QtWidgets.QLineEdit):
             w.setReadOnly(is_inspect)
-        for w in self.form_tabs.findChildren(QtWidgets.QPlainTextEdit):
+        for w in self.findChildren(QtWidgets.QPlainTextEdit):
             w.setReadOnly(is_inspect)
-        for w in self.form_tabs.findChildren(QtWidgets.QAbstractSpinBox):
+        for w in self.findChildren(QtWidgets.QAbstractSpinBox):
             w.setReadOnly(is_inspect)
-        for w in self.form_tabs.findChildren(QtWidgets.QComboBox):
+        for w in self.findChildren(QtWidgets.QComboBox):
             w.setEnabled(not is_inspect)
-        for w in self.form_tabs.findChildren(QtWidgets.QCheckBox):
+        for w in self.findChildren(QtWidgets.QCheckBox):
             w.setEnabled(not is_inspect)
         self.btn_save.setVisible(not is_inspect)
+        if getattr(self, "btn_save_new", None) is not None:
+            self.btn_save_new.setVisible(not is_inspect)
         self.btn_switch_edit.setVisible(is_inspect)
+        if self._profil == "KLASIK":
+            self.mode_banner.setVisible(is_inspect)
 
         if mode == "NEW":
             if self._profil == "LOGO_TIGER":

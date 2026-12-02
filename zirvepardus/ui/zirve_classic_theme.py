@@ -104,16 +104,22 @@ def zirve_metal_btn(
     text: str,
     text_color: str = "#111111",
     min_h: int = 25,
+    primary_blue: bool = False,
 ) -> QtWidgets.QPushButton:
-    """Gerçek Zirve Finansman 3D gümüş-gri metalik gradyan buton."""
+    """Gerçek Zirve Finansman 3D gümüş-gri (veya mavi-gümüş) metalik gradyan buton."""
     btn = QtWidgets.QPushButton(text)
     btn.setCursor(QtCore.Qt.PointingHandCursor)
     btn.setMinimumHeight(min_h)
+    if primary_blue:
+        grad = "stop:0 #F3F8FF, stop:0.48 #D5E5FA, stop:0.52 #B8D2F5, stop:1 #8FB6EB"
+        border = "#4B73B1"
+    else:
+        grad = "stop:0 #FAFAFA, stop:0.48 #E4E4E4, stop:0.52 #D0D0D0, stop:1 #9A9A9A"
+        border = "#7A7A7A"
     btn.setStyleSheet(
         f"QPushButton {{ "
-        f"background: qlineargradient(x1:0, y1:0, x2:0, y2:1, "
-        f"stop:0 #FAFAFA, stop:0.48 #E4E4E4, stop:0.52 #D0D0D0, stop:1 #9A9A9A); "
-        f"border: 1px solid #7A7A7A; border-radius: 2px; padding: 3px 10px; "
+        f"background: qlineargradient(x1:0, y1:0, x2:0, y2:1, {grad}); "
+        f"border: 1px solid {border}; border-radius: 2px; padding: 3px 10px; "
         f"font-weight: bold; font-size: 11px; color: {text_color}; }}"
         f"QPushButton:hover {{ "
         f"background: qlineargradient(x1:0, y1:0, x2:0, y2:1, "
@@ -175,12 +181,13 @@ QTabBar::tab {
     padding: 4px 14px;
     margin-right: 1px;
     font-size: 11px;
-    min-width: 72px;
+    font-weight: normal;
 }
 QTabBar::tab:selected {
-    background-color: #F0F0F0;
+    background-color: #B4C7E7;
+    color: #000080;
     border-bottom-color: #F0F0F0;
-    font-weight: bold;
+    font-weight: normal;
 }
 """
 
@@ -203,11 +210,12 @@ def zirve_form_title(text: str) -> QtWidgets.QLabel:
 
 
 def zirve_field_label(text: str, tone: str = "black") -> QtWidgets.QLabel:
-    """Klasik Zirve iç form alan etiketi (black / blue / maroon)."""
+    """Klasik Zirve iç form alan etiketi (black / blue / maroon / red)."""
     colors = {
         "black": "#111111",
         "blue": "#000080",
         "maroon": "#8B0000",
+        "red": "#CC0000",
     }
     lbl = QtWidgets.QLabel(text)
     lbl.setAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
