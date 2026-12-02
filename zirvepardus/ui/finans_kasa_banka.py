@@ -1348,6 +1348,8 @@ class BankaModuleWidget(QtWidgets.QWidget):
         self._banka_dlg = _KartFormDialog("Banka Hesap Kartı", grp_bform, self.save_banka_karti, self)
 
         self.tabs.addTab(tab_bankalar, "💳 Banka Hesap Kartları Yönetimi")
+        self.tabs.addTab(self._build_pos_tab(), "💳 POS Hareketleri")
+        self.tabs.addTab(self._build_kredi_tab(), "🏛️ Banka Kredileri")
         from zirvepardus.ui.raporlar import attach_raporlar_tab
         self.raporlar_tab = attach_raporlar_tab(self.tabs, self.repo, self.firma_id, "banka")
         vbox.addWidget(self.tabs, 1)
@@ -1428,6 +1430,154 @@ class BankaModuleWidget(QtWidgets.QWidget):
     def refresh_all(self) -> None:
         self.refresh_banka_listesi()
         self.refresh_ekstre()
+        if hasattr(self, "tbl_pos"):
+            self.refresh_pos_hareketleri()
+
+    def _build_pos_tab(self) -> QtWidgets.QWidget:
+        w = QtWidgets.QWidget()
+        v = QtWidgets.QVBoxLayout(w)
+        v.setContentsMargins(6, 6, 6, 6)
+        v.setSpacing(6)
+
+        top = QtWidgets.QHBoxLayout()
+        self.spn_pos_brut = QtWidgets.QDoubleSpinBox()
+        self.spn_pos_brut.setRange(1.0, 999_999_999.0)
+        self.spn_pos_brut.setValue(1000.0)
+        self.spn_pos_brut.setSuffix(" ₺")
+        self.spn_pos_komisyon = QtWidgets.QDoubleSpinBox()
+        self.spn_pos_komisyon.setRange(0.0, 25.0)
+        self.spn_pos_komisyon.setValue(2.5)
+        self.spn_pos_komisyon.setSuffix(" %")
+        btn_pos_add = QtWidgets.QPushButton("➕ POS Tahsilatı Ekle")
+        btn_pos_add.setObjectName("SuccessBtn")
+        btn_pos_add.clicked.connect(self._add_pos_tahsilat)
+        top.addWidget(QtWidgets.QLabel("POS Brüt Tutar:"))
+        top.addWidget(self.spn_pos_brut)
+        top.addWidget(QtWidgets.QLabel("Komisyon Oranı:"))
+        top.addWidget(self.spn_pos_komisyon)
+        top.addWidget(btn_pos_add)
+        top.addStretch(1)
+        v.addLayout(top)
+
+        self.tbl_pos = QtWidgets.QTableWidget(0, 6)
+        self.tbl_pos.setHorizontalHeaderLabels(["Tarih", "Dekont No", "Banka", "Açıklama", "Brüt (TL)", "Tahmini Net (TL)"])
+        self.tbl_pos.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_pos.setAlternatingRowColors(True)
+        self.tbl_pos.verticalHeader().setVisible(False)
+        self.tbl_pos.horizontalHeader().setSectionResizeMode(3, QtWidgets.QHeaderView.Stretch)
+        v.addWidget(self.tbl_pos, 1)
+        return w
+
+    def _add_pos_tahsilat(self) -> None:
+        bankalar = self.repo.list_bankalar(self.firma_id)
+        if not bankalar:
+            return
+        bid = int(bankalar[0]["id"])
+        brut = float(self.spn_pos_brut.value())
+        kom_oran = float(self.spn_pos_komisyon.value())
+        net = round(brut * (1.0 - kom_oran / 100.0), 2)
+        self.repo.save_banka_hareketi(
+            firma_id=self.firma_id,
+            banka_id=bid,
+            tarih=QtCore.QDate.currentDate().toString("yyyy-MM-dd"),
+            dekont_no=f"POS-{self.tbl_pos.rowCount() + 1:04d}",
+            islem_turu="POS_TAHSILAT",
+            tutar=net,
+            aciklama=f"POS Tahsilatı (Brüt {fmt_money(brut)} ₺, %{kom_oran:.2f} komisyon)",
+            entegre_et=False,
+        )
+        self.refresh_all()
+        self.veri_degisti.emit()
+
+    def refresh_pos_hareketleri(self) -> None:
+        rows = [
+            h
+            for h in self.repo.list_banka_hareketleri(self.firma_id)
+            if "POS" in str(h.get("islem_turu") or "").upper() or "POS" in str(h.get("aciklama") or "").upper()
+        ]
+        self.tbl_pos.setRowCount(len(rows))
+        for i, h in enumerate(rows):
+            tutar = float(h.get("giris") or 0.0)
+            vals = [
+                h.get("tarih") or "",
+                h.get("dekont_no") or "",
+                h.get("banka_adi") or "",
+                h.get("aciklama") or "",
+                fmt_money(tutar),
+                fmt_money(tutar),
+            ]
+            for j, val in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(str(val))
+                if j >= 4:
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.tbl_pos.setItem(i, j, it)
+
+    def _build_kredi_tab(self) -> QtWidgets.QWidget:
+        w = QtWidgets.QWidget()
+        v = QtWidgets.QVBoxLayout(w)
+        v.setContentsMargins(6, 6, 6, 6)
+        v.setSpacing(6)
+
+        frm = QtWidgets.QHBoxLayout()
+        self.spn_kredi_anapara = QtWidgets.QDoubleSpinBox()
+        self.spn_kredi_anapara.setRange(100.0, 999_999_999.0)
+        self.spn_kredi_anapara.setValue(120000.0)
+        self.spn_kredi_anapara.setSuffix(" ₺")
+        self.spn_kredi_faiz = QtWidgets.QDoubleSpinBox()
+        self.spn_kredi_faiz.setRange(0.0, 20.0)
+        self.spn_kredi_faiz.setValue(3.5)
+        self.spn_kredi_faiz.setSuffix(" % (Aylık)")
+        self.spn_kredi_vade = QtWidgets.QSpinBox()
+        self.spn_kredi_vade.setRange(1, 120)
+        self.spn_kredi_vade.setValue(12)
+        self.spn_kredi_vade.setSuffix(" Ay")
+        btn_hesapla = QtWidgets.QPushButton("📅 Taksit Planı Oluştur")
+        btn_hesapla.setObjectName("PrimaryBtn")
+        btn_hesapla.clicked.connect(self.hesapla_kredi_plani)
+        frm.addWidget(QtWidgets.QLabel("Kredi Anapara:"))
+        frm.addWidget(self.spn_kredi_anapara)
+        frm.addWidget(QtWidgets.QLabel("Faiz:"))
+        frm.addWidget(self.spn_kredi_faiz)
+        frm.addWidget(QtWidgets.QLabel("Vade:"))
+        frm.addWidget(self.spn_kredi_vade)
+        frm.addWidget(btn_hesapla)
+        frm.addStretch(1)
+        v.addLayout(frm)
+
+        self.tbl_kredi_plan = QtWidgets.QTableWidget(0, 6)
+        self.tbl_kredi_plan.setHorizontalHeaderLabels(["Taksit No", "Vade Tarihi", "Taksit Tutarı", "Anapara", "Faiz", "Kalan Anapara"])
+        self.tbl_kredi_plan.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_kredi_plan.setAlternatingRowColors(True)
+        self.tbl_kredi_plan.verticalHeader().setVisible(False)
+        self.tbl_kredi_plan.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
+        v.addWidget(self.tbl_kredi_plan, 1)
+        self.hesapla_kredi_plani()
+        return w
+
+    def hesapla_kredi_plani(self) -> int:
+        anapara = float(self.spn_kredi_anapara.value())
+        r = float(self.spn_kredi_faiz.value()) / 100.0
+        n = int(self.spn_kredi_vade.value())
+        if r > 0:
+            taksit = anapara * (r * (1 + r) ** n) / (((1 + r) ** n) - 1)
+        else:
+            taksit = anapara / max(1, n)
+        kalan = anapara
+        bas = QtCore.QDate.currentDate()
+        self.tbl_kredi_plan.setRowCount(n)
+        for i in range(n):
+            faiz_t = round(kalan * r, 2)
+            ana_t = round(taksit - faiz_t, 2) if i < n - 1 else round(kalan, 2)
+            taksit_t = round(ana_t + faiz_t, 2)
+            kalan = max(0.0, round(kalan - ana_t, 2))
+            vade_str = bas.addMonths(i + 1).toString("dd.MM.yyyy")
+            vals = [str(i + 1), vade_str, fmt_money(taksit_t), fmt_money(ana_t), fmt_money(faiz_t), fmt_money(kalan)]
+            for j, val in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(val)
+                if j >= 2:
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.tbl_kredi_plan.setItem(i, j, it)
+        return n
 
     def refresh_banka_listesi(self) -> None:
         bankalar = self.repo.list_bankalar(self.firma_id)

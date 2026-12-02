@@ -349,7 +349,26 @@ class FaturaModuleWidget(QtWidgets.QWidget):
             ],
             show_evrak_seri=True,
         )
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+F1"), self, lambda: self._set_fatura_turu_shortcut("SATIS"))
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+F2"), self, lambda: self._set_fatura_turu_shortcut("SATIS_IADE"))
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+F3"), self, lambda: self._set_fatura_turu_shortcut("ALIS"))
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+F4"), self, lambda: self._set_fatura_turu_shortcut("ALIS_IADE"))
         self.refresh_all()
+
+    def _set_fatura_turu_shortcut(self, tur: str) -> None:
+        self.tabs.setCurrentIndex(0)
+        if hasattr(self, "cmb_fatura_turu"):
+            idx = self.cmb_fatura_turu.findData(tur)
+            if idx >= 0:
+                self.cmb_fatura_turu.setCurrentIndex(idx)
+
+    def open_toplu_fatura_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveTopluFaturaDialog
+
+        dlg = ZirveTopluFaturaDialog(self.repo, self.firma_id, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted:
+            self.refresh_all()
+            self.veri_degisti.emit()
 
     # ------------------------------------------------------------------
     # 1. FATURA GİRİŞİ SEKMESİ
@@ -762,6 +781,11 @@ class FaturaModuleWidget(QtWidgets.QWidget):
         btn_csv = QtWidgets.QPushButton("Excel / CSV Aktar")
         btn_csv.clicked.connect(lambda: export_table_to_csv(self, self.tbl_faturalar, "faturalar_listesi.csv"))
         top.addWidget(btn_csv)
+
+        btn_toplu = QtWidgets.QPushButton("📑 Toplu Fatura Oluşturma")
+        btn_toplu.setObjectName("SuccessBtn")
+        btn_toplu.clicked.connect(self.open_toplu_fatura_dialog)
+        top.addWidget(btn_toplu)
         vbox.addLayout(top)
 
         self.tbl_faturalar = QtWidgets.QTableWidget(0, 11)
@@ -2748,6 +2772,10 @@ class IrsaliyeSiparisWidget(QtWidgets.QWidget):
         btn_faturala.setObjectName("SuccessBtn")
         btn_faturala.clicked.connect(self.convert_to_invoice)
         bar.addWidget(btn_faturala)
+        btn_sip_rapor = QtWidgets.QPushButton("📊 Sipariş Raporları (F5)")
+        btn_sip_rapor.setObjectName("PrimaryBtn")
+        btn_sip_rapor.clicked.connect(self.open_siparis_raporlari)
+        bar.addWidget(btn_sip_rapor)
         list_l.addLayout(bar)
 
         self.table = QtWidgets.QTableWidget(0, 7)
@@ -2808,6 +2836,11 @@ class IrsaliyeSiparisWidget(QtWidgets.QWidget):
         self.cmb_stok.currentIndexChanged.connect(self._on_stok_changed)
         self.refresh_all()
         self.add_empty_row()
+
+    def open_siparis_raporlari(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveSiparisRaporDialog
+
+        ZirveSiparisRaporDialog(self.repo, self.firma_id, parent=self).exec_()
 
     def _on_stok_changed(self) -> None:
         s = self.cmb_stok.currentData()

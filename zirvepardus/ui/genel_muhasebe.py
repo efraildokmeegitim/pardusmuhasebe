@@ -385,6 +385,17 @@ class GenelMuhasebeWidget(QtWidgets.QWidget):
         self.ustad_fis_tab.fis_olusturuldu.connect(lambda _ids: (self.refresh_all(), self.veri_degisti.emit()))
         self.tabs.addTab(self.ustad_fis_tab, "🧙 Üstad Fiş")
 
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveMuavinTabWidget
+
+        self.muavin_tab = ZirveMuavinTabWidget(
+            self.repo,
+            self.firma_id,
+            on_goto_mizan=lambda: self.tabs.setCurrentIndex(3),
+            on_goto_fis_list=lambda: self.tabs.setCurrentIndex(1),
+            parent=self.tabs,
+        )
+        self.tabs.addTab(self.muavin_tab, "7. 📖 Muavin Defteri")
+
         self.tabs.currentChanged.connect(self._on_tab_changed)
 
         vbox.addWidget(
@@ -1491,6 +1502,8 @@ class GenelMuhasebeWidget(QtWidgets.QWidget):
         self.refresh_mizan()
         self.refresh_yevmiye()
         self.refresh_mali_tablolar()
+        if hasattr(self, "muavin_tab"):
+            self.muavin_tab.refresh_muavin()
 
     def refresh_kpi_cards(self) -> None:
         try:

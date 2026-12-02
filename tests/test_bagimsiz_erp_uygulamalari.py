@@ -1204,6 +1204,61 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertEqual(ff.tbl.item(0, 0).text(), "STK-999")
         ff.close()
 
+    def test_zirve_finansman_gercek_ekran_modulleri(self) -> None:
+        from zirvepardus.ui.finans_kasa_banka import BankaModuleWidget
+        from zirvepardus.ui.genel_muhasebe import GenelMuhasebeWidget
+        from zirvepardus.ui.zirve_finansman_dialogs import (
+            ZirveCariDekontDialog,
+            ZirveMuavinTabWidget,
+            ZirveSiparisRaporDialog,
+            ZirveTopluFaturaDialog,
+        )
+
+        # 1. ZirveCariDekontDialog
+        self.repo.upsert_cari(self.firma_id, "120.77.001", "Zirve Test Cari 1", cari_tipi="ALICI")
+        self.repo.upsert_cari(self.firma_id, "120.77.002", "Zirve Test Cari 2", cari_tipi="ALICI")
+        self.repo.upsert_stok(self.firma_id, "STK-777", "Zirve Hizmet Kalemi", alis_fiyati=500.0, satis_fiyati=1000.0, kdv_orani=20.0)
+
+        dk = ZirveCariDekontDialog(self.repo, self.firma_id, default_tur="BORC_DEKONTU")
+        dk.spn_tutar.setValue(3200.0)
+        dk.txt_aciklama.setText("Vade farkı borç dekontu")
+        hid = dk.save_dekont(close_after=True)
+        self.assertIsNotNone(hid)
+        self.assertEqual(len(dk.saved_ids), 1)
+        dk.close()
+
+        # 2. ZirveTopluFaturaDialog (2 işaretli cariye toplu fatura)
+        tf = ZirveTopluFaturaDialog(self.repo, self.firma_id)
+        tf._select_all_cariler()
+        stok_777 = next(s for s in self.repo.list_stoklar(self.firma_id) if s["kod"] == "STK-777")
+        tf.add_stok_row(stok_777, miktar=2.0)
+        created = tf.create_bulk_invoices()
+        self.assertGreaterEqual(len(created), 2)
+        tf.close()
+
+        # 3. ZirveSiparisRaporDialog
+        sr = ZirveSiparisRaporDialog(self.repo, self.firma_id)
+        self.assertEqual(len(sr.rapor_radios), 8)
+        self.assertGreaterEqual(sr.run_report(), 0)
+        sr.clear_filters()
+        sr.close()
+
+        # 4. ZirveMuavinTabWidget + GenelMuhasebeWidget entegrasyonu
+        gm = GenelMuhasebeWidget(self.repo, self.firma_id, close_cb=lambda: None)
+        self.assertIsInstance(gm.muavin_tab, ZirveMuavinTabWidget)
+        gm.muavin_tab.txt_hesap_kod.setText("100.01")
+        self.assertGreaterEqual(gm.muavin_tab.refresh_muavin(), 0)
+        self.assertIn("Dönem Toplamı", gm.muavin_tab.lbl_muavin_ozet.text())
+        gm.close()
+
+        # 5. BankaModuleWidget POS Hareketleri + Banka Kredileri
+        bm = BankaModuleWidget(self.repo, self.firma_id, close_cb=lambda: None)
+        self.assertTrue(hasattr(bm, "tbl_pos"))
+        self.assertTrue(hasattr(bm, "tbl_kredi_plan"))
+        bm.spn_kredi_vade.setValue(6)
+        self.assertEqual(bm.hesapla_kredi_plani(), 6)
+        bm.close()
+
 
 if __name__ == "__main__":
     unittest.main()

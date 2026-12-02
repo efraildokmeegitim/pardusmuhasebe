@@ -1146,6 +1146,20 @@ class CariModuleWidget(QtWidgets.QWidget):
         btn_sil.clicked.connect(self.delete_cari_action)
         act_row.addWidget(btn_sil)
 
+        btn_kopya = QtWidgets.QPushButton("📄 Kart Kopyala [F6]")
+        btn_kopya.setCursor(QtCore.Qt.PointingHandCursor)
+        btn_kopya.clicked.connect(self.copy_selected_cari)
+        act_row.addWidget(btn_kopya)
+
+        btn_dekont = QtWidgets.QPushButton("🧾 Dekont İşlemleri [F8]")
+        btn_dekont.setObjectName("PrimaryBtn")
+        btn_dekont.setCursor(QtCore.Qt.PointingHandCursor)
+        btn_dekont.clicked.connect(self.open_dekont_dialog)
+        act_row.addWidget(btn_dekont)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("F6"), self, activated=self.copy_selected_cari)
+        QtWidgets.QShortcut(QtGui.QKeySequence("F8"), self, activated=self.open_dekont_dialog)
+
         act_row.addStretch(1)
         btn_ekstre_git = QtWidgets.QPushButton("📑 Cari Ekstresi")
         btn_ekstre_git.setCursor(QtCore.Qt.PointingHandCursor)
@@ -1558,6 +1572,25 @@ class CariModuleWidget(QtWidgets.QWidget):
 
         cari_data = self.repo.get_cari(self.secili_cari_id)
         open_cari_kart_form(self, mode="EDIT", cari_data=cari_data)
+
+    def copy_selected_cari(self) -> None:
+        if self.tbl_cari.currentRow() < 0 or not self.secili_cari_id:
+            return
+        from zirvepardus.ui.erp_forms import open_cari_kart_form
+
+        cari_data = dict(self.repo.get_cari(self.secili_cari_id) or {})
+        cari_data.pop("id", None)
+        cari_data["kod"] = f"{cari_data.get('kod', 'CRI')}_KOPYA"
+        open_cari_kart_form(self, mode="NEW", cari_data=cari_data)
+
+    def open_dekont_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveCariDekontDialog
+
+        cari = self.repo.get_cari(self.secili_cari_id) if self.secili_cari_id else None
+        dlg = ZirveCariDekontDialog(self.repo, self.firma_id, default_cari=cari, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted:
+            self.refresh_all()
+            self.veri_degisti.emit()
 
     def _on_cari_selected(self) -> None:
         r = self.tbl_cari.currentRow()
