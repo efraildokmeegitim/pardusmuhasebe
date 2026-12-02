@@ -1544,16 +1544,33 @@ class CariModuleWidget(QtWidgets.QWidget):
         b_dek.setMenu(dek_menu)
         self.b_dek = b_dek
         b_bnk = zirve_metal_btn("Banka İşlemleri (F9)", min_h=23)
+        b_bnk.clicked.connect(self.open_banka_fisi_dialog)
+        self.b_bnk = b_bnk
+
         b_fat = zirve_metal_btn("Fatura İşlemleri (Alt + F)", min_h=23)
+        fat_menu = QtWidgets.QMenu(b_fat)
+        fat_menu.addAction("Fatura Raporları", self.open_fatura_rapor_dialog)
+        fat_menu.addAction("Toplu Fatura Oluşturma", self.open_toplu_fatura_dialog)
+        b_fat.setMenu(fat_menu)
+        self.b_fat = b_fat
+
         b_cek = zirve_metal_btn("Çek / Senet İşlemleri (Alt + S)", min_h=23)
+        b_cek.clicked.connect(self.open_cek_senet_durum_dialog)
+        self.b_cek = b_cek
+
         b_har = zirve_metal_btn("Hareketler", text_color="#8B0000", min_h=23)
         b_har.clicked.connect(self.refresh_ekstre)
         b_odm = zirve_metal_btn("Ödeme Planı", text_color="#8B0000", min_h=23)
         b_odm.clicked.connect(self.open_babs_mutabakat)
 
         b_evr = zirve_metal_btn("Evrak Bul (Alt + B)", min_h=23)
+        b_evr.clicked.connect(self.find_ekstre_evrak_dialog)
+        self.b_evr = b_evr
+
         b_inc = zirve_metal_btn("Fiş İncele (Alt + N)", min_h=23)
+        b_inc.clicked.connect(lambda: self.open_dekont_dialog("BORC"))
         b_fdz = zirve_metal_btn("Fiş Düzelt (F7)", min_h=23)
+        b_fdz.clicked.connect(lambda: self.open_dekont_dialog("ALACAK"))
         b_fsil = zirve_metal_btn("Fiş Sil (Ctrl + Del)", min_h=23)
         b_fsil.clicked.connect(self._delete_secili_ekstre_hareket)
 
@@ -1951,6 +1968,48 @@ class CariModuleWidget(QtWidgets.QWidget):
         if dlg.exec_() == QtWidgets.QDialog.Accepted or dlg.deleted_count:
             self.refresh_all()
             self.veri_degisti.emit()
+
+    def open_banka_fisi_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveBankaFisiDialog
+
+        dlg = ZirveBankaFisiDialog(self.repo, self.firma_id, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted or dlg.saved_ids:
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def open_fatura_rapor_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveFaturaRaporDialog
+
+        dlg = ZirveFaturaRaporDialog(self.repo, self.firma_id, parent=self)
+        dlg.exec_()
+
+    def open_toplu_fatura_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveTopluFaturaDialog
+
+        dlg = ZirveTopluFaturaDialog(self.repo, self.firma_id, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted:
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def open_cek_senet_durum_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveCekSenetDurumDegistirDialog
+
+        dlg = ZirveCekSenetDurumDegistirDialog(self.repo, self.firma_id, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted or dlg.updated_count:
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def find_ekstre_evrak_dialog(self) -> None:
+        txt, ok = QtWidgets.QInputDialog.getText(self, "Evrak Bul", "Evrak No veya Açıklama:")
+        if not ok or not txt.strip():
+            return
+        q = txt.strip().upper()
+        for r in range(self.tbl_ekstre.rowCount()):
+            row_txt = " ".join(self.tbl_ekstre.item(r, c).text().upper() if self.tbl_ekstre.item(r, c) else "" for c in range(self.tbl_ekstre.columnCount()))
+            if q in row_txt:
+                self.tbl_ekstre.selectRow(r)
+                return
+        QtWidgets.QMessageBox.information(self, "Evrak Bul", f"'{txt}' ile eşleşen hareket bulunamadı.")
 
     def _delete_secili_ekstre_hareket(self) -> None:
         r = self.tbl_ekstre.currentRow()

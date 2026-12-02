@@ -1842,6 +1842,46 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertEqual(fm.cmb_turu.currentData(), "ALIS")
         win_f.close()
 
+    def test_cari_ve_banka_tum_buton_ve_kisayol_baglantilari(self) -> None:
+        from PyQt5 import QtCore, QtGui
+        from zirvepardus.ui.zirve_classic_theme import install_window_maximize_support
+        from zirvepardus.ui.cari_stok import CariModuleWidget
+        from zirvepardus.ui.finans_kasa_banka import BankaModuleWidget
+
+        app = QtWidgets.QApplication.instance()
+        flt = install_window_maximize_support(app)
+
+        win_c = QtWidgets.QMainWindow()
+        win_c.arayuz_profili = "KLASIK"
+        closed_c = []
+        cm = CariModuleWidget(self.repo, self.firma_id, close_cb=lambda: closed_c.append(True), parent=win_c)
+        self.assertTrue(hasattr(cm, "b_bnk"))
+        self.assertIsNotNone(cm.b_fat.menu())
+        self.assertTrue(hasattr(cm, "b_cek"))
+        self.assertTrue(hasattr(cm, "b_evr"))
+        win_c.setCentralWidget(cm)
+        win_c.show()
+        app.processEvents()
+        self.assertTrue(flt.eventFilter(cm.tbl_ekstre, QtGui.QKeyEvent(QtCore.QEvent.KeyPress, QtCore.Qt.Key_Escape, QtCore.Qt.NoModifier)))
+        self.assertEqual(len(closed_c), 1)
+        win_c.close()
+
+        win_b = QtWidgets.QMainWindow()
+        win_b.arayuz_profili = "KLASIK"
+        closed_b = []
+        bm = BankaModuleWidget(self.repo, self.firma_id, close_cb=lambda: closed_b.append(True), parent=win_b)
+        self.assertTrue(hasattr(bm, "btn_online"))
+        self.assertTrue(hasattr(bm, "b_evr"))
+        self.assertTrue(hasattr(bm, "b_fis_yaz"))
+        win_b.setCentralWidget(bm)
+        win_b.show()
+        app.processEvents()
+        self.assertTrue(flt.eventFilter(bm.table, QtGui.QKeyEvent(QtCore.QEvent.KeyPress, QtCore.Qt.Key_F5, QtCore.Qt.NoModifier)))
+        self.assertEqual(bm.tabs.currentIndex(), 2)
+        self.assertTrue(flt.eventFilter(bm.table, QtGui.QKeyEvent(QtCore.QEvent.KeyPress, QtCore.Qt.Key_Escape, QtCore.Qt.NoModifier)))
+        self.assertEqual(len(closed_b), 1)
+        win_b.close()
+
 
 if __name__ == "__main__":
     unittest.main()

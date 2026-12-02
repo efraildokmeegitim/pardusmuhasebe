@@ -1119,6 +1119,12 @@ class BankaModuleWidget(QtWidgets.QWidget):
         btn_sil_b = zirve_metal_btn("Kart Sil (Ctrl+Del)")
         btn_sil_b.clicked.connect(self.delete_banka_karti)
         btn_online = zirve_metal_btn("Online Hesabım", text_color="#6A1B9A")
+        btn_online.clicked.connect(
+            lambda: QtWidgets.QMessageBox.information(
+                self, "Online Hesabım", "Açık bankacılık / hesap hareketi senkronizasyonu çevrimdışı modda hazır."
+            )
+        )
+        self.btn_online = btn_online
         btn_kpt = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000")
         btn_kpt.clicked.connect(self.close_cb)
         for b in (btn_yeni_b, btn_duz_b, btn_sil_b, btn_online, btn_kpt):
@@ -1177,8 +1183,12 @@ class BankaModuleWidget(QtWidgets.QWidget):
         b_csen.setMenu(csen_menu)
 
         b_evr = zirve_metal_btn("Evrak Bul (Alt + B)", min_h=23)
+        b_evr.clicked.connect(self.find_banka_evrak_dialog)
+        self.b_evr = b_evr
         b_inc = zirve_metal_btn("Fiş İncele (Alt + N)", min_h=23)
+        b_inc.clicked.connect(lambda: self.open_yeni_fis_dialog("GIRIS"))
         b_fdz = zirve_metal_btn("Fiş Düzelt (F7)", min_h=23)
+        b_fdz.clicked.connect(lambda: self.open_yeni_fis_dialog("CIKIS"))
         b_fsil = zirve_metal_btn("Fiş Sil (Ctrl + Del)", min_h=23)
         b_fsil.clicked.connect(self.delete_secili_hareket)
 
@@ -1249,6 +1259,8 @@ class BankaModuleWidget(QtWidgets.QWidget):
         b_ek_yaz = zirve_metal_btn("Ekstre Yazdır (Alt+Y)", text_color="#8B0000", min_h=24)
         b_ek_yaz.clicked.connect(self.print_banka_ekstresi)
         b_fis_yaz = zirve_metal_btn("Fiş Yazdır (Alt+F)", text_color="#8B0000", min_h=24)
+        b_fis_yaz.clicked.connect(self.print_banka_ekstresi)
+        self.b_fis_yaz = b_fis_yaz
         b_rapor = zirve_metal_btn("Raporlar (F5)", text_color="#8B0000", min_h=24)
         b_rapor.clicked.connect(lambda: self.tabs.setCurrentIndex(2 if self.tabs.currentIndex() == 0 else 0))
         chk_flt = QtWidgets.QCheckBox("Filtre Seçenekleri Görünsün")
@@ -1547,6 +1559,18 @@ class BankaModuleWidget(QtWidgets.QWidget):
         if dlg.exec_() == QtWidgets.QDialog.Accepted or dlg.saved_ids:
             self.refresh_all()
             self.veri_degisti.emit()
+
+    def find_banka_evrak_dialog(self) -> None:
+        txt, ok = QtWidgets.QInputDialog.getText(self, "Evrak Bul", "Dekont No veya Açıklama:")
+        if not ok or not txt.strip():
+            return
+        q = txt.strip().upper()
+        for r in range(self.table.rowCount()):
+            row_txt = " ".join(self.table.item(r, c).text().upper() if self.table.item(r, c) else "" for c in range(self.table.columnCount()))
+            if q in row_txt:
+                self.table.selectRow(r)
+                return
+        QtWidgets.QMessageBox.information(self, "Evrak Bul", f"'{txt}' ile eşleşen banka hareketi bulunamadı.")
 
     # Tarih Hızlı Filtreleri
     def _set_banka_today(self) -> None:
