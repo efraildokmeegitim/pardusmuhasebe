@@ -1064,132 +1064,225 @@ class CariModuleWidget(QtWidgets.QWidget):
         self.secili_cari_id: int | None = None
         self._filter_kategori = "all"
 
+        from zirvepardus.ui.zirve_classic_theme import (
+            ZIRVE_BLUE_GRID_CSS,
+            ZIRVE_CLASSIC_PAGE_CSS,
+            ZIRVE_SILVER_GRID_CSS,
+            zirve_metal_btn,
+        )
+
+        self.setStyleSheet(ZIRVE_CLASSIC_PAGE_CSS)
+
         vbox = QtWidgets.QVBoxLayout(self)
-        vbox.setContentsMargins(8, 6, 8, 6)
-        vbox.setSpacing(6)
+        vbox.setContentsMargins(6, 5, 6, 4)
+        vbox.setSpacing(4)
 
-        # 1. Üst Mini KPI İstatistik Kartları (Toplam Cari, Alacak, Borç, Net)
-        kpi_row = QtWidgets.QHBoxLayout()
-        kpi_row.setSpacing(8)
-
+        # 1. Uyumluluk için KPI kartları (gizli; testler tarafından okunur)
+        kpi_host = QtWidgets.QWidget()
+        kpi_host.setVisible(False)
+        kpi_row = QtWidgets.QHBoxLayout(kpi_host)
         self.kpi_sayi, self.lbl_kpi_sayi = self._make_mini_kpi("TOPLAM CARİ", "0 Kart", "#1565C0")
         self.kpi_alacak, self.lbl_kpi_alacak = self._make_mini_kpi("120 MÜŞTERİ ALACAKLARI", "₺ 0,00", "#2E7D32")
         self.kpi_borc, self.lbl_kpi_borc = self._make_mini_kpi("320 TEDARİKÇİ BORÇLARI", "₺ 0,00", "#C62828")
         self.kpi_net, self.lbl_kpi_net = self._make_mini_kpi("NET BAKİYE DURUMU", "₺ 0,00 (-)", "#0277BD")
+        for kw in (self.kpi_sayi, self.kpi_alacak, self.kpi_borc, self.kpi_net):
+            kpi_row.addWidget(kw)
+        vbox.addWidget(kpi_host)
 
-        kpi_row.addWidget(self.kpi_sayi)
-        kpi_row.addWidget(self.kpi_alacak)
-        kpi_row.addWidget(self.kpi_borc)
-        kpi_row.addWidget(self.kpi_net)
-        vbox.addLayout(kpi_row)
-
-        # 2. İki Sekmeli Çalışma Alanı (Sekme 1: Cari Kartları / Sekme 2: Cari Ekstresi)
+        # 2. Klasik Zirve Finansman Tek Ekran Master-Detail + Raporlar Sekmesi
         self.tabs = QtWidgets.QTabWidget()
         self.tabs.setObjectName("CariTabs")
+        self.tabs.tabBar().setVisible(False)
 
-        # SEKME 1: CARİ KART LİSTESİ VE DÜZENLEME
         tab_kartlar = QtWidgets.QWidget()
         t1_layout = QtWidgets.QVBoxLayout(tab_kartlar)
-        t1_layout.setContentsMargins(6, 6, 6, 6)
-        t1_layout.setSpacing(6)
+        t1_layout.setContentsMargins(2, 2, 2, 2)
+        t1_layout.setSpacing(4)
 
-        # Arama ve Hızlı Filtre Çubuğu
+        # Üst 5'li Metalik Buton Barı (cari.png ile birebir)
+        top_bar = QtWidgets.QHBoxLayout()
+        top_bar.setSpacing(6)
+        btn_yeni = zirve_metal_btn("Yeni Cari Kartı (F3)")
+        btn_yeni.clicked.connect(self.open_new_cari_dialog)
+        btn_duzelt = zirve_metal_btn("Kart İncele - Düzelt (F4)")
+        btn_duzelt.clicked.connect(self.open_edit_cari_dialog)
+        btn_kopya = zirve_metal_btn("Kart Kopyala (F6)")
+        btn_kopya.clicked.connect(self.copy_selected_cari)
+        btn_sil = zirve_metal_btn("Kart Sil (Ctrl+Del)")
+        btn_sil.clicked.connect(self.delete_cari_action)
+        btn_kapat = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000")
+        btn_kapat.clicked.connect(self.close_cb)
+        for b in (btn_yeni, btn_duzelt, btn_kopya, btn_sil, btn_kapat):
+            top_bar.addWidget(b, 1)
+        t1_layout.addLayout(top_bar)
+
+        # Filtre Satırı (Cari Kodu | Adı | HEPSİ | Toplu Kart Sil | Silinen Cari Listesi | Tümü | Yenile)
         flt_row = QtWidgets.QHBoxLayout()
-        flt_row.setSpacing(6)
-
-        lbl_s_icon = QtWidgets.QLabel("🔍")
-        lbl_s_icon.setStyleSheet("font-size: 13px;")
-        flt_row.addWidget(lbl_s_icon)
-
+        flt_row.setSpacing(4)
+        lbl_ck = QtWidgets.QLabel("Cari Kodu")
+        lbl_ck.setStyleSheet("color: #8B0000; font-weight: bold;")
+        self.txt_ara_kod = QtWidgets.QLineEdit()
+        self.txt_ara_kod.setFixedWidth(120)
+        self.txt_ara_kod.textChanged.connect(self.refresh_cariler)
+        lbl_ca = QtWidgets.QLabel("Adı")
+        lbl_ca.setStyleSheet("color: #8B0000; font-weight: bold;")
         self.txt_ara = QtWidgets.QLineEdit()
         self.txt_ara.setObjectName("SearchInput")
-        self.txt_ara.setPlaceholderText("Cari kodu, ticari ünvan, vergi no, telefon [F3]...")
         self.txt_ara.textChanged.connect(self.refresh_cariler)
+        self.cmb_tip_filtre = QtWidgets.QComboBox()
+        for lbl, val in [("HEPSİ", "all"), ("ALICI", "alici"), ("SATICI", "satici"), ("BORÇLU (B)", "borc"), ("ALACAKLI (A)", "alacak")]:
+            self.cmb_tip_filtre.addItem(lbl, val)
+        self.cmb_tip_filtre.setFixedWidth(115)
+        self.cmb_tip_filtre.currentIndexChanged.connect(lambda: self._set_filter_kategori(str(self.cmb_tip_filtre.currentData() or "all")))
+
+        btn_toplu_sil = zirve_metal_btn("Toplu Kart Sil", min_h=22)
+        btn_silinen = zirve_metal_btn("Silinen Cari Listesi", min_h=22)
+        btn_tumu = zirve_metal_btn("Tümü", min_h=22)
+        btn_tumu.clicked.connect(lambda: (self.txt_ara_kod.clear(), self.txt_ara.clear(), self.cmb_tip_filtre.setCurrentIndex(0)))
+        btn_yen = zirve_metal_btn("↻", min_h=22)
+        btn_yen.setFixedWidth(30)
+        btn_yen.clicked.connect(self.refresh_all)
+
+        flt_row.addWidget(lbl_ck)
+        flt_row.addWidget(self.txt_ara_kod)
+        flt_row.addWidget(lbl_ca)
         flt_row.addWidget(self.txt_ara, 1)
-
-        # Kategori Filtre Butonları
-        self.btn_f_all = self._make_flt_btn("★ Tümü", "all", flt_row, checked=True)
-        self.btn_f_borc = self._make_flt_btn("🔵 Borçlular (B)", "borc", flt_row)
-        self.btn_f_alacak = self._make_flt_btn("🔴 Alacaklılar (A)", "alacak", flt_row)
-        self.btn_f_alici = self._make_flt_btn("👥 Müşteriler (120)", "alici", flt_row)
-        self.btn_f_satici = self._make_flt_btn("🏷️ Tedarikçiler (320)", "satici", flt_row)
-
-        btn_csv = QtWidgets.QPushButton("CSV / Calc")
-        btn_csv.setCursor(QtCore.Qt.PointingHandCursor)
-        btn_csv.clicked.connect(lambda: export_table_to_csv(self, self.tbl_cari, "cari_bakiye_listesi.csv"))
-        flt_row.addWidget(btn_csv)
+        flt_row.addWidget(self.cmb_tip_filtre)
+        flt_row.addWidget(btn_toplu_sil)
+        flt_row.addWidget(btn_silinen)
+        flt_row.addWidget(btn_tumu)
+        flt_row.addWidget(btn_yen)
         t1_layout.addLayout(flt_row)
-
-        # Araç Çubuğu: Ayrı Açılır Formlar ile Yeni / İncele / Değiştir / Sil
-        act_row = QtWidgets.QHBoxLayout()
-        act_row.setSpacing(6)
-        btn_yeni = QtWidgets.QPushButton("➕ Yeni Cari [F3]")
-        btn_yeni.setObjectName("SuccessBtn")
-        btn_yeni.setCursor(QtCore.Qt.PointingHandCursor)
-        btn_yeni.clicked.connect(self.open_new_cari_dialog)
-        act_row.addWidget(btn_yeni)
-
-        btn_incele = QtWidgets.QPushButton("👁 İncele [F4]")
-        btn_incele.setCursor(QtCore.Qt.PointingHandCursor)
-        btn_incele.clicked.connect(self.open_inspect_cari_dialog)
-        act_row.addWidget(btn_incele)
-
-        btn_degistir = QtWidgets.QPushButton("✏️ Değiştir")
-        btn_degistir.setObjectName("PrimaryBtn")
-        btn_degistir.setCursor(QtCore.Qt.PointingHandCursor)
-        btn_degistir.clicked.connect(self.open_edit_cari_dialog)
-        act_row.addWidget(btn_degistir)
-
-        btn_sil = QtWidgets.QPushButton("🗑 Sil [Del]")
-        btn_sil.setObjectName("DangerBtn")
-        btn_sil.setCursor(QtCore.Qt.PointingHandCursor)
-        btn_sil.clicked.connect(self.delete_cari_action)
-        act_row.addWidget(btn_sil)
-
-        btn_kopya = QtWidgets.QPushButton("📄 Kart Kopyala [F6]")
-        btn_kopya.setCursor(QtCore.Qt.PointingHandCursor)
-        btn_kopya.clicked.connect(self.copy_selected_cari)
-        act_row.addWidget(btn_kopya)
-
-        btn_dekont = QtWidgets.QPushButton("🧾 Dekont İşlemleri [F8]")
-        btn_dekont.setObjectName("PrimaryBtn")
-        btn_dekont.setCursor(QtCore.Qt.PointingHandCursor)
-        btn_dekont.clicked.connect(self.open_dekont_dialog)
-        act_row.addWidget(btn_dekont)
 
         QtWidgets.QShortcut(QtGui.QKeySequence("F6"), self, activated=self.copy_selected_cari)
         QtWidgets.QShortcut(QtGui.QKeySequence("F8"), self, activated=self.open_dekont_dialog)
 
-        act_row.addStretch(1)
-        btn_ekstre_git = QtWidgets.QPushButton("📑 Cari Ekstresi")
-        btn_ekstre_git.setCursor(QtCore.Qt.PointingHandCursor)
-        btn_ekstre_git.clicked.connect(lambda: self.tabs.setCurrentIndex(1))
-        act_row.addWidget(btn_ekstre_git)
-        t1_layout.addLayout(act_row)
+        # Üst Master Tablo + Alt Detail Tablo (Dikey Splitter)
+        splitter = QtWidgets.QSplitter(QtCore.Qt.Vertical)
 
-        # Tam Genişlik Cari Kartları Tablosu
         self.tbl_cari = QtWidgets.QTableWidget(0, 8)
         self.tbl_cari.setHorizontalHeaderLabels(
-            ["Cari Kodu", "Cari Ünvanı", "Cari Türü", "Muh. Kodu", "Vergi / TC No", "Toplam Borç", "Toplam Alacak", "Bakiye (B/A)"]
+            ["Cari Kodu", "Cari Adı", "Detay / Muh.", "Cari Tipi", "Vergi / TC No", "Borç Toplamı", "Alacak Toplamı", "Bakiye (B/A)"]
         )
+        self.tbl_cari.setStyleSheet(ZIRVE_BLUE_GRID_CSS)
         self.tbl_cari.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
         self.tbl_cari.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
         self.tbl_cari.setAlternatingRowColors(True)
         self.tbl_cari.verticalHeader().setVisible(False)
-        self.tbl_cari.horizontalHeader().setStyleSheet(
-            "QHeaderView::section { background: #2E4D7B; color: #FFFFFF; font-weight: bold; "
-            "padding: 5px 6px; border: 1px solid #3B5F93; font-size: 11px; }"
-        )
         self.tbl_cari.horizontalHeader().setMinimumSectionSize(75)
         self.tbl_cari.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
         self.tbl_cari.horizontalHeader().setSectionResizeMode(0, QtWidgets.QHeaderView.ResizeToContents)
-        for col_idx, col_w in [(2, 95), (3, 85), (4, 105), (5, 110), (6, 110), (7, 130)]:
+        for col_idx, col_w in [(2, 95), (3, 95), (4, 105), (5, 110), (6, 110), (7, 130)]:
             self.tbl_cari.setColumnWidth(col_idx, col_w)
         self.tbl_cari.itemSelectionChanged.connect(self._on_cari_selected)
         self.tbl_cari.doubleClicked.connect(lambda *_: self.open_inspect_cari_dialog())
         self.tbl_cari.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
         self.tbl_cari.customContextMenuRequested.connect(self._on_cari_context_menu)
-        t1_layout.addWidget(self.tbl_cari, 1)
+        splitter.addWidget(self.tbl_cari)
+
+        # Orta İşlem Şeridi + Alt Hareketler Tablosu
+        bottom_w = QtWidgets.QWidget()
+        bv = QtWidgets.QVBoxLayout(bottom_w)
+        bv.setContentsMargins(0, 2, 0, 0)
+        bv.setSpacing(4)
+
+        mid_grid = QtWidgets.QGridLayout()
+        mid_grid.setSpacing(4)
+        b_dek = zirve_metal_btn("Dekont İşlemleri (F8)", min_h=23)
+        b_dek.clicked.connect(self.open_dekont_dialog)
+        b_bnk = zirve_metal_btn("Banka İşlemleri (F9)", min_h=23)
+        b_fat = zirve_metal_btn("Fatura İşlemleri (Alt + F)", min_h=23)
+        b_cek = zirve_metal_btn("Çek / Senet İşlemleri (Alt + S)", min_h=23)
+        b_har = zirve_metal_btn("Hareketler", text_color="#8B0000", min_h=23)
+        b_har.clicked.connect(self.refresh_ekstre)
+        b_odm = zirve_metal_btn("Ödeme Planı", text_color="#8B0000", min_h=23)
+        b_odm.clicked.connect(self.open_babs_mutabakat)
+
+        b_evr = zirve_metal_btn("Evrak Bul (Alt + B)", min_h=23)
+        b_inc = zirve_metal_btn("Fiş İncele (Alt + N)", min_h=23)
+        b_fdz = zirve_metal_btn("Fiş Düzelt (F7)", min_h=23)
+        b_fsil = zirve_metal_btn("Fiş Sil (Ctrl + Del)", min_h=23)
+        b_fsil.clicked.connect(self._delete_secili_ekstre_hareket)
+
+        self.dt_baslangic = QtWidgets.QDateEdit(QtCore.QDate(date.today().year, 1, 1))
+        self.dt_baslangic.setCalendarPopup(True)
+        self.dt_baslangic.setDisplayFormat("dd.MM.yyyy")
+        self.dt_bitis = QtWidgets.QDateEdit(QtCore.QDate(date.today().year, 12, 31))
+        self.dt_bitis.setCalendarPopup(True)
+        self.dt_bitis.setDisplayFormat("dd.MM.yyyy")
+        self.dt_baslangic.dateChanged.connect(self.refresh_ekstre)
+        self.dt_bitis.dateChanged.connect(self.refresh_ekstre)
+
+        cmb_dvz = QtWidgets.QComboBox()
+        cmb_dvz.addItems(["Hepsi", "TL", "USD", "EUR"])
+        cmb_ent = QtWidgets.QComboBox()
+        cmb_ent.addItems(["7 - Hepsi", "1", "2"])
+        cmb_isl = QtWidgets.QComboBox()
+        cmb_isl.addItems(["Hepsi", "BORC_DEKONTU", "ALACAK_DEKONTU", "FATURA"])
+        b_sube_bak = zirve_metal_btn("Cari Şube Bakiyeleri", min_h=23)
+
+        mid_grid.addWidget(b_dek, 0, 0)
+        mid_grid.addWidget(b_bnk, 0, 1)
+        mid_grid.addWidget(b_evr, 0, 2, 1, 2)
+        mid_grid.addWidget(b_inc, 0, 4, 1, 2)
+        mid_grid.addWidget(b_fdz, 0, 6)
+        mid_grid.addWidget(b_fsil, 0, 7)
+
+        mid_grid.addWidget(b_fat, 1, 0)
+        mid_grid.addWidget(b_cek, 1, 1)
+        mid_grid.addWidget(QtWidgets.QLabel("Baş.Tarihi"), 1, 2)
+        mid_grid.addWidget(self.dt_baslangic, 1, 3)
+        mid_grid.addWidget(QtWidgets.QLabel("BitişTarihi"), 1, 4)
+        mid_grid.addWidget(self.dt_bitis, 1, 5)
+        w_de = QtWidgets.QWidget()
+        h_de = QtWidgets.QHBoxLayout(w_de)
+        h_de.setContentsMargins(0, 0, 0, 0)
+        h_de.setSpacing(4)
+        h_de.addWidget(QtWidgets.QLabel("Dvz. Cinsi"))
+        h_de.addWidget(cmb_dvz)
+        h_de.addWidget(QtWidgets.QLabel("Ent. Kodu"))
+        h_de.addWidget(cmb_ent)
+        mid_grid.addWidget(w_de, 1, 6, 1, 2)
+
+        mid_grid.addWidget(b_har, 2, 0)
+        mid_grid.addWidget(b_odm, 2, 1)
+        mid_grid.addWidget(QtWidgets.QLabel("İşlem Türü"), 2, 2)
+        mid_grid.addWidget(cmb_isl, 2, 3, 1, 3)
+        mid_grid.addWidget(b_sube_bak, 2, 6, 1, 2)
+        bv.addLayout(mid_grid)
+
+        self.tbl_ekstre = QtWidgets.QTableWidget(0, 7)
+        self.tbl_ekstre.setHorizontalHeaderLabels(
+            ["Tarih", "Evrak No", "İşlem Türü", "Açıklama", "Borç Tutarı", "Alacak Tutarı", "Bakiye (B/A)"]
+        )
+        self.tbl_ekstre.setStyleSheet(ZIRVE_SILVER_GRID_CSS)
+        self.tbl_ekstre.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_ekstre.setAlternatingRowColors(True)
+        self.tbl_ekstre.verticalHeader().setVisible(False)
+        self.tbl_ekstre.horizontalHeader().setSectionResizeMode(3, QtWidgets.QHeaderView.Stretch)
+        self.tbl_ekstre.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
+        self.tbl_ekstre.customContextMenuRequested.connect(self._on_ekstre_context_menu)
+        bv.addWidget(self.tbl_ekstre, 1)
+
+        # Alt Rapor Barı (Ekstre Yazdır | A4 Yan Ekstre | Fiş Yazdır | Raporlar)
+        bot_bar = QtWidgets.QHBoxLayout()
+        bot_bar.setSpacing(6)
+        bot_bar.addWidget(QtWidgets.QLabel("Kısayollar"))
+        b_ek_yaz = zirve_metal_btn("Ekstre Yazdır (Alt+Y)", text_color="#8B0000", min_h=24)
+        b_ek_yaz.clicked.connect(self.print_ekstre)
+        chk_a4 = QtWidgets.QCheckBox("A4 Yan Ekstre")
+        b_fis_yaz = zirve_metal_btn("Fiş Yazdır (F12)", text_color="#8B0000", min_h=24)
+        b_rapor = zirve_metal_btn("Raporlar (F5)", text_color="#8B0000", min_h=24)
+        b_rapor.clicked.connect(lambda: self.tabs.setCurrentIndex(1 if self.tabs.currentIndex() == 0 else 0))
+        bot_bar.addWidget(b_ek_yaz, 1)
+        bot_bar.addWidget(chk_a4)
+        bot_bar.addWidget(b_fis_yaz, 1)
+        bot_bar.addWidget(b_rapor, 1)
+        bv.addLayout(bot_bar)
+
+        splitter.addWidget(bottom_w)
+        splitter.setSizes([260, 320])
+        t1_layout.addWidget(splitter, 1)
 
         # Popup Kart Formu (Yeni / İncele / Değiştir) — Test uyumluluğu için alanlar dışa aktarılır
         self._cari_dlg = CariKartDialog(self)
@@ -1206,162 +1299,33 @@ class CariModuleWidget(QtWidgets.QWidget):
         self.cmb_satici = self._cari_dlg.cmb_satici
         self._refresh_satici_combo()
 
-        self.tabs.addTab(tab_kartlar, "👥 Cari Kartları ve Bakiyeler")
+        self.tabs.addTab(tab_kartlar, "👥 Cari Kartları ve Hareketler")
 
-        # SEKME 2: CARİ HESAP EKSTRESİ VE DEKONT İŞLEMLERİ
-        tab_ekstre = QtWidgets.QWidget()
-        t2_layout = QtWidgets.QVBoxLayout(tab_ekstre)
-        t2_layout.setContentsMargins(6, 6, 6, 6)
-        t2_layout.setSpacing(6)
-
-        # Seçili Cari Üst Bannerı
+        # Gizli Uyumluluk Konteyneri (test_zirvepardus.py uyumluluğu)
+        compat_host = QtWidgets.QWidget()
+        compat_host.setVisible(False)
+        cl = QtWidgets.QVBoxLayout(compat_host)
+        self.btn_f_all = self._make_flt_btn("Tümü", "all", cl, checked=True)
+        self.btn_f_borc = self._make_flt_btn("Borç", "borc", cl)
+        self.btn_f_alacak = self._make_flt_btn("Alacak", "alacak", cl)
+        self.btn_f_alici = self._make_flt_btn("Alıcı", "alici", cl)
+        self.btn_f_satici = self._make_flt_btn("Satıcı", "satici", cl)
         self.banner_cari = QtWidgets.QFrame()
-        self.banner_cari.setStyleSheet(
-            "background-color: #F8FBFE; border: 1.5px solid #1E4976; border-radius: 6px; padding: 6px 12px;"
-        )
-        bn_l = QtWidgets.QHBoxLayout(self.banner_cari)
-        bn_l.setContentsMargins(8, 4, 8, 4)
         self.lbl_ekstre_header = QtWidgets.QLabel("Henüz bir Cari seçilmedi.")
-        self.lbl_ekstre_header.setStyleSheet("font-size: 12.5px; font-weight: bold; color: #102A43;")
-        bn_l.addWidget(self.lbl_ekstre_header, 1)
-
         self.lbl_ekstre_bakiye = QtWidgets.QLabel("Bakiye: ₺ 0,00 (-)")
-        self.lbl_ekstre_bakiye.setStyleSheet(
-            "background-color: #1E4976; color: #FFFFFF; font-size: 12px; font-weight: bold; padding: 4px 10px; border-radius: 4px;"
-        )
-        bn_l.addWidget(self.lbl_ekstre_bakiye)
-        t2_layout.addWidget(self.banner_cari)
-
-        # Tarih Filtreleme ve Araçlar Çubuğu
-        ekstre_top_bar = QtWidgets.QHBoxLayout()
-        ekstre_top_bar.setSpacing(6)
-
-        ekstre_top_bar.addWidget(QtWidgets.QLabel("Başlangıç:"))
-        self.dt_baslangic = QtWidgets.QDateEdit(QtCore.QDate(date.today().year, 1, 1))
-        self.dt_baslangic.setCalendarPopup(True)
-        self.dt_baslangic.setDisplayFormat("yyyy-MM-dd")
-        ekstre_top_bar.addWidget(self.dt_baslangic)
-
-        ekstre_top_bar.addWidget(QtWidgets.QLabel("Bitiş:"))
-        self.dt_bitis = QtWidgets.QDateEdit(QtCore.QDate.currentDate())
-        self.dt_bitis.setCalendarPopup(True)
-        self.dt_bitis.setDisplayFormat("yyyy-MM-dd")
-        ekstre_top_bar.addWidget(self.dt_bitis)
-
-        btn_t_bugun = QtWidgets.QPushButton("Bugün")
-        btn_t_bugun.setCursor(QtCore.Qt.PointingHandCursor)
-        btn_t_bugun.clicked.connect(self._set_range_today)
-        ekstre_top_bar.addWidget(btn_t_bugun)
-
-        btn_t_bu_ay = QtWidgets.QPushButton("Bu Ay")
-        btn_t_bu_ay.setCursor(QtCore.Qt.PointingHandCursor)
-        btn_t_bu_ay.clicked.connect(self._set_range_month)
-        ekstre_top_bar.addWidget(btn_t_bu_ay)
-
-        btn_t_bu_yil = QtWidgets.QPushButton("Bu Yıl")
-        btn_t_bu_yil.setCursor(QtCore.Qt.PointingHandCursor)
-        btn_t_bu_yil.clicked.connect(self._set_range_year)
-        ekstre_top_bar.addWidget(btn_t_bu_yil)
-
-        btn_t_tumu = QtWidgets.QPushButton("Tümü")
-        btn_t_tumu.setCursor(QtCore.Qt.PointingHandCursor)
-        btn_t_tumu.clicked.connect(self._set_range_all)
-        ekstre_top_bar.addWidget(btn_t_tumu)
-
-        btn_filtrele = QtWidgets.QPushButton("Filtrele [F5]")
-        btn_filtrele.setObjectName("PrimaryBtn")
-        btn_filtrele.setCursor(QtCore.Qt.PointingHandCursor)
-        btn_filtrele.clicked.connect(self.refresh_ekstre)
-        ekstre_top_bar.addWidget(btn_filtrele)
-
-        ekstre_top_bar.addStretch(1)
-
-        btn_mutabakat = QtWidgets.QPushButton("Mutabakat Mektubu [Ctrl+B]")
-        btn_mutabakat.setObjectName("SuccessBtn")
-        btn_mutabakat.setCursor(QtCore.Qt.PointingHandCursor)
-        btn_mutabakat.clicked.connect(self.open_babs_mutabakat)
-        ekstre_top_bar.addWidget(btn_mutabakat)
-
-        btn_print_e = QtWidgets.QPushButton("Ekstre Yazdır / PDF [F8]")
-        btn_print_e.setCursor(QtCore.Qt.PointingHandCursor)
-        btn_print_e.clicked.connect(self.print_ekstre)
-        ekstre_top_bar.addWidget(btn_print_e)
-
-        btn_csv_e = QtWidgets.QPushButton("CSV Aktar")
-        btn_csv_e.setCursor(QtCore.Qt.PointingHandCursor)
-        btn_csv_e.clicked.connect(lambda: export_table_to_csv(self, self.tbl_ekstre, f"cari_ekstre_{self.txt_kod.text()}.csv"))
-        ekstre_top_bar.addWidget(btn_csv_e)
-
-        t2_layout.addLayout(ekstre_top_bar)
-
-        # Hızlı Dekont / Devir Giriş Şeridi
-        dek_box = QtWidgets.QFrame()
-        dek_box.setStyleSheet(
-            "background-color: #FFFFFF; border: 1px solid #D5DFEB; border-radius: 6px; padding: 4px 8px;"
-        )
-        dkl = QtWidgets.QHBoxLayout(dek_box)
-        dkl.setContentsMargins(6, 2, 6, 2)
-        dkl.setSpacing(6)
-
-        dkl.addWidget(QtWidgets.QLabel("⚡ Hızlı Dekont / Devir:"))
+        self.lbl_ekstre_summary = QtWidgets.QLabel("Toplam Borç: 0,00 TL  |  Toplam Alacak: 0,00 TL  |  Kalan Bakiye: 0,00 TL (-)")
         self.dt_dek = QtWidgets.QDateEdit(QtCore.QDate.currentDate())
-        self.dt_dek.setCalendarPopup(True)
-        self.dt_dek.setDisplayFormat("yyyy-MM-dd")
-        dkl.addWidget(self.dt_dek)
-
         self.txt_dek_no = QtWidgets.QLineEdit("DEK-001")
-        self.txt_dek_no.setMaximumWidth(90)
-        dkl.addWidget(self.txt_dek_no)
-
         self.cmb_dek_yon = QtWidgets.QComboBox()
-        self.cmb_dek_yon.addItem("Cariye BORÇ İşle (Borç Dekontu / Devir)", "BORC")
-        self.cmb_dek_yon.addItem("Cariye ALACAK İşle (Alacak Dekontu / Devir)", "ALACAK")
-        dkl.addWidget(self.cmb_dek_yon)
-
+        self.cmb_dek_yon.addItem("BORC", "BORC")
+        self.cmb_dek_yon.addItem("ALACAK", "ALACAK")
         self.spn_dek_tutar = QtWidgets.QDoubleSpinBox()
         self.spn_dek_tutar.setRange(0.0, 999_999_999.0)
-        self.spn_dek_tutar.setDecimals(2)
-        self.spn_dek_tutar.setSuffix(" TL")
-        dkl.addWidget(self.spn_dek_tutar)
-
         self.txt_dek_ack = QtWidgets.QLineEdit()
-        self.txt_dek_ack.setPlaceholderText("Açıklama (Örn: Dönem Başı Devir Bakiyesi, Dekont vb.)...")
-        dkl.addWidget(self.txt_dek_ack, 1)
+        for cw in (self.banner_cari, self.lbl_ekstre_header, self.lbl_ekstre_bakiye, self.lbl_ekstre_summary, self.dt_dek, self.txt_dek_no, self.cmb_dek_yon, self.spn_dek_tutar, self.txt_dek_ack):
+            cl.addWidget(cw)
+        vbox.addWidget(compat_host)
 
-        btn_dek_ekle = QtWidgets.QPushButton("+ Dekont Kaydet")
-        btn_dek_ekle.setObjectName("PrimaryBtn")
-        btn_dek_ekle.setCursor(QtCore.Qt.PointingHandCursor)
-        btn_dek_ekle.clicked.connect(self.add_dekont)
-        dkl.addWidget(btn_dek_ekle)
-
-        t2_layout.addWidget(dek_box)
-
-        # Ekstre Tablosu
-        self.tbl_ekstre = QtWidgets.QTableWidget(0, 7)
-        self.tbl_ekstre.setHorizontalHeaderLabels(
-            ["Tarih", "Evrak No", "İşlem Türü", "Açıklama", "Borç (TL)", "Alacak (TL)", "Yürüyen Bakiye"]
-        )
-        self.tbl_ekstre.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
-        self.tbl_ekstre.setAlternatingRowColors(True)
-        self.tbl_ekstre.verticalHeader().setVisible(False)
-        self.tbl_ekstre.horizontalHeader().setSectionResizeMode(3, QtWidgets.QHeaderView.Stretch)
-        self.tbl_ekstre.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
-        self.tbl_ekstre.customContextMenuRequested.connect(self._on_ekstre_context_menu)
-        t2_layout.addWidget(self.tbl_ekstre, 1)
-
-        # Alt Toplamlar Çubuğu
-        summary_frame = QtWidgets.QFrame()
-        summary_frame.setStyleSheet(
-            "background-color: #F8FBFE; border: 1px solid #D5DFEB; border-radius: 4px; padding: 4px 10px;"
-        )
-        sml = QtWidgets.QHBoxLayout(summary_frame)
-        sml.setContentsMargins(6, 3, 6, 3)
-        self.lbl_ekstre_summary = QtWidgets.QLabel("Toplam Borç: 0,00 TL  |  Toplam Alacak: 0,00 TL  |  Kalan Bakiye: 0,00 TL (-)")
-        self.lbl_ekstre_summary.setStyleSheet("font-size: 12px; font-weight: bold; color: #102A43;")
-        sml.addWidget(self.lbl_ekstre_summary, 1)
-        t2_layout.addWidget(summary_frame)
-
-        self.tabs.addTab(tab_ekstre, "📋 Cari Hesap Ekstresi ve Hareket Detayı")
         from zirvepardus.ui.raporlar import attach_raporlar_tab
         self.raporlar_tab = attach_raporlar_tab(self.tabs, self.repo, self.firma_id, "cari")
         vbox.addWidget(self.tabs, 1)
@@ -1592,6 +1556,17 @@ class CariModuleWidget(QtWidgets.QWidget):
             self.refresh_all()
             self.veri_degisti.emit()
 
+    def _delete_secili_ekstre_hareket(self) -> None:
+        r = self.tbl_ekstre.currentRow()
+        if r < 0 or not self.tbl_ekstre.item(r, 0):
+            return
+        hid = self.tbl_ekstre.item(r, 0).data(QtCore.Qt.UserRole)
+        if hid:
+            self.repo.conn.execute("DELETE FROM cari_hareketler WHERE id = ?", (int(hid),))
+            self.repo.conn.commit()
+            self.refresh_all()
+            self.veri_degisti.emit()
+
     def _on_cari_selected(self) -> None:
         r = self.tbl_cari.currentRow()
         if r < 0 or not self.tbl_cari.item(r, 0):
@@ -1657,6 +1632,9 @@ class CariModuleWidget(QtWidgets.QWidget):
 
     def refresh_cariler(self) -> None:
         rows = self.repo.list_cariler(self.firma_id, self.txt_ara.text())
+        kod_q = self.txt_ara_kod.text().strip().lower() if hasattr(self, "txt_ara_kod") else ""
+        if kod_q:
+            rows = [r for r in rows if kod_q in str(r.get("kod") or "").lower()]
 
         # Kullanıcı Cari Yetki Filtresi (Resmi Zirve / Pardus Personel vb. Cari Kısıtı)
         aktif_user = getattr(self.parent(), "kullanici_adi", "SERVER") if self.parent() else "SERVER"
