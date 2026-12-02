@@ -2817,6 +2817,29 @@ class StokModuleWidget(QtWidgets.QWidget):
         from zirvepardus.ui.raporlar import attach_raporlar_tab
         self.raporlar_tab = attach_raporlar_tab(self.tabs, self.repo, self.firma_id, "stok")
 
+        from zirvepardus.ui.erp_adapter import get_active_erp_profile
+        if get_active_erp_profile(parent) == "KLASIK":
+            from zirvepardus.ui.zirve_classic_theme import apply_zirve_classic_to_widget, zirve_metal_btn
+
+            z_top = QtWidgets.QHBoxLayout()
+            z_top.setSpacing(6)
+            zb_yeni = zirve_metal_btn("Yeni Stok Kartı (F3)", min_h=24, primary_blue=True)
+            zb_duz = zirve_metal_btn("Kart İncele - Düzelt (F4)", min_h=24)
+            zb_depo = zirve_metal_btn("Depo Durumu (F7)", min_h=24)
+            zb_seri = zirve_metal_btn("Seri No Takibi", min_h=24)
+            zb_sil = zirve_metal_btn("Kart Sil (Ctrl+Del)", min_h=24)
+            zb_kap = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
+            zb_yeni.clicked.connect(self.open_new_stok_dialog)
+            zb_duz.clicked.connect(self.open_edit_stok_dialog)
+            zb_depo.clicked.connect(self.show_depo_durumu_dialog)
+            zb_seri.clicked.connect(self.show_seri_no_takip_dialog)
+            zb_sil.clicked.connect(self.delete_current_stok)
+            zb_kap.clicked.connect(self.close_cb)
+            for zb in (zb_yeni, zb_duz, zb_depo, zb_seri, zb_sil, zb_kap):
+                z_top.addWidget(zb, 1)
+            vbox.insertLayout(0, z_top)
+            apply_zirve_classic_to_widget(self, primary_table=self.tbl_stok)
+
         self.tabs.currentChanged.connect(self._on_tab_changed)
 
         vbox.addWidget(

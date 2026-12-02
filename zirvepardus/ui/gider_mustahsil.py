@@ -77,6 +77,29 @@ class GiderPusulasiModuleWidget(QtWidgets.QWidget):
 
         vbox.addWidget(header)
 
+        from zirvepardus.ui.erp_adapter import get_active_erp_profile
+        if get_active_erp_profile(parent) == "KLASIK":
+            from zirvepardus.ui.zirve_classic_theme import apply_zirve_classic_to_widget, zirve_metal_btn
+
+            header.setVisible(False)
+            z_bar = QtWidgets.QHBoxLayout()
+            z_bar.setSpacing(6)
+            zb1 = zirve_metal_btn("Yeni Gider / Pusula (F3)", min_h=24, primary_blue=True)
+            zb2 = zirve_metal_btn("Yazdır / Önizle (F12)", min_h=24)
+            zb3 = zirve_metal_btn("Sil (Ctrl+Del)", min_h=24)
+            zb1.clicked.connect(self.new_form)
+            zb2.clicked.connect(self.print_selected)
+            zb3.clicked.connect(self.delete_selected)
+            z_bar.addWidget(zb1, 1)
+            z_bar.addWidget(zb2, 1)
+            z_bar.addWidget(zb3, 1)
+            if self.close_cb:
+                zb4 = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
+                zb4.clicked.connect(self.close_cb)
+                z_bar.addWidget(zb4, 1)
+            vbox.addLayout(z_bar)
+            QtCore.QTimer.singleShot(0, lambda: apply_zirve_classic_to_widget(self))
+
         # Ana Bölüm (Splitter: Sol Form Girişi, Sağ Liste)
         splitter = QtWidgets.QSplitter(QtCore.Qt.Horizontal)
 
@@ -656,6 +679,29 @@ class MustahsilMakbuzuModuleWidget(QtWidgets.QWidget):
             hl.addWidget(btn_kapat)
 
         vbox.addWidget(header)
+
+        from zirvepardus.ui.erp_adapter import get_active_erp_profile
+        if get_active_erp_profile(parent) == "KLASIK":
+            from zirvepardus.ui.zirve_classic_theme import apply_zirve_classic_to_widget, zirve_metal_btn
+
+            header.setVisible(False)
+            z_bar = QtWidgets.QHBoxLayout()
+            z_bar.setSpacing(6)
+            zb1 = zirve_metal_btn("Yeni Gider / Pusula (F3)", min_h=24, primary_blue=True)
+            zb2 = zirve_metal_btn("Yazdır / Önizle (F12)", min_h=24)
+            zb3 = zirve_metal_btn("Sil (Ctrl+Del)", min_h=24)
+            zb1.clicked.connect(self.new_form)
+            zb2.clicked.connect(self.print_selected)
+            zb3.clicked.connect(self.delete_selected)
+            z_bar.addWidget(zb1, 1)
+            z_bar.addWidget(zb2, 1)
+            z_bar.addWidget(zb3, 1)
+            if self.close_cb:
+                zb4 = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
+                zb4.clicked.connect(self.close_cb)
+                z_bar.addWidget(zb4, 1)
+            vbox.addLayout(z_bar)
+            QtCore.QTimer.singleShot(0, lambda: apply_zirve_classic_to_widget(self))
 
         # Splitter: Sol Form Girişi, Sağ Liste
         splitter = QtWidgets.QSplitter(QtCore.Qt.Horizontal)

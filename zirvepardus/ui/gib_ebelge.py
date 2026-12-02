@@ -473,6 +473,12 @@ class ZirveGibEBelgeWidget(QtWidgets.QWidget):
         self.status_lbl.setStyleSheet("font-size: 11px; color: #475569; padding: 2px 6px; background: #F1F5F9; border-radius: 3px;")
         vbox.addWidget(self.status_lbl)
 
+        from zirvepardus.ui.erp_adapter import get_active_erp_profile
+        if get_active_erp_profile(parent) == "KLASIK":
+            from zirvepardus.ui.zirve_classic_theme import apply_zirve_classic_to_widget
+
+            apply_zirve_classic_to_widget(self)
+
         self.refresh_all()
 
     # ------------------------------------------------------------------

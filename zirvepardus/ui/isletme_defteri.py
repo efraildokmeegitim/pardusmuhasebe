@@ -1302,6 +1302,31 @@ class IsletmeDefteriWidget(QtWidgets.QWidget):
         self.tabs.currentChanged.connect(self._on_tab_changed)
         vbox.addWidget(self.tabs, 1)
 
+        from zirvepardus.ui.erp_adapter import get_active_erp_profile
+        if get_active_erp_profile(parent) == "KLASIK":
+            from zirvepardus.ui.zirve_classic_theme import apply_zirve_classic_to_widget, zirve_metal_btn
+
+            z_top = QtWidgets.QHBoxLayout()
+            z_top.setSpacing(6)
+            zb_kay = zirve_metal_btn("Kaydet (F2)", min_h=24, primary_blue=True)
+            zb_ekl = zirve_metal_btn("Satır Ekle (F3)", min_h=24)
+            zb_sil = zirve_metal_btn("Sil (Ctrl+Delete)", min_h=24)
+            zb_kdv = zirve_metal_btn("KDV Kontrolü (F6)", min_h=24)
+            zb_ozet = zirve_metal_btn("Hesap Özeti (Alt+H)", min_h=24)
+            zb_rap = zirve_metal_btn("Raporlar (F12)", min_h=24)
+            zb_kap = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
+            zb_kay.clicked.connect(self.handle_f2)
+            zb_ekl.clicked.connect(self.handle_f3)
+            zb_sil.clicked.connect(self.handle_delete)
+            zb_kdv.clicked.connect(lambda: self.tabs.setCurrentIndex(3))
+            zb_ozet.clicked.connect(lambda: self.tabs.setCurrentIndex(2))
+            zb_rap.clicked.connect(self.print_ozet)
+            zb_kap.clicked.connect(self.handle_esc)
+            for zb in (zb_kay, zb_ekl, zb_sil, zb_kdv, zb_ozet, zb_rap, zb_kap):
+                z_top.addWidget(zb, 1)
+            vbox.insertLayout(0, z_top)
+            apply_zirve_classic_to_widget(self)
+
         # Alt Fonksiyon Tuşları Şeridi
         vbox.addWidget(
             FunctionKeyBar(

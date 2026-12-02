@@ -396,6 +396,33 @@ class GenelMuhasebeWidget(QtWidgets.QWidget):
         )
         self.tabs.addTab(self.muavin_tab, "7. 📖 Muavin Defteri")
 
+        from zirvepardus.ui.erp_adapter import get_active_erp_profile
+        if get_active_erp_profile(parent) == "KLASIK":
+            from zirvepardus.ui.zirve_classic_theme import apply_zirve_classic_to_widget, zirve_metal_btn
+
+            z_top = QtWidgets.QHBoxLayout()
+            z_top.setSpacing(6)
+            zb_yeni = zirve_metal_btn("Yeni Fiş (F3)", min_h=24, primary_blue=True)
+            zb_kay = zirve_metal_btn("Fiş Kaydet (F2)", min_h=24, primary_blue=True)
+            zb_hp = zirve_metal_btn("Hesap Planı (F1)", min_h=24)
+            zb_miz = zirve_metal_btn("Mizan (Alt+M)", min_h=24)
+            zb_mua = zirve_metal_btn("Muavin (F4)", min_h=24)
+            zb_yev = zirve_metal_btn("Yevmiye / Yazdır (F8)", min_h=24)
+            zb_hiz = zirve_metal_btn("Hızlı / Üstat Fiş", min_h=24)
+            zb_kap = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
+            zb_yeni.clicked.connect(self.handle_f3)
+            zb_kay.clicked.connect(self.handle_f2)
+            zb_hp.clicked.connect(lambda: self.tabs.setCurrentIndex(2))
+            zb_miz.clicked.connect(lambda: self.tabs.setCurrentIndex(3))
+            zb_mua.clicked.connect(lambda: self.tabs.setCurrentIndex(9))
+            zb_yev.clicked.connect(self.handle_f8)
+            zb_hiz.clicked.connect(lambda: self.tabs.setCurrentIndex(7))
+            zb_kap.clicked.connect(self.close_cb)
+            for zb in (zb_yeni, zb_kay, zb_hp, zb_miz, zb_mua, zb_yev, zb_hiz, zb_kap):
+                z_top.addWidget(zb, 1)
+            vbox.insertLayout(0, z_top)
+            apply_zirve_classic_to_widget(self, primary_table=getattr(self, "tbl_mizan", None))
+
         self.tabs.currentChanged.connect(self._on_tab_changed)
 
         vbox.addWidget(

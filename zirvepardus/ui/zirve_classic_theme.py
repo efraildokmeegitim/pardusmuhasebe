@@ -242,3 +242,30 @@ def zirve_form_bottom_bar(
     row.addWidget(btn_save_new, 1)
     row.addWidget(btn_close, 1)
     return row, btn_save, btn_save_new, btn_close
+
+
+def apply_zirve_classic_to_widget(
+    widget: QtWidgets.QWidget,
+    primary_table: QtWidgets.QTableWidget | None = None,
+    silver_tables: list[QtWidgets.QTableWidget] | None = None,
+) -> None:
+    """Bir modül sayfasına veya diyaloga gerçek Zirve Finansman klasik stilini uygular."""
+    if isinstance(widget, QtWidgets.QDialog):
+        widget.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+    else:
+        widget.setStyleSheet(ZIRVE_CLASSIC_PAGE_CSS)
+
+    if primary_table is not None:
+        primary_table.setStyleSheet(ZIRVE_BLUE_GRID_CSS)
+
+    if silver_tables is not None:
+        for tbl in silver_tables:
+            tbl.setStyleSheet(ZIRVE_SILVER_GRID_CSS)
+    else:
+        for tbl in widget.findChildren(QtWidgets.QTableWidget):
+            if tbl is not primary_table:
+                tbl.setStyleSheet(ZIRVE_SILVER_GRID_CSS)
+
+    for tw in widget.findChildren(QtWidgets.QTabWidget):
+        tw.setUsesScrollButtons(False)
+        tw.tabBar().setExpanding(False)

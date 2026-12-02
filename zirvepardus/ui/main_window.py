@@ -2448,6 +2448,11 @@ class MainWindow(QtWidgets.QMainWindow):
         self._connect_module_signals(widget)
         if hasattr(widget, "apply_erp_profile"):
             widget.apply_erp_profile(self.arayuz_profili)
+        if self.arayuz_profili == "KLASIK" and not getattr(widget, "_is_zirve_classic", False):
+            from zirvepardus.ui.zirve_classic_theme import apply_zirve_classic_to_widget
+
+            if not widget.styleSheet():
+                apply_zirve_classic_to_widget(widget)
 
         mod_meta = next((m for m in self.MODULES if m["key"] == module_key), None)
         raw_title = mod_meta["title"] if mod_meta else module_key

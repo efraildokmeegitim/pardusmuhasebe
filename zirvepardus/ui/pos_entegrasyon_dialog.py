@@ -35,6 +35,10 @@ class PosEntegrasyonDialog(QtWidgets.QDialog):
         self._load_ayarlar()
         self._check_status()
         self._apply_erp_styling()
+        if self.profil_kodu == "KLASIK":
+            from zirvepardus.ui.zirve_classic_theme import apply_zirve_classic_to_widget
+
+            apply_zirve_classic_to_widget(self)
 
     def _apply_erp_window_title(self) -> None:
         if self.profil_kodu == "LOGO_TIGER":

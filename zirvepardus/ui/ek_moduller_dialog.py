@@ -31,6 +31,10 @@ class DovizKurlariDialog(QtWidgets.QDialog):
 
         self._build_ui()
         self._load_kurlar()
+        if self.profil_kodu == "KLASIK":
+            from zirvepardus.ui.zirve_classic_theme import apply_zirve_classic_to_widget
+
+            apply_zirve_classic_to_widget(self, primary_table=self.tbl_kurlar)
 
     def _build_ui(self) -> None:
         vbox = QtWidgets.QVBoxLayout(self)
@@ -121,6 +125,10 @@ class BaBsDialog(QtWidgets.QDialog):
 
         self._build_ui()
         self._hesapla()
+        if self.profil_kodu == "KLASIK":
+            from zirvepardus.ui.zirve_classic_theme import apply_zirve_classic_to_widget
+
+            apply_zirve_classic_to_widget(self)
 
     def _build_ui(self) -> None:
         vbox = QtWidgets.QVBoxLayout(self)

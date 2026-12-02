@@ -683,6 +683,11 @@ class DemirbasModuleWidget(QtWidgets.QWidget):
                 ("Amortisman / Raporlar", self.open_raporlar_dialog),
             ],
         )
+        from zirvepardus.ui.erp_adapter import get_active_erp_profile
+        if get_active_erp_profile(parent) == "KLASIK":
+            from zirvepardus.ui.zirve_classic_theme import apply_zirve_classic_to_widget
+
+            apply_zirve_classic_to_widget(self, primary_table=getattr(self, "table", None))
         self.refresh_all()
 
     def _filter_dmb_table(self, text: str) -> None:

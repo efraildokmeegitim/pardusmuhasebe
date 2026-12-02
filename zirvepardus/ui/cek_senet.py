@@ -102,6 +102,37 @@ class CekSenetModuleWidget(QtWidgets.QWidget):
             show_evrak_seri=True,
         )
 
+        from zirvepardus.ui.erp_adapter import get_active_erp_profile
+        if get_active_erp_profile(parent) == "KLASIK":
+            from zirvepardus.ui.zirve_classic_theme import apply_zirve_classic_to_widget, zirve_metal_btn
+
+            z_grid = QtWidgets.QGridLayout()
+            z_grid.setHorizontalSpacing(8)
+            z_grid.setVerticalSpacing(4)
+            b_gir = zirve_metal_btn("Çek / Senet Girişi (F4)", min_h=24, primary_blue=True)
+            b_cik = zirve_metal_btn("Çek / Senet Çıkışı (F7)", min_h=24)
+            b_dur = zirve_metal_btn("Durum Değiştirme (F11)", min_h=24)
+            b_kap = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
+            b_bul = zirve_metal_btn("Bordro Bul", min_h=24)
+            b_inc = zirve_metal_btn("Bordro İncele", min_h=24)
+            b_duz = zirve_metal_btn("Bordro Düzelt", min_h=24)
+            b_sil = zirve_metal_btn("Bordro Sil (Ctrl+Del)", min_h=24)
+
+            b_gir.clicked.connect(lambda: (self.tabs.setCurrentIndex(1), self.add_kalem_row("MUSTERI_CEKI")))
+            b_cik.clicked.connect(lambda: self.tabs.setCurrentIndex(1))
+            b_dur.clicked.connect(lambda: self.tabs.setCurrentIndex(2))
+            b_kap.clicked.connect(self.close_cb)
+            b_bul.clicked.connect(lambda: self.tabs.setCurrentIndex(0))
+            b_inc.clicked.connect(self.edit_selected_bordro)
+            b_duz.clicked.connect(self.edit_selected_bordro)
+            b_sil.clicked.connect(self.refresh_all)
+            for c_i, b in enumerate((b_gir, b_cik, b_dur, b_kap)):
+                z_grid.addWidget(b, 0, c_i)
+            for c_i, b in enumerate((b_bul, b_inc, b_duz, b_sil)):
+                z_grid.addWidget(b, 1, c_i)
+            vbox.insertLayout(0, z_grid)
+            apply_zirve_classic_to_widget(self, primary_table=self.tbl_bordrolar)
+
         self.refresh_all()
 
     # ------------------------------------------------------------------

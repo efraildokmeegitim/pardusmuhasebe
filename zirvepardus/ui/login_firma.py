@@ -1454,6 +1454,28 @@ class FirmaBilgileriWidget(QtWidgets.QWidget):
         tb_lay.addWidget(btn_save_top)
         vbox.addWidget(top_bar)
 
+        from zirvepardus.ui.erp_adapter import get_active_erp_profile
+        self._is_zirve_classic = get_active_erp_profile(parent) == "KLASIK"
+        if self._is_zirve_classic:
+            from zirvepardus.ui.zirve_classic_theme import zirve_metal_btn
+
+            top_bar.setVisible(False)
+            z_bar = QtWidgets.QHBoxLayout()
+            z_bar.setSpacing(6)
+            zb_yf = zirve_metal_btn("Yeni Firma (F3)", min_h=24, primary_blue=True)
+            zb_kay = zirve_metal_btn("Kaydet (F2)", min_h=24, primary_blue=True)
+            zb_yaz = zirve_metal_btn("Sicil Kartı Yaz (F12)", min_h=24)
+            zb_gun = zirve_metal_btn("Listeyi Güncelle (F5)", min_h=24)
+            zb_kap = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
+            zb_yf.clicked.connect(self._open_yeni_firma_dialog)
+            zb_kay.clicked.connect(self.save)
+            zb_yaz.clicked.connect(self._preview_firma_karti)
+            zb_gun.clicked.connect(self.load_data)
+            zb_kap.clicked.connect(self.close_cb)
+            for zb in (zb_yf, zb_kay, zb_yaz, zb_gun, zb_kap):
+                z_bar.addWidget(zb, 1)
+            vbox.addLayout(z_bar)
+
         # Özet Bilgi Şeridi
         self.lbl_firma_ozet_bar = QtWidgets.QLabel("Yükleniyor...")
         self.lbl_firma_ozet_bar.setStyleSheet(
@@ -1479,6 +1501,10 @@ class FirmaBilgileriWidget(QtWidgets.QWidget):
         from zirvepardus.ui.raporlar import attach_raporlar_tab
         self.raporlar_tab = attach_raporlar_tab(self.tabs, self.repo, self.firma_id, "firma_bilgileri")
         vbox.addWidget(self.tabs, 1)
+        if getattr(self, "_is_zirve_classic", False):
+            from zirvepardus.ui.zirve_classic_theme import apply_zirve_classic_to_widget
+
+            apply_zirve_classic_to_widget(self)
 
         vbox.addWidget(
             FunctionKeyBar(
