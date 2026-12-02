@@ -1660,6 +1660,47 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         gm.close()
         win_mock.close()
 
+    def test_zirve_hesap_plani_ve_fis_islemleri(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import (
+            ZirveHesapPlaniDialog,
+            ZirveFisIslemleriDialog,
+        )
+        from zirvepardus.ui.genel_muhasebe import GenelMuhasebeWidget
+
+        # 1. Hesap Planı (lacivert Zirve tablosu + arama + seçim)
+        d_hp = ZirveHesapPlaniDialog(self.repo, self.firma_id)
+        self.assertGreaterEqual(d_hp.tbl.rowCount(), 10)
+        d_hp.ed_ara.setText("100")
+        self.assertGreaterEqual(d_hp.tbl.rowCount(), 1)
+        d_hp._accept_selected()
+        self.assertTrue(d_hp.selected_hesap_kodu.startswith("100"))
+        d_hp.close()
+
+        # 2. Fiş İşlemleri (örnek muhasebe fişi + detay tablosu)
+        self.repo.save_muhasebe_fisi(
+            self.firma_id,
+            "MAHSUP",
+            "2026-04-10",
+            "Test Mahsup Fişi",
+            [
+                {"hesap_kodu": "100.01", "aciklama": "Kasa Giriş", "borc": 500.0, "alacak": 0.0},
+                {"hesap_kodu": "120.01", "aciklama": "Cari Mahsup", "borc": 0.0, "alacak": 500.0},
+            ],
+        )
+        d_fi = ZirveFisIslemleriDialog(self.repo, self.firma_id)
+        self.assertGreaterEqual(d_fi.tbl_fisler.rowCount(), 1)
+        self.assertGreaterEqual(d_fi.tbl_detay.rowCount(), 2)
+        d_fi.close()
+
+        # 3. GenelMuhasebeWidget buton bağlantıları
+        win_mock = QtWidgets.QWidget()
+        win_mock.arayuz_profili = "KLASIK"
+        gm = GenelMuhasebeWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_mock)
+        self.assertTrue(hasattr(gm, "zb_hp"))
+        self.assertTrue(hasattr(gm, "zb_fis_isl"))
+        gm.close()
+        win_mock.close()
+
 
 if __name__ == "__main__":
     unittest.main()

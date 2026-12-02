@@ -5754,6 +5754,362 @@ class ZirveKurGirDialog(QtWidgets.QDialog):
         return len(rows_out)
 
 
+# =====================================================================
+# 29) HESAP PLANI PENCERESİ (zirve/gider ve genel muhasebe/gen muh6.png)
+# =====================================================================
+ZIRVE_NAVY_GRID_CSS = """
+QTableWidget {
+    background-color: #264F7B;
+    color: #FFFFFF;
+    gridline-color: #5D82A8;
+    selection-background-color: #DFB49D;
+    selection-color: #000000;
+    border: 1px solid #3C5D82;
+    font-size: 11px;
+}
+QHeaderView::section {
+    background-color: #EFECE6;
+    color: #000000;
+    font-weight: bold;
+    border: 1px solid #B6B2A8;
+    padding: 3px 6px;
+}
+"""
+
+
+class ZirveHesapPlaniDialog(QtWidgets.QDialog):
+    """Klasik Zirve Finansman koyu lacivert Hesap Planı penceresi."""
+
+    def __init__(self, repo: Repository, firma_id: int, parent=None) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+        self.selected_hesap_kodu: str = ""
+        self.setWindowTitle("Hesap Planı")
+        self.setMinimumSize(1080, 660)
+        self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+
+        root = QtWidgets.QVBoxLayout(self)
+        root.setContentsMargins(6, 6, 6, 6)
+        root.setSpacing(6)
+
+        firma = self.repo.get_firma(self.firma_id) or {}
+        top_hdr = QtWidgets.QHBoxLayout()
+        lbl_f = QtWidgets.QLabel(f"Firma Ünvanı :   {firma.get('unvan', '')}")
+        lbl_f.setStyleSheet("font-weight: bold; color: #A00000; font-size: 12px;")
+        top_hdr.addWidget(lbl_f, 1)
+        root.addLayout(top_hdr)
+
+        ara_row = QtWidgets.QHBoxLayout()
+        self.ed_ara = QtWidgets.QLineEdit()
+        self.ed_ara.setPlaceholderText("Hesap kodu veya adı ile ara...")
+        self.btn_filtrele = zirve_metal_btn("Filtrele", min_h=24, primary_blue=True)
+        self.btn_icerik = zirve_metal_btn("* İçerik Ara", min_h=24)
+        ara_row.addWidget(self.ed_ara, 1)
+        ara_row.addWidget(self.btn_filtrele)
+        ara_row.addWidget(self.btn_icerik)
+        root.addLayout(ara_row)
+
+        self.tbl = QtWidgets.QTableWidget(0, 7)
+        self.tbl.setHorizontalHeaderLabels([
+            "Hesap Kodu", "Hesap Adı", "Detay E/H", "Borç Toplamı", "Alacak Toplamı", "Bakiye Toplamı", "Bak. Tipi"
+        ])
+        self.tbl.setStyleSheet(ZIRVE_NAVY_GRID_CSS)
+        self.tbl.verticalHeader().setVisible(False)
+        self.tbl.verticalHeader().setDefaultSectionSize(21)
+        self.tbl.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl.horizontalHeader().setStretchLastSection(True)
+        self.tbl.setColumnWidth(0, 120)
+        self.tbl.setColumnWidth(1, 370)
+        self.tbl.setColumnWidth(2, 80)
+        self.tbl.setColumnWidth(3, 120)
+        self.tbl.setColumnWidth(4, 120)
+        self.tbl.setColumnWidth(5, 120)
+        root.addWidget(self.tbl, 1)
+
+        self.lbl_secili = QtWidgets.QLabel("Hesap Kodu :   —")
+        self.lbl_secili.setStyleSheet("font-weight: bold; color: #8B0000; padding: 2px 4px;")
+        root.addWidget(self.lbl_secili)
+
+        btn_grid = QtWidgets.QGridLayout()
+        btn_grid.setSpacing(4)
+        self.btn_yeni = zirve_metal_btn("Yeni Hesap F3", min_h=24)
+        self.btn_yapistir = zirve_metal_btn("Kod Yapıştır Çık Enter", min_h=24, primary_blue=True)
+        self.btn_aylik = zirve_metal_btn("Aylık Özet F5", min_h=24)
+        self.btn_mizan = zirve_metal_btn("Mizan Alt+M", min_h=24)
+        self.btn_excel = zirve_metal_btn("Excel'e Aktar", min_h=24)
+        self.btn_kapat = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
+        for c_i, b in enumerate((self.btn_yeni, self.btn_yapistir, self.btn_aylik, self.btn_mizan, self.btn_excel, self.btn_kapat)):
+            btn_grid.addWidget(b, 0, c_i)
+        root.addLayout(btn_grid)
+
+        self.ed_ara.textChanged.connect(self.load_hesaplar)
+        self.btn_filtrele.clicked.connect(self.load_hesaplar)
+        self.btn_icerik.clicked.connect(self.load_hesaplar)
+        self.tbl.itemSelectionChanged.connect(self._on_sel_changed)
+        self.tbl.cellDoubleClicked.connect(lambda _r, _c: self._accept_selected())
+        self.btn_yeni.clicked.connect(self.add_new_account)
+        self.btn_yapistir.clicked.connect(self._accept_selected)
+        self.btn_aylik.clicked.connect(self._open_aylik)
+        self.btn_mizan.clicked.connect(self._open_mizan)
+        self.btn_excel.clicked.connect(self._export_csv)
+        self.btn_kapat.clicked.connect(self.reject)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("F3"), self, activated=self.add_new_account)
+        QtWidgets.QShortcut(QtGui.QKeySequence("F5"), self, activated=self._open_aylik)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, activated=self.reject)
+
+        self.load_hesaplar()
+
+    def load_hesaplar(self) -> None:
+        rows = self.repo.list_hesap_plani(self.firma_id, arama=self.ed_ara.text().strip())
+        self.tbl.setRowCount(len(rows))
+        for i, h in enumerate(rows):
+            kod = str(h.get("kod") or "")
+            ad = str(h.get("ad") or "")
+            detay = int(h.get("detay") or 0)
+            borc = float(h.get("borc_toplam") or 0.0)
+            alacak = float(h.get("alacak_toplam") or 0.0)
+            fark = round(borc - alacak, 2)
+            bak = abs(fark)
+            tip = "B" if fark > 0.004 else ("A" if fark < -0.004 else "-")
+
+            if len(kod) <= 2:
+                fg = QtGui.QColor("#22E54A")
+                bold = True
+            elif len(kod) == 3 and not detay:
+                fg = QtGui.QColor("#29D9FF")
+                bold = True
+            else:
+                fg = QtGui.QColor("#FFFFFF")
+                bold = False
+
+            vals = [
+                kod, ad, "Evet" if detay else "Hayır",
+                fmt_money(borc), fmt_money(alacak), fmt_money(bak), tip
+            ]
+            for c_i, v in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(v)
+                it.setForeground(fg)
+                if bold:
+                    fnt = it.font()
+                    fnt.setBold(True)
+                    it.setFont(fnt)
+                if c_i in (3, 4, 5):
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                elif c_i in (2, 6):
+                    it.setTextAlignment(QtCore.Qt.AlignCenter)
+                self.tbl.setItem(i, c_i, it)
+
+        if rows:
+            self.tbl.selectRow(0)
+
+    def _on_sel_changed(self) -> None:
+        r = self.tbl.currentRow()
+        if r < 0:
+            return
+        kod = self.tbl.item(r, 0).text() if self.tbl.item(r, 0) else ""
+        ad = self.tbl.item(r, 1).text() if self.tbl.item(r, 1) else ""
+        self.lbl_secili.setText(f"Hesap Kodu :   {kod}    |    Hesap Adı :   {ad}")
+
+    def _accept_selected(self) -> None:
+        r = self.tbl.currentRow()
+        if r >= 0 and self.tbl.item(r, 0):
+            self.selected_hesap_kodu = self.tbl.item(r, 0).text()
+            self.accept()
+
+    def add_new_account(self) -> None:
+        kod, ok1 = QtWidgets.QInputDialog.getText(self, "Yeni Hesap", "Hesap Kodu (örn. 100.09):")
+        if not ok1 or not kod.strip():
+            return
+        ad, ok2 = QtWidgets.QInputDialog.getText(self, "Yeni Hesap", "Hesap Adı:")
+        if not ok2 or not ad.strip():
+            return
+        self.repo.ensure_alt_hesap(self.firma_id, kod.strip(), ad.strip().upper(), "AKTIF")
+        self.load_hesaplar()
+
+    def _open_aylik(self) -> None:
+        r = self.tbl.currentRow()
+        kod = self.tbl.item(r, 0).text() if r >= 0 and self.tbl.item(r, 0) else "100.01"
+        ZirveAylikOzetDialog(self.repo, self.firma_id, default_hesap_kodu=kod, parent=self).exec_()
+
+    def _open_mizan(self) -> None:
+        ZirveMizanDialog(self.repo, self.firma_id, parent=self).exec_()
+
+    def _export_csv(self) -> None:
+        path, _ = QtWidgets.QFileDialog.getSaveFileName(self, "Hesap Planı Dışa Aktar", "hesap_plani.csv", "CSV (*.csv)")
+        if not path:
+            return
+        import csv
+        with open(path, "w", newline="", encoding="utf-8-sig") as f:
+            w = csv.writer(f, delimiter=";")
+            w.writerow([self.tbl.horizontalHeaderItem(c).text() for c in range(self.tbl.columnCount())])
+            for r in range(self.tbl.rowCount()):
+                w.writerow([self.tbl.item(r, c).text() if self.tbl.item(r, c) else "" for c in range(self.tbl.columnCount())])
+        QtWidgets.QMessageBox.information(self, "Dışa Aktar", f"Hesap planı kaydedildi:\n{path}")
+
+
+# =====================================================================
+# 30) FİŞ İŞLEMLERİ PENCERESİ (zirve/gider ve genel muhasebe/gen muh 7.png)
+# =====================================================================
+class ZirveFisIslemleriDialog(QtWidgets.QDialog):
+    """Klasik Zirve Finansman Fiş İşlemleri ve Fiş Ayrıntısı penceresi."""
+
+    def __init__(self, repo: Repository, firma_id: int, parent=None) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+        self.deleted_count = 0
+        self.setWindowTitle("Fiş İşlemleri")
+        self.setMinimumSize(1080, 660)
+        self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+
+        root = QtWidgets.QVBoxLayout(self)
+        root.setContentsMargins(6, 6, 6, 6)
+        root.setSpacing(6)
+
+        firma = self.repo.get_firma(self.firma_id) or {}
+        lbl_f = QtWidgets.QLabel(f"Firma Ünvanı :   {firma.get('unvan', '')}")
+        lbl_f.setStyleSheet("font-weight: bold; color: #A00000; font-size: 12px;")
+        root.addWidget(lbl_f)
+
+        # Üst 2 satırlı metal buton çubuğu
+        btn_g = QtWidgets.QGridLayout()
+        btn_g.setSpacing(4)
+        self.btn_duzelt = zirve_metal_btn("Fişi Düzelt F1", min_h=24)
+        self.btn_goster = zirve_metal_btn("Belirtilen Fişi Göster F7", min_h=24)
+        self.btn_listeler = zirve_metal_btn("Fiş Listeleri Alt+S", min_h=24)
+        self.btn_sil = zirve_metal_btn("Fiş Sil Ctrl+Del", min_h=24)
+        self.btn_sirala = zirve_metal_btn("Fiş Sırala (Yevmiye No) F3", min_h=24)
+        self.btn_yenile = zirve_metal_btn("Yenile F5", min_h=24)
+
+        self.btn_kopyala = zirve_metal_btn("Fişi Kopyala", min_h=24)
+        self.btn_kilitle = zirve_metal_btn("Fiş Kilitle / Aç F2", min_h=24)
+        self.btn_mizan = zirve_metal_btn("Mizan", min_h=24)
+        self.btn_aylik = zirve_metal_btn("Aylık Özet", min_h=24)
+        self.btn_yazdir = zirve_metal_btn("Fiş / Fişleri Yazdır (F12)", min_h=24)
+        self.btn_kapat = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
+
+        for c_i, b in enumerate((self.btn_duzelt, self.btn_goster, self.btn_listeler, self.btn_sil, self.btn_sirala, self.btn_yenile)):
+            btn_g.addWidget(b, 0, c_i)
+        for c_i, b in enumerate((self.btn_kopyala, self.btn_kilitle, self.btn_mizan, self.btn_aylik, self.btn_yazdir, self.btn_kapat)):
+            btn_g.addWidget(b, 1, c_i)
+        root.addLayout(btn_g)
+
+        lbl_lst = QtWidgets.QLabel("Fiş Listesi")
+        lbl_lst.setStyleSheet("font-weight: bold; color: #A00000; font-size: 13px;")
+        root.addWidget(lbl_lst)
+
+        self.tbl_fisler = QtWidgets.QTableWidget(0, 7)
+        self.tbl_fisler.setHorizontalHeaderLabels([
+            "Fiş Tarihi", "Fiş Türü", "Fiş Numarası", "Yevmiye No", "Borç Toplamı", "Alacak Toplamı", "Fiş Açıklaması"
+        ])
+        self.tbl_fisler.setStyleSheet(ZIRVE_BLUE_GRID_CSS)
+        self.tbl_fisler.verticalHeader().setVisible(False)
+        self.tbl_fisler.verticalHeader().setDefaultSectionSize(22)
+        self.tbl_fisler.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_fisler.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl_fisler.horizontalHeader().setStretchLastSection(True)
+        root.addWidget(self.tbl_fisler, 1)
+
+        self.lbl_ayrinti = QtWidgets.QLabel("Fiş Ayrıntısı (Listelenen: 0)")
+        self.lbl_ayrinti.setStyleSheet("font-weight: bold; color: #A00000; font-size: 13px;")
+        root.addWidget(self.lbl_ayrinti)
+
+        self.tbl_detay = QtWidgets.QTableWidget(0, 7)
+        self.tbl_detay.setHorizontalHeaderLabels([
+            "Hesap Kodu", "Hesap Adı", "Evrak Tarihi", "Evrak No", "Açıklama", "Borç Tutarı", "Alacak Tutarı"
+        ])
+        self.tbl_detay.setStyleSheet(ZIRVE_NAVY_GRID_CSS)
+        self.tbl_detay.verticalHeader().setVisible(False)
+        self.tbl_detay.verticalHeader().setDefaultSectionSize(21)
+        self.tbl_detay.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_detay.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl_detay.horizontalHeader().setStretchLastSection(True)
+        root.addWidget(self.tbl_detay, 1)
+
+        self.btn_yenile.clicked.connect(self.load_fisler)
+        self.btn_sil.clicked.connect(lambda: self.delete_selected_fis(show_msg=True))
+        self.btn_mizan.clicked.connect(lambda: ZirveMizanDialog(self.repo, self.firma_id, parent=self).exec_())
+        self.btn_aylik.clicked.connect(lambda: ZirveAylikOzetDialog(self.repo, self.firma_id, parent=self).exec_())
+        self.btn_kapat.clicked.connect(self.reject)
+        self.tbl_fisler.itemSelectionChanged.connect(self._load_selected_detay)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("F5"), self, activated=self.load_fisler)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, activated=self.reject)
+
+        self.load_fisler()
+
+    def load_fisler(self) -> None:
+        rows = self.repo.list_muhasebe_fisleri(self.firma_id)
+        self.tbl_fisler.setRowCount(len(rows))
+        for i, f in enumerate(rows):
+            it0 = QtWidgets.QTableWidgetItem(str(f.get("tarih") or "")[:10])
+            it0.setData(QtCore.Qt.UserRole, int(f["id"]))
+            self.tbl_fisler.setItem(i, 0, it0)
+            vals = [
+                str(f.get("fis_turu") or ""),
+                str(f.get("fis_no") or ""),
+                str(f.get("yevmiye_no") or ""),
+                fmt_money(float(f.get("toplam_borc") or f.get("borc_toplam") or 0.0)),
+                fmt_money(float(f.get("toplam_alacak") or f.get("alacak_toplam") or 0.0)),
+                str(f.get("aciklama") or ""),
+            ]
+            for c_i, v in enumerate(vals, start=1):
+                it = QtWidgets.QTableWidgetItem(v)
+                if c_i in (4, 5):
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.tbl_fisler.setItem(i, c_i, it)
+
+        self.lbl_ayrinti.setText(f"Fiş Ayrıntısı (Listelenen: {len(rows)})")
+        if rows:
+            self.tbl_fisler.selectRow(0)
+            self._load_selected_detay()
+        else:
+            self.tbl_detay.setRowCount(0)
+
+    def _load_selected_detay(self) -> None:
+        r = self.tbl_fisler.currentRow()
+        if r < 0 or not self.tbl_fisler.item(r, 0):
+            self.tbl_detay.setRowCount(0)
+            return
+        fis_id = int(self.tbl_fisler.item(r, 0).data(QtCore.Qt.UserRole) or 0)
+        detay = self.repo.get_muhasebe_fisi(fis_id)
+        satirlar = (detay or {}).get("satirlar") or []
+        self.tbl_detay.setRowCount(len(satirlar))
+        for i, s in enumerate(satirlar):
+            vals = [
+                str(s.get("hesap_kodu") or ""),
+                str(s.get("hesap_adi") or ""),
+                str(s.get("evrak_tarihi") or detay.get("tarih") or "")[:10],
+                str(s.get("evrak_no") or ""),
+                str(s.get("aciklama") or ""),
+                fmt_money(float(s.get("borc") or 0.0)),
+                fmt_money(float(s.get("alacak") or 0.0)),
+            ]
+            for c_i, v in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(v)
+                if c_i >= 5:
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.tbl_detay.setItem(i, c_i, it)
+
+    def delete_selected_fis(self, show_msg: bool = True) -> bool:
+        r = self.tbl_fisler.currentRow()
+        if r < 0 or not self.tbl_fisler.item(r, 0):
+            return False
+        fis_id = int(self.tbl_fisler.item(r, 0).data(QtCore.Qt.UserRole) or 0)
+        if fis_id <= 0:
+            return False
+        self.repo.delete_muhasebe_fisi(fis_id)
+        self.deleted_count += 1
+        self.load_fisler()
+        if show_msg:
+            QtWidgets.QMessageBox.information(self, "Fiş Sil", "Seçili muhasebe fişi silindi.")
+        return True
+
+
+
 
 
 

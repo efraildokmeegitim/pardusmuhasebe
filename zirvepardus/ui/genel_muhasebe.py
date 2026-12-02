@@ -410,6 +410,7 @@ class GenelMuhasebeWidget(QtWidgets.QWidget):
             zb_aylik = zirve_metal_btn("Aylık Özet (F5)", min_h=24)
             zb_oto = zirve_metal_btn("Otomatik / Dönem Sonu (Alt+İ)", min_h=24)
             zb_kur = zirve_metal_btn("Kur Gir", min_h=24)
+            zb_fis_isl = zirve_metal_btn("Fiş İşlemleri (Ctrl+F)", min_h=24)
             zb_yev = zirve_metal_btn("Yevmiye / Yazdır (F8)", min_h=24)
             zb_kap = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
 
@@ -434,20 +435,23 @@ class GenelMuhasebeWidget(QtWidgets.QWidget):
             oto_menu.addAction("Kapanış Fişi (Alt+P)", lambda: self.tabs.setCurrentIndex(5))
             zb_oto.setMenu(oto_menu)
 
+            self.zb_hp = zb_hp
             self.zb_oto = zb_oto
             self.zb_kur = zb_kur
             self.zb_aylik = zb_aylik
+            self.zb_fis_isl = zb_fis_isl
 
             zb_yeni.clicked.connect(self.handle_f3)
             zb_kay.clicked.connect(self.handle_f2)
-            zb_hp.clicked.connect(lambda: self.tabs.setCurrentIndex(2))
+            zb_hp.clicked.connect(self.open_zirve_hesap_plani_dialog)
             zb_miz.clicked.connect(self.open_zirve_mizan_dialog)
             zb_mua.clicked.connect(lambda: self.tabs.setCurrentIndex(9))
             zb_aylik.clicked.connect(self.open_zirve_aylik_ozet_dialog)
             zb_kur.clicked.connect(self.open_zirve_kur_gir_dialog)
+            zb_fis_isl.clicked.connect(self.open_zirve_fis_islemleri_dialog)
             zb_yev.clicked.connect(self.handle_f8)
             zb_kap.clicked.connect(self.close_cb)
-            for zb in (zb_yeni, zb_kay, zb_hp, zb_miz, zb_mua, zb_aylik, zb_oto, zb_kur, zb_yev, zb_kap):
+            for zb in (zb_yeni, zb_kay, zb_hp, zb_miz, zb_mua, zb_aylik, zb_oto, zb_kur, zb_fis_isl, zb_yev, zb_kap):
                 z_top.addWidget(zb, 1)
             vbox.insertLayout(0, z_top)
             apply_zirve_classic_to_widget(self, primary_table=getattr(self, "tbl_mizan", None))
@@ -1565,6 +1569,21 @@ class GenelMuhasebeWidget(QtWidgets.QWidget):
 
         dlg = ZirveKurGirDialog(self.repo, self.firma_id, parent=self)
         dlg.exec_()
+
+    def open_zirve_hesap_plani_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveHesapPlaniDialog
+
+        dlg = ZirveHesapPlaniDialog(self.repo, self.firma_id, parent=self)
+        dlg.exec_()
+
+    def open_zirve_fis_islemleri_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveFisIslemleriDialog
+
+        dlg = ZirveFisIslemleriDialog(self.repo, self.firma_id, parent=self)
+        dlg.exec_()
+        if dlg.deleted_count:
+            self.refresh_all()
+            self.veri_degisti.emit()
 
     def _on_tab_changed(self, _idx: int) -> None:
         self.refresh_all()
