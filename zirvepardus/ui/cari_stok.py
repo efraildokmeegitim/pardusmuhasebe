@@ -544,6 +544,10 @@ class CariKartDialog(QtWidgets.QDialog):
         from zirvepardus.ui.erp_adapter import attach_erp_dialog_header, get_active_erp_profile
 
         self._profil = get_active_erp_profile(module)
+        if self._profil == "KLASIK":
+            from zirvepardus.ui.zirve_classic_theme import ZIRVE_FORM_DIALOG_QSS
+
+            self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
         self.erp_header = attach_erp_dialog_header(
             self,
             vbox,
@@ -831,22 +835,40 @@ class CariKartDialog(QtWidgets.QDialog):
 
         vbox.addWidget(self.form_tabs, 1)
 
-        btn_bar = QtWidgets.QHBoxLayout()
-        btn_bar.setSpacing(6)
-        save_label = "💾 Sakla [Alt+S]" if getattr(self, "_profil", "KLASIK") == "MIKRO" else "💾 Kaydet [F2]"
-        self.btn_save = QtWidgets.QPushButton(save_label)
-        self.btn_save.setObjectName("PrimaryBtn")
-        self.btn_save.clicked.connect(self._on_save)
-        btn_close = QtWidgets.QPushButton("Kapat [Esc]")
-        btn_close.clicked.connect(self.reject)
-        btn_bar.addStretch(1)
-        btn_bar.addWidget(self.btn_save)
-        btn_bar.addWidget(btn_close)
-        vbox.addLayout(btn_bar)
+        if getattr(self, "_profil", "KLASIK") == "KLASIK":
+            from zirvepardus.ui.zirve_classic_theme import zirve_form_bottom_bar, zirve_hline
+
+            vbox.addWidget(zirve_hline())
+            btn_bar, self.btn_save, btn_save_new, btn_close = zirve_form_bottom_bar(
+                "Kaydet / Çık (F2)", "Kaydet / Yeni Kart (F6)", "Kapat (Esc)"
+            )
+            self.btn_save.clicked.connect(self._on_save)
+            btn_save_new.clicked.connect(self._on_save_new)
+            btn_close.clicked.connect(self.reject)
+            vbox.addLayout(btn_bar)
+            QtWidgets.QShortcut(QtGui.QKeySequence("F6"), self, self._on_save_new)
+        else:
+            btn_bar = QtWidgets.QHBoxLayout()
+            btn_bar.setSpacing(6)
+            save_label = "💾 Sakla [Alt+S]" if getattr(self, "_profil", "KLASIK") == "MIKRO" else "💾 Kaydet [F2]"
+            self.btn_save = QtWidgets.QPushButton(save_label)
+            self.btn_save.setObjectName("PrimaryBtn")
+            self.btn_save.clicked.connect(self._on_save)
+            btn_close = QtWidgets.QPushButton("Kapat [Esc]")
+            btn_close.clicked.connect(self.reject)
+            btn_bar.addStretch(1)
+            btn_bar.addWidget(self.btn_save)
+            btn_bar.addWidget(btn_close)
+            vbox.addLayout(btn_bar)
 
     def _on_save(self) -> None:
         if self.module.save_cari():
             self.accept()
+
+    def _on_save_new(self) -> None:
+        if self.module.save_cari():
+            self.module.prepare_new_cari()
+            self.set_mode("NEW")
 
     def set_mode(self, mode: str) -> None:
         self._mode = mode
@@ -2008,6 +2030,10 @@ class StokKartDialog(QtWidgets.QDialog):
         from zirvepardus.ui.erp_adapter import attach_erp_dialog_header, get_active_erp_profile
 
         self._profil = get_active_erp_profile(module)
+        if self._profil == "KLASIK":
+            from zirvepardus.ui.zirve_classic_theme import ZIRVE_FORM_DIALOG_QSS
+
+            self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
         self.erp_header = attach_erp_dialog_header(
             self,
             vbox,

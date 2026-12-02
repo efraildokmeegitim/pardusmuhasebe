@@ -868,6 +868,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.kullanici_adi = kullanici_adi
         self.arayuz_profili = normalize_profile_code(arayuz_profili)
         self._open_tabs: dict[str, QtWidgets.QWidget] = {}
+        self._standalone_erp_windows: dict[str, QtWidgets.QMainWindow] = {}
 
         self.setWindowTitle(APP_TITLE)
         self.setWindowIcon(make_badge_icon("PM", "#16324F", "#FFFDE7", 48))
@@ -1081,6 +1082,67 @@ class MainWindow(QtWidgets.QMainWindow):
                 w.apply_erp_profile(profil)
 
         self.setWindowTitle(f"{APP_TITLE} [{info['ad']}]")
+
+    def _on_user_erp_selected(self, idx: int) -> None:
+        """Üst çubuktan kullanıcı ERP seçtiğinde gerçek bağımsız uygulamaya geçer."""
+        kod = str(self.cmb_arayuz_profili.itemData(idx) or "KLASIK")
+        if kod == "KLASIK":
+            self.set_arayuz_profili("KLASIK")
+            return
+        if QtWidgets.QApplication.platformName() == "offscreen":
+            self.set_arayuz_profili(kod)
+            return
+        self.launch_standalone_erp(kod)
+
+    def launch_standalone_erp(self, profil_kodu: str) -> QtWidgets.QMainWindow | None:
+        """Logo Tiger 3 veya Mikro'nun gerçek bağımsız ana penceresini açar."""
+        kod = normalize_profile_code(profil_kodu)
+        if kod == "KLASIK":
+            self.show()
+            self.raise_()
+            self.activateWindow()
+            return self
+
+        win = self._standalone_erp_windows.get(kod)
+        if win is None:
+            kullanici = getattr(self, "kullanici_adi", "SERVER")
+            if kod == "LOGO_TIGER":
+                from zirvepardus.apps.logo_tiger_app import launch_logo_tiger_app
+
+                win = launch_logo_tiger_app(
+                    self.repo,
+                    firma_id=int(self.firma_id),
+                    kullanici_adi=kullanici,
+                    quick=True,
+                )
+            elif kod == "MIKRO":
+                from zirvepardus.apps.mikro_app import launch_mikro_app
+
+                win = launch_mikro_app(
+                    self.repo,
+                    firma_id=int(self.firma_id),
+                    kullanici_adi=kullanici,
+                    quick=True,
+                )
+            if win is None:
+                return None
+            self._standalone_erp_windows[kod] = win
+
+        win._zirve_parent_window = self
+        win.firma_id = int(self.firma_id)
+        if hasattr(win, "_refresh_header"):
+            win._refresh_header()
+        if hasattr(self, "cmb_arayuz_profili"):
+            k_idx = self.cmb_arayuz_profili.findData("KLASIK")
+            if k_idx >= 0:
+                self.cmb_arayuz_profili.blockSignals(True)
+                self.cmb_arayuz_profili.setCurrentIndex(k_idx)
+                self.cmb_arayuz_profili.blockSignals(False)
+        win.showMaximized()
+        win.raise_()
+        win.activateWindow()
+        self.hide()
+        return win
 
     def _open_shortcut_comparison_dialog(self) -> None:
         """Öğrenciler için Klasik / Logo Tiger / Mikro kısayol karşılaştırma tablosu."""
@@ -1385,9 +1447,7 @@ class MainWindow(QtWidgets.QMainWindow):
             self.cmb_arayuz_profili.addItem(ERP_PROFILES[kod]["kisa_ad"], kod)
         self.cmb_arayuz_profili.setToolTip("Çalışma Arayüzü Profili (Klasik / Logo Tiger 3 / Mikro)")
         self.cmb_arayuz_profili.setMinimumWidth(105)
-        self.cmb_arayuz_profili.currentIndexChanged.connect(
-            lambda _i: self.set_arayuz_profili(str(self.cmb_arayuz_profili.currentData() or "KLASIK"))
-        )
+        self.cmb_arayuz_profili.activated.connect(self._on_user_erp_selected)
         hl.addWidget(self.cmb_arayuz_profili)
 
         btn_erp_kisayol = QtWidgets.QPushButton("ERP Kısayol")

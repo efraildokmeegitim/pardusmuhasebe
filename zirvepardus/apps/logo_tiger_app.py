@@ -1256,6 +1256,26 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
         )
         btn_sw.clicked.connect(self._switch_firma)
         tl.addWidget(btn_sw)
+
+        btn_to_zirve = QtWidgets.QPushButton("Zirve Finansman")
+        btn_to_zirve.setCursor(QtCore.Qt.PointingHandCursor)
+        btn_to_zirve.setToolTip("Zirve Finansman ana penceresine geç")
+        btn_to_zirve.setStyleSheet(
+            "QPushButton { background: #0F766E; color: #FFFFFF; border-radius: 3px; padding: 4px 9px; font-weight: bold; font-size: 10.5px; }"
+            "QPushButton:hover { background: #115E59; }"
+        )
+        btn_to_zirve.clicked.connect(lambda: self._switch_standalone_app("KLASIK"))
+        tl.addWidget(btn_to_zirve)
+
+        btn_to_mikro = QtWidgets.QPushButton("Mikro v17")
+        btn_to_mikro.setCursor(QtCore.Qt.PointingHandCursor)
+        btn_to_mikro.setToolTip("Mikro Jump/Fly v17 bağımsız uygulamasına geç")
+        btn_to_mikro.setStyleSheet(
+            "QPushButton { background: #00838F; color: #FFFFFF; border-radius: 3px; padding: 4px 9px; font-weight: bold; font-size: 10.5px; }"
+            "QPushButton:hover { background: #006064; }"
+        )
+        btn_to_mikro.clicked.connect(lambda: self._switch_standalone_app("MIKRO"))
+        tl.addWidget(btn_to_mikro)
         root.addWidget(top)
 
         # Ana Gövde: Sol Logo Ağacı + Sağ Sekmeli Çalışma Alanı
@@ -1849,6 +1869,41 @@ class LogoTigerMainWindow(QtWidgets.QMainWindow):
             while self.workspace_tabs.count() > 1:
                 self._close_tab_by_index(1)
             self._refresh_header()
+
+    def _switch_standalone_app(self, target: str) -> None:
+        zirve_parent = getattr(self, "_zirve_parent_window", None)
+        if target == "KLASIK":
+            if zirve_parent is not None:
+                zirve_parent.show()
+                zirve_parent.raise_()
+                zirve_parent.activateWindow()
+            else:
+                from zirvepardus.ui.main_window import MainWindow
+
+                w = MainWindow(self.repo, firma_id=self.firma_id, kullanici_adi=self.kullanici_adi)
+                self._zirve_parent_window = w
+                w.showMaximized()
+            self.hide()
+            return
+        if target == "MIKRO":
+            if zirve_parent is not None and hasattr(zirve_parent, "launch_standalone_erp"):
+                self.hide()
+                zirve_parent.launch_standalone_erp("MIKRO")
+                return
+            from zirvepardus.apps.mikro_app import launch_mikro_app
+
+            w = launch_mikro_app(self.repo, firma_id=self.firma_id, kullanici_adi=self.kullanici_adi, quick=True)
+            if w is not None:
+                self._peer_window = w
+                w.showMaximized()
+                self.hide()
+
+    def closeEvent(self, event: QtGui.QCloseEvent) -> None:
+        zirve_parent = getattr(self, "_zirve_parent_window", None)
+        if zirve_parent is not None and not zirve_parent.isVisible():
+            zirve_parent.show()
+            zirve_parent.raise_()
+        super().closeEvent(event)
 
 
 def launch_logo_tiger_app(

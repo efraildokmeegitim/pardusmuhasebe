@@ -68,7 +68,7 @@ class _KartFormDialog(QtWidgets.QDialog):
     def __init__(
         self,
         title_prefix: str,
-        form_group: QtWidgets.QGroupBox,
+        form_group: QtWidgets.QWidget,
         on_save_cb: Callable[[], bool],
         parent: QtWidgets.QWidget | None = None,
     ) -> None:
@@ -78,49 +78,75 @@ class _KartFormDialog(QtWidgets.QDialog):
         self._on_save_cb = on_save_cb
         self._mode = "NEW"
         self.setModal(True)
-        self.resize(480, 340)
+        is_banka = "Banka" in title_prefix
+        self.resize(900, 470) if is_banka else self.resize(540, 360)
 
         root = QtWidgets.QVBoxLayout(self)
-        root.setContentsMargins(10, 10, 10, 10)
-        root.setSpacing(8)
+        root.setContentsMargins(10, 8, 10, 10)
+        root.setSpacing(6)
 
         from zirvepardus.ui.erp_adapter import attach_erp_dialog_header, get_active_erp_profile
-
-        self._profil = get_active_erp_profile(parent)
-        is_banka = "Banka" in title_prefix
-        attach_erp_dialog_header(
-            self,
-            root,
-            module_key="banka" if is_banka else "kasa",
-            title_klasik=title_prefix,
-            title_logo=f"{'BANKA HESAP KARTI' if is_banka else 'KASA KARTI'} (Tanımlama)",
-            title_mikro=f"{'Banka Tanıtım Kartı' if is_banka else 'Kasa Tanıtım Kartı'}",
-            mikro_kod="081100" if is_banka else "071100",
-            on_save=self._on_save,
-            profil=self._profil,
+        from zirvepardus.ui.zirve_classic_theme import (
+            ZIRVE_FORM_DIALOG_QSS,
+            zirve_form_bottom_bar,
+            zirve_hline,
+            zirve_metal_btn,
         )
 
+        self._profil = get_active_erp_profile(parent)
+        if self._profil == "KLASIK":
+            self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+        else:
+            attach_erp_dialog_header(
+                self,
+                root,
+                module_key="banka" if is_banka else "kasa",
+                title_klasik=title_prefix,
+                title_logo=f"{'BANKA HESAP KARTI' if is_banka else 'KASA KARTI'} (Tanımlama)",
+                title_mikro=f"{'Banka Tanıtım Kartı' if is_banka else 'Kasa Tanıtım Kartı'}",
+                mikro_kod="081100" if is_banka else "071100",
+                on_save=self._on_save,
+                profil=self._profil,
+            )
+
         self.lbl_mode = QtWidgets.QLabel("")
+        if self._profil == "KLASIK":
+            self.lbl_mode.setVisible(False)
         root.addWidget(self.lbl_mode)
         root.addWidget(self._form_group, 1)
 
-        btn_row = QtWidgets.QHBoxLayout()
-        btn_row.setSpacing(6)
-        self.btn_switch_edit = QtWidgets.QPushButton("✏️ Değiştir Moduna Geç")
-        self.btn_switch_edit.clicked.connect(lambda: self.set_mode("EDIT"))
-        btn_row.addWidget(self.btn_switch_edit)
-        btn_row.addStretch()
+        if self._profil == "KLASIK":
+            root.addWidget(zirve_hline())
+            btn_row, self.btn_save, self.btn_save_new, btn_close = zirve_form_bottom_bar(
+                "Kaydet / Çık (F2)", "Kaydet / Yeni Kart (F6)", "Kapat (Esc)"
+            )
+            self.btn_switch_edit = zirve_metal_btn("Değiştir Moduna Geç", min_h=27)
+            self.btn_switch_edit.clicked.connect(lambda: self.set_mode("EDIT"))
+            btn_row.insertWidget(0, self.btn_switch_edit)
+            self.btn_save.clicked.connect(self._on_save)
+            self.btn_save_new.clicked.connect(self._on_save_new)
+            btn_close.clicked.connect(self.reject)
+            root.addLayout(btn_row)
+            QtWidgets.QShortcut(QtGui.QKeySequence("F6"), self, self._on_save_new)
+        else:
+            btn_row = QtWidgets.QHBoxLayout()
+            btn_row.setSpacing(6)
+            self.btn_switch_edit = QtWidgets.QPushButton("✏️ Değiştir Moduna Geç")
+            self.btn_switch_edit.clicked.connect(lambda: self.set_mode("EDIT"))
+            btn_row.addWidget(self.btn_switch_edit)
+            btn_row.addStretch()
 
-        save_txt = "💾 Sakla [Alt+S]" if self._profil == "MIKRO" else "💾 Kaydet [F2]"
-        self.btn_save = QtWidgets.QPushButton(save_txt)
-        self.btn_save.setObjectName("PrimaryBtn")
-        self.btn_save.clicked.connect(self._on_save)
-        btn_row.addWidget(self.btn_save)
+            save_txt = "💾 Sakla [Alt+S]" if self._profil == "MIKRO" else "💾 Kaydet [F2]"
+            self.btn_save = QtWidgets.QPushButton(save_txt)
+            self.btn_save.setObjectName("PrimaryBtn")
+            self.btn_save.clicked.connect(self._on_save)
+            btn_row.addWidget(self.btn_save)
+            self.btn_save_new = None
 
-        btn_close = QtWidgets.QPushButton("Kapat [Esc]")
-        btn_close.clicked.connect(self.reject)
-        btn_row.addWidget(btn_close)
-        root.addLayout(btn_row)
+            btn_close = QtWidgets.QPushButton("Kapat [Esc]")
+            btn_close.clicked.connect(self.reject)
+            btn_row.addWidget(btn_close)
+            root.addLayout(btn_row)
 
         QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, self._on_save)
 
@@ -129,6 +155,15 @@ class _KartFormDialog(QtWidgets.QDialog):
             return
         if self._on_save_cb():
             self.accept()
+
+    def _on_save_new(self) -> None:
+        if self._mode == "INSPECT":
+            return
+        if self._on_save_cb():
+            for w in self._form_group.findChildren(QtWidgets.QLineEdit):
+                if not w.isReadOnly():
+                    w.clear()
+            self.set_mode("NEW")
 
     def set_mode(self, mode: str) -> None:
         self._mode = mode
@@ -159,7 +194,13 @@ class _KartFormDialog(QtWidgets.QDialog):
             w.setReadOnly(ro)
         for w in self._form_group.findChildren(QtWidgets.QComboBox):
             w.setEnabled(not ro)
+        for w in self._form_group.findChildren(QtWidgets.QDoubleSpinBox):
+            w.setReadOnly(ro)
+        for w in self._form_group.findChildren(QtWidgets.QTextEdit):
+            w.setReadOnly(ro)
         self.btn_save.setVisible(not ro)
+        if getattr(self, "btn_save_new", None) is not None:
+            self.btn_save_new.setVisible(not ro)
         self.btn_switch_edit.setVisible(ro)
 
 
@@ -433,9 +474,26 @@ class KasaModuleWidget(QtWidgets.QWidget):
         self.refresh_all()
 
     def open_yeni_fis_dialog(self, default_tur: str = "TAHSILAT") -> None:
-        from zirvepardus.ui.erp_forms import open_kasa_fisi_form
+        from zirvepardus.ui.erp_adapter import get_active_erp_profile
 
         default_kasa_id = self.cmb_islem_kasa.currentData()
+        if get_active_erp_profile(self) == "KLASIK":
+            from zirvepardus.ui.zirve_finansman_dialogs import ZirveKasaFisiDialog
+
+            dlg = ZirveKasaFisiDialog(
+                self.repo,
+                self.firma_id,
+                default_tur=default_tur,
+                default_kasa_id=default_kasa_id,
+                parent=self,
+            )
+            if dlg.exec_() == QtWidgets.QDialog.Accepted or dlg.saved_ids:
+                self.refresh_all()
+                self.veri_degisti.emit()
+            return
+
+        from zirvepardus.ui.erp_forms import open_kasa_fisi_form
+
         if open_kasa_fisi_form(
             self.repo,
             self.firma_id,
@@ -1127,23 +1185,168 @@ class BankaModuleWidget(QtWidgets.QWidget):
             cl.addWidget(cw)
         vbox.addWidget(compat_host)
 
-        # SEKME 2: BANKA KARTLARI (Uyumluluk sekmesi)
+        # SEKME 2: BANKA KARTLARI (Gerçek Zirve 4 Sekmeli Banka Kartı Düzeni)
+        from zirvepardus.ui.zirve_classic_theme import zirve_field_label, zirve_metal_btn
+
         tab_bankalar = QtWidgets.QWidget()
-        grp_bform = QtWidgets.QGroupBox("Banka Hesap Kartı Bilgileri")
-        bfl = QtWidgets.QFormLayout(grp_bform)
+        b_tabs = QtWidgets.QTabWidget()
+        b_tabs.setUsesScrollButtons(False)
+        b_tabs.tabBar().setExpanding(False)
+
+        tab_bkart = QtWidgets.QWidget()
+        bk_main = QtWidgets.QHBoxLayout(tab_bkart)
+        bk_main.setContentsMargins(10, 10, 10, 10)
+        bk_main.setSpacing(12)
+
+        # Sol Blok: Banka Kimlik ve Hesap Bilgileri
+        left_box = QtWidgets.QGroupBox("")
+        left_box.setStyleSheet("QGroupBox { border: 1px solid #BDBDBD; margin-top: 2px; padding-top: 6px; }")
+        lg = QtWidgets.QGridLayout(left_box)
+        lg.setContentsMargins(10, 10, 10, 10)
+        lg.setHorizontalSpacing(8)
+        lg.setVerticalSpacing(6)
+
         self.txt_b_kod = QtWidgets.QLineEdit()
+        self.cmb_b_ent = QtWidgets.QComboBox()
+        self.cmb_b_ent.addItems(["1", "2"])
+        self.cmb_b_ent.setFixedWidth(54)
         self.txt_b_ad = QtWidgets.QLineEdit()
         self.txt_b_sube = QtWidgets.QLineEdit()
+        self.txt_b_sube_kod = QtWidgets.QLineEdit()
+        self.txt_b_sube_kod.setFixedWidth(72)
+        self.cmb_b_hesap_tur = QtWidgets.QComboBox()
+        self.cmb_b_hesap_tur.addItems(["TİCARİ", "MEVDUAT", "POS", "KREDİ"])
+        self.cmb_b_doviz = QtWidgets.QComboBox()
+        self.cmb_b_doviz.addItems(["TL", "USD", "EUR"])
+        self.txt_b_hesap_ad = QtWidgets.QLineEdit()
         self.txt_b_hesap = QtWidgets.QLineEdit()
         self.txt_b_iban = QtWidgets.QLineEdit()
+        self.spn_b_kredi_limit = QtWidgets.QDoubleSpinBox()
+        self.spn_b_kredi_limit.setRange(0.0, 999_999_999.0)
+        self.spn_b_kredi_limit.setDecimals(2)
+        self.spn_b_kredi_limit.setGroupSeparatorShown(True)
+        self.txt_b_ozel_kod = QtWidgets.QLineEdit()
+
+        lg.addWidget(zirve_field_label("Banka Kodu :"), 0, 0)
+        lg.addWidget(self.txt_b_kod, 0, 1)
+        lg.addWidget(zirve_field_label("Ent. Kodu :"), 0, 2)
+        lg.addWidget(self.cmb_b_ent, 0, 3)
+
+        lg.addWidget(zirve_field_label("Banka Adı :"), 1, 0)
+        lg.addWidget(self.txt_b_ad, 1, 1, 1, 3)
+
+        lg.addWidget(zirve_field_label("Şube Adı / Kodu :"), 2, 0)
+        w_sube = QtWidgets.QWidget()
+        h_sube = QtWidgets.QHBoxLayout(w_sube)
+        h_sube.setContentsMargins(0, 0, 0, 0)
+        h_sube.setSpacing(6)
+        h_sube.addWidget(self.txt_b_sube, 1)
+        h_sube.addWidget(self.txt_b_sube_kod)
+        lg.addWidget(w_sube, 2, 1, 1, 3)
+
+        lg.addWidget(zirve_field_label("Hesap Türü :"), 3, 0)
+        lg.addWidget(self.cmb_b_hesap_tur, 3, 1)
+        lg.addWidget(zirve_field_label("Döviz Cinsi :"), 3, 2)
+        lg.addWidget(self.cmb_b_doviz, 3, 3)
+
+        lg.addWidget(zirve_field_label("Hesap Adı :"), 4, 0)
+        lg.addWidget(self.txt_b_hesap_ad, 4, 1, 1, 3)
+
+        lg.addWidget(zirve_field_label("Hesap No :"), 5, 0)
+        lg.addWidget(self.txt_b_hesap, 5, 1, 1, 3)
+
+        lg.addWidget(zirve_field_label("IBAN Numarası :"), 6, 0)
+        lg.addWidget(self.txt_b_iban, 6, 1, 1, 3)
+
+        lg.addWidget(zirve_field_label("Kullanılabilir Kredi Tutarı :"), 7, 0)
+        lg.addWidget(self.spn_b_kredi_limit, 7, 1, 1, 2)
+
+        lg.addWidget(zirve_metal_btn("Özel Kod", min_h=22), 8, 0)
+        lg.addWidget(self.txt_b_ozel_kod, 8, 1, 1, 2)
+        lg.setColumnStretch(1, 1)
+        lg.setRowStretch(9, 1)
+        bk_main.addWidget(left_box, 1)
+
+        # Sağ Blok: Banka Muhasebe Hesap Kodları (7 adet F1) + Banka İletişim Bilgileri
+        right_col = QtWidgets.QVBoxLayout()
+        right_col.setSpacing(8)
+
+        grp_muh = QtWidgets.QGroupBox("Banka Muhasebe Hesap Kodları")
+        mg = QtWidgets.QGridLayout(grp_muh)
+        mg.setContentsMargins(10, 12, 10, 10)
+        mg.setHorizontalSpacing(8)
+        mg.setVerticalSpacing(5)
+
         self.txt_b_muh = QtWidgets.QLineEdit("102.01")
-        bfl.addRow("Banka Kodu:", self.txt_b_kod)
-        bfl.addRow("Banka Adı:", self.txt_b_ad)
-        bfl.addRow("Şube Adı:", self.txt_b_sube)
-        bfl.addRow("Hesap No:", self.txt_b_hesap)
-        bfl.addRow("IBAN No:", self.txt_b_iban)
-        bfl.addRow("Muhasebe Kodu:", attach_hesap_picker(self.txt_b_muh, self.repo, self.firma_id, self))
-        self._banka_dlg = _KartFormDialog("Banka Hesap Kartı", grp_bform, self.save_banka_karti, self)
+        self.txt_b_kk_muh = QtWidgets.QLineEdit("108.01")
+        self.txt_b_vcek_muh = QtWidgets.QLineEdit("103.01")
+        self.txt_b_tcek_muh = QtWidgets.QLineEdit("101.02")
+        self.txt_b_tsenet_muh = QtWidgets.QLineEdit("121.02")
+        self.txt_b_temcek_muh = QtWidgets.QLineEdit("101.03")
+        self.txt_b_temsenet_muh = QtWidgets.QLineEdit("121.03")
+
+        muh_fields = [
+            ("Banka Muhasebe Hesap Kodu (F1) :", self.txt_b_muh),
+            ("Kredi Kartı Hesap Kodu (F1) :", self.txt_b_kk_muh),
+            ("Verilen Çekler Hesap Kodu (F1) :", self.txt_b_vcek_muh),
+            ("Tahsil Çekleri Hesap Kodu (F1) :", self.txt_b_tcek_muh),
+            ("Tahsil Senetleri Hesap Kodu (F1) :", self.txt_b_tsenet_muh),
+            ("Teminat Çekleri Hesap Kodu (F1) :", self.txt_b_temcek_muh),
+            ("Teminat Senetleri Hesap Kodu (F1) :", self.txt_b_temsenet_muh),
+        ]
+        for row_i, (lbl_txt, edit_w) in enumerate(muh_fields):
+            edit_w.setMinimumWidth(78)
+            mg.addWidget(zirve_field_label(lbl_txt, "blue"), row_i, 0)
+            mg.addWidget(attach_hesap_picker(edit_w, self.repo, self.firma_id, self), row_i, 1)
+        mg.setColumnStretch(1, 1)
+        right_col.addWidget(grp_muh)
+
+        grp_ilet = QtWidgets.QGroupBox("Banka İletişim Bilgileri")
+        ig = QtWidgets.QGridLayout(grp_ilet)
+        ig.setContentsMargins(10, 12, 10, 10)
+        ig.setHorizontalSpacing(8)
+        ig.setVerticalSpacing(5)
+        self.txt_b_ilgili = QtWidgets.QLineEdit()
+        self.txt_b_tel = QtWidgets.QLineEdit()
+        self.txt_b_adres = QtWidgets.QLineEdit()
+        ig.addWidget(zirve_field_label("İlgili Kişi :"), 0, 0)
+        ig.addWidget(self.txt_b_ilgili, 0, 1)
+        ig.addWidget(zirve_field_label("Telefon :"), 1, 0)
+        ig.addWidget(self.txt_b_tel, 1, 1)
+        ig.addWidget(zirve_field_label("Adres :"), 2, 0)
+        ig.addWidget(self.txt_b_adres, 2, 1)
+        ig.setColumnStretch(1, 1)
+        right_col.addWidget(grp_ilet)
+
+        bk_main.addLayout(right_col, 1)
+        b_tabs.addTab(tab_bkart, "Kart Bilgileri")
+
+        tab_notlar = QtWidgets.QWidget()
+        nl = QtWidgets.QVBoxLayout(tab_notlar)
+        self.txt_b_notlar = QtWidgets.QTextEdit()
+        self.txt_b_notlar.setPlaceholderText("Banka hesabı ile ilgili özel notlar...")
+        nl.addWidget(self.txt_b_notlar)
+        b_tabs.addTab(tab_notlar, "Notlar")
+
+        tab_yetkili = QtWidgets.QWidget()
+        yl = QtWidgets.QFormLayout(tab_yetkili)
+        self.txt_b_yetkili2 = QtWidgets.QLineEdit()
+        self.txt_b_eposta = QtWidgets.QLineEdit()
+        yl.addRow("Şube Müdürü / Müşteri Temsilcisi:", self.txt_b_yetkili2)
+        yl.addRow("E-Posta:", self.txt_b_eposta)
+        b_tabs.addTab(tab_yetkili, "Banka Yetkilileri")
+
+        tab_kk = QtWidgets.QWidget()
+        kkl = QtWidgets.QFormLayout(tab_kk)
+        self.txt_b_pos_terminal = QtWidgets.QLineEdit()
+        self.spn_b_pos_komisyon = QtWidgets.QDoubleSpinBox()
+        self.spn_b_pos_komisyon.setRange(0.0, 25.0)
+        self.spn_b_pos_komisyon.setSuffix(" %")
+        kkl.addRow("POS / Üye İşyeri No:", self.txt_b_pos_terminal)
+        kkl.addRow("Varsayılan POS Komisyonu:", self.spn_b_pos_komisyon)
+        b_tabs.addTab(tab_kk, "Kredi Kartı Bilgileri")
+
+        self._banka_dlg = _KartFormDialog("Banka Hesap Kartı", b_tabs, self.save_banka_karti, self)
 
         self.tabs.addTab(tab_bankalar, "💳 Banka Hesap Kartları")
         from zirvepardus.ui.raporlar import attach_raporlar_tab

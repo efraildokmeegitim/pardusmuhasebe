@@ -124,3 +124,112 @@ def zirve_metal_btn(
         f"stop:0 #B8B8B8, stop:1 #E8E8E8); }}"
     )
     return btn
+
+
+ZIRVE_FORM_DIALOG_QSS = """
+QDialog {
+    background-color: #F0F0F0;
+    color: #111111;
+    font-family: "Tahoma", "DejaVu Sans", sans-serif;
+    font-size: 11px;
+}
+QWidget {
+    font-family: "Tahoma", "DejaVu Sans", sans-serif;
+    font-size: 11px;
+}
+QLineEdit, QComboBox, QDateEdit, QTimeEdit, QDoubleSpinBox, QSpinBox, QTextEdit {
+    background-color: #FFFFFF;
+    color: #111111;
+    border: 1px solid #A8A8A8;
+    border-radius: 1px;
+    padding: 2px 5px;
+    min-height: 20px;
+}
+QLineEdit:focus, QComboBox:focus, QDateEdit:focus, QTimeEdit:focus, QDoubleSpinBox:focus, QSpinBox:focus {
+    border: 1px solid #1E40AF;
+    background-color: #FFFFF0;
+}
+QGroupBox {
+    background-color: #F0F0F0;
+    border: 1px solid #BDBDBD;
+    margin-top: 8px;
+    padding-top: 8px;
+    font-weight: bold;
+    color: #8B0000;
+}
+QGroupBox::title {
+    subcontrol-origin: margin;
+    subcontrol-position: top center;
+    padding: 0 6px;
+    background-color: #F0F0F0;
+    color: #8B0000;
+}
+QTabWidget::pane {
+    border: 1px solid #C0C0C0;
+    background-color: #F0F0F0;
+}
+QTabBar::tab {
+    background-color: #E2E2E2;
+    color: #111111;
+    border: 1px solid #A8A8A8;
+    padding: 4px 14px;
+    margin-right: 1px;
+    font-size: 11px;
+    min-width: 72px;
+}
+QTabBar::tab:selected {
+    background-color: #F0F0F0;
+    border-bottom-color: #F0F0F0;
+    font-weight: bold;
+}
+"""
+
+
+def zirve_hline() -> QtWidgets.QFrame:
+    """Gerçek Zirve iç formlarındaki klasik 1px yatay ayırıcı çizgi."""
+    line = QtWidgets.QFrame()
+    line.setFrameShape(QtWidgets.QFrame.HLine)
+    line.setFrameShadow(QtWidgets.QFrame.Sunken)
+    line.setStyleSheet("color: #BDBDBD; max-height: 2px; margin: 2px 0;")
+    return line
+
+
+def zirve_form_title(text: str) -> QtWidgets.QLabel:
+    """Ortalanmış klasik Zirve bordo iç form başlığı."""
+    lbl = QtWidgets.QLabel(text)
+    lbl.setAlignment(QtCore.Qt.AlignCenter)
+    lbl.setStyleSheet("font-size: 13pt; font-weight: bold; color: #8B0000; background: transparent;")
+    return lbl
+
+
+def zirve_field_label(text: str, tone: str = "black") -> QtWidgets.QLabel:
+    """Klasik Zirve iç form alan etiketi (black / blue / maroon)."""
+    colors = {
+        "black": "#111111",
+        "blue": "#000080",
+        "maroon": "#8B0000",
+    }
+    lbl = QtWidgets.QLabel(text)
+    lbl.setAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+    lbl.setStyleSheet(
+        f"color: {colors.get(tone, '#111111')}; font-weight: bold; font-size: 11px; background: transparent;"
+    )
+    return lbl
+
+
+def zirve_form_bottom_bar(
+    save_text: str = "Kaydet / Çık (F2)",
+    save_new_text: str = "Kaydet / Yeni Fiş (F6)",
+    close_text: str = "Kapat (Esc)",
+) -> tuple[QtWidgets.QHBoxLayout, QtWidgets.QPushButton, QtWidgets.QPushButton, QtWidgets.QPushButton]:
+    """Gerçek Zirve iç formlarındaki 3 eşit genişlikte metalik alt işlem çubuğu."""
+    row = QtWidgets.QHBoxLayout()
+    row.setContentsMargins(24, 6, 24, 2)
+    row.setSpacing(28)
+    btn_save = zirve_metal_btn(save_text, text_color="#111111", min_h=27)
+    btn_save_new = zirve_metal_btn(save_new_text, text_color="#111111", min_h=27)
+    btn_close = zirve_metal_btn(close_text, text_color="#8B0000", min_h=27)
+    row.addWidget(btn_save, 1)
+    row.addWidget(btn_save_new, 1)
+    row.addWidget(btn_close, 1)
+    return row, btn_save, btn_save_new, btn_close
