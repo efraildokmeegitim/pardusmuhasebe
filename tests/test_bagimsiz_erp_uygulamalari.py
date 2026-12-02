@@ -1331,6 +1331,41 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertEqual(len(kv_ids), 2)
         d_kv.close()
 
+    def test_zirve_banka_virman_toplu_dekont_ve_aylik_ozet(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import (
+            ZirveAylikOzetDialog,
+            ZirveBankaAcilisDialog,
+            ZirveBankaVirmanDialog,
+            ZirveTopluDekontDialog,
+        )
+
+        # 1. Banka Açılış & Virman
+        d_ba = ZirveBankaAcilisDialog(self.repo, self.firma_id)
+        d_ba.spn_tutar.setValue(4000.0)
+        self.assertIsNotNone(d_ba.save_acilis(close_after=False))
+        d_ba.close()
+
+        self.repo.upsert_banka(self.firma_id, "B02", "GARANTİ BBVA", "KIZILAY", "999888", "", "102.02")
+        d_bv = ZirveBankaVirmanDialog(self.repo, self.firma_id)
+        d_bv.spn_tutar.setValue(1000.0)
+        bv_ids = d_bv.save_virman(close_after=False)
+        self.assertIsNotNone(bv_ids)
+        self.assertEqual(len(bv_ids), 2)
+        d_bv.close()
+
+        # 2. Toplu Dekont (2 satır)
+        d_td = ZirveTopluDekontDialog(self.repo, self.firma_id)
+        d_td.tbl.item(0, 6).setText("250.00")
+        d_td.add_row(tutar=350.0, tur="ALACAK_DEKONTU", aciklama="Toplu Alacak")
+        created = d_td.save_all(close_after=False)
+        self.assertEqual(len(created), 2)
+        d_td.close()
+
+        # 3. Aylık Özet (12 ay satırı)
+        d_ao = ZirveAylikOzetDialog(self.repo, self.firma_id, default_hesap_kodu="100.01")
+        self.assertEqual(d_ao.tbl.rowCount(), 12)
+        d_ao.close()
+
 
 if __name__ == "__main__":
     unittest.main()

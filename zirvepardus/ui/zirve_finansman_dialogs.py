@@ -1266,6 +1266,7 @@ class ZirveMuavinTabWidget(QtWidgets.QWidget):
         btn_aylik = zirve_metal_btn("Aylık Özet F5", min_h=23)
         btn_yen.clicked.connect(self.refresh_muavin)
         btn_xls.clicked.connect(self._export_csv)
+        btn_aylik.clicked.connect(self._open_aylik_ozet)
         if on_goto_mizan:
             btn_miz.clicked.connect(on_goto_mizan)
         if on_goto_fis_list:
@@ -1364,6 +1365,15 @@ class ZirveMuavinTabWidget(QtWidgets.QWidget):
         from zirvepardus.ui.erp_forms.erp_ux_helpers import export_table_to_csv
 
         export_table_to_csv(self.tbl_muavin, "zirve_muavin_defteri", parent=self)
+
+    def _open_aylik_ozet(self) -> None:
+        dlg = ZirveAylikOzetDialog(
+            self.repo,
+            self.firma_id,
+            default_hesap_kodu=self.txt_hesap_kod.text().strip(),
+            parent=self,
+        )
+        dlg.exec_()
 
 
 class ZirveCariOdemeTahsilatDialog(QtWidgets.QDialog):
@@ -2236,3 +2246,495 @@ class ZirveKasaAcilisDialog(QtWidgets.QDialog):
         else:
             self.spn_tutar.setValue(0.0)
         return int(hid)
+
+
+class ZirveBankaVirmanDialog(QtWidgets.QDialog):
+    """Gerçek Zirve Finansman Bankalar Arası Virman Fişi."""
+
+    def __init__(
+        self,
+        repo: Repository,
+        firma_id: int,
+        default_banka_id: int | None = None,
+        parent: QtWidgets.QWidget | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+        self.saved_ids: list[int] = []
+
+        self.setModal(True)
+        self.setMinimumSize(940, 420)
+        self.resize(960, 440)
+        self.setWindowTitle("BANKA VİRMAN — Zirve Finansman")
+        self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+
+        root = QtWidgets.QVBoxLayout(self)
+        root.setContentsMargins(14, 8, 14, 10)
+        root.setSpacing(6)
+        root.addWidget(zirve_form_title("Banka Virman Fişi"))
+        root.addWidget(zirve_hline())
+
+        g1 = QtWidgets.QGridLayout()
+        g1.setHorizontalSpacing(8)
+        g1.setVerticalSpacing(5)
+        self.dt_tarih = QtWidgets.QDateEdit(QtCore.QDate.currentDate())
+        self.dt_tarih.setCalendarPopup(True)
+        self.dt_tarih.setDisplayFormat("dd.MM.yyyy")
+        self.tm_saat = QtWidgets.QTimeEdit(QtCore.QTime.currentTime())
+        self.tm_saat.setDisplayFormat("HH:mm:ss")
+        self.txt_evrak_no = QtWidgets.QLineEdit("0000000001")
+        self.cmb_ent_kodu = QtWidgets.QComboBox()
+        self.cmb_ent_kodu.addItems(["1", "2"])
+        g1.addWidget(zirve_field_label("Tarih"), 0, 0)
+        g1.addWidget(self.dt_tarih, 0, 1)
+        g1.addWidget(zirve_field_label("Saat"), 0, 2)
+        g1.addWidget(self.tm_saat, 0, 3)
+        g1.addWidget(zirve_field_label("Evrak No"), 0, 4)
+        g1.addWidget(self.txt_evrak_no, 0, 5)
+        g1.addWidget(zirve_field_label("Ent. Kodu"), 0, 6)
+        g1.addWidget(self.cmb_ent_kodu, 0, 7)
+        root.addLayout(g1)
+        root.addWidget(zirve_hline())
+
+        bankalar = repo.list_bankalar(firma_id)
+        g2 = QtWidgets.QGridLayout()
+        g2.setHorizontalSpacing(8)
+        g2.setVerticalSpacing(5)
+        self.cmb_banka_yapan = QtWidgets.QComboBox()
+        self.cmb_banka_yapilan = QtWidgets.QComboBox()
+        self.txt_kod1 = QtWidgets.QLineEdit()
+        self.txt_kod1.setReadOnly(True)
+        self.txt_kod2 = QtWidgets.QLineEdit()
+        self.txt_kod2.setReadOnly(True)
+        self.txt_muh1 = QtWidgets.QLineEdit("102.01")
+        self.txt_muh1.setMinimumWidth(78)
+        self.txt_muh2 = QtWidgets.QLineEdit("102.02")
+        self.txt_muh2.setMinimumWidth(78)
+        for b in bankalar:
+            lbl = f"{b['banka_adi']} ({b.get('sube', '')})"
+            self.cmb_banka_yapan.addItem(lbl, b)
+            self.cmb_banka_yapilan.addItem(lbl, b)
+        if len(bankalar) > 1:
+            self.cmb_banka_yapilan.setCurrentIndex(1)
+        if default_banka_id is not None:
+            for i in range(self.cmb_banka_yapan.count()):
+                if int(self.cmb_banka_yapan.itemData(i)["id"]) == int(default_banka_id):
+                    self.cmb_banka_yapan.setCurrentIndex(i)
+                    break
+
+        def _sync_b() -> None:
+            b1 = self.cmb_banka_yapan.currentData()
+            b2 = self.cmb_banka_yapilan.currentData()
+            if b1:
+                self.txt_kod1.setText(str(b1.get("kod", "")))
+                self.txt_muh1.setText(str(b1.get("muhasebe_kodu", "102.01")))
+            if b2:
+                self.txt_kod2.setText(str(b2.get("kod", "")))
+                self.txt_muh2.setText(str(b2.get("muhasebe_kodu", "102.02")))
+
+        self.cmb_banka_yapan.currentIndexChanged.connect(_sync_b)
+        self.cmb_banka_yapilan.currentIndexChanged.connect(_sync_b)
+        _sync_b()
+
+        g2.addWidget(zirve_field_label("(Virman Yapan)  Banka Adı", "blue"), 0, 0)
+        g2.addWidget(self.cmb_banka_yapan, 0, 1)
+        g2.addWidget(zirve_field_label("Banka Kodu", "blue"), 0, 2)
+        g2.addWidget(self.txt_kod1, 0, 3)
+        g2.addWidget(zirve_field_label("Muh. Kodu (F1)", "blue"), 0, 4)
+        g2.addWidget(attach_hesap_picker(self.txt_muh1, repo, firma_id, self), 0, 5)
+
+        g2.addWidget(zirve_field_label("(Virman Yapılan)  Banka Adı", "blue"), 1, 0)
+        g2.addWidget(self.cmb_banka_yapilan, 1, 1)
+        g2.addWidget(zirve_field_label("Banka Kodu", "blue"), 1, 2)
+        g2.addWidget(self.txt_kod2, 1, 3)
+        g2.addWidget(zirve_field_label("Muh. Kodu (F1)", "blue"), 1, 4)
+        g2.addWidget(attach_hesap_picker(self.txt_muh2, repo, firma_id, self), 1, 5)
+        g2.setColumnStretch(1, 2)
+        root.addLayout(g2)
+        root.addWidget(zirve_hline())
+
+        g4 = QtWidgets.QGridLayout()
+        self.txt_aciklama = QtWidgets.QLineEdit("Bankalar Arası Virman")
+        self.spn_tutar = QtWidgets.QDoubleSpinBox()
+        self.spn_tutar.setRange(0.0, 999_999_999.0)
+        self.spn_tutar.setDecimals(2)
+        self.spn_tutar.setGroupSeparatorShown(True)
+        self.spn_tutar.setStyleSheet("font-size: 12px; font-weight: bold; color: #8B0000;")
+
+        g4.addWidget(zirve_field_label("Açıklama", "maroon"), 0, 0)
+        g4.addWidget(self.txt_aciklama, 0, 1, 1, 3)
+        g4.addWidget(zirve_field_label("Tutar (TL)", "maroon"), 1, 2)
+        g4.addWidget(self.spn_tutar, 1, 3)
+        g4.setColumnStretch(1, 2)
+        g4.setColumnStretch(3, 1)
+        root.addLayout(g4)
+        root.addWidget(zirve_hline())
+
+        btn_row, btn_f2, btn_f6, btn_esc = zirve_form_bottom_bar("Kaydet / Çık (F2)", "Kaydet / Yeni Fiş (F6)", "Kapat (Esc)")
+        btn_f2.clicked.connect(lambda: self.save_virman(close_after=True))
+        btn_f6.clicked.connect(lambda: self.save_virman(close_after=False))
+        btn_esc.clicked.connect(self.reject)
+        root.addLayout(btn_row)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, lambda: self.save_virman(close_after=True))
+        QtWidgets.QShortcut(QtGui.QKeySequence("F6"), self, lambda: self.save_virman(close_after=False))
+
+    def save_virman(self, close_after: bool = True) -> list[int] | None:
+        b1 = self.cmb_banka_yapan.currentData()
+        b2 = self.cmb_banka_yapilan.currentData()
+        tutar = float(self.spn_tutar.value())
+        if not b1 or not b2 or int(b1["id"]) == int(b2["id"]) or tutar <= 0:
+            if QtWidgets.QApplication.platformName() != "offscreen":
+                QtWidgets.QMessageBox.warning(self, "Eksik / Hatalı Bilgi", "İki farklı banka seçiniz ve sıfırdan büyük tutar giriniz.")
+            return None
+        tarih = self.dt_tarih.date().toString("yyyy-MM-dd")
+        evrak = self.txt_evrak_no.text().strip() or "BV-001"
+        ack = self.txt_aciklama.text().strip() or "Banka Virman Fişi"
+        h1 = self.repo.save_banka_hareketi(self.firma_id, int(b1["id"]), tarih, evrak, "CIKIS", tutar, f"{ack} -> {b2['banka_adi']}", karsi_muh_kodu=self.txt_muh2.text().strip())
+        h2 = self.repo.save_banka_hareketi(self.firma_id, int(b2["id"]), tarih, evrak, "GIRIS", tutar, f"{ack} <- {b1['banka_adi']}", karsi_muh_kodu=self.txt_muh1.text().strip())
+        self.saved_ids.extend([int(h1), int(h2)])
+        if close_after:
+            self.accept()
+        else:
+            self.spn_tutar.setValue(0.0)
+        return [int(h1), int(h2)]
+
+
+class ZirveBankaAcilisDialog(QtWidgets.QDialog):
+    """Gerçek Zirve Finansman Banka Açılış Fişi."""
+
+    def __init__(
+        self,
+        repo: Repository,
+        firma_id: int,
+        default_banka_id: int | None = None,
+        parent: QtWidgets.QWidget | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+        self.saved_ids: list[int] = []
+
+        self.setModal(True)
+        self.setMinimumSize(900, 380)
+        self.resize(920, 400)
+        self.setWindowTitle("BANKA AÇILIŞ — Zirve Finansman")
+        self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+
+        root = QtWidgets.QVBoxLayout(self)
+        root.setContentsMargins(14, 8, 14, 10)
+        root.setSpacing(6)
+        root.addWidget(zirve_form_title("Banka Açılış Fişi"))
+        root.addWidget(zirve_hline())
+
+        g1 = QtWidgets.QGridLayout()
+        self.dt_tarih = QtWidgets.QDateEdit(QtCore.QDate(2026, 1, 1))
+        self.dt_tarih.setCalendarPopup(True)
+        self.dt_tarih.setDisplayFormat("dd.MM.yyyy")
+        self.cmb_ba = QtWidgets.QComboBox()
+        self.cmb_ba.addItem("B - Borç (Banka Giriş)", "GIRIS")
+        self.cmb_ba.addItem("A - Alacak (Banka Çıkış)", "CIKIS")
+        self.cmb_ent_kodu = QtWidgets.QComboBox()
+        self.cmb_ent_kodu.addItems(["1", "2"])
+        self.cmb_sube = QtWidgets.QComboBox()
+        self.cmb_sube.addItems(["1 - MERKEZ", "2 - ŞUBE"])
+        g1.addWidget(zirve_field_label("Tarih"), 0, 0)
+        g1.addWidget(self.dt_tarih, 0, 1)
+        g1.addWidget(zirve_field_label("B/A"), 0, 2)
+        g1.addWidget(self.cmb_ba, 0, 3)
+        g1.addWidget(zirve_field_label("Ent. Kodu"), 0, 4)
+        g1.addWidget(self.cmb_ent_kodu, 0, 5)
+        g1.addWidget(zirve_field_label("Şube"), 0, 6)
+        g1.addWidget(self.cmb_sube, 0, 7)
+        root.addLayout(g1)
+        root.addWidget(zirve_hline())
+
+        g2 = QtWidgets.QGridLayout()
+        self.cmb_banka = QtWidgets.QComboBox()
+        self.txt_banka_kod = QtWidgets.QLineEdit()
+        self.txt_banka_kod.setReadOnly(True)
+        for b in repo.list_bankalar(firma_id):
+            self.cmb_banka.addItem(f"{b['banka_adi']} ({b.get('sube', '')})", b)
+        if default_banka_id is not None:
+            for i in range(self.cmb_banka.count()):
+                if int(self.cmb_banka.itemData(i)["id"]) == int(default_banka_id):
+                    self.cmb_banka.setCurrentIndex(i)
+                    break
+        self.cmb_banka.currentIndexChanged.connect(lambda: self.txt_banka_kod.setText(str((self.cmb_banka.currentData() or {}).get("kod", ""))))
+        self.txt_banka_kod.setText(str((self.cmb_banka.currentData() or {}).get("kod", "")))
+        g2.addWidget(zirve_field_label("Banka Adı", "blue"), 0, 0)
+        g2.addWidget(self.cmb_banka, 0, 1)
+        g2.addWidget(zirve_field_label("Banka Kodu", "blue"), 0, 2)
+        g2.addWidget(self.txt_banka_kod, 0, 3)
+        g2.setColumnStretch(1, 2)
+        root.addLayout(g2)
+        root.addWidget(zirve_hline())
+
+        g4 = QtWidgets.QGridLayout()
+        self.txt_aciklama = QtWidgets.QLineEdit("Banka Açılış Bakiyesi")
+        self.spn_tutar = QtWidgets.QDoubleSpinBox()
+        self.spn_tutar.setRange(0.0, 999_999_999.0)
+        self.spn_tutar.setDecimals(2)
+        self.spn_tutar.setGroupSeparatorShown(True)
+        self.spn_tutar.setStyleSheet("font-size: 12px; font-weight: bold; color: #8B0000;")
+        g4.addWidget(zirve_field_label("Açıklama", "maroon"), 0, 0)
+        g4.addWidget(self.txt_aciklama, 0, 1, 1, 3)
+        g4.addWidget(zirve_field_label("Tutar (TL)", "maroon"), 1, 2)
+        g4.addWidget(self.spn_tutar, 1, 3)
+        g4.setColumnStretch(1, 2)
+        g4.setColumnStretch(3, 1)
+        root.addLayout(g4)
+        root.addWidget(zirve_hline())
+
+        btn_row, btn_f2, btn_f6, btn_esc = zirve_form_bottom_bar("Kaydet / Çık (F2)", "Kaydet / Yeni Fiş (F6)", "Kapat (Esc)")
+        btn_f2.clicked.connect(lambda: self.save_acilis(close_after=True))
+        btn_f6.clicked.connect(lambda: self.save_acilis(close_after=False))
+        btn_esc.clicked.connect(self.reject)
+        root.addLayout(btn_row)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, lambda: self.save_acilis(close_after=True))
+        QtWidgets.QShortcut(QtGui.QKeySequence("F6"), self, lambda: self.save_acilis(close_after=False))
+
+    def save_acilis(self, close_after: bool = True) -> int | None:
+        bd = self.cmb_banka.currentData()
+        tutar = float(self.spn_tutar.value())
+        if not bd or tutar <= 0:
+            return None
+        yon = str(self.cmb_ba.currentData() or "GIRIS")
+        hid = self.repo.save_banka_hareketi(
+            firma_id=self.firma_id,
+            banka_id=int(bd["id"]),
+            tarih=self.dt_tarih.date().toString("yyyy-MM-dd"),
+            dekont_no="ACILIS",
+            islem_turu=yon,
+            tutar=tutar,
+            aciklama=self.txt_aciklama.text().strip() or "Banka Açılış Fişi",
+        )
+        self.saved_ids.append(int(hid))
+        if close_after:
+            self.accept()
+        else:
+            self.spn_tutar.setValue(0.0)
+        return int(hid)
+
+
+class ZirveTopluDekontDialog(QtWidgets.QDialog):
+    """Gerçek Zirve Finansman Toplu Dekont Girişi (zirve/cari/Ekran görüntüsü 2026-12-02 122343.png)."""
+
+    def __init__(self, repo: Repository, firma_id: int, parent: QtWidgets.QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+        self.saved_ids: list[int] = []
+
+        self.setModal(True)
+        self.resize(1040, 560)
+        self.setWindowTitle("TOPLU DEKONT — Zirve Finansman")
+        self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+
+        root = QtWidgets.QVBoxLayout(self)
+        root.setContentsMargins(10, 8, 10, 10)
+        root.setSpacing(6)
+
+        top = QtWidgets.QHBoxLayout()
+        btn_add = zirve_metal_btn("Satır Ekle", min_h=24, primary_blue=True)
+        btn_del = zirve_metal_btn("Satır Sil", min_h=24)
+        btn_add.clicked.connect(lambda: self.add_row())
+        btn_del.clicked.connect(self._remove_row)
+        top.addWidget(btn_add)
+        top.addWidget(btn_del)
+        top.addStretch(1)
+        top.addWidget(zirve_metal_btn("Şablon Kaydet", min_h=24))
+        top.addWidget(zirve_metal_btn("Şablon Yükle", min_h=24))
+        root.addLayout(top)
+
+        self.tbl = QtWidgets.QTableWidget(0, 8)
+        self.tbl.setHorizontalHeaderLabels(
+            ["Tarih", "İşlem Türü", "Evrak No", "Cari Kodu", "Cari Adı", "Dvz. Cinsi", "Tutar (TL)", "Açıklama"]
+        )
+        self.tbl.setStyleSheet(ZIRVE_SILVER_GRID_CSS)
+        self.tbl.verticalHeader().setVisible(False)
+        self.tbl.horizontalHeader().setSectionResizeMode(7, QtWidgets.QHeaderView.Stretch)
+        root.addWidget(self.tbl, 1)
+
+        self.lbl_count = QtWidgets.QLabel("Kayıt Sayısı = 0")
+        self.lbl_count.setAlignment(QtCore.Qt.AlignCenter)
+        self.lbl_count.setStyleSheet("background: #FFFFFF; border: 1px solid #BDBDBD; padding: 3px 10px;")
+        root.addWidget(self.lbl_count)
+
+        bot = QtWidgets.QHBoxLayout()
+        bot.setSpacing(18)
+        btn_xls = zirve_metal_btn("Excel'den Aktar (Ctrl+Shift+X)", min_h=27)
+        btn_save = zirve_metal_btn("Kaydet / Çık (F2)", min_h=27, primary_blue=True)
+        btn_esc = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=27)
+        btn_save.clicked.connect(lambda: self.save_all(close_after=True))
+        btn_esc.clicked.connect(self.reject)
+        bot.addWidget(btn_xls, 1)
+        bot.addWidget(btn_save, 1)
+        bot.addWidget(btn_esc, 1)
+        root.addLayout(bot)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, lambda: self.save_all(close_after=True))
+        self.add_row()
+
+    def add_row(
+        self,
+        cari_kod: str = "",
+        tutar: float = 0.0,
+        tur: str = "BORC_DEKONTU",
+        aciklama: str = "",
+    ) -> int:
+        r = self.tbl.rowCount()
+        self.tbl.insertRow(r)
+        cariler = self.repo.list_cariler(self.firma_id)
+        if not cari_kod and cariler:
+            cari_kod = str(cariler[0]["kod"])
+            cari_ad = str(cariler[0]["unvan"])
+        else:
+            match = next((c for c in cariler if str(c["kod"]) == cari_kod), None)
+            cari_ad = str(match["unvan"]) if match else ""
+        vals = [
+            QtCore.QDate.currentDate().toString("yyyy-MM-dd"),
+            tur,
+            f"TD-{r + 1:04d}",
+            cari_kod,
+            cari_ad,
+            "TL",
+            f"{float(tutar):.2f}",
+            aciklama or "Toplu Dekont",
+        ]
+        for c_i, v in enumerate(vals):
+            self.tbl.setItem(r, c_i, QtWidgets.QTableWidgetItem(v))
+        self.lbl_count.setText(f"Kayıt Sayısı = {self.tbl.rowCount()}")
+        return r
+
+    def _remove_row(self) -> None:
+        r = self.tbl.currentRow()
+        if r >= 0:
+            self.tbl.removeRow(r)
+            self.lbl_count.setText(f"Kayıt Sayısı = {self.tbl.rowCount()}")
+
+    def save_all(self, close_after: bool = True) -> list[int]:
+        cariler = {str(c["kod"]).strip().upper(): int(c["id"]) for c in self.repo.list_cariler(self.firma_id)}
+        created: list[int] = []
+        for r in range(self.tbl.rowCount()):
+            kod = (self.tbl.item(r, 3).text() if self.tbl.item(r, 3) else "").strip().upper()
+            cid = cariler.get(kod)
+            try:
+                tutar = float((self.tbl.item(r, 6).text() if self.tbl.item(r, 6) else "0").replace(",", "."))
+            except ValueError:
+                tutar = 0.0
+            if not cid or tutar <= 0:
+                continue
+            tarih = (self.tbl.item(r, 0).text() if self.tbl.item(r, 0) else QtCore.QDate.currentDate().toString("yyyy-MM-dd")).strip()
+            tur = (self.tbl.item(r, 1).text() if self.tbl.item(r, 1) else "BORC_DEKONTU").strip()
+            evrak = (self.tbl.item(r, 2).text() if self.tbl.item(r, 2) else "TD-001").strip()
+            ack = (self.tbl.item(r, 7).text() if self.tbl.item(r, 7) else "Toplu Dekont").strip()
+            borc = tutar if "BORC" in tur.upper() else 0.0
+            alacak = tutar if "ALACAK" in tur.upper() else 0.0
+            if borc == 0.0 and alacak == 0.0:
+                borc = tutar
+            hid = self.repo.add_cari_dekont(self.firma_id, cid, tarih, evrak, tur, ack, borc=borc, alacak=alacak)
+            created.append(int(hid))
+        self.saved_ids.extend(created)
+        if close_after and created:
+            self.accept()
+        return created
+
+
+class ZirveAylikOzetDialog(QtWidgets.QDialog):
+    """Gerçek Zirve Finansman Aylık Özet Penceresi (zirve/gider ve genel muhasebe/gen muh 3.png)."""
+
+    _AYLAR = [
+        "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+        "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık",
+    ]
+
+    def __init__(
+        self,
+        repo: Repository,
+        firma_id: int,
+        default_hesap_kodu: str = "",
+        parent: QtWidgets.QWidget | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+
+        self.setModal(True)
+        self.resize(840, 520)
+        self.setWindowTitle("Aylık Özet — Zirve Finansman")
+        self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+
+        root = QtWidgets.QVBoxLayout(self)
+        root.setContentsMargins(12, 8, 12, 10)
+        root.setSpacing(6)
+
+        firma = repo.get_firma(firma_id) or {}
+        lbl_f = QtWidgets.QLabel(f"Firma Unvanı :   {firma.get('unvan', '')}")
+        lbl_f.setStyleSheet("font-weight: bold; color: #8B0000; font-size: 11.5px;")
+        root.addWidget(lbl_f)
+
+        top = QtWidgets.QHBoxLayout()
+        top.addWidget(zirve_field_label("Hesap Kodu / Adı (F1) :", "maroon"))
+        self.txt_hesap = QtWidgets.QLineEdit(default_hesap_kodu or "100.01")
+        top.addWidget(attach_hesap_picker(self.txt_hesap, repo, firma_id, self), 1)
+        btn_y = zirve_metal_btn("Yenile (F2)", min_h=24, primary_blue=True)
+        btn_y.clicked.connect(self.refresh_ozet)
+        top.addWidget(btn_y)
+        root.addLayout(top)
+
+        self.tbl = QtWidgets.QTableWidget(12, 5)
+        self.tbl.setHorizontalHeaderLabels(["Ay", "Borç Toplamı", "Alacak Toplamı", "Borç Bakiye", "Alacak Bakiye"])
+        self.tbl.setStyleSheet(ZIRVE_SILVER_GRID_CSS)
+        self.tbl.verticalHeader().setVisible(False)
+        self.tbl.horizontalHeader().setSectionResizeMode(0, QtWidgets.QHeaderView.Stretch)
+        root.addWidget(self.tbl, 1)
+
+        self.lbl_toplam = QtWidgets.QLabel("Toplam :  Borç: 0,00 ₺   |   Alacak: 0,00 ₺")
+        self.lbl_toplam.setStyleSheet("font-weight: bold; color: #000080; background: #FFFFFF; border: 1px solid #BDBDBD; padding: 5px 10px;")
+        root.addWidget(self.lbl_toplam)
+
+        bot = QtWidgets.QHBoxLayout()
+        bot.addStretch(1)
+        btn_esc = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=26)
+        btn_esc.clicked.connect(self.reject)
+        bot.addWidget(btn_esc)
+        bot.addStretch(1)
+        root.addLayout(bot)
+
+        self.txt_hesap.returnPressed.connect(self.refresh_ozet)
+        self.refresh_ozet()
+
+    def refresh_ozet(self) -> None:
+        kod = self.txt_hesap.text().strip() or "100.01"
+        rows = self.repo.get_muavin(self.firma_id, kod)
+        ay_borc = [0.0] * 12
+        ay_alacak = [0.0] * 12
+        for r in rows:
+            tarih = str(r.get("tarih") or "")
+            if len(tarih) >= 7 and tarih[5:7].isdigit():
+                m = int(tarih[5:7]) - 1
+                if 0 <= m < 12:
+                    ay_borc[m] += float(r.get("borc") or 0.0)
+                    ay_alacak[m] += float(r.get("alacak") or 0.0)
+
+        tot_b = 0.0
+        tot_a = 0.0
+        for i, ay_ad in enumerate(self._AYLAR):
+            b = ay_borc[i]
+            a = ay_alacak[i]
+            tot_b += b
+            tot_a += a
+            fark = b - a
+            bb = fark if fark > 0 else 0.0
+            ab = -fark if fark < 0 else 0.0
+            vals = [ay_ad, fmt_money(b), fmt_money(a), fmt_money(bb), fmt_money(ab)]
+            for c_i, v in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(v)
+                if c_i >= 1:
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.tbl.setItem(i, c_i, it)
+
+        self.lbl_toplam.setText(f"Toplam ({kod}) :   Borç: {fmt_money(tot_b)} ₺   |   Alacak: {fmt_money(tot_a)} ₺")

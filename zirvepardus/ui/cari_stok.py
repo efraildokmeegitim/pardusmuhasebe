@@ -1538,6 +1538,8 @@ class CariModuleWidget(QtWidgets.QWidget):
         dek_menu.addSeparator()
         dek_menu.addAction("Virman Fişi\tCtrl+V", self.open_virman_dialog)
         dek_menu.addAction("Açılış Fişi\tCtrl+C", self.open_acilis_dialog)
+        dek_menu.addSeparator()
+        dek_menu.addAction("Toplu Dekont\tCtrl+N", self.open_toplu_dekont_dialog)
         b_dek.setMenu(dek_menu)
         b_bnk = zirve_metal_btn("Banka İşlemleri (F9)", min_h=23)
         b_fat = zirve_metal_btn("Fatura İşlemleri (Alt + F)", min_h=23)
@@ -1928,6 +1930,14 @@ class CariModuleWidget(QtWidgets.QWidget):
 
         cari = self.repo.get_cari(self.secili_cari_id) if self.secili_cari_id else None
         dlg = ZirveCariAcilisFisiDialog(self.repo, self.firma_id, default_cari=cari, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted or dlg.saved_ids:
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def open_toplu_dekont_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveTopluDekontDialog
+
+        dlg = ZirveTopluDekontDialog(self.repo, self.firma_id, parent=self)
         if dlg.exec_() == QtWidgets.QDialog.Accepted or dlg.saved_ids:
             self.refresh_all()
             self.veri_degisti.emit()

@@ -1081,9 +1081,28 @@ class BankaModuleWidget(QtWidgets.QWidget):
         mid_grid = QtWidgets.QGridLayout()
         mid_grid.setSpacing(4)
         b_bdek = zirve_metal_btn("Banka Dekontları (F9)", min_h=23)
-        b_bdek.clicked.connect(lambda: self.open_yeni_fis_dialog("GIRIS"))
+        bdek_menu = QtWidgets.QMenu(b_bdek)
+        bdek_menu.addAction("Bankaya Yatırılan\tCtrl+Y", lambda: self.open_yeni_fis_dialog("GIRIS"))
+        bdek_menu.addAction("Bankadan Çekilen\tCtrl+C", lambda: self.open_yeni_fis_dialog("CIKIS"))
+        bdek_menu.addSeparator()
+        bdek_menu.addAction("Açılış Fişi\tCtrl+A", self.open_banka_acilis_dialog)
+        bdek_menu.addAction("Virman Fişi\tCtrl+V", self.open_banka_virman_dialog)
+        bdek_menu.addSeparator()
+        bdek_menu.addAction("Gelir Fişi\tCtrl+E", lambda: self.open_yeni_fis_dialog("FAIZ_GELIRI"))
+        bdek_menu.addAction("Gider Fişi\tCtrl+R", lambda: self.open_yeni_fis_dialog("CIKIS"))
+        b_bdek.setMenu(bdek_menu)
+
         b_cfis = zirve_metal_btn("Cari İşlemleri (F8)", min_h=23)
+        cfis_menu = QtWidgets.QMenu(b_cfis)
+        cfis_menu.addAction("Gelen Havale / EFT", lambda: self.open_yeni_fis_dialog("HAVALE_GELEN"))
+        cfis_menu.addAction("Gönderilen Havale / EFT", lambda: self.open_yeni_fis_dialog("HAVALE_GIDEN"))
+        b_cfis.setMenu(cfis_menu)
+
         b_csen = zirve_metal_btn("Çek / Senet İşlemleri (F6)", min_h=23)
+        csen_menu = QtWidgets.QMenu(b_csen)
+        csen_menu.addAction("Çek / Senet Tahsili\tCtrl+S", lambda: self.open_yeni_fis_dialog("GIRIS"))
+        csen_menu.addAction("Çek Ödemesi\tCtrl+I", lambda: self.open_yeni_fis_dialog("CIKIS"))
+        b_csen.setMenu(csen_menu)
 
         b_evr = zirve_metal_btn("Evrak Bul (Alt + B)", min_h=23)
         b_inc = zirve_metal_btn("Fiş İncele (Alt + N)", min_h=23)
@@ -1438,6 +1457,22 @@ class BankaModuleWidget(QtWidgets.QWidget):
             default_tur=default_tur,
             default_banka_id=default_banka_id,
         ):
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def open_banka_virman_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveBankaVirmanDialog
+
+        dlg = ZirveBankaVirmanDialog(self.repo, self.firma_id, default_banka_id=self.secili_banka_id, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted or dlg.saved_ids:
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def open_banka_acilis_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveBankaAcilisDialog
+
+        dlg = ZirveBankaAcilisDialog(self.repo, self.firma_id, default_banka_id=self.secili_banka_id, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted or dlg.saved_ids:
             self.refresh_all()
             self.veri_degisti.emit()
 
