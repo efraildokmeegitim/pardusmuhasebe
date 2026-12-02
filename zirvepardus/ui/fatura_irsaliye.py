@@ -333,11 +333,24 @@ class FaturaModuleWidget(QtWidgets.QWidget):
             z_b11 = zirve_metal_btn("Yazdır (F12)", min_h=24)
             z_b12 = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
 
-            z_b1.clicked.connect(lambda: (self.tabs.setCurrentIndex(0), self.add_empty_row()))
+            yeni_menu = QtWidgets.QMenu(z_b1)
+            yeni_menu.addAction("Satış Faturası (Ctrl+F1)", lambda: self.start_yeni_fatura("SATIS"))
+            yeni_menu.addAction("Satış İade Faturası (Ctrl+F2)", lambda: self.start_yeni_fatura("SATIS_IADE"))
+            yeni_menu.addAction("Alış Faturası (Ctrl+F3)", lambda: self.start_yeni_fatura("ALIS"))
+            yeni_menu.addAction("Alış İade Faturası (Ctrl+F4)", lambda: self.start_yeni_fatura("ALIS_IADE"))
+            yeni_menu.addSeparator()
+            yeni_menu.addAction("Proforma Satış Faturası", lambda: self.start_yeni_fatura("SATIS"))
+            yeni_menu.addAction("İhracat Faturası", lambda: self.start_yeni_fatura("SATIS"))
+            yeni_menu.addSeparator()
+            yeni_menu.addAction("Toplu Fatura Oluşturma", self.open_toplu_fatura_dialog)
+            z_b1.setMenu(yeni_menu)
+            self.z_b1 = z_b1
+            self.z_b5 = z_b5
+
             z_b2.clicked.connect(self.save_fatura)
             z_b3.clicked.connect(self.refresh_all)
             z_b4.clicked.connect(self.open_toplu_fatura_dialog)
-            z_b5.clicked.connect(lambda: self.tabs.setCurrentIndex(3))
+            z_b5.clicked.connect(self.open_fatura_rapor_dialog)
             z_b6.clicked.connect(self.preview_efatura)
             z_b7.clicked.connect(self.save_fatura)
             z_b8.clicked.connect(self.delete_selected_fatura)
@@ -419,6 +432,19 @@ class FaturaModuleWidget(QtWidgets.QWidget):
         if dlg.exec_() == QtWidgets.QDialog.Accepted:
             self.refresh_all()
             self.veri_degisti.emit()
+
+    def start_yeni_fatura(self, fatura_turu: str = "SATIS") -> None:
+        self.tabs.setCurrentIndex(0)
+        idx = self.cmb_turu.findData(fatura_turu)
+        if idx >= 0:
+            self.cmb_turu.setCurrentIndex(idx)
+        self.reset_form()
+
+    def open_fatura_rapor_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveFaturaRaporDialog
+
+        dlg = ZirveFaturaRaporDialog(self.repo, self.firma_id, parent=self)
+        dlg.exec_()
 
     # ------------------------------------------------------------------
     # 1. FATURA GİRİŞİ SEKMESİ
@@ -2574,7 +2600,15 @@ class IrsaliyeSiparisWidget(QtWidgets.QWidget):
         tbar.addWidget(self.btn_stok_rehber)
         self.btn_satir_sil.clicked.connect(self.remove_selected_row)
         tbar.addWidget(self.btn_satir_sil)
-        btn_yeni_belge.clicked.connect(self.reset_form)
+        self.btn_yeni_belge = btn_yeni_belge
+        if self._is_zirve_classic:
+            belge_menu = QtWidgets.QMenu(btn_yeni_belge)
+            belge_menu.addAction("Yeni İrsaliye / Sipariş", self.reset_form)
+            belge_menu.addAction("Toplu Sipariş Oluşturma", self.open_toplu_siparis_dialog)
+            belge_menu.addAction("Sipariş Raporları", self.open_siparis_rapor_dialog)
+            btn_yeni_belge.setMenu(belge_menu)
+        else:
+            btn_yeni_belge.clicked.connect(self.reset_form)
         tbar.addWidget(btn_yeni_belge)
         self.btn_ir_seri.setToolTip("Açılış Fişi / Sevk için Seri Numarası Bilgileri Girişi")
         self.btn_ir_seri.clicked.connect(self.open_irsaliye_seri_no)
@@ -2979,6 +3013,20 @@ class IrsaliyeSiparisWidget(QtWidgets.QWidget):
         self.tbl_kalemler.setRowCount(0)
         self.add_empty_row()
         self._recalculate_totals()
+
+    def open_toplu_siparis_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveTopluSiparisDialog
+
+        dlg = ZirveTopluSiparisDialog(self.repo, self.firma_id, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted:
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def open_siparis_rapor_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveSiparisRaporDialog
+
+        dlg = ZirveSiparisRaporDialog(self.repo, self.firma_id, parent=self)
+        dlg.exec_()
 
     def _set_belge_mode(self, mode: str) -> None:
         self._view_mode = mode

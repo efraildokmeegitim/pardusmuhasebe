@@ -1366,6 +1366,69 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertEqual(d_ao.tbl.rowCount(), 12)
         d_ao.close()
 
+    def test_zirve_fatura_raporlari_ve_toplu_siparis(self) -> None:
+        from PyQt5 import QtCore
+        from zirvepardus.ui.zirve_finansman_dialogs import (
+            ZirveFaturaRaporDialog,
+            ZirveTopluSiparisDialog,
+        )
+        from zirvepardus.ui.fatura_irsaliye import FaturaModuleWidget, IrsaliyeSiparisWidget
+
+        c1_id = self.repo.upsert_cari(self.firma_id, "120.01.001", "MÜŞTERİ A.Ş.", "ALICI")
+        s1_id = self.repo.upsert_stok(self.firma_id, "STK001", "TEST ÜRÜN", "Adet", 20.0, 100.0, 150.0)
+        self.repo.save_fatura(
+            firma_id=self.firma_id,
+            fatura_no="FAT-RPR-01",
+            fatura_turu="SATIS",
+            tarih="2026-03-10",
+            cari_id=c1_id,
+            kalemler=[
+                {
+                    "stok_id": s1_id,
+                    "stok_kodu": "STK001",
+                    "stok_adi": "TEST ÜRÜN",
+                    "miktar": 2.0,
+                    "birim": "Adet",
+                    "birim_fiyat": 150.0,
+                    "kdv_orani": 20.0,
+                }
+            ],
+        )
+
+        # 1. Fatura Raporları (26 rapor radyo butonu + canlı sonuç tablosu)
+        d_fr = ZirveFaturaRaporDialog(self.repo, self.firma_id)
+        self.assertEqual(len(d_fr.report_radios), 26)
+        self.assertGreaterEqual(d_fr.tbl.rowCount(), 1)
+        d_fr.close()
+
+        # 2. Toplu Sipariş Oluşturma (seçili cari + stoktan gerçek sipariş kaydı)
+        d_ts = ZirveTopluSiparisDialog(self.repo, self.firma_id)
+        self.assertGreaterEqual(d_ts.tbl_cari.rowCount(), 1)
+        self.assertGreaterEqual(d_ts.tbl_stok.rowCount(), 1)
+        d_ts.tbl_cari.item(0, 0).setCheckState(QtCore.Qt.Checked)
+        d_ts.ed_sip_no.setText("TSIP9001")
+        created = d_ts.create_bulk_orders(show_msg=False)
+        self.assertEqual(created, 1)
+        sip_list = self.repo.list_irsaliye_siparis(self.firma_id, belge_kategorisi="SIPARIS_ALINAN")
+        self.assertTrue(any(s.get("belge_no") == "TSIP9001" for s in sip_list))
+        d_ts.close()
+
+        # 3. FaturaModuleWidget & IrsaliyeSiparisWidget dropdown menüleri (KLASIK profil)
+        win_mock = QtWidgets.QWidget()
+        win_mock.arayuz_profili = "KLASIK"
+        fm = FaturaModuleWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_mock)
+        self.assertIsNotNone(fm.z_b1.menu())
+        self.assertGreaterEqual(len(fm.z_b1.menu().actions()), 6)
+        fm.start_yeni_fatura("ALIS")
+        self.assertEqual(fm.cmb_turu.currentData(), "ALIS")
+        fm.close()
+
+        iw = IrsaliyeSiparisWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_mock)
+        self.assertIsNotNone(iw.btn_yeni_belge.menu())
+        self.assertGreaterEqual(len(iw.btn_yeni_belge.menu().actions()), 3)
+        iw.close()
+        win_mock.close()
+
 
 if __name__ == "__main__":
     unittest.main()
