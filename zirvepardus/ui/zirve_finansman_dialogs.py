@@ -1269,6 +1269,9 @@ class ZirveMuavinTabWidget(QtWidgets.QWidget):
         btn_aylik.clicked.connect(self._open_aylik_ozet)
         if on_goto_mizan:
             btn_miz.clicked.connect(on_goto_mizan)
+        else:
+            btn_miz.clicked.connect(self._open_mizan_dialog)
+        self.btn_miz = btn_miz
         if on_goto_fis_list:
             btn_fis.clicked.connect(on_goto_fis_list)
         ag.addWidget(btn_fis, 0, 0)
@@ -1373,6 +1376,10 @@ class ZirveMuavinTabWidget(QtWidgets.QWidget):
             default_hesap_kodu=self.txt_hesap_kod.text().strip(),
             parent=self,
         )
+        dlg.exec_()
+
+    def _open_mizan_dialog(self) -> None:
+        dlg = ZirveMizanDialog(self.repo, self.firma_id, parent=self)
         dlg.exec_()
 
 
@@ -5040,6 +5047,545 @@ class ZirveBankaKredisiDialog(QtWidgets.QDialog):
             QtWidgets.QMessageBox.information(self, "Banka Kredisi", f"Kredi planı kaydedildi: {kredi['kredi_no']}")
             self.accept()
         return kredi
+
+
+# =====================================================================
+# 25) MİZAN PENCERESİ (zirve/gider ve genel muhasebe/gen muh 2.png)
+# =====================================================================
+class ZirveMizanDialog(QtWidgets.QDialog):
+    """Klasik Zirve Finansman Mizan penceresi."""
+
+    MIZAN_TURLERI = [
+        "Aylık Mizan",
+        "İki Tarih Arası (Kapanış Hariç)",
+        "İki Tarih Arası (Kapanış Dahil)",
+        "Aylara Göre Mizan (Detay)",
+        "Aylık Mizan (Ana Hesap)",
+        "Açılış Mizanı",
+        "Kapanış Mizanı",
+        "Şablon Mizan",
+        "İki Tarih Arası (Açılış Hariç)",
+        "İki Tar. Arası (Açıl. ve Kap. Hariç)",
+    ]
+
+    MIZAN_TIPLERI = [
+        "Normal",
+        "Şubelere Göre Mizan",
+        "Masr. Merkezlerine Göre Mizan",
+        "Stoklu Mizan",
+        "Dövizlere Göre Mizan",
+        "Dövizli Mizan",
+    ]
+
+    def __init__(self, repo: Repository, firma_id: int, parent=None) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+        self.setWindowTitle("Mizan")
+        self.setMinimumSize(1080, 660)
+        self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+
+        root = QtWidgets.QVBoxLayout(self)
+        root.setContentsMargins(6, 6, 6, 6)
+        root.setSpacing(6)
+
+        # Üst: Mizan Türü (10 radyo)
+        grp_tur = QtWidgets.QGroupBox("Mizan Türü")
+        tur_g = QtWidgets.QGridLayout(grp_tur)
+        tur_g.setContentsMargins(8, 12, 8, 6)
+        tur_g.setHorizontalSpacing(12)
+        tur_g.setVerticalSpacing(2)
+        self.tur_group = QtWidgets.QButtonGroup(self)
+        self.tur_radios: list[QtWidgets.QRadioButton] = []
+        for i, ad in enumerate(self.MIZAN_TURLERI):
+            rb = QtWidgets.QRadioButton(ad)
+            if i == 1:
+                rb.setChecked(True)
+            self.tur_group.addButton(rb, i)
+            self.tur_radios.append(rb)
+            tur_g.addWidget(rb, i % 2, i // 2)
+        root.addWidget(grp_tur)
+
+        # Orta satır: Sol filtreler + Sağ Mizan Tipi & Butonlar
+        mid_row = QtWidgets.QHBoxLayout()
+        mid_row.setSpacing(6)
+
+        grp_flt = QtWidgets.QGroupBox()
+        flt_g = QtWidgets.QGridLayout(grp_flt)
+        flt_g.setContentsMargins(8, 8, 8, 8)
+        flt_g.setHorizontalSpacing(8)
+        flt_g.setVerticalSpacing(4)
+
+        self.ed_bas_kod = QtWidgets.QLineEdit("100")
+        self.ed_bit_kod = QtWidgets.QLineEdit("961")
+        self.dt_bas = QtWidgets.QDateEdit(QtCore.QDate(QtCore.QDate.currentDate().year(), 1, 1))
+        self.dt_bas.setDisplayFormat("dd.MM.yyyy")
+        self.dt_bas.setCalendarPopup(True)
+        self.dt_bit = QtWidgets.QDateEdit(QtCore.QDate(QtCore.QDate.currentDate().year(), 12, 31))
+        self.dt_bit.setDisplayFormat("dd.MM.yyyy")
+        self.dt_bit.setCalendarPopup(True)
+        self.cmb_doviz = QtWidgets.QComboBox()
+        self.cmb_doviz.addItems(["TL", "USD", "EUR"])
+        self.cmb_borc_alacak = QtWidgets.QComboBox()
+        self.cmb_borc_alacak.addItems(["Tümü", "Borçlu", "Alacaklı"])
+        self.chk_sadece_hareket = QtWidgets.QCheckBox("Sadece hareket görenler")
+        self.chk_sadece_hareket.setChecked(False)
+
+        flt_g.addWidget(QtWidgets.QLabel("Başlangıç Hesap Kodu (F1):"), 0, 0)
+        flt_g.addWidget(self.ed_bas_kod, 0, 1, 1, 3)
+        flt_g.addWidget(QtWidgets.QLabel("Bitiş Hesap Kodu (F9):"), 1, 0)
+        flt_g.addWidget(self.ed_bit_kod, 1, 1, 1, 3)
+        flt_g.addWidget(QtWidgets.QLabel("Başlangıç Tarihi:"), 2, 0)
+        flt_g.addWidget(self.dt_bas, 2, 1)
+        flt_g.addWidget(QtWidgets.QLabel("Bitiş Tarihi:"), 2, 2)
+        flt_g.addWidget(self.dt_bit, 2, 3)
+        flt_g.addWidget(QtWidgets.QLabel("Para Birimi:"), 3, 0)
+        flt_g.addWidget(self.cmb_doviz, 3, 1)
+        flt_g.addWidget(QtWidgets.QLabel("Borçlu / Alacaklı:"), 3, 2)
+        flt_g.addWidget(self.cmb_borc_alacak, 3, 3)
+        flt_g.addWidget(self.chk_sadece_hareket, 4, 0, 1, 4)
+        mid_row.addWidget(grp_flt, 1)
+
+        right_col = QtWidgets.QVBoxLayout()
+        right_col.setSpacing(6)
+        grp_tip = QtWidgets.QGroupBox("Mizan Tipi")
+        tip_g = QtWidgets.QGridLayout(grp_tip)
+        tip_g.setContentsMargins(8, 12, 8, 6)
+        self.tip_radios: list[QtWidgets.QRadioButton] = []
+        for i, ad in enumerate(self.MIZAN_TIPLERI):
+            rb = QtWidgets.QRadioButton(ad)
+            if i == 0:
+                rb.setChecked(True)
+            self.tip_radios.append(rb)
+            tip_g.addWidget(rb, i % 3, i // 3)
+        right_col.addWidget(grp_tip)
+
+        btn_g = QtWidgets.QGridLayout()
+        btn_g.setSpacing(4)
+        self.btn_yenile = zirve_metal_btn("Mizan Yenile (F2)", min_h=24, primary_blue=True)
+        self.btn_aylik = zirve_metal_btn("Aylık Özet F5", min_h=24)
+        self.btn_excel = zirve_metal_btn("Excel Ctrl+Shift+L", min_h=24)
+        self.btn_kapat = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
+        btn_g.addWidget(self.btn_yenile, 0, 0)
+        btn_g.addWidget(self.btn_aylik, 0, 1)
+        btn_g.addWidget(self.btn_excel, 1, 0)
+        btn_g.addWidget(self.btn_kapat, 1, 1)
+        right_col.addLayout(btn_g)
+        mid_row.addLayout(right_col, 1)
+        root.addLayout(mid_row)
+
+        # Hızlı bul satırı
+        bul_row = QtWidgets.QHBoxLayout()
+        self.ed_kod_bul = QtWidgets.QLineEdit()
+        self.ed_kod_bul.setPlaceholderText("Hesap Kodu Bul...")
+        self.ed_ad_bul = QtWidgets.QLineEdit()
+        self.ed_ad_bul.setPlaceholderText("Hesap Adı Bul...")
+        bul_row.addWidget(QtWidgets.QLabel("Hesap Kodu Bul:"))
+        bul_row.addWidget(self.ed_kod_bul)
+        bul_row.addWidget(QtWidgets.QLabel("Hesap Adı Bul:"))
+        bul_row.addWidget(self.ed_ad_bul, 1)
+        root.addLayout(bul_row)
+
+        self.tbl = QtWidgets.QTableWidget(0, 7)
+        self.tbl.setHorizontalHeaderLabels([
+            "Hesap Kodu", "Hesap Adı", "Detay", "Borç Toplamı", "Alacak Toplamı", "Borç Bakiye", "Alacak Bakiye"
+        ])
+        self.tbl.setStyleSheet(ZIRVE_BLUE_GRID_CSS)
+        self.tbl.verticalHeader().setVisible(False)
+        self.tbl.verticalHeader().setDefaultSectionSize(22)
+        self.tbl.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl.horizontalHeader().setStretchLastSection(True)
+        self.tbl.setColumnWidth(0, 110)
+        self.tbl.setColumnWidth(1, 310)
+        self.tbl.setColumnWidth(2, 55)
+        self.tbl.setColumnWidth(3, 130)
+        self.tbl.setColumnWidth(4, 130)
+        self.tbl.setColumnWidth(5, 130)
+        root.addWidget(self.tbl, 1)
+
+        self.lbl_toplam = QtWidgets.QLabel("Toplam :  Borç: 0,00 ₺  |  Alacak: 0,00 ₺  |  Borç Bakiye: 0,00 ₺  |  Alacak Bakiye: 0,00 ₺")
+        self.lbl_toplam.setStyleSheet("font-weight: bold; color: #0B2545; padding: 3px 6px;")
+        root.addWidget(self.lbl_toplam)
+
+        self.btn_yenile.clicked.connect(self.refresh_mizan)
+        self.btn_aylik.clicked.connect(self._open_aylik_ozet)
+        self.btn_excel.clicked.connect(self._export_csv)
+        self.btn_kapat.clicked.connect(self.reject)
+        self.ed_kod_bul.textChanged.connect(self.refresh_mizan)
+        self.ed_ad_bul.textChanged.connect(self.refresh_mizan)
+        self.chk_sadece_hareket.toggled.connect(self.refresh_mizan)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, activated=self.refresh_mizan)
+        QtWidgets.QShortcut(QtGui.QKeySequence("F5"), self, activated=self._open_aylik_ozet)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, activated=self.reject)
+
+        self.refresh_mizan()
+
+    def refresh_mizan(self) -> None:
+        bas_t = self.dt_bas.date().toString("yyyy-MM-dd")
+        bit_t = self.dt_bit.date().toString("yyyy-MM-dd")
+        rows = self.repo.get_mizan(
+            self.firma_id,
+            bas_tarih=bas_t,
+            bit_tarih=bit_t,
+            sadece_hareket_gorenler=self.chk_sadece_hareket.isChecked(),
+        )
+        k_bas = self.ed_bas_kod.text().strip()
+        k_bit = self.ed_bit_kod.text().strip()
+        f_kod = self.ed_kod_bul.text().strip().upper()
+        f_ad = self.ed_ad_bul.text().strip().upper()
+        ba_flt = self.cmb_borc_alacak.currentText()
+
+        filtered: list[dict] = []
+        for r in rows:
+            kod = str(r.get("kod") or "")
+            ad = str(r.get("ad") or "")
+            if k_bas and kod < k_bas:
+                continue
+            if k_bit and kod > k_bit + "z":
+                continue
+            if f_kod and f_kod not in kod.upper():
+                continue
+            if f_ad and f_ad not in ad.upper():
+                continue
+            if ba_flt == "Borçlu" and float(r.get("borc_bakiye") or 0.0) <= 0:
+                continue
+            if ba_flt == "Alacaklı" and float(r.get("alacak_bakiye") or 0.0) <= 0:
+                continue
+            filtered.append(r)
+
+        self.tbl.setRowCount(len(filtered))
+        tot_b = tot_a = tot_bb = tot_ab = 0.0
+        for i, r in enumerate(filtered):
+            b = float(r.get("borc") or 0.0)
+            a = float(r.get("alacak") or 0.0)
+            bb = float(r.get("borc_bakiye") or 0.0)
+            ab = float(r.get("alacak_bakiye") or 0.0)
+            tot_b += b
+            tot_a += a
+            tot_bb += bb
+            tot_ab += ab
+            vals = [
+                str(r.get("kod") or ""),
+                str(r.get("ad") or ""),
+                "E" if int(r.get("detay") or 0) else "H",
+                fmt_money(b),
+                fmt_money(a),
+                fmt_money(bb),
+                fmt_money(ab),
+            ]
+            for c_i, v in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(v)
+                if c_i >= 3:
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.tbl.setItem(i, c_i, it)
+
+        self.lbl_toplam.setText(
+            f"Hesap: {len(filtered)}  |  Borç: {fmt_money(tot_b)} ₺  |  Alacak: {fmt_money(tot_a)} ₺  |  Borç Bakiye: {fmt_money(tot_bb)} ₺  |  Alacak Bakiye: {fmt_money(tot_ab)} ₺"
+        )
+
+    def _open_aylik_ozet(self) -> None:
+        r = self.tbl.currentRow()
+        kod = self.tbl.item(r, 0).text() if r >= 0 and self.tbl.item(r, 0) else "100.01"
+        dlg = ZirveAylikOzetDialog(self.repo, self.firma_id, default_hesap_kodu=kod, parent=self)
+        dlg.exec_()
+
+    def _export_csv(self) -> None:
+        path, _ = QtWidgets.QFileDialog.getSaveFileName(self, "Mizan Dışa Aktar", "mizan.csv", "CSV (*.csv)")
+        if not path:
+            return
+        import csv
+        with open(path, "w", newline="", encoding="utf-8-sig") as f:
+            w = csv.writer(f, delimiter=";")
+            w.writerow([self.tbl.horizontalHeaderItem(c).text() for c in range(self.tbl.columnCount())])
+            for r in range(self.tbl.rowCount()):
+                w.writerow([self.tbl.item(r, c).text() if self.tbl.item(r, c) else "" for c in range(self.tbl.columnCount())])
+        QtWidgets.QMessageBox.information(self, "Dışa Aktar", f"Mizan kaydedildi:\n{path}")
+
+
+# =====================================================================
+# 26) CARİ TOPLU SİLME İŞLEMLERİ (zirve/cari/122704.png)
+# =====================================================================
+class ZirveTopluCariSilDialog(QtWidgets.QDialog):
+    """Klasik Zirve Finansman Cari Toplu Silme İşlemleri penceresi."""
+
+    def __init__(self, repo: Repository, firma_id: int, parent=None) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+        self.deleted_count = 0
+        self.setWindowTitle("Cari Toplu Silme İşlemleri")
+        self.setMinimumSize(960, 580)
+        self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+
+        root = QtWidgets.QVBoxLayout(self)
+        root.setContentsMargins(6, 6, 6, 6)
+        root.setSpacing(6)
+
+        top = QtWidgets.QHBoxLayout()
+        self.ed_filtre = QtWidgets.QLineEdit()
+        self.ed_filtre.setPlaceholderText("Cari Kodu / Ünvan / VKN ile filtrele...")
+        self.btn_tumunu = zirve_metal_btn("Tümünü Seç", min_h=24)
+        top.addWidget(QtWidgets.QLabel("Filtre:"))
+        top.addWidget(self.ed_filtre, 1)
+        top.addWidget(self.btn_tumunu)
+        root.addLayout(top)
+
+        self.tbl = QtWidgets.QTableWidget(0, 9)
+        self.tbl.setHorizontalHeaderLabels([
+            "Seç", "Cari Kodu", "Cari Adı", "Detay", "e-Fatura", "Muhasebe Hesap Kodu", "Şehir", "Adres (1)", "VKN/TCKN"
+        ])
+        self.tbl.setStyleSheet(ZIRVE_BLUE_GRID_CSS)
+        self.tbl.verticalHeader().setVisible(False)
+        self.tbl.verticalHeader().setDefaultSectionSize(22)
+        self.tbl.horizontalHeader().setStretchLastSection(True)
+        self.tbl.setColumnWidth(0, 40)
+        self.tbl.setColumnWidth(1, 100)
+        self.tbl.setColumnWidth(2, 220)
+        self.tbl.setColumnWidth(3, 50)
+        self.tbl.setColumnWidth(4, 70)
+        self.tbl.setColumnWidth(5, 130)
+        self.tbl.setColumnWidth(6, 95)
+        self.tbl.setColumnWidth(7, 145)
+        root.addWidget(self.tbl, 1)
+
+        bot = QtWidgets.QHBoxLayout()
+        self.lbl_bilgi = QtWidgets.QLabel("Not: Hareketi veya faturası bulunan cariler güvenlik amacıyla atlanır.")
+        self.lbl_bilgi.setStyleSheet("color: #8B0000;")
+        self.btn_sil = zirve_metal_btn("Toplu Cari Silme (F2)", min_h=26, primary_blue=True)
+        self.btn_kapat = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=26)
+        bot.addWidget(self.lbl_bilgi, 1)
+        bot.addWidget(self.btn_sil)
+        bot.addWidget(self.btn_kapat)
+        root.addLayout(bot)
+
+        self.ed_filtre.textChanged.connect(self.load_cariler)
+        self.btn_tumunu.clicked.connect(self._toggle_all)
+        self.btn_sil.clicked.connect(lambda: self.delete_selected(show_msg=True))
+        self.btn_kapat.clicked.connect(self.reject)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, activated=lambda: self.delete_selected(show_msg=True))
+        QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, activated=self.reject)
+
+        self.load_cariler()
+
+    def load_cariler(self) -> None:
+        flt = self.ed_filtre.text().strip()
+        rows = self.repo.list_cariler(self.firma_id, arama=flt)
+        self.tbl.setRowCount(len(rows))
+        for i, c in enumerate(rows):
+            chk = QtWidgets.QTableWidgetItem("")
+            chk.setFlags(QtCore.Qt.ItemIsUserCheckable | QtCore.Qt.ItemIsEnabled | QtCore.Qt.ItemIsSelectable)
+            chk.setCheckState(QtCore.Qt.Unchecked)
+            chk.setData(QtCore.Qt.UserRole, int(c["id"]))
+            self.tbl.setItem(i, 0, chk)
+            vals = [
+                str(c.get("kod") or ""),
+                str(c.get("unvan") or ""),
+                "E",
+                "Evet" if c.get("efatura_mukellefi") else "",
+                str(c.get("muhasebe_kodu") or ""),
+                str(c.get("il") or ""),
+                str(c.get("adres") or ""),
+                str(c.get("vergi_no") or c.get("tc_no") or ""),
+            ]
+            for c_i, v in enumerate(vals, start=1):
+                self.tbl.setItem(i, c_i, QtWidgets.QTableWidgetItem(v))
+
+    def _toggle_all(self) -> None:
+        all_chk = all(
+            self.tbl.item(r, 0) and self.tbl.item(r, 0).checkState() == QtCore.Qt.Checked
+            for r in range(self.tbl.rowCount())
+        ) if self.tbl.rowCount() > 0 else False
+        st = QtCore.Qt.Unchecked if all_chk else QtCore.Qt.Checked
+        for r in range(self.tbl.rowCount()):
+            if self.tbl.item(r, 0):
+                self.tbl.item(r, 0).setCheckState(st)
+
+    def delete_selected(self, show_msg: bool = True) -> tuple[int, int]:
+        deleted = 0
+        skipped = 0
+        for r in range(self.tbl.rowCount()):
+            it0 = self.tbl.item(r, 0)
+            if it0 and it0.checkState() == QtCore.Qt.Checked:
+                cid = int(it0.data(QtCore.Qt.UserRole) or 0)
+                if cid > 0:
+                    try:
+                        self.repo.delete_cari(cid)
+                        deleted += 1
+                    except ValueError:
+                        skipped += 1
+        self.deleted_count += deleted
+        self.load_cariler()
+        if show_msg:
+            QtWidgets.QMessageBox.information(
+                self,
+                "Toplu Cari Silme",
+                f"Silinen cari: {deleted}\nHareketi olduğu için atlanan cari: {skipped}",
+            )
+        return deleted, skipped
+
+
+# =====================================================================
+# 27) MATRAH ARTIRIMI 7440 SAYILI KANUN (zirve/FİRMA BİLGİLERİ/121714.png)
+# =====================================================================
+class ZirveMatrahArtirimiDialog(QtWidgets.QDialog):
+    """Klasik Zirve Finansman Matrah Artırımı (7440 Sayılı Kanun) penceresi."""
+
+    KURUMLAR_ROWS = [
+        ("2018", 35.0, 200000.0, 20.0),
+        ("2019", 30.0, 215000.0, 20.0),
+        ("2020", 25.0, 230000.0, 20.0),
+        ("2021", 20.0, 260000.0, 20.0),
+        ("2022", 25.0, 500000.0, 20.0),
+    ]
+
+    def __init__(self, repo: Repository, firma_id: int, parent=None) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+        self.setWindowTitle("Matrah Artırımı — 7440 Sayılı Kanun")
+        self.setMinimumSize(1040, 620)
+        self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+
+        root = QtWidgets.QVBoxLayout(self)
+        root.setContentsMargins(8, 8, 8, 8)
+        root.setSpacing(6)
+
+        firma = self.repo.get_firma(self.firma_id) or {}
+        top_row = QtWidgets.QHBoxLayout()
+        lbl_f = QtWidgets.QLabel(f"Firma Tanıtıcı Adı: {firma.get('kisa_kod', '')} — {firma.get('unvan', '')}")
+        lbl_f.setStyleSheet("font-weight: bold; color: #8B0000; font-size: 13px;")
+        self.btn_kaydet = zirve_metal_btn("Kaydet (F2)", min_h=24, primary_blue=True)
+        self.btn_kapat = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
+        top_row.addWidget(lbl_f, 1)
+        top_row.addWidget(self.btn_kaydet)
+        top_row.addWidget(self.btn_kapat)
+        root.addLayout(top_row)
+
+        self.tabs = QtWidgets.QTabWidget()
+        t1 = QtWidgets.QWidget()
+        t1_l = QtWidgets.QVBoxLayout(t1)
+        t1_l.setContentsMargins(6, 6, 6, 6)
+        t1_l.setSpacing(6)
+
+        lbl_sub = QtWidgets.QLabel("Kurumlar Vergisi / Yıllık Gelir Vergisi Matrah Artırımı")
+        lbl_sub.setAlignment(QtCore.Qt.AlignCenter)
+        lbl_sub.setStyleSheet("background: #2C679E; color: white; font-weight: bold; padding: 4px;")
+        t1_l.addWidget(lbl_sub)
+
+        self.tbl_kurumlar = QtWidgets.QTableWidget(len(self.KURUMLAR_ROWS), 9)
+        self.tbl_kurumlar.setHorizontalHeaderLabels([
+            "Yıllar", "İlgili Yıl Vergi Matrahı (TL)", "Artırım Oranı (%)", "Artırılan Matrah (TL)",
+            "Asgari Matrah (TL)", "Hesaplamaya Esas Matrah", "Vergi Oranı (%)", "Ödenecek Vergi (TL)", "Uygulansın"
+        ])
+        self.tbl_kurumlar.setStyleSheet(ZIRVE_BLUE_GRID_CSS)
+        self.tbl_kurumlar.verticalHeader().setVisible(False)
+        self.tbl_kurumlar.verticalHeader().setDefaultSectionSize(24)
+        self.tbl_kurumlar.horizontalHeader().setStretchLastSection(True)
+        for i, (yil, oran, asgari, v_oran) in enumerate(self.KURUMLAR_ROWS):
+            self.tbl_kurumlar.setItem(i, 0, QtWidgets.QTableWidgetItem(yil))
+            self.tbl_kurumlar.setItem(i, 1, QtWidgets.QTableWidgetItem("0.00"))
+            self.tbl_kurumlar.setItem(i, 2, QtWidgets.QTableWidgetItem(f"{oran:g}"))
+            self.tbl_kurumlar.setItem(i, 3, QtWidgets.QTableWidgetItem("0,00"))
+            self.tbl_kurumlar.setItem(i, 4, QtWidgets.QTableWidgetItem(fmt_money(asgari)))
+            self.tbl_kurumlar.setItem(i, 5, QtWidgets.QTableWidgetItem("0,00"))
+            self.tbl_kurumlar.setItem(i, 6, QtWidgets.QTableWidgetItem(f"{v_oran:g}"))
+            self.tbl_kurumlar.setItem(i, 7, QtWidgets.QTableWidgetItem("0,00"))
+            chk = QtWidgets.QTableWidgetItem("EVET")
+            chk.setFlags(QtCore.Qt.ItemIsUserCheckable | QtCore.Qt.ItemIsEnabled | QtCore.Qt.ItemIsSelectable)
+            chk.setCheckState(QtCore.Qt.Checked)
+            self.tbl_kurumlar.setItem(i, 8, chk)
+        t1_l.addWidget(self.tbl_kurumlar, 2)
+
+        bot_split = QtWidgets.QHBoxLayout()
+        self.tbl_odeme = QtWidgets.QTableWidget(2, 4)
+        self.tbl_odeme.setHorizontalHeaderLabels(["Ödeme Şekli", "T. Sayısı", "Taksit Tutarı", "Toplam"])
+        self.tbl_odeme.setStyleSheet(ZIRVE_BLUE_GRID_CSS)
+        self.tbl_odeme.verticalHeader().setVisible(False)
+        self.tbl_odeme.verticalHeader().setDefaultSectionSize(24)
+        self.tbl_odeme.horizontalHeader().setStretchLastSection(True)
+        self.tbl_odeme.setItem(0, 0, QtWidgets.QTableWidgetItem("Peşin (-%10 İndirimli)"))
+        self.tbl_odeme.setItem(0, 1, QtWidgets.QTableWidgetItem("1"))
+        self.tbl_odeme.setItem(1, 0, QtWidgets.QTableWidgetItem("12 Taksit"))
+        self.tbl_odeme.setItem(1, 1, QtWidgets.QTableWidgetItem("12"))
+        bot_split.addWidget(self.tbl_odeme, 1)
+
+        self.lbl_toplam = QtWidgets.QLabel("Toplam Uygulanacak Artırım Ödenecek Vergi: 0,00 TL")
+        self.lbl_toplam.setStyleSheet("font-weight: bold; color: #8B0000; font-size: 13px; padding: 8px;")
+        bot_split.addWidget(self.lbl_toplam, 1)
+        t1_l.addLayout(bot_split, 1)
+
+        self.tabs.addTab(t1, "Kurumlar/Yıllık Gelir Vergisi Matrah Artırımı")
+
+        t2 = QtWidgets.QWidget()
+        t2_l = QtWidgets.QVBoxLayout(t2)
+        t2_l.addWidget(QtWidgets.QLabel("KDV Matrah Artırımı (7440 Sayılı Kanun Madde 5/3) — 2018-2022 Hesaplanan KDV Toplamı Üzerinden"))
+        self.tabs.addTab(t2, "KDV Matrah Artırımı")
+
+        t3 = QtWidgets.QWidget()
+        t3_l = QtWidgets.QVBoxLayout(t3)
+        t3_l.addWidget(QtWidgets.QLabel("Stopaj (Ücret / Kira / Serbest Meslek) Matrah Artırımı"))
+        self.tabs.addTab(t3, "Stopaj Matrah Artırımı")
+
+        root.addWidget(self.tabs, 1)
+
+        self.tbl_kurumlar.itemChanged.connect(lambda _it: self.recalculate())
+        self.btn_kaydet.clicked.connect(lambda: self.save_hesaplama(show_msg=True))
+        self.btn_kapat.clicked.connect(self.reject)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, activated=lambda: self.save_hesaplama(show_msg=True))
+        QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, activated=self.reject)
+
+        self.recalculate()
+
+    def recalculate(self) -> float:
+        self.tbl_kurumlar.blockSignals(True)
+        toplam_vergi = 0.0
+        for i, (_yil, _oran, asgari, _voran) in enumerate(self.KURUMLAR_ROWS):
+            try:
+                matrah = float((self.tbl_kurumlar.item(i, 1).text() if self.tbl_kurumlar.item(i, 1) else "0").replace(".", "").replace(",", "."))
+            except Exception:
+                matrah = 0.0
+            try:
+                oran = float((self.tbl_kurumlar.item(i, 2).text() if self.tbl_kurumlar.item(i, 2) else "0").replace(",", "."))
+            except Exception:
+                oran = _oran
+            try:
+                v_oran = float((self.tbl_kurumlar.item(i, 6).text() if self.tbl_kurumlar.item(i, 6) else "20").replace(",", "."))
+            except Exception:
+                v_oran = _voran
+
+            artirilan = round(matrah * oran / 100.0, 2)
+            uygulansin = bool(self.tbl_kurumlar.item(i, 8) and self.tbl_kurumlar.item(i, 8).checkState() == QtCore.Qt.Checked)
+            esas = max(artirilan, asgari) if uygulansin else 0.0
+            vergi = round(esas * v_oran / 100.0, 2)
+            toplam_vergi += vergi
+
+            self.tbl_kurumlar.setItem(i, 3, QtWidgets.QTableWidgetItem(fmt_money(artirilan)))
+            self.tbl_kurumlar.setItem(i, 5, QtWidgets.QTableWidgetItem(fmt_money(esas)))
+            self.tbl_kurumlar.setItem(i, 7, QtWidgets.QTableWidgetItem(fmt_money(vergi)))
+            if self.tbl_kurumlar.item(i, 8):
+                self.tbl_kurumlar.item(i, 8).setText("EVET" if uygulansin else "HAYIR")
+
+        pesin = round(toplam_vergi * 0.90, 2)
+        taksit_12 = round(toplam_vergi / 12.0, 2)
+        self.tbl_odeme.setItem(0, 2, QtWidgets.QTableWidgetItem(fmt_money(pesin)))
+        self.tbl_odeme.setItem(0, 3, QtWidgets.QTableWidgetItem(fmt_money(pesin)))
+        self.tbl_odeme.setItem(1, 2, QtWidgets.QTableWidgetItem(fmt_money(taksit_12)))
+        self.tbl_odeme.setItem(1, 3, QtWidgets.QTableWidgetItem(fmt_money(toplam_vergi)))
+        self.lbl_toplam.setText(f"Toplam Uygulanacak Artırım Ödenecek Vergi: {fmt_money(toplam_vergi)} TL")
+        self.tbl_kurumlar.blockSignals(False)
+        return toplam_vergi
+
+    def save_hesaplama(self, show_msg: bool = True) -> float:
+        toplam = self.recalculate()
+        _save_kv_json(self.repo, f"zirve_matrah_artirimi_{self.firma_id}", {"toplam_vergi": toplam})
+        if show_msg:
+            QtWidgets.QMessageBox.information(self, "Matrah Artırımı", f"7440 Sayılı Kanun matrah artırımı kaydedildi.\nToplam Ödenecek Vergi: {fmt_money(toplam)} TL")
+        return toplam
+
 
 
 

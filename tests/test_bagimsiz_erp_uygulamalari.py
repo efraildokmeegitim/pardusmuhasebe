@@ -1586,6 +1586,54 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         bk_w.close()
         win_mock.close()
 
+    def test_zirve_mizan_toplu_cari_sil_ve_matrah_artirimi(self) -> None:
+        from PyQt5 import QtCore
+        from zirvepardus.ui.zirve_finansman_dialogs import (
+            ZirveMizanDialog,
+            ZirveTopluCariSilDialog,
+            ZirveMatrahArtirimiDialog,
+        )
+        from zirvepardus.ui.cari_stok import CariModuleWidget
+        from zirvepardus.ui.login_firma import FirmaBilgileriWidget
+
+        # 1. Mizan (10 Mizan Türü + hesap planı satırları)
+        d_mz = ZirveMizanDialog(self.repo, self.firma_id)
+        self.assertEqual(len(d_mz.tur_radios), 10)
+        self.assertGreaterEqual(d_mz.tbl.rowCount(), 1)
+        d_mz.close()
+
+        # 2. Cari Toplu Silme İşlemleri
+        self.repo.upsert_cari(self.firma_id, "SIL-001", "SİLİNECEK CARİ A.Ş.", "ALICI")
+        d_cs = ZirveTopluCariSilDialog(self.repo, self.firma_id)
+        target_row = next(
+            (r for r in range(d_cs.tbl.rowCount()) if d_cs.tbl.item(r, 1) and d_cs.tbl.item(r, 1).text() == "SIL-001"),
+            None,
+        )
+        self.assertIsNotNone(target_row)
+        d_cs.tbl.item(target_row, 0).setCheckState(QtCore.Qt.Checked)
+        deleted, _skipped = d_cs.delete_selected(show_msg=False)
+        self.assertEqual(deleted, 1)
+        d_cs.close()
+
+        # 3. Matrah Artırımı 7440 Sayılı Kanun (2018-2022 hesaplama + kayıt)
+        d_ma = ZirveMatrahArtirimiDialog(self.repo, self.firma_id)
+        self.assertEqual(d_ma.tbl_kurumlar.rowCount(), 5)
+        toplam_v = d_ma.save_hesaplama(show_msg=False)
+        self.assertGreater(toplam_v, 0.0)
+        d_ma.close()
+
+        # 4. Modül menü & buton bağlantıları (KLASIK profil)
+        win_mock = QtWidgets.QWidget()
+        win_mock.arayuz_profili = "KLASIK"
+        cm = CariModuleWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_mock)
+        self.assertTrue(any("Toplu Cari Silme" in a.text() for a in cm.b_dek.menu().actions()))
+        cm.close()
+
+        fb = FirmaBilgileriWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_mock)
+        self.assertTrue(hasattr(fb, "zb_mat"))
+        fb.close()
+        win_mock.close()
+
 
 if __name__ == "__main__":
     unittest.main()

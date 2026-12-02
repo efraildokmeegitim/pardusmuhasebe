@@ -1468,13 +1468,16 @@ class FirmaBilgileriWidget(QtWidgets.QWidget):
             zb_kay = zirve_metal_btn("Kaydet (F2)", min_h=24, primary_blue=True)
             zb_yaz = zirve_metal_btn("Sicil Kartı Yaz (F12)", min_h=24)
             zb_gun = zirve_metal_btn("Listeyi Güncelle (F5)", min_h=24)
+            zb_mat = zirve_metal_btn("Matrah Artırımı (7440)", min_h=24)
             zb_kap = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
             zb_yf.clicked.connect(self._open_yeni_firma_dialog)
             zb_kay.clicked.connect(self.save)
             zb_yaz.clicked.connect(self._preview_firma_karti)
             zb_gun.clicked.connect(self.load_data)
+            zb_mat.clicked.connect(self.open_matrah_artirimi_dialog)
+            self.zb_mat = zb_mat
             zb_kap.clicked.connect(self.close_cb)
-            for zb in (zb_yf, zb_kay, zb_yaz, zb_gun, zb_kap):
+            for zb in (zb_yf, zb_kay, zb_yaz, zb_gun, zb_mat, zb_kap):
                 z_bar.addWidget(zb, 1)
             vbox.addLayout(z_bar)
 
@@ -2212,6 +2215,12 @@ class FirmaBilgileriWidget(QtWidgets.QWidget):
             f"{(self.txt_sgk_araci.text().strip() or '000').zfill(3)[:3]}"
         )
         self.txt_sgk.setText(birlesik)
+
+    def open_matrah_artirimi_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveMatrahArtirimiDialog
+
+        dlg = ZirveMatrahArtirimiDialog(self.repo, self.firma_id, parent=self)
+        dlg.exec_()
 
     def _open_yeni_firma_dialog(self) -> None:
         dlg = YeniFirmaDialog(self.repo, sinav_modu=False, parent=self)
