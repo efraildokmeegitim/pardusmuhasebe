@@ -435,10 +435,10 @@ class FaturaModuleWidget(QtWidgets.QWidget):
 
     def start_yeni_fatura(self, fatura_turu: str = "SATIS") -> None:
         self.tabs.setCurrentIndex(0)
+        self.reset_form()
         idx = self.cmb_turu.findData(fatura_turu)
         if idx >= 0:
             self.cmb_turu.setCurrentIndex(idx)
-        self.reset_form()
 
     def open_fatura_rapor_dialog(self) -> None:
         from zirvepardus.ui.zirve_finansman_dialogs import ZirveFaturaRaporDialog
@@ -3051,10 +3051,10 @@ class IrsaliyeSiparisWidget(QtWidgets.QWidget):
         dlg.exec_()
 
     def start_yeni_belge(self, belge_kategorisi: str = "IRSALIYE_SATIS") -> None:
+        self.reset_form()
         idx = self.cmb_kat.findData(belge_kategorisi)
         if idx >= 0:
             self.cmb_kat.setCurrentIndex(idx)
-        self.reset_form()
 
     def open_irsaliye_rapor_dialog(self) -> None:
         from zirvepardus.ui.zirve_finansman_dialogs import ZirveIrsaliyeRaporDialog

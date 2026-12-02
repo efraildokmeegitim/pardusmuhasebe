@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from PyQt5 import QtCore, QtWidgets
+from PyQt5 import QtCore, QtGui, QtWidgets
 
 ZIRVE_CLASSIC_PAGE_CSS = """
 QWidget {
@@ -250,10 +250,13 @@ def apply_zirve_classic_to_widget(
     silver_tables: list[QtWidgets.QTableWidget] | None = None,
 ) -> None:
     """Bir modül sayfasına veya diyaloga gerçek Zirve Finansman klasik stilini uygular."""
-    if isinstance(widget, QtWidgets.QDialog):
-        widget.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
-    else:
-        widget.setStyleSheet(ZIRVE_CLASSIC_PAGE_CSS)
+    try:
+        if isinstance(widget, QtWidgets.QDialog):
+            widget.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+        else:
+            widget.setStyleSheet(ZIRVE_CLASSIC_PAGE_CSS)
+    except RuntimeError:
+        return
 
     if primary_table is not None:
         primary_table.setStyleSheet(ZIRVE_BLUE_GRID_CSS)
@@ -272,7 +275,7 @@ def apply_zirve_classic_to_widget(
 
 
 class WindowMaximizeEventFilter(QtCore.QObject):
-    """Tüm diyalog ve ana pencerelere büyütme/tam ekran (F11) desteği ekler."""
+    """Tüm diyalog ve ana pencerelere büyütme/tam ekran (F11) ve Zirve kısayol tuşu desteği ekler."""
 
     _EXCLUDED_TYPES = (
         QtWidgets.QMessageBox,
@@ -315,7 +318,179 @@ class WindowMaximizeEventFilter(QtCore.QObject):
                     else:
                         win.showFullScreen()
                     return True
+            token = _event_to_shortcut_token(event)
+            if token:
+                if _is_text_edit_conflict(obj, token):
+                    return super().eventFilter(obj, event)
+                win = obj.window() if isinstance(obj, QtWidgets.QWidget) else None
+                if isinstance(win, (QtWidgets.QMainWindow, QtWidgets.QDialog)) and win.isVisible() and not isinstance(
+                    win, self._EXCLUDED_TYPES
+                ):
+                    if _dispatch_zirve_shortcut(win, token):
+                        return True
         return super().eventFilter(obj, event)
+
+
+_TR_UPPER = str.maketrans({"i": "İ", "ı": "I", "ş": "Ş", "ğ": "Ğ", "ü": "Ü", "ö": "Ö", "ç": "Ç"})
+
+
+def _normalize_shortcut_expr(expr: str) -> str | None:
+    s = expr.strip().translate(_TR_UPPER).upper()
+    if not s:
+        return None
+    parts = [p.strip() for p in s.split("+") if p.strip()]
+    if not parts:
+        return None
+    mods: list[str] = []
+    key = ""
+    for p in parts:
+        if p in ("CTRL", "CONTROL"):
+            if "CTRL" not in mods:
+                mods.append("CTRL")
+        elif p == "ALT":
+            if "ALT" not in mods:
+                mods.append("ALT")
+        elif p == "SHIFT":
+            if "SHIFT" not in mods:
+                mods.append("SHIFT")
+        else:
+            key = p
+    if not key:
+        return None
+    if key in ("DEL", "DELETE"):
+        key = "DELETE"
+    elif key in ("ESC", "ESCAPE"):
+        key = "ESCAPE"
+    elif key in ("RET", "RETURN", "ENTER"):
+        key = "ENTER"
+    elif key in ("INS", "INSERT"):
+        key = "INSERT"
+    valid_keys = {f"F{i}" for i in range(1, 13)} | {"ESCAPE", "DELETE", "ENTER", "INSERT"}
+    if key not in valid_keys:
+        if len(key) == 1 and (key.isalnum() or key in ("İ", "Ş", "Ğ", "Ü", "Ö", "Ç")) and mods:
+            pass
+        else:
+            return None
+    ordered_mods = [m for m in ("CTRL", "ALT", "SHIFT") if m in mods]
+    return "+".join(ordered_mods + [key]) if ordered_mods else key
+
+
+def _parse_shortcut_from_text(text: str) -> str | None:
+    """Zirve buton ve menü metinlerinden kısayol ifadesini çıkarır."""
+    import re
+    if not text:
+        return None
+    if "\t" in text:
+        tail = text.split("\t")[-1].strip()
+        norm = _normalize_shortcut_expr(tail)
+        if norm:
+            return norm
+    for m in re.finditer(r"[\(\[]([^()\[\]]+)[\)\]]", text):
+        norm = _normalize_shortcut_expr(m.group(1))
+        if norm:
+            return norm
+    m_end = re.search(
+        r"(?:^|\s)((?:(?:CTRL|ALT|SHIFT)\s*\+\s*)*(?:F1[0-2]|F[1-9]|ESC(?:APE)?|DEL(?:ETE)?|CTRL\s*\+\s*DEL(?:ETE)?|[A-ZİİŞĞÜÖÇ]))\s*$",
+        text.strip().translate(_TR_UPPER).upper(),
+    )
+    if m_end:
+        return _normalize_shortcut_expr(m_end.group(1))
+    return None
+
+
+def _event_to_shortcut_token(event: QtGui.QKeyEvent) -> str | None:
+    k = event.key()
+    mods = event.modifiers()
+    mod_list: list[str] = []
+    if mods & QtCore.Qt.ControlModifier:
+        mod_list.append("CTRL")
+    if mods & QtCore.Qt.AltModifier:
+        mod_list.append("ALT")
+    if mods & QtCore.Qt.ShiftModifier:
+        mod_list.append("SHIFT")
+
+    key_name: str | None = None
+    if QtCore.Qt.Key_F1 <= k <= QtCore.Qt.Key_F12:
+        key_name = f"F{k - QtCore.Qt.Key_F1 + 1}"
+    elif k == QtCore.Qt.Key_Escape:
+        key_name = "ESCAPE"
+    elif k == QtCore.Qt.Key_Delete:
+        key_name = "DELETE"
+    elif k == QtCore.Qt.Key_Insert:
+        key_name = "INSERT"
+    elif k in (QtCore.Qt.Key_Return, QtCore.Qt.Key_Enter):
+        key_name = "ENTER"
+    elif mod_list:
+        if QtCore.Qt.Key_A <= k <= QtCore.Qt.Key_Z:
+            key_name = chr(ord("A") + (k - QtCore.Qt.Key_A))
+        elif QtCore.Qt.Key_0 <= k <= QtCore.Qt.Key_9:
+            key_name = chr(ord("0") + (k - QtCore.Qt.Key_0))
+        elif event.text():
+            ch = event.text().strip().translate(_TR_UPPER).upper()
+            if len(ch) == 1 and ch.isalnum():
+                key_name = ch
+    if not key_name:
+        return None
+    return "+".join(mod_list + [key_name]) if mod_list else key_name
+
+
+def _is_text_edit_conflict(obj: QtCore.QObject, token: str) -> bool:
+    if isinstance(obj, (QtWidgets.QLineEdit, QtWidgets.QTextEdit, QtWidgets.QPlainTextEdit, QtWidgets.QAbstractSpinBox, QtWidgets.QComboBox)):
+        if token in ("CTRL+C", "CTRL+V", "CTRL+X", "CTRL+A", "CTRL+Z", "DELETE", "ENTER"):
+            return True
+    return False
+
+
+def _dispatch_zirve_shortcut(win: QtWidgets.QWidget, token: str) -> bool:
+    search_root: QtWidgets.QWidget = win
+    if isinstance(win, QtWidgets.QMainWindow):
+        tabs = getattr(win, "tabs", None)
+        if isinstance(tabs, QtWidgets.QTabWidget) and tabs.isVisible():
+            cur = tabs.currentWidget()
+            if cur is not None:
+                search_root = cur
+
+    buttons = [b for b in search_root.findChildren(QtWidgets.QPushButton) if b.isVisible() and b.isEnabled()]
+    # Pass 1: Zirve metal/ana butonlar (FunctionKeyBar dışı)
+    for b in buttons:
+        p = b.parentWidget()
+        if p is not None and p.objectName() == "FunctionKeyBar":
+            continue
+        if _parse_shortcut_from_text(b.text()) == token:
+            if b.menu() is not None:
+                b.showMenu()
+            else:
+                b.click()
+            return True
+
+    # Pass 2: FunctionKeyBar butonları
+    for b in buttons:
+        p = b.parentWidget()
+        if p is None or p.objectName() != "FunctionKeyBar":
+            continue
+        if _parse_shortcut_from_text(b.text()) == token:
+            b.click()
+            return True
+
+    # Pass 3: Açılır menü aksiyonları (Ctrl+F1..Ctrl+F4, Ctrl+N vb.)
+    for b in buttons:
+        m = b.menu()
+        if m is None:
+            continue
+        for act in m.actions():
+            if act.isEnabled() and _parse_shortcut_from_text(act.text()) == token:
+                act.trigger()
+                return True
+    return False
+
+
+def trigger_zirve_shortcut(widget: QtWidgets.QWidget, key_seq: str) -> bool:
+    """Verilen pencere/modülde Zirve kısayolunu programatik olarak tetikler."""
+    token = _normalize_shortcut_expr(key_seq)
+    if not token:
+        return False
+    win = widget.window() if isinstance(widget, QtWidgets.QWidget) else widget
+    return _dispatch_zirve_shortcut(win, token)
 
 
 def install_window_maximize_support(app: QtWidgets.QApplication) -> WindowMaximizeEventFilter:

@@ -311,12 +311,29 @@ class KasaModuleWidget(QtWidgets.QWidget):
         b_kfis.setMenu(kfis_menu)
         self.b_kfis = b_kfis
         b_cfis = zirve_metal_btn("Cari Fiş İşlemleri (F8)", min_h=23)
+        cfis_menu = QtWidgets.QMenu(b_cfis)
+        cfis_menu.addAction("Cari Ödeme Fişi", lambda: self.open_cari_odeme_tahsilat_dialog("ODEME"))
+        cfis_menu.addAction("Cari Tahsilat Fişi", lambda: self.open_cari_odeme_tahsilat_dialog("TAHSILAT"))
+        cfis_menu.addAction("Cari Dekont", self.open_cari_dekont_dialog)
+        b_cfis.setMenu(cfis_menu)
+        self.b_cfis = b_cfis
+
         b_bfis = zirve_metal_btn("Banka Fiş İşlemleri (F9)", min_h=23)
+        b_bfis.clicked.connect(self.open_banka_fisi_dialog)
+        self.b_bfis = b_bfis
+
         b_csen = zirve_metal_btn("Çek / Senet İşlemleri (F6)", min_h=23)
+        b_csen.clicked.connect(self.open_cek_senet_durum_dialog)
+        self.b_csen = b_csen
 
         b_evr = zirve_metal_btn("Evrak Bul (Alt + B)", min_h=23)
+        b_evr.clicked.connect(self.find_evrak_dialog)
+        self.b_evr = b_evr
+
         b_inc = zirve_metal_btn("Fiş İncele (Alt + N)", min_h=23)
+        b_inc.clicked.connect(lambda: self.open_yeni_fis_dialog("TAHSILAT"))
         b_fdz = zirve_metal_btn("Fiş Düzelt (F7)", min_h=23)
+        b_fdz.clicked.connect(lambda: self.open_yeni_fis_dialog("ODEME"))
         b_fsil = zirve_metal_btn("Fiş Sil (Ctrl + Del)", min_h=23)
         b_fsil.clicked.connect(self.delete_secili_hareket)
 
@@ -381,6 +398,8 @@ class KasaModuleWidget(QtWidgets.QWidget):
         b_ek_yaz = zirve_metal_btn("Ekstre Yazdır (Alt+Y)", text_color="#8B0000", min_h=24)
         b_ek_yaz.clicked.connect(self.print_kasa_defteri)
         b_fis_yaz = zirve_metal_btn("Fiş Yazdır (Alt+F)", text_color="#8B0000", min_h=24)
+        b_fis_yaz.clicked.connect(self.print_kasa_defteri)
+        self.b_fis_yaz = b_fis_yaz
         b_rapor = zirve_metal_btn("Raporlar (F5)", text_color="#8B0000", min_h=24)
         b_rapor.clicked.connect(lambda: self.tabs.setCurrentIndex(2 if self.tabs.currentIndex() == 0 else 0))
         chk_flt = QtWidgets.QCheckBox("Filtre Seçenekleri Görünsün")
@@ -534,6 +553,50 @@ class KasaModuleWidget(QtWidgets.QWidget):
 
         dlg = ZirveOdemeTahsilatTablosuDialog(self.repo, self.firma_id, parent=self)
         dlg.exec_()
+
+    def open_cari_odeme_tahsilat_dialog(self, islem_tipi: str = "ODEME") -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveCariOdemeTahsilatDialog
+
+        dlg = ZirveCariOdemeTahsilatDialog(self.repo, self.firma_id, islem_tipi=islem_tipi, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted or dlg.saved_ids:
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def open_cari_dekont_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveCariDekontDialog
+
+        dlg = ZirveCariDekontDialog(self.repo, self.firma_id, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted or dlg.saved_ids:
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def open_banka_fisi_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveBankaFisiDialog
+
+        dlg = ZirveBankaFisiDialog(self.repo, self.firma_id, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted or dlg.saved_ids:
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def open_cek_senet_durum_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveCekSenetDurumDegistirDialog
+
+        dlg = ZirveCekSenetDurumDegistirDialog(self.repo, self.firma_id, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted or dlg.updated_count:
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def find_evrak_dialog(self) -> None:
+        txt, ok = QtWidgets.QInputDialog.getText(self, "Evrak Bul", "Evrak No veya Açıklama:")
+        if not ok or not txt.strip():
+            return
+        q = txt.strip().upper()
+        for r in range(self.table.rowCount()):
+            row_txt = " ".join(self.table.item(r, c).text().upper() if self.table.item(r, c) else "" for c in range(self.table.columnCount()))
+            if q in row_txt:
+                self.table.selectRow(r)
+                return
+        QtWidgets.QMessageBox.information(self, "Evrak Bul", f"'{txt}' ile eşleşen hareket bulunamadı.")
 
     # Tarih Hızlı Filtreleri
     def _set_today(self) -> None:

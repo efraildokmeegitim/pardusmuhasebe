@@ -1783,6 +1783,65 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         sm.close()
         win_mock.close()
 
+    def test_zirve_kisayol_tuslari_kasa_ve_genel(self) -> None:
+        from PyQt5 import QtCore, QtGui
+        from zirvepardus.ui.zirve_classic_theme import (
+            install_window_maximize_support,
+            _parse_shortcut_from_text,
+        )
+        from zirvepardus.ui.finans_kasa_banka import KasaModuleWidget
+        from zirvepardus.ui.fatura_irsaliye import FaturaModuleWidget
+
+        # 1. Kısayol ayrıştırma doğrulamaları
+        self.assertEqual(_parse_shortcut_from_text("Yeni Kasa Kartı (F3)"), "F3")
+        self.assertEqual(_parse_shortcut_from_text("Kasa Fiş İşlemleri (Ctrl+F5)"), "CTRL+F5")
+        self.assertEqual(_parse_shortcut_from_text("Fiş Sil (Ctrl + Del)"), "CTRL+DELETE")
+        self.assertEqual(_parse_shortcut_from_text("Evrak Bul (Alt + B)"), "ALT+B")
+        self.assertEqual(_parse_shortcut_from_text("Ekstre Yazdır (Alt+Y)"), "ALT+Y")
+        self.assertEqual(_parse_shortcut_from_text("Mizan Alt+M"), "ALT+M")
+        self.assertEqual(_parse_shortcut_from_text("Toplu Dekont\tCtrl+N"), "CTRL+N")
+        self.assertEqual(_parse_shortcut_from_text("Kapat (Esc)"), "ESCAPE")
+
+        app = QtWidgets.QApplication.instance()
+        flt = install_window_maximize_support(app)
+
+        # 2. Kasa modülünde F5 ve Esc kısayollarını WindowMaximizeEventFilter üzerinden tetikle
+        win_k = QtWidgets.QMainWindow()
+        win_k.arayuz_profili = "KLASIK"
+        closed = []
+        km = KasaModuleWidget(self.repo, self.firma_id, close_cb=lambda: closed.append(True), parent=win_k)
+        self.assertIsNotNone(km.b_cfis.menu())
+        self.assertTrue(hasattr(km, "b_bfis"))
+        self.assertTrue(hasattr(km, "b_csen"))
+        self.assertTrue(hasattr(km, "b_evr"))
+        self.assertTrue(hasattr(km, "b_fis_yaz"))
+        win_k.setCentralWidget(km)
+        win_k.show()
+        app.processEvents()
+
+        # F5 -> Raporlar (F5) sekme geçişi
+        ev_f5 = QtGui.QKeyEvent(QtCore.QEvent.KeyPress, QtCore.Qt.Key_F5, QtCore.Qt.NoModifier)
+        self.assertTrue(flt.eventFilter(km.table, ev_f5))
+        self.assertEqual(km.tabs.currentIndex(), 2)
+
+        # Esc -> Kapat (Esc)
+        ev_esc = QtGui.QKeyEvent(QtCore.QEvent.KeyPress, QtCore.Qt.Key_Escape, QtCore.Qt.NoModifier)
+        self.assertTrue(flt.eventFilter(km.table, ev_esc))
+        self.assertEqual(len(closed), 1)
+        win_k.close()
+
+        # 3. Fatura modülünde menü aksiyonu kısayolu (Ctrl+F3 -> Alış Faturası)
+        win_f = QtWidgets.QMainWindow()
+        win_f.arayuz_profili = "KLASIK"
+        fm = FaturaModuleWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_f)
+        win_f.setCentralWidget(fm)
+        win_f.show()
+        app.processEvents()
+        ev_cf3 = QtGui.QKeyEvent(QtCore.QEvent.KeyPress, QtCore.Qt.Key_F3, QtCore.Qt.ControlModifier)
+        self.assertTrue(flt.eventFilter(fm, ev_cf3))
+        self.assertEqual(fm.cmb_turu.currentData(), "ALIS")
+        win_f.close()
+
 
 if __name__ == "__main__":
     unittest.main()
