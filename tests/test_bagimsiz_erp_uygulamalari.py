@@ -1766,6 +1766,23 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         fb.close()
         win_mock.close()
 
+    def test_zirve_stok_karti_6_sekmeli_tam_form(self) -> None:
+        from zirvepardus.ui.cari_stok import StokModuleWidget, StokKartDialog
+
+        win_mock = QtWidgets.QWidget()
+        win_mock.arayuz_profili = "KLASIK"
+        sm = StokModuleWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_mock)
+        dlg = StokKartDialog(sm)
+        self.assertEqual(dlg.stok_tabs.count(), 6)
+        self.assertTrue(hasattr(dlg, "cmb_stok_tipi"))
+        self.assertTrue(hasattr(dlg, "txt_marka"))
+        self.assertTrue(hasattr(dlg, "spn_otv"))
+        self.assertTrue(hasattr(dlg, "txt_smm_muh"))
+        self.assertTrue(hasattr(dlg, "tbl_ek_barkod"))
+        dlg.close()
+        sm.close()
+        win_mock.close()
+
 
 if __name__ == "__main__":
     unittest.main()
