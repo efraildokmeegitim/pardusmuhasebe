@@ -1285,6 +1285,52 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         w_logo.close()
         w_mikro.close()
 
+    def test_zirve_cari_ve_kasa_alt_fis_diyaloglari(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import (
+            ZirveCariAcilisFisiDialog,
+            ZirveCariOdemeTahsilatDialog,
+            ZirveCariVirmanDialog,
+            ZirveKasaAcilisDialog,
+            ZirveKasaVirmanDialog,
+        )
+
+        # 1. Cari Ödeme / Tahsilat
+        d_od = ZirveCariOdemeTahsilatDialog(self.repo, self.firma_id, default_tur="TAHSILAT")
+        d_od.spn_tutar.setValue(750.0)
+        self.assertIsNotNone(d_od.save_fis(close_after=False))
+        d_od.close()
+
+        # 2. Cari Virman (en az 2 cari var)
+        cariler = self.repo.list_cariler(self.firma_id)
+        if len(cariler) >= 2:
+            d_vr = ZirveCariVirmanDialog(self.repo, self.firma_id)
+            d_vr.spn_tutar.setValue(500.0)
+            ids_v = d_vr.save_virman(close_after=False)
+            self.assertIsNotNone(ids_v)
+            self.assertEqual(len(ids_v), 2)
+            d_vr.close()
+
+        # 3. Cari Açılış Fişi
+        d_ac = ZirveCariAcilisFisiDialog(self.repo, self.firma_id)
+        d_ac.spn_tutar.setValue(1200.0)
+        self.assertIsNotNone(d_ac.save_acilis(close_after=False))
+        d_ac.close()
+
+        # 4. Kasa Açılış Fişi
+        d_ka = ZirveKasaAcilisDialog(self.repo, self.firma_id)
+        d_ka.spn_tutar.setValue(2500.0)
+        self.assertIsNotNone(d_ka.save_acilis(close_after=False))
+        d_ka.close()
+
+        # 5. Kasa Virman (2. kasa ekle ve virman yap)
+        self.repo.upsert_kasa(self.firma_id, "K02", "DOLAR KASASI", "USD", "100.02")
+        d_kv = ZirveKasaVirmanDialog(self.repo, self.firma_id)
+        d_kv.spn_tutar.setValue(300.0)
+        kv_ids = d_kv.save_virman(close_after=False)
+        self.assertIsNotNone(kv_ids)
+        self.assertEqual(len(kv_ids), 2)
+        d_kv.close()
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -47,6 +47,9 @@ class YeniFirmaDialog(QtWidgets.QDialog):
             "Yeni Öğrenci Sınav Firması Aç" if sinav_modu else "Yeni Firma / Mükellef Tanımlama [F3]"
         )
         self.resize(620, 560)
+        from zirvepardus.ui.zirve_classic_theme import ZIRVE_FORM_DIALOG_QSS, zirve_metal_btn
+
+        self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
 
         vbox = QtWidgets.QVBoxLayout(self)
         form = QtWidgets.QFormLayout()
@@ -111,10 +114,9 @@ class YeniFirmaDialog(QtWidgets.QDialog):
 
         btns = QtWidgets.QHBoxLayout()
         btns.addStretch(1)
-        btn_kaydet = QtWidgets.QPushButton("Firmayı Oluştur [F2]")
-        btn_kaydet.setObjectName("PrimaryBtn")
+        btn_kaydet = zirve_metal_btn("Firmayı Oluştur (F2)", min_h=26, primary_blue=True)
         btn_kaydet.clicked.connect(self.save)
-        btn_iptal = QtWidgets.QPushButton("Vazgeç [ESC]")
+        btn_iptal = zirve_metal_btn("Vazgeç (Esc)", text_color="#8B0000", min_h=26)
         btn_iptal.clicked.connect(self.reject)
         btns.addWidget(btn_kaydet)
         btns.addWidget(btn_iptal)

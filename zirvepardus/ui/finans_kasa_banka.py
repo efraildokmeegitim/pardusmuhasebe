@@ -300,7 +300,13 @@ class KasaModuleWidget(QtWidgets.QWidget):
         mid_grid = QtWidgets.QGridLayout()
         mid_grid.setSpacing(4)
         b_kfis = zirve_metal_btn("Kasa Fiş İşlemleri (Ctrl+F5)", min_h=23)
-        b_kfis.clicked.connect(lambda: self.open_yeni_fis_dialog("TAHSILAT"))
+        kfis_menu = QtWidgets.QMenu(b_kfis)
+        kfis_menu.addAction("Kasa Tahsilat Fişi", lambda: self.open_yeni_fis_dialog("TAHSILAT"))
+        kfis_menu.addAction("Kasa Ödeme Fişi", lambda: self.open_yeni_fis_dialog("ODEME"))
+        kfis_menu.addSeparator()
+        kfis_menu.addAction("Kasa Virman Fişi", self.open_kasa_virman_dialog)
+        kfis_menu.addAction("Kasa Açılış Fişi", self.open_kasa_acilis_dialog)
+        b_kfis.setMenu(kfis_menu)
         b_cfis = zirve_metal_btn("Cari Fiş İşlemleri (F8)", min_h=23)
         b_bfis = zirve_metal_btn("Banka Fiş İşlemleri (F9)", min_h=23)
         b_csen = zirve_metal_btn("Çek / Senet İşlemleri (F6)", min_h=23)
@@ -501,6 +507,22 @@ class KasaModuleWidget(QtWidgets.QWidget):
             default_tur=default_tur,
             default_kasa_id=default_kasa_id,
         ):
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def open_kasa_virman_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveKasaVirmanDialog
+
+        dlg = ZirveKasaVirmanDialog(self.repo, self.firma_id, default_kasa_id=self.secili_kasa_id, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted or dlg.saved_ids:
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def open_kasa_acilis_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveKasaAcilisDialog
+
+        dlg = ZirveKasaAcilisDialog(self.repo, self.firma_id, default_kasa_id=self.secili_kasa_id, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted or dlg.saved_ids:
             self.refresh_all()
             self.veri_degisti.emit()
 

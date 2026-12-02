@@ -1529,7 +1529,16 @@ class CariModuleWidget(QtWidgets.QWidget):
         mid_grid = QtWidgets.QGridLayout()
         mid_grid.setSpacing(4)
         b_dek = zirve_metal_btn("Dekont İşlemleri (F8)", min_h=23)
-        b_dek.clicked.connect(self.open_dekont_dialog)
+        dek_menu = QtWidgets.QMenu(b_dek)
+        dek_menu.addAction("Borç Dekontu\tCtrl+D", lambda: self.open_dekont_dialog("BORC_DEKONTU"))
+        dek_menu.addAction("Alacak Dekontu\tCtrl+A", lambda: self.open_dekont_dialog("ALACAK_DEKONTU"))
+        dek_menu.addSeparator()
+        dek_menu.addAction("Ödeme Fişi\tCtrl+O", lambda: self.open_odeme_tahsilat_dialog("ODEME"))
+        dek_menu.addAction("Tahsilat Fişi\tCtrl+L", lambda: self.open_odeme_tahsilat_dialog("TAHSILAT"))
+        dek_menu.addSeparator()
+        dek_menu.addAction("Virman Fişi\tCtrl+V", self.open_virman_dialog)
+        dek_menu.addAction("Açılış Fişi\tCtrl+C", self.open_acilis_dialog)
+        b_dek.setMenu(dek_menu)
         b_bnk = zirve_metal_btn("Banka İşlemleri (F9)", min_h=23)
         b_fat = zirve_metal_btn("Fatura İşlemleri (Alt + F)", min_h=23)
         b_cek = zirve_metal_btn("Çek / Senet İşlemleri (Alt + S)", min_h=23)
@@ -1887,12 +1896,39 @@ class CariModuleWidget(QtWidgets.QWidget):
         cari_data["kod"] = f"{cari_data.get('kod', 'CRI')}_KOPYA"
         open_cari_kart_form(self, mode="NEW", cari_data=cari_data)
 
-    def open_dekont_dialog(self) -> None:
+    def open_dekont_dialog(self, default_tur: str = "BORC_DEKONTU") -> None:
         from zirvepardus.ui.zirve_finansman_dialogs import ZirveCariDekontDialog
 
         cari = self.repo.get_cari(self.secili_cari_id) if self.secili_cari_id else None
-        dlg = ZirveCariDekontDialog(self.repo, self.firma_id, default_cari=cari, parent=self)
-        if dlg.exec_() == QtWidgets.QDialog.Accepted:
+        dlg = ZirveCariDekontDialog(self.repo, self.firma_id, default_tur=default_tur, default_cari=cari, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted or dlg.saved_ids:
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def open_odeme_tahsilat_dialog(self, default_tur: str = "ODEME") -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveCariOdemeTahsilatDialog
+
+        cari = self.repo.get_cari(self.secili_cari_id) if self.secili_cari_id else None
+        dlg = ZirveCariOdemeTahsilatDialog(self.repo, self.firma_id, default_tur=default_tur, default_cari=cari, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted or dlg.saved_ids:
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def open_virman_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveCariVirmanDialog
+
+        cari = self.repo.get_cari(self.secili_cari_id) if self.secili_cari_id else None
+        dlg = ZirveCariVirmanDialog(self.repo, self.firma_id, default_cari=cari, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted or dlg.saved_ids:
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def open_acilis_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveCariAcilisFisiDialog
+
+        cari = self.repo.get_cari(self.secili_cari_id) if self.secili_cari_id else None
+        dlg = ZirveCariAcilisFisiDialog(self.repo, self.firma_id, default_cari=cari, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted or dlg.saved_ids:
             self.refresh_all()
             self.veri_degisti.emit()
 

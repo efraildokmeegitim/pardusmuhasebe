@@ -518,6 +518,12 @@ class DemirbasKartDialog(QtWidgets.QDialog):
         root.setContentsMargins(10, 10, 10, 10)
         root.setSpacing(8)
 
+        from zirvepardus.ui.erp_adapter import get_active_erp_profile
+        from zirvepardus.ui.zirve_classic_theme import ZIRVE_FORM_DIALOG_QSS, zirve_metal_btn
+
+        if get_active_erp_profile(parent) == "KLASIK":
+            self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+
         self.lbl_mode = QtWidgets.QLabel("➕ YENİ DEMİRBAŞ KARTI")
         self.lbl_mode.setStyleSheet(
             "background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 4px; "
@@ -528,17 +534,16 @@ class DemirbasKartDialog(QtWidgets.QDialog):
 
         btn_row = QtWidgets.QHBoxLayout()
         btn_row.setSpacing(6)
-        self.btn_switch_edit = QtWidgets.QPushButton("✏️ Değiştir Moduna Geç")
+        self.btn_switch_edit = zirve_metal_btn("Değiştir Moduna Geç", min_h=26)
         self.btn_switch_edit.clicked.connect(lambda: self.set_mode("EDIT"))
         btn_row.addWidget(self.btn_switch_edit)
         btn_row.addStretch()
 
-        self.btn_save = QtWidgets.QPushButton("💾 Kaydet [F2]")
-        self.btn_save.setObjectName("PrimaryBtn")
+        self.btn_save = zirve_metal_btn("Kaydet (F2)", min_h=26, primary_blue=True)
         self.btn_save.clicked.connect(self._on_save)
         btn_row.addWidget(self.btn_save)
 
-        btn_close = QtWidgets.QPushButton("Kapat [Esc]")
+        btn_close = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=26)
         btn_close.clicked.connect(self.reject)
         btn_row.addWidget(btn_close)
         root.addLayout(btn_row)
