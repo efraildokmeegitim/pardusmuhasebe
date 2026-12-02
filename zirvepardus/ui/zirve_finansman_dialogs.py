@@ -6109,6 +6109,435 @@ class ZirveFisIslemleriDialog(QtWidgets.QDialog):
         return True
 
 
+# =====================================================================
+# 31) DEFTER TASDİK BİLGİLERİ (zirve/FİRMA BİLGİLERİ/121844.png)
+# =====================================================================
+class ZirveDefterTasdikDialog(QtWidgets.QDialog):
+    """Klasik Zirve Finansman Defter Tasdik Bilgileri penceresi."""
+
+    YASAL_DEFTERLER = [
+        ("1", "YEVMİYE DEFTERİ", "B"),
+        ("2", "DEFTERİ KEBİR", "B"),
+        ("3", "ENVANTER DEFTERİ", "B"),
+        ("4", "KASA DEFTERİ", "B"),
+        ("5", "KARAR DEFTERİ", "İ"),
+        ("6", "İŞLETME DEFTERİ", "İ"),
+        ("7", "SERBEST MESLEK DEFTERİ", "S"),
+        ("8", "ORTAKLAR PAY DEFTERİ", "İ"),
+    ]
+
+    def __init__(self, repo: Repository, firma_id: int, parent=None) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+        self.setWindowTitle("Defter Tasdik Bilgileri")
+        self.setMinimumSize(1080, 660)
+        self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+
+        root = QtWidgets.QVBoxLayout(self)
+        root.setContentsMargins(6, 6, 6, 6)
+        root.setSpacing(6)
+
+        top_split = QtWidgets.QHBoxLayout()
+        top_split.setSpacing(8)
+
+        # Sol: Firma Listesi
+        grp_f = QtWidgets.QGroupBox("Firma Listesi")
+        grp_f.setFixedWidth(360)
+        fl = QtWidgets.QVBoxLayout(grp_f)
+        fl.setContentsMargins(6, 14, 6, 6)
+        self.tbl_firma = QtWidgets.QTableWidget(0, 2)
+        self.tbl_firma.setHorizontalHeaderLabels(["Firma Tanıtıcı Adı", "Firma Ünvanı"])
+        self.tbl_firma.setStyleSheet(ZIRVE_BLUE_GRID_CSS)
+        self.tbl_firma.verticalHeader().setVisible(False)
+        self.tbl_firma.verticalHeader().setDefaultSectionSize(22)
+        self.tbl_firma.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_firma.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl_firma.horizontalHeader().setStretchLastSection(True)
+        for idx, f in enumerate(self.repo.list_firmalar()):
+            self.tbl_firma.insertRow(idx)
+            it0 = QtWidgets.QTableWidgetItem(str(f.get("kisa_kod") or ""))
+            it0.setData(QtCore.Qt.UserRole, int(f["id"]))
+            self.tbl_firma.setItem(idx, 0, it0)
+            self.tbl_firma.setItem(idx, 1, QtWidgets.QTableWidgetItem(str(f.get("unvan") or "")))
+        fl.addWidget(self.tbl_firma)
+        top_split.addWidget(grp_f)
+
+        # Sağ: Yasal Defterler + Tasdik Detayları
+        right_col = QtWidgets.QVBoxLayout()
+        right_col.setSpacing(6)
+
+        grp_def = QtWidgets.QGroupBox("Yasal Defterler")
+        dl = QtWidgets.QVBoxLayout(grp_def)
+        dl.setContentsMargins(6, 14, 6, 6)
+        self.tbl_defter = QtWidgets.QTableWidget(len(self.YASAL_DEFTERLER), 3)
+        self.tbl_defter.setHorizontalHeaderLabels(["Kod", "Defterin Nevi", "B/İ/S"])
+        self.tbl_defter.setStyleSheet(ZIRVE_BLUE_GRID_CSS)
+        self.tbl_defter.verticalHeader().setVisible(False)
+        self.tbl_defter.verticalHeader().setDefaultSectionSize(21)
+        self.tbl_defter.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_defter.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl_defter.horizontalHeader().setStretchLastSection(True)
+        self.tbl_defter.setColumnWidth(0, 50)
+        self.tbl_defter.setColumnWidth(1, 280)
+        for i, (dkod, dad, dtur) in enumerate(self.YASAL_DEFTERLER):
+            self.tbl_defter.setItem(i, 0, QtWidgets.QTableWidgetItem(dkod))
+            self.tbl_defter.setItem(i, 1, QtWidgets.QTableWidgetItem(dad))
+            self.tbl_defter.setItem(i, 2, QtWidgets.QTableWidgetItem(dtur))
+        self.tbl_defter.selectRow(0)
+        dl.addWidget(self.tbl_defter)
+        right_col.addWidget(grp_def, 1)
+
+        grp_det = QtWidgets.QGroupBox("Tasdik Giriş Bilgileri")
+        dg = QtWidgets.QGridLayout(grp_det)
+        dg.setContentsMargins(8, 12, 8, 6)
+        dg.setHorizontalSpacing(8)
+        dg.setVerticalSpacing(4)
+
+        self.cmb_donem = QtWidgets.QComboBox()
+        yr = QtCore.QDate.currentDate().year()
+        self.cmb_donem.addItems([str(yr), str(yr + 1), str(yr - 1)])
+        self.rb_tek = QtWidgets.QRadioButton("Tek")
+        self.rb_cift = QtWidgets.QRadioButton("Çift")
+        self.rb_dort = QtWidgets.QRadioButton("Dört")
+        self.rb_cift.setChecked(True)
+        self.rb_noter = QtWidgets.QRadioButton("Noter")
+        self.rb_diger = QtWidgets.QRadioButton("Diğer")
+        self.rb_noter.setChecked(True)
+        self.sp_sayfa = QtWidgets.QSpinBox()
+        self.sp_sayfa.setRange(1, 10000)
+        self.sp_sayfa.setValue(100)
+        self.ed_noter = QtWidgets.QLineEdit("ANKARA 1. NOTERLİĞİ")
+        self.dt_tasdik = QtWidgets.QDateEdit(QtCore.QDate.currentDate())
+        self.dt_tasdik.setDisplayFormat("dd.MM.yyyy")
+        self.dt_tasdik.setCalendarPopup(True)
+        self.ed_yevmiye = QtWidgets.QLineEdit("1024")
+        self.btn_ekle = zirve_metal_btn("Defter Kaydı Ekle", min_h=24, primary_blue=True)
+
+        dg.addWidget(QtWidgets.QLabel("Hesap Dönemi:"), 0, 0)
+        dg.addWidget(self.cmb_donem, 0, 1)
+        dg.addWidget(QtWidgets.QLabel("Sayfa Sayısı:"), 0, 2)
+        dg.addWidget(self.sp_sayfa, 0, 3)
+        say_r = QtWidgets.QHBoxLayout()
+        say_r.addWidget(self.rb_tek)
+        say_r.addWidget(self.rb_cift)
+        say_r.addWidget(self.rb_dort)
+        dg.addWidget(QtWidgets.QLabel("Sayfa:"), 0, 4)
+        dg.addLayout(say_r, 0, 5)
+
+        dg.addWidget(QtWidgets.QLabel("Noter Adı:"), 1, 0)
+        dg.addWidget(self.ed_noter, 1, 1, 1, 2)
+        dg.addWidget(QtWidgets.QLabel("Tasdik Tarihi:"), 1, 3)
+        dg.addWidget(self.dt_tasdik, 1, 4)
+        dg.addWidget(QtWidgets.QLabel("Yevmiye No:"), 1, 5)
+        dg.addWidget(self.ed_yevmiye, 1, 6)
+
+        on_r = QtWidgets.QHBoxLayout()
+        on_r.addWidget(self.rb_noter)
+        on_r.addWidget(self.rb_diger)
+        dg.addWidget(QtWidgets.QLabel("Onaylayan:"), 2, 0)
+        dg.addLayout(on_r, 2, 1, 1, 2)
+        dg.addWidget(self.btn_ekle, 2, 5, 1, 2)
+        right_col.addWidget(grp_det)
+
+        top_split.addLayout(right_col, 1)
+        root.addLayout(top_split, 1)
+
+        lbl_kay = QtWidgets.QLabel("Kayıt Bilgileri")
+        lbl_kay.setStyleSheet("font-weight: bold; color: #A00000; font-size: 13px;")
+        root.addWidget(lbl_kay)
+
+        self.tbl_kayit = QtWidgets.QTableWidget(0, 8)
+        self.tbl_kayit.setHorizontalHeaderLabels([
+            "Hes. Dönemi", "Defter Kodu", "Defterin Nevi", "S. Sayısı", "Tek/Çift", "Noter Adı", "Tasdik Tarihi", "Yevmiye No"
+        ])
+        self.tbl_kayit.setStyleSheet(ZIRVE_BLUE_GRID_CSS)
+        self.tbl_kayit.verticalHeader().setVisible(False)
+        self.tbl_kayit.verticalHeader().setDefaultSectionSize(22)
+        self.tbl_kayit.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_kayit.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl_kayit.horizontalHeader().setStretchLastSection(True)
+        root.addWidget(self.tbl_kayit, 1)
+
+        bot = QtWidgets.QHBoxLayout()
+        bot.setSpacing(8)
+        self.btn_kaydet = zirve_metal_btn("Kaydet (F2)", min_h=26, primary_blue=True)
+        self.btn_teslim = zirve_metal_btn("Defter Teslim Tutanağı (F6)", min_h=26)
+        self.btn_onay = zirve_metal_btn("Defter Onay Formu (F12)", min_h=26)
+        self.btn_kapat = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=26)
+        bot.addWidget(self.btn_kaydet, 1)
+        bot.addWidget(self.btn_teslim, 1)
+        bot.addWidget(self.btn_onay, 1)
+        bot.addWidget(self.btn_kapat, 1)
+        root.addLayout(bot)
+
+        self.btn_ekle.clicked.connect(self.add_defter_kaydi)
+        self.btn_kaydet.clicked.connect(lambda: self.save_kayitlar(show_msg=True))
+        self.btn_teslim.clicked.connect(lambda: QtWidgets.QMessageBox.information(self, "Teslim Tutanağı", "Defter Teslim Tutanağı yazdırma önizlemesi hazır."))
+        self.btn_onay.clicked.connect(lambda: QtWidgets.QMessageBox.information(self, "Onay Formu", "Defter Onay Formu yazdırma önizlemesi hazır."))
+        self.btn_kapat.clicked.connect(self.reject)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, activated=lambda: self.save_kayitlar(show_msg=True))
+        QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, activated=self.reject)
+
+        self._load_kayitlar()
+
+    def _load_kayitlar(self) -> None:
+        rows = _load_kv_json(self.repo, f"zirve_defter_tasdik_{self.firma_id}", [])
+        self.tbl_kayit.setRowCount(len(rows))
+        for i, r in enumerate(rows):
+            vals = [
+                str(r.get("donem") or ""),
+                str(r.get("kod") or ""),
+                str(r.get("nevi") or ""),
+                str(r.get("sayfa") or ""),
+                str(r.get("tip") or ""),
+                str(r.get("noter") or ""),
+                str(r.get("tarih") or ""),
+                str(r.get("yevmiye") or ""),
+            ]
+            for c_i, v in enumerate(vals):
+                self.tbl_kayit.setItem(i, c_i, QtWidgets.QTableWidgetItem(v))
+
+    def add_defter_kaydi(self) -> None:
+        dr = self.tbl_defter.currentRow()
+        if dr < 0:
+            dr = 0
+        kod = self.tbl_defter.item(dr, 0).text() if self.tbl_defter.item(dr, 0) else "1"
+        nevi = self.tbl_defter.item(dr, 1).text() if self.tbl_defter.item(dr, 1) else "YEVMİYE DEFTERİ"
+        tip = "Tek" if self.rb_tek.isChecked() else ("Dört" if self.rb_dort.isChecked() else "Çift")
+        r = self.tbl_kayit.rowCount()
+        self.tbl_kayit.insertRow(r)
+        vals = [
+            self.cmb_donem.currentText(),
+            kod,
+            nevi,
+            str(self.sp_sayfa.value()),
+            tip,
+            self.ed_noter.text().strip(),
+            self.dt_tasdik.date().toString("dd.MM.yyyy"),
+            self.ed_yevmiye.text().strip(),
+        ]
+        for c_i, v in enumerate(vals):
+            self.tbl_kayit.setItem(r, c_i, QtWidgets.QTableWidgetItem(v))
+
+    def save_kayitlar(self, show_msg: bool = True) -> int:
+        out: list[dict] = []
+        for r in range(self.tbl_kayit.rowCount()):
+            out.append({
+                "donem": self.tbl_kayit.item(r, 0).text() if self.tbl_kayit.item(r, 0) else "",
+                "kod": self.tbl_kayit.item(r, 1).text() if self.tbl_kayit.item(r, 1) else "",
+                "nevi": self.tbl_kayit.item(r, 2).text() if self.tbl_kayit.item(r, 2) else "",
+                "sayfa": self.tbl_kayit.item(r, 3).text() if self.tbl_kayit.item(r, 3) else "",
+                "tip": self.tbl_kayit.item(r, 4).text() if self.tbl_kayit.item(r, 4) else "",
+                "noter": self.tbl_kayit.item(r, 5).text() if self.tbl_kayit.item(r, 5) else "",
+                "tarih": self.tbl_kayit.item(r, 6).text() if self.tbl_kayit.item(r, 6) else "",
+                "yevmiye": self.tbl_kayit.item(r, 7).text() if self.tbl_kayit.item(r, 7) else "",
+            })
+        _save_kv_json(self.repo, f"zirve_defter_tasdik_{self.firma_id}", out)
+        if show_msg:
+            QtWidgets.QMessageBox.information(self, "Defter Tasdik", f"{len(out)} adet defter tasdik kaydı saklandı.")
+        return len(out)
+
+
+# =====================================================================
+# 32) GENEL KURUL KARARI EVRAKLARI (zirve/FİRMA BİLGİLERİ/122258.png)
+# =====================================================================
+class ZirveGenelKurulDialog(QtWidgets.QDialog):
+    """Klasik Zirve Finansman Genel Kurul ve Yıllık Faaliyet Raporu penceresi."""
+
+    YAZDIR_SECENEKLERI = [
+        "Yıllık Faaliyet Raporu",
+        "Genel Kurul Kararı",
+        "Çağrı Mektubu",
+        "Hazirun Listesi",
+        "Genel Kurul Toplantı Tutanağı",
+        "Dilekçe (Ticaret Odası)",
+    ]
+
+    def __init__(self, repo: Repository, firma_id: int, parent=None) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+        self.setWindowTitle("Genel Kurul")
+        self.setMinimumSize(1060, 660)
+        self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+
+        root = QtWidgets.QVBoxLayout(self)
+        root.setContentsMargins(6, 6, 6, 6)
+        root.setSpacing(6)
+
+        firma = self.repo.get_firma(self.firma_id) or {}
+        top = QtWidgets.QHBoxLayout()
+        lbl_f = QtWidgets.QLabel(f"Firma Tanıtıcı Adı (F8) :   {firma.get('kisa_kod', '')} — {firma.get('unvan', '')}")
+        lbl_f.setStyleSheet("font-weight: bold; color: #0B2545;")
+        self.btn_kaydet = zirve_metal_btn("Kaydet (F2)", min_h=24, primary_blue=True)
+        self.btn_sil = zirve_metal_btn("Sil (Ctrl+Del)", min_h=24)
+        self.btn_yazdir = zirve_metal_btn("Yazdır (F12)", min_h=24)
+        self.btn_kapat = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
+        top.addWidget(lbl_f, 1)
+        top.addWidget(self.btn_kaydet)
+        top.addWidget(self.btn_sil)
+        top.addWidget(self.btn_yazdir)
+        top.addWidget(self.btn_kapat)
+        root.addLayout(top)
+
+        self.tabs = QtWidgets.QTabWidget()
+
+        # Sekme 1: Genel Kurul Kararı Evrakları
+        t1 = QtWidgets.QWidget()
+        t1_l = QtWidgets.QHBoxLayout(t1)
+        t1_l.setContentsMargins(6, 6, 6, 6)
+        t1_l.setSpacing(8)
+
+        grp_kar = QtWidgets.QGroupBox("GENEL KURUL KARARI")
+        kg = QtWidgets.QGridLayout(grp_kar)
+        kg.setContentsMargins(8, 14, 8, 8)
+        kg.setHorizontalSpacing(8)
+        kg.setVerticalSpacing(5)
+        self.ed_donem = QtWidgets.QLineEdit(str(QtCore.QDate.currentDate().year()))
+        self.dt_karar = QtWidgets.QDateEdit(QtCore.QDate.currentDate())
+        self.dt_karar.setDisplayFormat("dd.MM.yyyy")
+        self.dt_karar.setCalendarPopup(True)
+        self.ed_karar_no = QtWidgets.QLineEdit("2026/01")
+        self.ed_karar_metni = QtWidgets.QLineEdit("Olağan Genel Kurul Toplantısı Çağrı Kararı")
+        self.txt_katilanlar = QtWidgets.QPlainTextEdit()
+        self.txt_katilanlar.setMaximumHeight(90)
+        self.dt_toplanti = QtWidgets.QDateEdit(QtCore.QDate.currentDate())
+        self.dt_toplanti.setDisplayFormat("dd.MM.yyyy")
+        self.dt_toplanti.setCalendarPopup(True)
+        self.ed_saat = QtWidgets.QLineEdit("10:00")
+        self.txt_gundem = QtWidgets.QPlainTextEdit("1. Açılış ve toplantı başkanlığının oluşturulması.\n2. Yıllık faaliyet raporunun okunması ve müzakeresi.\n3. Bilanço ve gelir tablosunun onaylanması.")
+
+        kg.addWidget(QtWidgets.QLabel("Dönemi :"), 0, 0)
+        kg.addWidget(self.ed_donem, 0, 1)
+        kg.addWidget(QtWidgets.QLabel("Karar Tarihi :"), 1, 0)
+        kg.addWidget(self.dt_karar, 1, 1)
+        kg.addWidget(QtWidgets.QLabel("Karar No :"), 2, 0)
+        kg.addWidget(self.ed_karar_no, 2, 1)
+        kg.addWidget(QtWidgets.QLabel("Kararın Metni :"), 3, 0)
+        kg.addWidget(self.ed_karar_metni, 3, 1)
+        kg.addWidget(QtWidgets.QLabel("Toplantıya Katılanlar :"), 4, 0)
+        kg.addWidget(self.txt_katilanlar, 4, 1)
+        kg.addWidget(QtWidgets.QLabel("Toplantı Tarihi :"), 5, 0)
+        kg.addWidget(self.dt_toplanti, 5, 1)
+        kg.addWidget(QtWidgets.QLabel("Toplantı Saati :"), 6, 0)
+        kg.addWidget(self.ed_saat, 6, 1)
+        kg.addWidget(QtWidgets.QLabel("Gündem :"), 7, 0)
+        kg.addWidget(self.txt_gundem, 7, 1)
+        t1_l.addWidget(grp_kar, 3)
+
+        right_col = QtWidgets.QVBoxLayout()
+        right_col.setSpacing(8)
+        grp_yaz = QtWidgets.QGroupBox("Yazdırma Seçeneği")
+        yl = QtWidgets.QVBoxLayout(grp_yaz)
+        yl.setContentsMargins(8, 12, 8, 6)
+        self.yazdir_radios: list[QtWidgets.QRadioButton] = []
+        for idx, ad in enumerate(self.YAZDIR_SECENEKLERI):
+            rb = QtWidgets.QRadioButton(ad)
+            if idx == 0:
+                rb.setChecked(True)
+            self.yazdir_radios.append(rb)
+            yl.addWidget(rb)
+        right_col.addWidget(grp_yaz)
+
+        grp_tut = QtWidgets.QGroupBox("GENEL KURUL TOPLANTI TUTANAĞI")
+        tg = QtWidgets.QGridLayout(grp_tut)
+        tg.setContentsMargins(8, 14, 8, 8)
+        tg.setHorizontalSpacing(8)
+        tg.setVerticalSpacing(5)
+        self.ed_pay_toplam = QtWidgets.QLineEdit("1000")
+        self.ed_itibari = QtWidgets.QLineEdit("100.000,00")
+        self.ed_baskan = QtWidgets.QLineEdit()
+        self.cmb_ucret_tayin = QtWidgets.QComboBox()
+        self.cmb_ucret_tayin.addItems(["Hayır", "Evet"])
+        self.ed_ucret = QtWidgets.QLineEdit("0,00")
+        self.rb_net = QtWidgets.QRadioButton("Net")
+        self.rb_brut = QtWidgets.QRadioButton("Brüt")
+        self.rb_net.setChecked(True)
+        self.ed_bitis_saat = QtWidgets.QLineEdit("11:30")
+        self.cmb_ortaklik = QtWidgets.QComboBox()
+        self.cmb_ortaklik.addItems(["Tek Ortaklı", "Çok Ortaklı"])
+
+        tg.addWidget(QtWidgets.QLabel("Şirket Paylarının Toplamı :"), 0, 0)
+        tg.addWidget(self.ed_pay_toplam, 0, 1)
+        tg.addWidget(QtWidgets.QLabel("Toplam İtibari Değer :"), 1, 0)
+        tg.addWidget(self.ed_itibari, 1, 1)
+        tg.addWidget(QtWidgets.QLabel("Genel Kurul Toplantı Başkanı :"), 2, 0)
+        tg.addWidget(self.ed_baskan, 2, 1)
+        tg.addWidget(QtWidgets.QLabel("Müdürlere Ücret Tayin :"), 3, 0)
+        tg.addWidget(self.cmb_ucret_tayin, 3, 1)
+        tg.addWidget(QtWidgets.QLabel("Tayin Edilen Ücret :"), 4, 0)
+        tg.addWidget(self.ed_ucret, 4, 1)
+        ub_r = QtWidgets.QHBoxLayout()
+        ub_r.addWidget(self.rb_net)
+        ub_r.addWidget(self.rb_brut)
+        tg.addWidget(QtWidgets.QLabel("Ücret Şekli :"), 5, 0)
+        tg.addLayout(ub_r, 5, 1)
+        tg.addWidget(QtWidgets.QLabel("Toplantı Bitiş Saati :"), 6, 0)
+        tg.addWidget(self.ed_bitis_saat, 6, 1)
+        tg.addWidget(QtWidgets.QLabel("Ortaklık Yapısı :"), 7, 0)
+        tg.addWidget(self.cmb_ortaklik, 7, 1)
+        right_col.addWidget(grp_tut, 1)
+        t1_l.addLayout(right_col, 2)
+
+        self.tabs.addTab(t1, "Genel Kurul Kararı Evrakları")
+
+        # Sekme 2: Yıllık Faaliyet Raporu Bilgileri
+        t2 = QtWidgets.QWidget()
+        t2_l = QtWidgets.QVBoxLayout(t2)
+        t2_l.setContentsMargins(8, 8, 8, 8)
+        t2_l.addWidget(QtWidgets.QLabel("Yıllık Faaliyet Raporu Özeti:"))
+        self.txt_faaliyet = QtWidgets.QPlainTextEdit(
+            f"{firma.get('unvan', '')} — {QtCore.QDate.currentDate().year()} Hesap Dönemi Yıllık Faaliyet Raporu"
+        )
+        t2_l.addWidget(self.txt_faaliyet, 1)
+        self.tabs.addTab(t2, "Yıllık Faaliyet Raporu Bilgileri")
+
+        root.addWidget(self.tabs, 1)
+
+        self.btn_kaydet.clicked.connect(lambda: self.save_karar(show_msg=True))
+        self.btn_sil.clicked.connect(self._clear_form)
+        self.btn_yazdir.clicked.connect(lambda: QtWidgets.QMessageBox.information(self, "Yazdır", "Genel Kurul belgesi yazdırma önizlemesi hazır."))
+        self.btn_kapat.clicked.connect(self.reject)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, activated=lambda: self.save_karar(show_msg=True))
+        QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, activated=self.reject)
+
+        self._load_karar()
+
+    def _load_karar(self) -> None:
+        d = _load_kv_json(self.repo, f"zirve_genel_kurul_{self.firma_id}", None)
+        if isinstance(d, dict):
+            self.ed_donem.setText(str(d.get("donem") or self.ed_donem.text()))
+            self.ed_karar_no.setText(str(d.get("karar_no") or self.ed_karar_no.text()))
+            self.ed_karar_metni.setText(str(d.get("karar_metni") or self.ed_karar_metni.text()))
+            self.ed_baskan.setText(str(d.get("baskan") or ""))
+
+    def _clear_form(self) -> None:
+        self.ed_karar_no.clear()
+        self.ed_karar_metni.clear()
+        self.txt_katilanlar.clear()
+        self.ed_baskan.clear()
+
+    def save_karar(self, show_msg: bool = True) -> dict:
+        data = {
+            "donem": self.ed_donem.text().strip(),
+            "karar_tarihi": self.dt_karar.date().toString("dd.MM.yyyy"),
+            "karar_no": self.ed_karar_no.text().strip(),
+            "karar_metni": self.ed_karar_metni.text().strip(),
+            "toplanti_tarihi": self.dt_toplanti.date().toString("dd.MM.yyyy"),
+            "baskan": self.ed_baskan.text().strip(),
+            "pay_toplam": self.ed_pay_toplam.text().strip(),
+            "itibari_deger": self.ed_itibari.text().strip(),
+        }
+        _save_kv_json(self.repo, f"zirve_genel_kurul_{self.firma_id}", data)
+        if show_msg:
+            QtWidgets.QMessageBox.information(self, "Genel Kurul", f"Genel Kurul kararı kaydedildi: {data['karar_no']}")
+        return data
+
+
+
 
 
 

@@ -1735,6 +1735,37 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         app.processEvents()
         d_max.close()
 
+    def test_zirve_defter_tasdik_ve_genel_kurul(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import (
+            ZirveDefterTasdikDialog,
+            ZirveGenelKurulDialog,
+        )
+        from zirvepardus.ui.login_firma import FirmaBilgileriWidget
+
+        # 1. Defter Tasdik Bilgileri (8 yasal defter + kayıt ekleme/saklama)
+        d_dt = ZirveDefterTasdikDialog(self.repo, self.firma_id)
+        self.assertEqual(d_dt.tbl_defter.rowCount(), 8)
+        d_dt.add_defter_kaydi()
+        saved = d_dt.save_kayitlar(show_msg=False)
+        self.assertGreaterEqual(saved, 1)
+        d_dt.close()
+
+        # 2. Genel Kurul (6 yazdırma seçeneği + karar kaydı)
+        d_gk = ZirveGenelKurulDialog(self.repo, self.firma_id)
+        self.assertEqual(len(d_gk.yazdir_radios), 6)
+        data = d_gk.save_karar(show_msg=False)
+        self.assertIn("karar_no", data)
+        d_gk.close()
+
+        # 3. FirmaBilgileriWidget buton bağlantıları
+        win_mock = QtWidgets.QWidget()
+        win_mock.arayuz_profili = "KLASIK"
+        fb = FirmaBilgileriWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_mock)
+        self.assertTrue(hasattr(fb, "zb_dt"))
+        self.assertTrue(hasattr(fb, "zb_gk"))
+        fb.close()
+        win_mock.close()
+
 
 if __name__ == "__main__":
     unittest.main()
