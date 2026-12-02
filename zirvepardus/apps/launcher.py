@@ -21,7 +21,8 @@ class ErpSuiteLauncherDialog(QtWidgets.QDialog):
         super().__init__(parent)
         self.secilen_app_key: str | None = None
         self.setWindowTitle("Pardus Muhasebe — ERP Uygulama Seçim Merkezi")
-        self.setFixedSize(880, 480)
+        self.setMinimumSize(880, 480)
+        self.resize(880, 480)
         self.setStyleSheet(
             "QDialog { background-color: #F1F5F9; font-family: 'DejaVu Sans', sans-serif; }"
         )

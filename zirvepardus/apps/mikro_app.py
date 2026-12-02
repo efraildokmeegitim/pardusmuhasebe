@@ -41,7 +41,8 @@ class MikroLoginDialog(QtWidgets.QDialog):
         self.secilen_donem_yili: int = 2026
 
         self.setWindowTitle("Mikro Jump / Fly v17 — Kullanıcı ve Veri Tabanı Girişi")
-        self.setFixedSize(760, 470)
+        self.setMinimumSize(760, 470)
+        self.resize(760, 470)
         self.setModal(True)
 
         root = QtWidgets.QHBoxLayout(self)

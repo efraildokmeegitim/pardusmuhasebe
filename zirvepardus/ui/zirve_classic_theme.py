@@ -269,3 +269,62 @@ def apply_zirve_classic_to_widget(
     for tw in widget.findChildren(QtWidgets.QTabWidget):
         tw.setUsesScrollButtons(False)
         tw.tabBar().setExpanding(False)
+
+
+class WindowMaximizeEventFilter(QtCore.QObject):
+    """Tüm diyalog ve ana pencerelere büyütme/tam ekran (F11) desteği ekler."""
+
+    _EXCLUDED_TYPES = (
+        QtWidgets.QMessageBox,
+        QtWidgets.QInputDialog,
+        QtWidgets.QFileDialog,
+        QtWidgets.QColorDialog,
+        QtWidgets.QFontDialog,
+        QtWidgets.QProgressDialog,
+    )
+
+    def eventFilter(self, obj: QtCore.QObject, event: QtCore.QEvent) -> bool:
+        etype = event.type()
+        if etype == QtCore.QEvent.Polish and isinstance(obj, (QtWidgets.QDialog, QtWidgets.QMainWindow)):
+            if not isinstance(obj, self._EXCLUDED_TYPES):
+                if (obj.maximumWidth() < 16777215 or obj.maximumHeight() < 16777215) and not getattr(
+                    obj, "_keep_fixed_size", False
+                ):
+                    obj.setMaximumSize(16777215, 16777215)
+                if not obj.isVisible():
+                    cur_flags = obj.windowFlags()
+                    new_flags = (
+                        cur_flags
+                        | QtCore.Qt.WindowMinimizeButtonHint
+                        | QtCore.Qt.WindowMaximizeButtonHint
+                        | QtCore.Qt.WindowCloseButtonHint
+                    ) & ~QtCore.Qt.WindowContextHelpButtonHint
+                    if isinstance(obj, QtWidgets.QDialog):
+                        new_flags |= QtCore.Qt.Window
+                        obj.setSizeGripEnabled(True)
+                    if new_flags != cur_flags:
+                        obj.setWindowFlags(new_flags)
+        elif etype == QtCore.QEvent.KeyPress and isinstance(event, QtGui.QKeyEvent):
+            if event.key() == QtCore.Qt.Key_F11:
+                win = obj.window() if isinstance(obj, QtWidgets.QWidget) else None
+                if isinstance(win, (QtWidgets.QMainWindow, QtWidgets.QDialog)) and not isinstance(
+                    win, self._EXCLUDED_TYPES
+                ):
+                    if win.isFullScreen():
+                        win.showNormal()
+                    else:
+                        win.showFullScreen()
+                    return True
+        return super().eventFilter(obj, event)
+
+
+def install_window_maximize_support(app: QtWidgets.QApplication) -> WindowMaximizeEventFilter:
+    """Uygulama genelinde pencerelerin büyütülebilmesini ve F11 tam ekran geçişini etkinleştirir."""
+    existing = getattr(app, "_zirve_max_filter", None)
+    if isinstance(existing, WindowMaximizeEventFilter):
+        return existing
+    flt = WindowMaximizeEventFilter(app)
+    app.installEventFilter(flt)
+    app._zirve_max_filter = flt
+    return flt
+

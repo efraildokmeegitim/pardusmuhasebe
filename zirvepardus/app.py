@@ -90,6 +90,8 @@ def main(argv: list[str] | None = None) -> int:
     QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_UseHighDpiPixmaps, True)
 
     app = QtWidgets.QApplication.instance() or QtWidgets.QApplication(sys.argv[:1])
+    from zirvepardus.ui.zirve_classic_theme import install_window_maximize_support
+    install_window_maximize_support(app)
     app.setApplicationName(APP_SHORT_NAME)
     app.setApplicationDisplayName(APP_TITLE)
     app.setStyle("Fusion")

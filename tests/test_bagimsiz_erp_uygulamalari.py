@@ -1701,6 +1701,40 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         gm.close()
         win_mock.close()
 
+    def test_pencereler_tam_ekran_ve_buyutulebilir(self) -> None:
+        from PyQt5 import QtCore
+        from zirvepardus.ui.zirve_classic_theme import install_window_maximize_support
+        from zirvepardus.ui.login_firma import FirmaSecimDialog
+        from zirvepardus.ui.zirve_finansman_dialogs import (
+            ZirveCariDekontDialog,
+            ZirveFaturaRaporDialog,
+            ZirveHesapPlaniDialog,
+        )
+
+        app = QtWidgets.QApplication.instance()
+        self.assertIsNotNone(app)
+        install_window_maximize_support(app)
+
+        for dlg in (
+            FirmaSecimDialog(self.repo),
+            ZirveCariDekontDialog(self.repo, self.firma_id),
+            ZirveFaturaRaporDialog(self.repo, self.firma_id),
+            ZirveHesapPlaniDialog(self.repo, self.firma_id),
+        ):
+            dlg.ensurePolished()
+            flags = dlg.windowFlags()
+            self.assertTrue(bool(flags & QtCore.Qt.WindowMaximizeButtonHint), f"Maximize eksik: {type(dlg).__name__}")
+            self.assertTrue(bool(flags & QtCore.Qt.WindowMinimizeButtonHint), f"Minimize eksik: {type(dlg).__name__}")
+            self.assertEqual(dlg.maximumWidth(), 16777215)
+            self.assertEqual(dlg.maximumHeight(), 16777215)
+            self.assertTrue(dlg.isSizeGripEnabled())
+            dlg.close()
+
+        d_max = ZirveFaturaRaporDialog(self.repo, self.firma_id)
+        d_max.showMaximized()
+        app.processEvents()
+        d_max.close()
+
 
 if __name__ == "__main__":
     unittest.main()

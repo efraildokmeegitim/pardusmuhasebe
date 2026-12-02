@@ -182,7 +182,8 @@ class FirmaSecimDialog(QtWidgets.QDialog):
         self.secilen_calisma_ayi: str = "Tüm Yıl"
 
         self.setWindowTitle("Pardus Muhasebe - Firma ve Dönem Seçimi")
-        self.setFixedSize(920, 580)
+        self.setMinimumSize(920, 580)
+        self.resize(920, 580)
         self.setWindowFlags(self.windowFlags() | QtCore.Qt.WindowSystemMenuHint | QtCore.Qt.WindowMinMaxButtonsHint)
         self._syncing = False
 

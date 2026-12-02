@@ -40,7 +40,8 @@ class LogoTigerLoginDialog(QtWidgets.QDialog):
         self.secilen_donem_yili: int = 2026
 
         self.setWindowTitle("Logo Tiger 3 Enterprise — Sisteme Giriş")
-        self.setFixedSize(760, 470)
+        self.setMinimumSize(760, 470)
+        self.resize(760, 470)
         self.setModal(True)
 
         root = QtWidgets.QHBoxLayout(self)
