@@ -305,6 +305,52 @@ class FaturaModuleWidget(QtWidgets.QWidget):
         vbox.setContentsMargins(8, 8, 8, 6)
         vbox.setSpacing(6)
 
+        from zirvepardus.ui.erp_adapter import get_active_erp_profile
+        from zirvepardus.ui.zirve_classic_theme import (
+            ZIRVE_BLUE_GRID_CSS,
+            ZIRVE_CLASSIC_PAGE_CSS,
+            ZIRVE_SILVER_GRID_CSS,
+            zirve_metal_btn,
+        )
+
+        self._is_zirve_classic = get_active_erp_profile(parent) == "KLASIK"
+        if self._is_zirve_classic:
+            self.setStyleSheet(ZIRVE_CLASSIC_PAGE_CSS)
+            top_zirve = QtWidgets.QGridLayout()
+            top_zirve.setContentsMargins(0, 0, 0, 2)
+            top_zirve.setHorizontalSpacing(5)
+            top_zirve.setVerticalSpacing(4)
+            z_b1 = zirve_metal_btn("Yeni Fatura (F3)", min_h=24, primary_blue=True)
+            z_b2 = zirve_metal_btn("Kaydet / Yeni (F6)", min_h=24)
+            z_b3 = zirve_metal_btn("İptal Et / Geri Al", min_h=24)
+            z_b4 = zirve_metal_btn("Toplu Fatura", min_h=24)
+            z_b5 = zirve_metal_btn("Raporlar (F5)", min_h=24)
+            z_b6 = zirve_metal_btn("Kopyala (F8)", min_h=24)
+            z_b7 = zirve_metal_btn("Kaydet (F2)", min_h=24, primary_blue=True)
+            z_b8 = zirve_metal_btn("Sil (Ctrl+Del)", min_h=24)
+            z_b9 = zirve_metal_btn("İncele (F4)", min_h=24)
+            z_b10 = zirve_metal_btn("Stok Rehberi (F1)", min_h=24)
+            z_b11 = zirve_metal_btn("Yazdır (F12)", min_h=24)
+            z_b12 = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
+
+            z_b1.clicked.connect(lambda: (self.tabs.setCurrentIndex(0), self.add_empty_row()))
+            z_b2.clicked.connect(self.save_fatura)
+            z_b3.clicked.connect(self.refresh_all)
+            z_b4.clicked.connect(self.open_toplu_fatura_dialog)
+            z_b5.clicked.connect(lambda: self.tabs.setCurrentIndex(3))
+            z_b6.clicked.connect(self.preview_efatura)
+            z_b7.clicked.connect(self.save_fatura)
+            z_b8.clicked.connect(self.delete_selected_fatura)
+            z_b9.clicked.connect(self.preview_efatura)
+            z_b10.clicked.connect(self.open_stok_rehberi)
+            z_b11.clicked.connect(self.preview_efatura)
+            z_b12.clicked.connect(self.close_cb)
+            for idx_b, zb in enumerate([z_b1, z_b2, z_b3, z_b4, z_b5, z_b6]):
+                top_zirve.addWidget(zb, 0, idx_b)
+            for idx_b, zb in enumerate([z_b7, z_b8, z_b9, z_b10, z_b11, z_b12]):
+                top_zirve.addWidget(zb, 1, idx_b)
+            vbox.addLayout(top_zirve)
+
         self.tabs = QtWidgets.QTabWidget()
         vbox.addWidget(self.tabs, 1)
 
@@ -313,6 +359,10 @@ class FaturaModuleWidget(QtWidgets.QWidget):
         self._build_taksit_takip_tab()
         from zirvepardus.ui.raporlar import attach_raporlar_tab
         self.raporlar_tab = attach_raporlar_tab(self.tabs, self.repo, self.firma_id, "fatura")
+
+        if self._is_zirve_classic:
+            self.tbl_kalemler.setStyleSheet(ZIRVE_SILVER_GRID_CSS)
+            self.tbl_faturalar.setStyleSheet(ZIRVE_BLUE_GRID_CSS)
 
         self.lbl_matrah = self.lbl_matrah_toplam
         self.txt_no = self.txt_fatura_no
@@ -2469,48 +2519,68 @@ class IrsaliyeSiparisWidget(QtWidgets.QWidget):
         vbox.setContentsMargins(6, 6, 6, 4)
         vbox.setSpacing(6)
 
+        from zirvepardus.ui.erp_adapter import get_active_erp_profile
+        from zirvepardus.ui.zirve_classic_theme import (
+            ZIRVE_CLASSIC_PAGE_CSS,
+            zirve_metal_btn,
+        )
+
+        self._is_zirve_classic = get_active_erp_profile(parent) == "KLASIK"
+        if self._is_zirve_classic:
+            self.setStyleSheet(ZIRVE_CLASSIC_PAGE_CSS)
+
         # Üst Zirve Araç Çubuğu
         tbar_frame = QtWidgets.QFrame()
-        tbar_frame.setStyleSheet(
-            "QFrame { background: #F0F6FC; border: 1px solid #B6D0E8; border-radius: 3px; }"
-        )
+        if not self._is_zirve_classic:
+            tbar_frame.setStyleSheet(
+                "QFrame { background: #F0F6FC; border: 1px solid #B6D0E8; border-radius: 3px; }"
+            )
         tbar = QtWidgets.QHBoxLayout(tbar_frame)
-        tbar.setContentsMargins(8, 5, 8, 5)
-        tbar.setSpacing(6)
+        tbar.setContentsMargins(4, 4, 4, 4)
+        tbar.setSpacing(5)
 
-        self.btn_kaydet = QtWidgets.QPushButton("💾 [F2] Belgeyi Kaydet")
-        self.btn_kaydet.setObjectName("PrimaryBtn")
+        if self._is_zirve_classic:
+            self.btn_kaydet = zirve_metal_btn("Kaydet (F2)", min_h=24, primary_blue=True)
+            self.btn_satir_ekle = zirve_metal_btn("Satır Ekle (F3)", min_h=24)
+            self.btn_raporlar = zirve_metal_btn("Raporlar (F5)", min_h=24)
+            self.btn_stok_rehber = zirve_metal_btn("Stok Rehberi (F1)", min_h=24)
+            self.btn_satir_sil = zirve_metal_btn("Satır Sil (Ctrl+Del)", min_h=24)
+            btn_yeni_belge = zirve_metal_btn("Yeni İrsaliye", min_h=24, primary_blue=True)
+            self.btn_ir_seri = zirve_metal_btn("Seri No (Shift+S)", min_h=24)
+            btn_kapat_z = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
+            btn_kapat_z.clicked.connect(self.close_cb)
+        else:
+            self.btn_kaydet = QtWidgets.QPushButton("💾 [F2] Belgeyi Kaydet")
+            self.btn_kaydet.setObjectName("PrimaryBtn")
+            self.btn_satir_ekle = QtWidgets.QPushButton("➕ [F3] Satır Ekle")
+            self.btn_satir_ekle.setObjectName("SuccessBtn")
+            self.btn_raporlar = QtWidgets.QPushButton("📊 Raporlar")
+            self.btn_stok_rehber = QtWidgets.QPushButton("🔍 [F1] Stok Rehberi")
+            self.btn_satir_sil = QtWidgets.QPushButton("🗑 Satır Sil [Ctrl+Delete]")
+            self.btn_satir_sil.setObjectName("DangerBtn")
+            btn_yeni_belge = QtWidgets.QPushButton("📄 Yeni Belge")
+            self.btn_ir_seri = QtWidgets.QPushButton("🔢 [Shift+S] Seri No")
+            btn_kapat_z = None
+
         self.btn_kaydet.clicked.connect(self.save_belge)
         tbar.addWidget(self.btn_kaydet)
-
-        self.btn_satir_ekle = QtWidgets.QPushButton("➕ [F3] Satır Ekle")
-        self.btn_satir_ekle.setObjectName("SuccessBtn")
         self.btn_satir_ekle.clicked.connect(self.add_empty_row)
         tbar.addWidget(self.btn_satir_ekle)
-
-        self.btn_raporlar = QtWidgets.QPushButton("📊 Raporlar")
         self.btn_raporlar.clicked.connect(
             lambda: __import__("zirvepardus.ui.raporlar", fromlist=["ModulRaporlarDialog"]).ModulRaporlarDialog(self.repo, self.firma_id, "irsaliye", self).exec_()
         )
         tbar.addWidget(self.btn_raporlar)
-
-        self.btn_stok_rehber = QtWidgets.QPushButton("🔍 [F1] Stok Rehberi")
         self.btn_stok_rehber.clicked.connect(self.open_stok_rehberi)
         tbar.addWidget(self.btn_stok_rehber)
-
-        self.btn_satir_sil = QtWidgets.QPushButton("🗑 Satır Sil [Ctrl+Delete]")
-        self.btn_satir_sil.setObjectName("DangerBtn")
         self.btn_satir_sil.clicked.connect(self.remove_selected_row)
         tbar.addWidget(self.btn_satir_sil)
-
-        btn_yeni_belge = QtWidgets.QPushButton("📄 Yeni Belge")
         btn_yeni_belge.clicked.connect(self.reset_form)
         tbar.addWidget(btn_yeni_belge)
-
-        self.btn_ir_seri = QtWidgets.QPushButton("🔢 [Shift+S] Seri No")
         self.btn_ir_seri.setToolTip("Açılış Fişi / Sevk için Seri Numarası Bilgileri Girişi")
         self.btn_ir_seri.clicked.connect(self.open_irsaliye_seri_no)
         tbar.addWidget(self.btn_ir_seri)
+        if btn_kapat_z is not None:
+            tbar.addWidget(btn_kapat_z)
 
         tbar.addStretch(1)
         vbox.addWidget(tbar_frame)

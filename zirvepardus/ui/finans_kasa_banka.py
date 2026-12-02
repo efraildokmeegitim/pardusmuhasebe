@@ -1389,9 +1389,26 @@ class BankaModuleWidget(QtWidgets.QWidget):
         self.refresh_all()
 
     def open_yeni_fis_dialog(self, default_tur: str = "GIRIS") -> None:
-        from zirvepardus.ui.erp_forms import open_banka_fisi_form
+        from zirvepardus.ui.erp_adapter import get_active_erp_profile
 
         default_banka_id = self.cmb_banka.currentData()
+        if get_active_erp_profile(self) == "KLASIK":
+            from zirvepardus.ui.zirve_finansman_dialogs import ZirveBankaFisiDialog
+
+            dlg = ZirveBankaFisiDialog(
+                self.repo,
+                self.firma_id,
+                default_tur=default_tur,
+                default_banka_id=default_banka_id,
+                parent=self,
+            )
+            if dlg.exec_() == QtWidgets.QDialog.Accepted or dlg.saved_ids:
+                self.refresh_all()
+                self.veri_degisti.emit()
+            return
+
+        from zirvepardus.ui.erp_forms import open_banka_fisi_form
+
         if open_banka_fisi_form(
             self.repo,
             self.firma_id,

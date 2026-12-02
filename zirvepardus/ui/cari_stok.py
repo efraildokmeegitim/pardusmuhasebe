@@ -2346,12 +2346,21 @@ class StokKartDialog(QtWidgets.QDialog):
         vbox.setSpacing(8)
 
         from zirvepardus.ui.erp_adapter import attach_erp_dialog_header, get_active_erp_profile
+        from zirvepardus.ui.zirve_classic_theme import (
+            ZIRVE_FORM_DIALOG_QSS,
+            zirve_field_label,
+            zirve_hline,
+            zirve_metal_btn,
+        )
 
         self._profil = get_active_erp_profile(module)
         if self._profil == "KLASIK":
-            from zirvepardus.ui.zirve_classic_theme import ZIRVE_FORM_DIALOG_QSS
-
+            self.setWindowTitle("STOK KARTI — Zirve Finansman")
+            self.resize(1040, 600)
+            self.setMinimumSize(940, 540)
             self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+            vbox.setContentsMargins(10, 8, 10, 8)
+            vbox.setSpacing(6)
         self.erp_header = attach_erp_dialog_header(
             self,
             vbox,
@@ -2363,11 +2372,13 @@ class StokKartDialog(QtWidgets.QDialog):
             on_save=self._on_save,
             profil=self._profil,
         )
+        if self._profil == "KLASIK" and self.erp_header is not None:
+            self.erp_header.setVisible(False)
 
         # Mod Bilgi Şeridi
         self.mode_banner = QtWidgets.QFrame()
         mb_l = QtWidgets.QHBoxLayout(self.mode_banner)
-        mb_l.setContentsMargins(10, 5, 10, 5)
+        mb_l.setContentsMargins(10, 4, 10, 4)
         mb_l.setSpacing(8)
         self.lbl_mode = QtWidgets.QLabel("")
         self.lbl_mode.setStyleSheet("font-weight: bold; border: none;")
@@ -2377,15 +2388,18 @@ class StokKartDialog(QtWidgets.QDialog):
         self.btn_switch_edit.setObjectName("PrimaryBtn")
         self.btn_switch_edit.clicked.connect(lambda: self.set_mode("EDIT"))
         mb_l.addWidget(self.btn_switch_edit)
+        if self._profil == "KLASIK":
+            self.mode_banner.setVisible(False)
         vbox.addWidget(self.mode_banner)
 
         # Canlı Kâr Marjı Bandı
         self.lbl_kar_marji = QtWidgets.QLabel("💹 Kâr Marjı: %0.0 | KDV Dahil Satış: 0,00 ₺")
         self.lbl_kar_marji.setStyleSheet(
-            "background: #F0F6FC; border: 1px solid #B6D0E8; border-radius: 3px; "
-            "padding: 5px 8px; font-size: 11px; color: #1E3A8A; font-weight: bold;"
+            "background: #FFFFFF; border: 1px solid #BDBDBD; "
+            "padding: 4px 8px; font-size: 11px; color: #000080; font-weight: bold;"
         )
-        vbox.addWidget(self.lbl_kar_marji)
+        if self._profil != "KLASIK":
+            vbox.addWidget(self.lbl_kar_marji)
 
         self.txt_kod = QtWidgets.QLineEdit()
         self.txt_kod.setPlaceholderText("Örn: STK-001")
@@ -2533,17 +2547,11 @@ class StokKartDialog(QtWidgets.QDialog):
         w_bs_l.addWidget(QtWidgets.QLabel("Satış:"))
         w_bs_l.addWidget(self.cmb_satis_birim_no, 1)
 
-        stok_tabs = QtWidgets.QTabWidget()
-        tab_s1 = QtWidgets.QWidget()
-        fl1 = QtWidgets.QFormLayout(tab_s1)
-        fl1.setContentsMargins(10, 10, 10, 10)
-        fl1.setSpacing(8)
-        fl1.addRow("Stok Kodu (*):", self.txt_kod)
-        fl1.addRow("Stok Adı (*):", self.txt_ad)
-        fl1.addRow("Barkod No:", w_barkod)
-        fl1.addRow("1. Birim / KDV:", module._pair(self.cmb_birim, self.cmb_kdv))
-        fl1.addRow("Birim Alış (Maliyet):", self.spn_alis)
-        fl1.addRow("Birim Satış (Fiyat):", self.spn_satis)
+        self.txt_ozel_kod = QtWidgets.QLineEdit()
+        self.txt_grup_kodu = QtWidgets.QLineEdit()
+        self.txt_iade_muh = QtWidgets.QLineEdit("610.01")
+        self.txt_notlar = QtWidgets.QPlainTextEdit()
+
         def _add_new_stok_depo_action() -> Any:
             dlg = ZirveDepoYonetimiDialog(self.module.repo, self.module.firma_id, parent=self)
             dlg.new_depo()
@@ -2551,69 +2559,178 @@ class StokKartDialog(QtWidgets.QDialog):
             self._refresh_depolar_combo()
             return getattr(dlg, "last_saved_depo_kod", None)
 
-        fl1.addRow(
-            "Kritik Seviye / Depo:",
-            module._pair(
-                self.spn_kritik,
-                attach_combo_picker(
-                    self.cmb_depo_secim,
-                    "Depo Seçimi",
-                    ["Depo"],
-                    parent=self,
-                    on_add_new=_add_new_stok_depo_action,
-                    add_new_label="➕ Yeni Depo Tanımla [F3]",
-                ),
-            ),
+        depo_picker = attach_combo_picker(
+            self.cmb_depo_secim,
+            "Depo Seçimi",
+            ["Depo"],
+            parent=self,
+            on_add_new=_add_new_stok_depo_action,
+            add_new_label="➕ Yeni Depo Tanımla [F3]",
         )
-        stok_tabs.addTab(tab_s1, "📦 Stok Kartı & Fiyat")
+        alis_muh_w = attach_hesap_picker(self.txt_alis_muh, module.repo, module.firma_id, self)
+        satis_muh_w = attach_hesap_picker(self.txt_satis_muh, module.repo, module.firma_id, self)
+        iade_muh_w = attach_hesap_picker(self.txt_iade_muh, module.repo, module.firma_id, self)
+
+        if self._profil == "KLASIK":
+            top_g = QtWidgets.QGridLayout()
+            top_g.setContentsMargins(2, 2, 2, 2)
+            top_g.setHorizontalSpacing(8)
+            top_g.setVerticalSpacing(5)
+            top_g.addWidget(zirve_field_label("Stok Kodu (F1)", "blue"), 0, 0)
+            top_g.addWidget(self.txt_kod, 0, 1)
+            top_g.addWidget(zirve_field_label("Barkod No"), 0, 2)
+            top_g.addWidget(w_barkod, 0, 3)
+            top_g.addWidget(zirve_field_label("1. Birim"), 0, 4)
+            top_g.addWidget(self.cmb_birim, 0, 5)
+            top_g.addWidget(zirve_field_label("KDV Oranı"), 0, 6)
+            top_g.addWidget(self.cmb_kdv, 0, 7)
+
+            top_g.addWidget(zirve_field_label("Stok Adı (F1)", "blue"), 1, 0)
+            top_g.addWidget(self.txt_ad, 1, 1, 1, 5)
+            top_g.addWidget(zirve_field_label("Varsayılan Depo", "blue"), 1, 6)
+            top_g.addWidget(depo_picker, 1, 7)
+
+            top_g.addWidget(zirve_metal_btn("Özel Kod 1", min_h=21), 2, 0)
+            top_g.addWidget(self.txt_ozel_kod, 2, 1)
+            top_g.addWidget(zirve_metal_btn("Grup Kodu 1", min_h=21), 2, 2)
+            top_g.addWidget(self.txt_grup_kodu, 2, 3)
+            top_g.addWidget(zirve_field_label("Kritik Seviye"), 2, 4)
+            top_g.addWidget(self.spn_kritik, 2, 5)
+            top_g.addWidget(zirve_field_label("Seri No Takibi"), 2, 6)
+            top_g.addWidget(self.cmb_seri_no_kullan, 2, 7)
+            for c in (1, 3, 5, 7):
+                top_g.setColumnStretch(c, 1)
+            vbox.addLayout(top_g)
+            vbox.addWidget(zirve_hline())
+
+        stok_tabs = QtWidgets.QTabWidget()
+        stok_tabs.setUsesScrollButtons(False)
+        stok_tabs.tabBar().setExpanding(False)
+        tab_s1 = QtWidgets.QWidget()
+        fl1 = QtWidgets.QFormLayout(tab_s1)
+        fl1.setContentsMargins(10, 10, 10, 10)
+        fl1.setSpacing(8)
+        if self._profil != "KLASIK":
+            fl1.addRow("Stok Kodu (*):", self.txt_kod)
+            fl1.addRow("Stok Adı (*):", self.txt_ad)
+            fl1.addRow("Barkod No:", w_barkod)
+            fl1.addRow("1. Birim / KDV:", module._pair(self.cmb_birim, self.cmb_kdv))
+        fl1.addRow("Birim Alış (Maliyet):", self.spn_alis)
+        fl1.addRow("Birim Satış (Fiyat):", self.spn_satis)
+        if self._profil != "KLASIK":
+            fl1.addRow("Kritik Seviye / Depo:", module._pair(self.spn_kritik, depo_picker))
+        stok_tabs.addTab(tab_s1, "Genel ve Fiyat Bilgileri (F10)" if self._profil == "KLASIK" else "📦 Stok Kartı & Fiyat")
 
         tab_s2 = QtWidgets.QWidget()
         fl2 = QtWidgets.QFormLayout(tab_s2)
         fl2.setContentsMargins(10, 10, 10, 10)
         fl2.setSpacing(8)
-        fl2.addRow("Seri No Kullan:", self.cmb_seri_no_kullan)
+        if self._profil != "KLASIK":
+            fl2.addRow("Seri No Kullan:", self.cmb_seri_no_kullan)
         fl2.addRow("2. Birim (Ad/Kat/*):", w_b2_row)
         fl2.addRow("3. Birim (Ad/Kat/*):", w_b3_row)
         fl2.addRow("Alış / Satış Birimi:", w_bs_row)
-        fl2.addRow(
-            "Alış/Satış Muh.Kodu:",
-            module._pair(
-                attach_hesap_picker(self.txt_alis_muh, module.repo, module.firma_id, self),
-                attach_hesap_picker(self.txt_satis_muh, module.repo, module.firma_id, self),
-            ),
-        )
-        stok_tabs.addTab(tab_s2, "⚖️ Çoklu Birim & Muhasebe")
+        fl2.addRow("Alış / Satış Muh. Kodu (F1):", module._pair(alis_muh_w, satis_muh_w))
+        fl2.addRow("Satış İade Muh. Kodu (F1):", iade_muh_w)
+        stok_tabs.addTab(tab_s2, "Çoklu Birim ve Muhasebe (F10)" if self._profil == "KLASIK" else "⚖️ Çoklu Birim & Muhasebe")
+
+        if self._profil == "KLASIK":
+            tab_s3 = QtWidgets.QWidget()
+            snl = QtWidgets.QVBoxLayout(tab_s3)
+            snl.setContentsMargins(8, 8, 8, 8)
+            snl.addWidget(self.txt_notlar)
+            stok_tabs.addTab(tab_s3, "Notlar (F10)")
+
         vbox.addWidget(stok_tabs, 1)
 
-        btn_bar = QtWidgets.QHBoxLayout()
-        btn_bar.setSpacing(6)
-        save_label = "💾 Sakla [Alt+S]" if getattr(self, "_profil", "KLASIK") == "MIKRO" else "💾 Kaydet [F2]"
-        self.btn_save = QtWidgets.QPushButton(save_label)
-        self.btn_save.setObjectName("PrimaryBtn")
-        self.btn_save.clicked.connect(self._on_save)
-        btn_close = QtWidgets.QPushButton("Kapat [Esc]")
-        btn_close.clicked.connect(self.reject)
-        btn_bar.addStretch(1)
-        btn_bar.addWidget(self.btn_save)
-        btn_bar.addWidget(btn_close)
-        vbox.addLayout(btn_bar)
+        if self._profil == "KLASIK":
+            vbox.addWidget(self.lbl_kar_marji)
+            bot_h = QtWidgets.QHBoxLayout()
+            bot_h.setSpacing(10)
+            self.btn_save = zirve_metal_btn("Kaydet (F2)", text_color="#111111", min_h=27, primary_blue=True)
+            self.btn_save_new = zirve_metal_btn("Kaydet / Yeni Kart (F6)", text_color="#111111", min_h=27)
+            self.btn_copy_card = zirve_metal_btn("Kart Kopyala (F5)", text_color="#111111", min_h=27)
+            btn_close = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=27)
+            self.btn_save.clicked.connect(self._on_save)
+            self.btn_save_new.clicked.connect(self._on_save_new)
+            self.btn_copy_card.clicked.connect(self._on_copy_card)
+            btn_close.clicked.connect(self.reject)
+            bot_h.addWidget(self.btn_save, 1)
+            bot_h.addWidget(self.btn_save_new, 1)
+            bot_h.addWidget(self.btn_copy_card, 1)
+            bot_h.addWidget(btn_close, 1)
+
+            nav_box = QtWidgets.QGroupBox("Kayıt Gezgini")
+            nav_box.setStyleSheet("QGroupBox { color: #111111; font-weight: normal; margin-top: 6px; padding-top: 8px; }")
+            nh = QtWidgets.QHBoxLayout(nav_box)
+            nh.setContentsMargins(8, 4, 8, 4)
+            nh.setSpacing(5)
+            for sym, act in [("⏮", "FIRST"), ("◀", "PREV"), ("▶", "NEXT"), ("⏭", "LAST")]:
+                nb = zirve_metal_btn(sym, text_color="#1D4ED8", min_h=24)
+                nb.setFixedWidth(28)
+                nb.clicked.connect(lambda _c=False, a=act: self._navigate_stok(a))
+                nh.addWidget(nb)
+            bot_h.addWidget(nav_box)
+            vbox.addLayout(bot_h)
+            QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, self._on_save)
+            QtWidgets.QShortcut(QtGui.QKeySequence("F5"), self, self._on_copy_card)
+            QtWidgets.QShortcut(QtGui.QKeySequence("F6"), self, self._on_save_new)
+        else:
+            btn_bar = QtWidgets.QHBoxLayout()
+            btn_bar.setSpacing(6)
+            save_label = "💾 Sakla [Alt+S]" if getattr(self, "_profil", "KLASIK") == "MIKRO" else "💾 Kaydet [F2]"
+            self.btn_save = QtWidgets.QPushButton(save_label)
+            self.btn_save.setObjectName("PrimaryBtn")
+            self.btn_save.clicked.connect(self._on_save)
+            btn_close = QtWidgets.QPushButton("Kapat [Esc]")
+            btn_close.clicked.connect(self.reject)
+            btn_bar.addStretch(1)
+            btn_bar.addWidget(self.btn_save)
+            btn_bar.addWidget(btn_close)
+            vbox.addLayout(btn_bar)
 
     def _on_save(self) -> None:
         if self.module.save_stok():
             self.accept()
 
+    def _on_save_new(self) -> None:
+        if self.module.save_stok():
+            self.module.prepare_new_stok()
+            self.set_mode("NEW")
+
+    def _on_copy_card(self) -> None:
+        mevcut = self.txt_kod.text().strip()
+        self.module.secili_stok_id = None
+        if mevcut:
+            self.txt_kod.setText(f"{mevcut}_KOPYA")
+        self.set_mode("NEW")
+
+    def _navigate_stok(self, action: str) -> None:
+        tbl = self.module.tbl_stok
+        cnt = tbl.rowCount()
+        if cnt <= 0:
+            return
+        cur = max(0, tbl.currentRow())
+        target = 0 if action == "FIRST" else (max(0, cur - 1) if action == "PREV" else (min(cnt - 1, cur + 1) if action == "NEXT" else cnt - 1))
+        tbl.selectRow(target)
+        self.module.on_stok_selected()
+
     def set_mode(self, mode: str) -> None:
         self._mode = mode
         is_inspect = mode == "INSPECT"
-        for w in (self.txt_kod, self.txt_ad, self.txt_barkod, self.txt_alis_muh, self.txt_satis_muh, self.txt_birim_2, self.txt_birim_3):
+        for w in self.findChildren(QtWidgets.QLineEdit):
             w.setReadOnly(is_inspect)
-        for sp in (self.spn_alis, self.spn_satis, self.spn_kritik, self.spn_birim_2_kat, self.spn_birim_3_kat):
+        for sp in self.findChildren(QtWidgets.QAbstractSpinBox):
             sp.setReadOnly(is_inspect)
-        for cb in (self.cmb_birim, self.cmb_kdv, self.cmb_depo_secim, self.cmb_seri_no_kullan, self.cmb_birim_2_op, self.cmb_birim_3_op, self.cmb_alis_birim_no, self.cmb_satis_birim_no):
+        for cb in self.findChildren(QtWidgets.QComboBox):
             cb.setEnabled(not is_inspect)
         self.btn_barkod_gen.setEnabled(not is_inspect)
         self.btn_save.setVisible(not is_inspect)
+        if getattr(self, "btn_save_new", None) is not None:
+            self.btn_save_new.setVisible(not is_inspect)
         self.btn_switch_edit.setVisible(is_inspect)
+        if self._profil == "KLASIK":
+            self.mode_banner.setVisible(is_inspect)
 
         if mode == "NEW":
             if self._profil == "LOGO_TIGER":

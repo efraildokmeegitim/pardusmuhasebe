@@ -36,14 +36,15 @@ QTabBar::tab {
     background-color: #E2E2E2;
     color: #111111;
     border: 1px solid #8E8E8E;
-    padding: 4px 12px;
+    padding: 4px 14px;
     margin-right: 2px;
-    font-weight: bold;
+    font-weight: normal;
     font-size: 11px;
 }
 QTabBar::tab:selected {
-    background-color: #FFFFFF;
-    border-bottom-color: #FFFFFF;
+    background-color: #B4C7E7;
+    color: #000080;
+    border-bottom-color: #F0F0F0;
 }
 """
 
