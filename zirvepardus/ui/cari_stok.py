@@ -1444,12 +1444,16 @@ class CariModuleWidget(QtWidgets.QWidget):
         top_bar.setSpacing(6)
         btn_yeni = zirve_metal_btn("Yeni Cari Kartı (F3)")
         btn_yeni.clicked.connect(self.open_new_cari_dialog)
+        self.btn_yeni = btn_yeni
         btn_duzelt = zirve_metal_btn("Kart İncele - Düzelt (F4)")
         btn_duzelt.clicked.connect(self.open_edit_cari_dialog)
+        self.btn_duzelt = btn_duzelt
         btn_kopya = zirve_metal_btn("Kart Kopyala (F6)")
         btn_kopya.clicked.connect(self.copy_selected_cari)
+        self.btn_kopya = btn_kopya
         btn_sil = zirve_metal_btn("Kart Sil (Ctrl+Del)")
         btn_sil.clicked.connect(self.delete_cari_action)
+        self.btn_sil = btn_sil
         btn_kapat = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000")
         btn_kapat.clicked.connect(self.close_cb)
         for b in (btn_yeni, btn_duzelt, btn_kopya, btn_sil, btn_kapat):
@@ -1476,7 +1480,11 @@ class CariModuleWidget(QtWidgets.QWidget):
         self.cmb_tip_filtre.currentIndexChanged.connect(lambda: self._set_filter_kategori(str(self.cmb_tip_filtre.currentData() or "all")))
 
         btn_toplu_sil = zirve_metal_btn("Toplu Kart Sil", min_h=22)
+        btn_toplu_sil.clicked.connect(self.open_toplu_cari_sil_dialog)
+        self.btn_toplu_sil = btn_toplu_sil
         btn_silinen = zirve_metal_btn("Silinen Cari Listesi", min_h=22)
+        btn_silinen.clicked.connect(self.open_silinen_cariler_dialog)
+        self.btn_silinen = btn_silinen
         btn_tumu = zirve_metal_btn("Tümü", min_h=22)
         btn_tumu.clicked.connect(lambda: (self.txt_ara_kod.clear(), self.txt_ara.clear(), self.cmb_tip_filtre.setCurrentIndex(0)))
         btn_yen = zirve_metal_btn("↻", min_h=22)
@@ -1493,9 +1501,6 @@ class CariModuleWidget(QtWidgets.QWidget):
         flt_row.addWidget(btn_tumu)
         flt_row.addWidget(btn_yen)
         t1_layout.addLayout(flt_row)
-
-        QtWidgets.QShortcut(QtGui.QKeySequence("F6"), self, activated=self.copy_selected_cari)
-        QtWidgets.QShortcut(QtGui.QKeySequence("F8"), self, activated=self.open_dekont_dialog)
 
         # Üst Master Tablo + Alt Detail Tablo (Dikey Splitter)
         splitter = QtWidgets.QSplitter(QtCore.Qt.Vertical)
@@ -1572,8 +1577,10 @@ class CariModuleWidget(QtWidgets.QWidget):
         b_inc.clicked.connect(lambda: self.open_dekont_dialog("BORC"))
         b_fdz = zirve_metal_btn("Fiş Düzelt (F7)", min_h=23)
         b_fdz.clicked.connect(lambda: self.open_dekont_dialog("ALACAK"))
+        self.b_fdz = b_fdz
         b_fsil = zirve_metal_btn("Fiş Sil (Ctrl + Del)", min_h=23)
         b_fsil.clicked.connect(self._delete_secili_ekstre_hareket)
+        self.b_fsil = b_fsil
 
         self.dt_baslangic = QtWidgets.QDateEdit(QtCore.QDate(date.today().year, 1, 1))
         self.dt_baslangic.setCalendarPopup(True)
@@ -1591,6 +1598,8 @@ class CariModuleWidget(QtWidgets.QWidget):
         cmb_isl = QtWidgets.QComboBox()
         cmb_isl.addItems(["Hepsi", "BORC_DEKONTU", "ALACAK_DEKONTU", "FATURA"])
         b_sube_bak = zirve_metal_btn("Cari Şube Bakiyeleri", min_h=23)
+        b_sube_bak.clicked.connect(self.open_sube_bakiyeleri_dialog)
+        self.b_sube_bak = b_sube_bak
 
         mid_grid.addWidget(b_dek, 0, 0)
         mid_grid.addWidget(b_bnk, 0, 1)
@@ -1641,10 +1650,14 @@ class CariModuleWidget(QtWidgets.QWidget):
         bot_bar.addWidget(QtWidgets.QLabel("Kısayollar"))
         b_ek_yaz = zirve_metal_btn("Ekstre Yazdır (Alt+Y)", text_color="#8B0000", min_h=24)
         b_ek_yaz.clicked.connect(self.print_ekstre)
+        self.b_ek_yaz = b_ek_yaz
         chk_a4 = QtWidgets.QCheckBox("A4 Yan Ekstre")
         b_fis_yaz = zirve_metal_btn("Fiş Yazdır (F12)", text_color="#8B0000", min_h=24)
+        b_fis_yaz.clicked.connect(self.print_ekstre)
+        self.b_fis_yaz = b_fis_yaz
         b_rapor = zirve_metal_btn("Raporlar (F5)", text_color="#8B0000", min_h=24)
         b_rapor.clicked.connect(lambda: self.tabs.setCurrentIndex(1 if self.tabs.currentIndex() == 0 else 0))
+        self.b_rapor = b_rapor
         bot_bar.addWidget(b_ek_yaz, 1)
         bot_bar.addWidget(chk_a4)
         bot_bar.addWidget(b_fis_yaz, 1)
@@ -2381,6 +2394,34 @@ class CariModuleWidget(QtWidgets.QWidget):
             parent=self,
         )
         dlg.exec_()
+
+    def open_silinen_cariler_dialog(self) -> None:
+        QtWidgets.QMessageBox.information(
+            self,
+            "Silinen Cari Listesi",
+            "Silinen veya pasife alınan cari kartlar için arşiv kaydı bulunmamaktadır.",
+        )
+
+    def open_sube_bakiyeleri_dialog(self) -> None:
+        cariler = self.repo.list_cariler(self.firma_id)
+        sube_ozet: dict[str, list[float]] = {}
+        for c in cariler:
+            sube = str(c.get("sehir") or "MERKEZ").strip() or "MERKEZ"
+            borc = float(c.get("toplam_borc") or 0.0)
+            alacak = float(c.get("toplam_alacak") or 0.0)
+            acc = sube_ozet.setdefault(sube, [0.0, 0.0, 0.0])
+            acc[0] += borc
+            acc[1] += alacak
+            acc[2] += borc - alacak
+        satirlar = [
+            f"{sube}: Borç {fmt_money(v[0])} | Alacak {fmt_money(v[1])} | Bakiye {fmt_money(v[2])}"
+            for sube, v in sorted(sube_ozet.items())
+        ]
+        QtWidgets.QMessageBox.information(
+            self,
+            "Cari Şube Bakiyeleri",
+            "\n".join(satirlar) if satirlar else "Kayıtlı cari kart bulunamadı.",
+        )
 
     def open_babs_mutabakat(self) -> None:
         if not self.secili_cari_id:

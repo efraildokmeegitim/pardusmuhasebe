@@ -1973,6 +1973,100 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertEqual(bm2.txt_b_hizmet_muh.text(), "770.99")
         self.assertEqual(bm2.tbl_b_pos_plan.rowCount(), row_before + 1)
 
+    def test_cari_tum_zirve_kisayollari_ve_shortcut_override(self) -> None:
+        from PyQt5 import QtCore, QtGui, QtWidgets
+        from zirvepardus.ui.cari_stok import CariModuleWidget
+        from zirvepardus.ui.zirve_classic_theme import (
+            _find_zirve_shortcut_target,
+            install_window_maximize_support,
+        )
+
+        app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+        flt = install_window_maximize_support(app)
+
+        win = QtWidgets.QMainWindow()
+        win.arayuz_profili = "KLASIK"
+        win.workspace_tabs = QtWidgets.QTabWidget()
+        win.setCentralWidget(win.workspace_tabs)
+
+        # MainWindow'da çakışan global QShortcut'lar simüle edilir
+        QtWidgets.QShortcut(QtGui.QKeySequence("F3"), win)
+        QtWidgets.QShortcut(QtGui.QKeySequence("F8"), win)
+        QtWidgets.QShortcut(QtGui.QKeySequence("F9"), win)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+D"), win)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Alt+S"), win)
+
+        closed = []
+        cm = CariModuleWidget(self.repo, self.firma_id, close_cb=lambda: closed.append(True), parent=win)
+        win.workspace_tabs.addTab(cm, "Cari")
+        win.show()
+        app.processEvents()
+
+        # Bağlantıları ve öznitelikleri doğrula
+        for attr in ("btn_yeni", "btn_duzelt", "btn_kopya", "btn_sil", "btn_toplu_sil", "btn_silinen", "b_fsil", "b_sube_bak", "b_fis_yaz", "b_rapor", "b_ek_yaz"):
+            self.assertTrue(hasattr(cm, attr), f"Eksik attribute: {attr}")
+
+        # ShortcutOverride: Cari modülündeki tüm kısayollar global QShortcut'lar tarafından yutulmadan kabul edilmeli
+        keys = [
+            (QtCore.Qt.Key_F3, QtCore.Qt.NoModifier),
+            (QtCore.Qt.Key_F4, QtCore.Qt.NoModifier),
+            (QtCore.Qt.Key_F5, QtCore.Qt.NoModifier),
+            (QtCore.Qt.Key_F6, QtCore.Qt.NoModifier),
+            (QtCore.Qt.Key_F7, QtCore.Qt.NoModifier),
+            (QtCore.Qt.Key_F8, QtCore.Qt.NoModifier),
+            (QtCore.Qt.Key_F9, QtCore.Qt.NoModifier),
+            (QtCore.Qt.Key_F12, QtCore.Qt.NoModifier),
+            (QtCore.Qt.Key_F, QtCore.Qt.AltModifier),
+            (QtCore.Qt.Key_S, QtCore.Qt.AltModifier),
+            (QtCore.Qt.Key_B, QtCore.Qt.AltModifier),
+            (QtCore.Qt.Key_N, QtCore.Qt.AltModifier),
+            (QtCore.Qt.Key_Y, QtCore.Qt.AltModifier),
+            (QtCore.Qt.Key_D, QtCore.Qt.ControlModifier),
+            (QtCore.Qt.Key_O, QtCore.Qt.ControlModifier),
+            (QtCore.Qt.Key_L, QtCore.Qt.ControlModifier),
+            (QtCore.Qt.Key_N, QtCore.Qt.ControlModifier),
+            (QtCore.Qt.Key_Delete, QtCore.Qt.ControlModifier),
+            (QtCore.Qt.Key_Escape, QtCore.Qt.NoModifier),
+        ]
+        for key, mod in keys:
+            ev_ov = QtGui.QKeyEvent(QtCore.QEvent.ShortcutOverride, key, mod)
+            ev_ov.ignore()
+            self.assertTrue(flt.eventFilter(cm.tbl_cari, ev_ov), f"ShortcutOverride kabul edilmedi: {key} {mod}")
+            self.assertTrue(ev_ov.isAccepted())
+
+        # Focus-aware Ctrl+Del ayrımı: tbl_cari -> btn_sil, tbl_ekstre -> b_fsil
+        t_cari = _find_zirve_shortcut_target(win, "CTRL+DELETE", cm.tbl_cari)
+        t_ekstre = _find_zirve_shortcut_target(win, "CTRL+DELETE", cm.tbl_ekstre)
+        self.assertIsNotNone(t_cari)
+        self.assertIsNotNone(t_ekstre)
+        self.assertIs(t_cari[1], cm.btn_sil)
+        self.assertIs(t_ekstre[1], cm.b_fsil)
+
+        # QLineEdit (txt_ara) odaktayken Ctrl+C çalınmaz, ancak F5 / Alt+F çalışır
+        ev_copy = QtGui.QKeyEvent(QtCore.QEvent.ShortcutOverride, QtCore.Qt.Key_C, QtCore.Qt.ControlModifier)
+        ev_copy.ignore()
+        self.assertFalse(flt.eventFilter(cm.txt_ara, ev_copy))
+        self.assertFalse(ev_copy.isAccepted())
+
+        self.assertTrue(flt.eventFilter(cm.txt_ara, QtGui.QKeyEvent(QtCore.QEvent.KeyPress, QtCore.Qt.Key_F5, QtCore.Qt.NoModifier)))
+        self.assertEqual(cm.tabs.currentIndex(), 1)
+        cm.tabs.setCurrentIndex(0)
+        app.processEvents()
+
+        # Menü açan F8 / Alt+F ve Esc kapatma
+        self.assertTrue(flt.eventFilter(cm.tbl_cari, QtGui.QKeyEvent(QtCore.QEvent.KeyPress, QtCore.Qt.Key_F8, QtCore.Qt.NoModifier)))
+        app.processEvents()
+        if cm.b_dek.menu() is not None:
+            cm.b_dek.menu().close()
+        self.assertTrue(flt.eventFilter(cm.tbl_cari, QtGui.QKeyEvent(QtCore.QEvent.KeyPress, QtCore.Qt.Key_F, QtCore.Qt.AltModifier)))
+        app.processEvents()
+        if cm.b_fat.menu() is not None:
+            cm.b_fat.menu().close()
+        self.assertTrue(flt.eventFilter(cm.tbl_cari, QtGui.QKeyEvent(QtCore.QEvent.KeyPress, QtCore.Qt.Key_Escape, QtCore.Qt.NoModifier)))
+        self.assertEqual(len(closed), 1)
+        win.close()
+        app.processEvents()
+
 
 if __name__ == "__main__":
     unittest.main()

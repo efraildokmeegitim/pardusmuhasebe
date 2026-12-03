@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from PyQt5 import QtCore, QtGui, QtWidgets
 
 ZIRVE_CLASSIC_PAGE_CSS = """
@@ -307,6 +309,27 @@ class WindowMaximizeEventFilter(QtCore.QObject):
                         obj.setSizeGripEnabled(True)
                     if new_flags != cur_flags:
                         obj.setWindowFlags(new_flags)
+        elif etype == QtCore.QEvent.ShortcutOverride and isinstance(event, QtGui.QKeyEvent) and isinstance(
+            obj, QtWidgets.QWidget
+        ):
+            if event.key() == QtCore.Qt.Key_F11:
+                win = obj.window()
+                if isinstance(win, (QtWidgets.QMainWindow, QtWidgets.QDialog)) and not isinstance(
+                    win, self._EXCLUDED_TYPES
+                ):
+                    event.accept()
+                    return True
+            token = _event_to_shortcut_token(event)
+            if token and not _is_text_edit_conflict(obj, token):
+                win = obj.window()
+                if (
+                    isinstance(win, (QtWidgets.QMainWindow, QtWidgets.QDialog))
+                    and win.isVisible()
+                    and not isinstance(win, self._EXCLUDED_TYPES)
+                ):
+                    if _find_zirve_shortcut_target(win, token, obj) is not None:
+                        event.accept()
+                        return True
         elif etype == QtCore.QEvent.KeyPress and isinstance(event, QtGui.QKeyEvent):
             if event.key() == QtCore.Qt.Key_F11:
                 win = obj.window() if isinstance(obj, QtWidgets.QWidget) else None
@@ -326,7 +349,7 @@ class WindowMaximizeEventFilter(QtCore.QObject):
                 if isinstance(win, (QtWidgets.QMainWindow, QtWidgets.QDialog)) and win.isVisible() and not isinstance(
                     win, self._EXCLUDED_TYPES
                 ):
-                    if _dispatch_zirve_shortcut(win, token):
+                    if _dispatch_zirve_shortcut(win, token, obj):
                         return True
         return super().eventFilter(obj, event)
 
@@ -441,27 +464,51 @@ def _is_text_edit_conflict(obj: QtCore.QObject, token: str) -> bool:
     return False
 
 
-def _dispatch_zirve_shortcut(win: QtWidgets.QWidget, token: str) -> bool:
-    search_root: QtWidgets.QWidget = win
+def _resolve_shortcut_root(win: QtWidgets.QWidget) -> QtWidgets.QWidget:
     if isinstance(win, QtWidgets.QMainWindow):
-        tabs = getattr(win, "tabs", None)
-        if isinstance(tabs, QtWidgets.QTabWidget) and tabs.isVisible():
-            cur = tabs.currentWidget()
-            if cur is not None:
-                search_root = cur
+        for attr in ("workspace_tabs", "tabs"):
+            tabs = getattr(win, attr, None)
+            if isinstance(tabs, QtWidgets.QTabWidget) and tabs.isVisible():
+                cur = tabs.currentWidget()
+                if cur is not None:
+                    return cur
+    return win
 
+
+def _common_ancestor_depth(focus_obj: QtWidgets.QWidget, btn: QtWidgets.QWidget) -> int:
+    target_parent = btn.parentWidget()
+    if target_parent is None:
+        return 9999
+    cur: QtWidgets.QWidget | None = focus_obj
+    depth = 0
+    while cur is not None:
+        if cur is target_parent:
+            return depth
+        cur = cur.parentWidget()
+        depth += 1
+    return 9999
+
+
+def _find_zirve_shortcut_target(
+    win: QtWidgets.QWidget,
+    token: str,
+    focus_obj: QtCore.QObject | None = None,
+) -> tuple[str, Any] | None:
+    search_root = _resolve_shortcut_root(win)
     buttons = [b for b in search_root.findChildren(QtWidgets.QPushButton) if b.isVisible() and b.isEnabled()]
-    # Pass 1: Zirve metal/ana butonlar (FunctionKeyBar dışı)
+
+    # Pass 1: Zirve metal/ana butonlar (FunctionKeyBar dışı, focus-aware öncelik)
+    pass1: list[QtWidgets.QPushButton] = []
     for b in buttons:
         p = b.parentWidget()
         if p is not None and p.objectName() == "FunctionKeyBar":
             continue
         if _parse_shortcut_from_text(b.text()) == token:
-            if b.menu() is not None:
-                b.showMenu()
-            else:
-                b.click()
-            return True
+            pass1.append(b)
+    if pass1:
+        if len(pass1) > 1 and isinstance(focus_obj, QtWidgets.QWidget):
+            pass1.sort(key=lambda btn: _common_ancestor_depth(focus_obj, btn))
+        return ("btn", pass1[0])
 
     # Pass 2: FunctionKeyBar butonları
     for b in buttons:
@@ -469,18 +516,47 @@ def _dispatch_zirve_shortcut(win: QtWidgets.QWidget, token: str) -> bool:
         if p is None or p.objectName() != "FunctionKeyBar":
             continue
         if _parse_shortcut_from_text(b.text()) == token:
-            b.click()
-            return True
+            return ("btn", b)
 
-    # Pass 3: Açılır menü aksiyonları (Ctrl+F1..Ctrl+F4, Ctrl+N vb.)
+    # Pass 3: Açılır menü aksiyonları (Ctrl+F1..Ctrl+F4, Ctrl+D, Ctrl+N vb.)
     for b in buttons:
         m = b.menu()
         if m is None:
             continue
         for act in m.actions():
             if act.isEnabled() and _parse_shortcut_from_text(act.text()) == token:
-                act.trigger()
-                return True
+                return ("act", act)
+    return None
+
+
+def _dispatch_zirve_shortcut(
+    win: QtWidgets.QWidget,
+    token: str,
+    focus_obj: QtCore.QObject | None = None,
+) -> bool:
+    target = _find_zirve_shortcut_target(win, token, focus_obj)
+    if target is None:
+        return False
+    kind, obj = target
+    if kind == "btn":
+        if obj.menu() is not None:
+            def _open_menu(btn: QtWidgets.QPushButton = obj) -> None:
+                try:
+                    if btn.isVisible() and btn.isEnabled() and btn.menu() is not None:
+                        if QtWidgets.QApplication.platformName() == "offscreen":
+                            btn.menu().popup(btn.mapToGlobal(QtCore.QPoint(0, btn.height())))
+                        else:
+                            btn.showMenu()
+                except RuntimeError:
+                    pass
+
+            QtCore.QTimer.singleShot(0, _open_menu)
+        else:
+            obj.click()
+        return True
+    if kind == "act":
+        obj.trigger()
+        return True
     return False
 
 
@@ -490,7 +566,8 @@ def trigger_zirve_shortcut(widget: QtWidgets.QWidget, key_seq: str) -> bool:
     if not token:
         return False
     win = widget.window() if isinstance(widget, QtWidgets.QWidget) else widget
-    return _dispatch_zirve_shortcut(win, token)
+    focus_obj = QtWidgets.QApplication.focusWidget()
+    return _dispatch_zirve_shortcut(win, token, focus_obj)
 
 
 def install_window_maximize_support(app: QtWidgets.QApplication) -> WindowMaximizeEventFilter:
