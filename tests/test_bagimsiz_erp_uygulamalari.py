@@ -1882,6 +1882,97 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertEqual(len(closed_b), 1)
         win_b.close()
 
+    def test_zirve_taksitli_satis_kasa_ve_banka_kk(self) -> None:
+        from PyQt5 import QtWidgets
+        from zirvepardus.ui.cari_stok import CariModuleWidget
+        from zirvepardus.ui.finans_kasa_banka import BankaModuleWidget, KasaModuleWidget
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveTaksitliSatisDialog
+
+        QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+        cariler = self.repo.list_cariler(self.firma_id)
+        cid = int(cariler[0]["id"]) if cariler else int(
+            self.repo.upsert_cari(self.firma_id, "C-TAK", "TAKSİT TEST A.Ş.", "ALICI")
+        )
+
+        # 1. ZirveTaksitliSatisDialog: plan ekle, taksit tahsil et, kalıcılığı doğrula
+        dlg = ZirveTaksitliSatisDialog(self.repo, self.firma_id, selected_cari_id=cid)
+        plan = dlg.add_plan(
+            cari_id=cid,
+            evrak_no="TS-2026-01",
+            evrak_turu="Taksitli Satış",
+            tutar=3000.0,
+            pesinat=0.0,
+            taksit_sayisi=3,
+            dvz="TL",
+            aciklama="3 Taksit Satış",
+        )
+        self.assertEqual(len(plan["taksitler"]), 3)
+        self.assertEqual(dlg.tbl_plan.rowCount(), 1)
+        self.assertEqual(dlg.tbl_taksit.rowCount(), 3)
+        dlg.tbl_taksit.selectRow(0)
+        dlg.pay_selected_installment()
+        self.assertIn("2.000,00", dlg.lbl_ozet_kalan.text())
+
+        dlg2 = ZirveTaksitliSatisDialog(self.repo, self.firma_id, selected_cari_id=cid)
+        self.assertEqual(dlg2.tbl_plan.rowCount(), 1)
+        self.assertIn("2.000,00", dlg2.lbl_ozet_kalan.text())
+
+        # CariModuleWidget b_odm butonu mevcut
+        win_c = QtWidgets.QMainWindow()
+        win_c.arayuz_profili = "KLASIK"
+        cm = CariModuleWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_c)
+        self.assertTrue(hasattr(cm, "b_odm"))
+
+        # 2. KasaModuleWidget: Kasa Kartı yeni alanlar ve KV kalıcılığı
+        win_k = QtWidgets.QMainWindow()
+        win_k.arayuz_profili = "KLASIK"
+        km = KasaModuleWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_k)
+        km._clear_kasa_form()
+        km.txt_kasa_kod.setText("K-99")
+        km.txt_kasa_ad.setText("ŞUBE MERKEZ KASA")
+        km.txt_kasa_aciklama.setText("Günlük tahsilat kasası")
+        km.txt_kasa_ent_kodu.setText("2")
+        km.txt_kasa_ozel_kod.setText("OZL-K99")
+        self.assertTrue(km.save_kasa_karti())
+
+        km2 = KasaModuleWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_k)
+        for r in range(km2.tbl_kasalar.rowCount()):
+            if km2.tbl_kasalar.item(r, 0).text() == "K-99":
+                km2.tbl_kasalar.selectRow(r)
+                km2._on_kasa_card_selected()
+                break
+        self.assertEqual(km2.txt_kasa_aciklama.text(), "Günlük tahsilat kasası")
+        self.assertEqual(km2.txt_kasa_ent_kodu.text(), "2")
+        self.assertEqual(km2.txt_kasa_ozel_kod.text(), "OZL-K99")
+
+        # 3. BankaModuleWidget: Kredi Kartı Bilgileri sekmesi ve POS tablosu kalıcılığı
+        win_b = QtWidgets.QMainWindow()
+        win_b.arayuz_profili = "KLASIK"
+        bm = BankaModuleWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_b)
+        bm._clear_banka_form()
+        bm.txt_b_kod.setText("B-99")
+        bm.txt_b_ad.setText("GARANTİ POS BANKA")
+        bm.txt_b_pos_terminal.setText("POS-445566")
+        bm.txt_b_komisyon_muh.setText("780.99")
+        bm.txt_b_promosyon_muh.setText("760.99")
+        bm.txt_b_hizmet_muh.setText("770.99")
+        row_before = bm.tbl_b_pos_plan.rowCount()
+        bm._add_pos_row()
+        self.assertEqual(bm.tbl_b_pos_plan.rowCount(), row_before + 1)
+        self.assertTrue(bm.save_banka_karti())
+
+        bm2 = BankaModuleWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_b)
+        for r in range(bm2.tbl_bankalar.rowCount()):
+            if bm2.tbl_bankalar.item(r, 0).text() == "B-99":
+                bm2.tbl_bankalar.selectRow(r)
+                bm2._on_banka_card_selected()
+                break
+        self.assertEqual(bm2.txt_b_pos_terminal.text(), "POS-445566")
+        self.assertEqual(bm2.txt_b_komisyon_muh.text(), "780.99")
+        self.assertEqual(bm2.txt_b_promosyon_muh.text(), "760.99")
+        self.assertEqual(bm2.txt_b_hizmet_muh.text(), "770.99")
+        self.assertEqual(bm2.tbl_b_pos_plan.rowCount(), row_before + 1)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1561,7 +1561,8 @@ class CariModuleWidget(QtWidgets.QWidget):
         b_har = zirve_metal_btn("Hareketler", text_color="#8B0000", min_h=23)
         b_har.clicked.connect(self.refresh_ekstre)
         b_odm = zirve_metal_btn("Ödeme Planı", text_color="#8B0000", min_h=23)
-        b_odm.clicked.connect(self.open_babs_mutabakat)
+        b_odm.clicked.connect(self.open_taksitli_satis_dialog)
+        self.b_odm = b_odm
 
         b_evr = zirve_metal_btn("Evrak Bul (Alt + B)", min_h=23)
         b_evr.clicked.connect(self.find_ekstre_evrak_dialog)
@@ -2369,6 +2370,17 @@ class CariModuleWidget(QtWidgets.QWidget):
         )
         html = build_report_html(firma, f"CARİ HESAP EKSTRESİ — {cari.get('unvan', '')}", f"Cari Kodu: {cari.get('kod', '')}", govde)
         HtmlReportDialog("Cari Hesap Ekstresi", html, f"cari_ekstre_{cari.get('kod', '')}.pdf", parent=self).exec_()
+
+    def open_taksitli_satis_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveTaksitliSatisDialog
+
+        dlg = ZirveTaksitliSatisDialog(
+            self.repo,
+            self.firma_id,
+            selected_cari_id=self.secili_cari_id,
+            parent=self,
+        )
+        dlg.exec_()
 
     def open_babs_mutabakat(self) -> None:
         if not self.secili_cari_id:

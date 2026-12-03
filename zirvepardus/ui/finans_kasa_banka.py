@@ -447,18 +447,36 @@ class KasaModuleWidget(QtWidgets.QWidget):
         vbox.addWidget(compat_host)
 
         # SEKME 2: KASA KARTLARI (Uyumluluk sekmesi)
+        from zirvepardus.ui.zirve_classic_theme import zirve_field_label
+
         tab_kasalar = QtWidgets.QWidget()
         grp_kform = QtWidgets.QGroupBox("Kasa Kartı Bilgileri")
-        kfl = QtWidgets.QFormLayout(grp_kform)
+        kfl = QtWidgets.QGridLayout(grp_kform)
+        kfl.setContentsMargins(12, 14, 12, 12)
+        kfl.setHorizontalSpacing(10)
+        kfl.setVerticalSpacing(7)
         self.txt_kasa_kod = QtWidgets.QLineEdit()
         self.txt_kasa_ad = QtWidgets.QLineEdit()
-        self.cmb_kasa_pb = QtWidgets.QComboBox()
-        self.cmb_kasa_pb.addItems(["TRY", "USD", "EUR"])
+        self.txt_kasa_aciklama = QtWidgets.QLineEdit()
         self.txt_kasa_muh = QtWidgets.QLineEdit("100.01")
-        kfl.addRow("Kasa Kodu:", self.txt_kasa_kod)
-        kfl.addRow("Kasa Tanımı/Adı:", self.txt_kasa_ad)
-        kfl.addRow("Para Birimi:", self.cmb_kasa_pb)
-        kfl.addRow("Muhasebe Kodu:", attach_hesap_picker(self.txt_kasa_muh, self.repo, self.firma_id, self))
+        self.txt_kasa_ent_kodu = QtWidgets.QLineEdit("1")
+        self.cmb_kasa_pb = QtWidgets.QComboBox()
+        self.cmb_kasa_pb.addItems(["TRY", "USD", "EUR", "GBP"])
+        self.txt_kasa_ozel_kod = QtWidgets.QLineEdit()
+
+        kasa_rows = [
+            ("Kasa Kodu :", self.txt_kasa_kod),
+            ("Kasa Adı :", self.txt_kasa_ad),
+            ("Kasa Açıklaması :", self.txt_kasa_aciklama),
+            ("Muh. Kodu (F1) :", attach_hesap_picker(self.txt_kasa_muh, self.repo, self.firma_id, self)),
+            ("Ent. Kodu :", self.txt_kasa_ent_kodu),
+            ("Döviz Cinsi :", self.cmb_kasa_pb),
+            ("Özel Kod :", self.txt_kasa_ozel_kod),
+        ]
+        for r_idx, (lbl_t, w_ctrl) in enumerate(kasa_rows):
+            kfl.addWidget(zirve_field_label(lbl_t, "blue"), r_idx, 0)
+            kfl.addWidget(w_ctrl, r_idx, 1)
+        kfl.setColumnStretch(1, 1)
         self._kasa_dlg = _KartFormDialog("Kasa Kartı", grp_kform, self.save_kasa_karti, self)
 
         self.tabs.addTab(tab_kasalar, "🏢 Kasa Kartları")
@@ -838,7 +856,8 @@ class KasaModuleWidget(QtWidgets.QWidget):
             return
         kid = self.tbl_kasalar.item(r, 0).data(QtCore.Qt.UserRole)
         self.secili_kasa_id = int(kid)
-        self.txt_kasa_kod.setText(self.tbl_kasalar.item(r, 0).text())
+        kod = self.tbl_kasalar.item(r, 0).text()
+        self.txt_kasa_kod.setText(kod)
         self.txt_kasa_ad.setText(self.tbl_kasalar.item(r, 1).text())
         pb = self.tbl_kasalar.item(r, 2).text()
         idx = self.cmb_kasa_pb.findText(pb)
@@ -846,12 +865,23 @@ class KasaModuleWidget(QtWidgets.QWidget):
             self.cmb_kasa_pb.setCurrentIndex(idx)
         self.txt_kasa_muh.setText(self.tbl_kasalar.item(r, 3).text())
 
+        from zirvepardus.ui.zirve_finansman_dialogs import _load_kv_json
+
+        ek_map = _load_kv_json(self.repo, f"zirve_kasa_ek_{self.firma_id}", {})
+        ek = ek_map.get(kod.upper(), {}) if isinstance(ek_map, dict) else {}
+        self.txt_kasa_aciklama.setText(str(ek.get("aciklama") or ""))
+        self.txt_kasa_ent_kodu.setText(str(ek.get("ent_kodu") or "1"))
+        self.txt_kasa_ozel_kod.setText(str(ek.get("ozel_kod") or ""))
+
     def _clear_kasa_form(self) -> None:
         self.secili_kasa_id = None
         sayi = len(self.repo.list_kasalar(self.firma_id)) + 1
         self.txt_kasa_kod.setText(f"{sayi:02d}")
         self.txt_kasa_ad.clear()
+        self.txt_kasa_aciklama.clear()
         self.txt_kasa_muh.setText(f"100.{sayi:02d}")
+        self.txt_kasa_ent_kodu.setText("1")
+        self.txt_kasa_ozel_kod.clear()
         self.txt_kasa_ad.setFocus()
 
     def open_new_kasa_dialog(self) -> None:
@@ -890,6 +920,17 @@ class KasaModuleWidget(QtWidgets.QWidget):
 
         try:
             self.repo.upsert_kasa(self.firma_id, kod, ad, pb, muh)
+            from zirvepardus.ui.zirve_finansman_dialogs import _load_kv_json, _save_kv_json
+
+            ek_map = _load_kv_json(self.repo, f"zirve_kasa_ek_{self.firma_id}", {})
+            if not isinstance(ek_map, dict):
+                ek_map = {}
+            ek_map[kod] = {
+                "aciklama": self.txt_kasa_aciklama.text().strip(),
+                "ent_kodu": self.txt_kasa_ent_kodu.text().strip() or "1",
+                "ozel_kod": self.txt_kasa_ozel_kod.text().strip(),
+            }
+            _save_kv_json(self.repo, f"zirve_kasa_ek_{self.firma_id}", ek_map)
             self.refresh_all()
             self.veri_degisti.emit()
             if QtWidgets.QApplication.platformName() != "offscreen":
@@ -1462,13 +1503,64 @@ class BankaModuleWidget(QtWidgets.QWidget):
         b_tabs.addTab(tab_yetkili, "Banka Yetkilileri")
 
         tab_kk = QtWidgets.QWidget()
-        kkl = QtWidgets.QFormLayout(tab_kk)
+        from zirvepardus.ui.zirve_classic_theme import ZIRVE_BLUE_GRID_CSS, zirve_metal_btn
+
+        kkl = QtWidgets.QVBoxLayout(tab_kk)
+        kkl.setContentsMargins(10, 10, 10, 10)
+        kkl.setSpacing(8)
+
+        grp_kk_ust = QtWidgets.QGroupBox("POS / Kredi Kartı Muhasebe ve Gider Kodları")
+        kkg = QtWidgets.QGridLayout(grp_kk_ust)
+        kkg.setContentsMargins(10, 12, 10, 10)
+        kkg.setHorizontalSpacing(10)
+        kkg.setVerticalSpacing(6)
+
         self.txt_b_pos_terminal = QtWidgets.QLineEdit()
         self.spn_b_pos_komisyon = QtWidgets.QDoubleSpinBox()
         self.spn_b_pos_komisyon.setRange(0.0, 25.0)
         self.spn_b_pos_komisyon.setSuffix(" %")
-        kkl.addRow("POS / Üye İşyeri No:", self.txt_b_pos_terminal)
-        kkl.addRow("Varsayılan POS Komisyonu:", self.spn_b_pos_komisyon)
+        self.txt_b_komisyon_muh = QtWidgets.QLineEdit("780.01")
+        self.txt_b_promosyon_muh = QtWidgets.QLineEdit("760.01")
+        self.txt_b_hizmet_muh = QtWidgets.QLineEdit("770.01")
+
+        kkg.addWidget(zirve_field_label("POS / Üye İşyeri No :", "blue"), 0, 0)
+        kkg.addWidget(self.txt_b_pos_terminal, 0, 1)
+        kkg.addWidget(zirve_field_label("Varsayılan POS Komisyonu :", "blue"), 0, 2)
+        kkg.addWidget(self.spn_b_pos_komisyon, 0, 3)
+
+        kkg.addWidget(zirve_field_label("Komisyon Gider Kodu (F1) :", "blue"), 1, 0)
+        kkg.addWidget(attach_hesap_picker(self.txt_b_komisyon_muh, self.repo, self.firma_id, self), 1, 1)
+        kkg.addWidget(zirve_field_label("Promosyon Gider Kodu (F1) :", "blue"), 1, 2)
+        kkg.addWidget(attach_hesap_picker(self.txt_b_promosyon_muh, self.repo, self.firma_id, self), 1, 3)
+
+        kkg.addWidget(zirve_field_label("Hizmet Gider Kodu (F1) :", "blue"), 2, 0)
+        kkg.addWidget(attach_hesap_picker(self.txt_b_hizmet_muh, self.repo, self.firma_id, self), 2, 1)
+        kkg.setColumnStretch(1, 1)
+        kkg.setColumnStretch(3, 1)
+        kkl.addWidget(grp_kk_ust)
+
+        pos_bar = QtWidgets.QHBoxLayout()
+        pos_bar.setSpacing(6)
+        self.btn_pos_satir_ekle = zirve_metal_btn("+ Taksit Satırı Ekle", text_color="#0F5132", min_h=24)
+        self.btn_pos_satir_ekle.clicked.connect(self._add_pos_row)
+        self.btn_pos_satir_sil = zirve_metal_btn("Satır Sil", text_color="#8B0000", min_h=24)
+        self.btn_pos_satir_sil.clicked.connect(self._delete_pos_row)
+        pos_bar.addWidget(self.btn_pos_satir_ekle)
+        pos_bar.addWidget(self.btn_pos_satir_sil)
+        pos_bar.addStretch(1)
+        kkl.addLayout(pos_bar)
+
+        self.tbl_b_pos_plan = QtWidgets.QTableWidget(0, 6)
+        self.tbl_b_pos_plan.setHorizontalHeaderLabels(
+            ["Taksit Sayısı", "Bloke Gün", "Komisyon (%)", "Promosyon (%)", "Hizmet (%)", "Açıklama"]
+        )
+        self.tbl_b_pos_plan.setStyleSheet(ZIRVE_BLUE_GRID_CSS)
+        self.tbl_b_pos_plan.setAlternatingRowColors(True)
+        self.tbl_b_pos_plan.verticalHeader().setVisible(False)
+        self.tbl_b_pos_plan.horizontalHeader().setSectionResizeMode(5, QtWidgets.QHeaderView.Stretch)
+        self._populate_pos_table(self._default_pos_rows())
+        kkl.addWidget(self.tbl_b_pos_plan, 1)
+
         b_tabs.addTab(tab_kk, "Kredi Kartı Bilgileri")
 
         self._banka_dlg = _KartFormDialog("Banka Hesap Kartı", b_tabs, self.save_banka_karti, self)
@@ -1966,18 +2058,78 @@ class BankaModuleWidget(QtWidgets.QWidget):
             self.refresh_all()
             self.veri_degisti.emit()
 
+    def _default_pos_rows(self) -> list[list[str]]:
+        return [
+            ["1 (Tek Çekim)", "1", "1.85", "0.00", "0.00", "Tek Çekim POS"],
+            ["2 Taksit", "30", "2.40", "0.00", "0.00", "2 Taksit Kampanya"],
+            ["3 Taksit", "30", "3.10", "0.00", "0.00", "3 Taksit Kampanya"],
+            ["4 Taksit", "30", "3.80", "0.00", "0.00", "4 Taksit"],
+            ["5 Taksit", "30", "4.50", "0.00", "0.00", "5 Taksit"],
+            ["6 Taksit", "30", "5.20", "0.00", "0.00", "6 Taksit"],
+        ]
+
+    def _populate_pos_table(self, rows: list[list[str]]) -> None:
+        self.tbl_b_pos_plan.setRowCount(len(rows))
+        for r_i, row_vals in enumerate(rows):
+            for c_i in range(6):
+                val = str(row_vals[c_i]) if c_i < len(row_vals) else ""
+                it = QtWidgets.QTableWidgetItem(val)
+                if c_i in (1, 2, 3, 4):
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.tbl_b_pos_plan.setItem(r_i, c_i, it)
+
+    def _collect_pos_rows(self) -> list[list[str]]:
+        rows: list[list[str]] = []
+        for r_i in range(self.tbl_b_pos_plan.rowCount()):
+            row_vals: list[str] = []
+            for c_i in range(6):
+                it = self.tbl_b_pos_plan.item(r_i, c_i)
+                row_vals.append(it.text().strip() if it else "")
+            rows.append(row_vals)
+        return rows
+
+    def _add_pos_row(self) -> None:
+        r = self.tbl_b_pos_plan.rowCount()
+        self.tbl_b_pos_plan.insertRow(r)
+        defaults = [f"{r + 1} Taksit", "30", "0.00", "0.00", "0.00", ""]
+        for c_i, val in enumerate(defaults):
+            it = QtWidgets.QTableWidgetItem(val)
+            if c_i in (1, 2, 3, 4):
+                it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+            self.tbl_b_pos_plan.setItem(r, c_i, it)
+
+    def _delete_pos_row(self) -> None:
+        r = self.tbl_b_pos_plan.currentRow()
+        if r >= 0:
+            self.tbl_b_pos_plan.removeRow(r)
+
     def _on_banka_card_selected(self) -> None:
         r = self.tbl_bankalar.currentRow()
         if r < 0:
             return
         bid = self.tbl_bankalar.item(r, 0).data(QtCore.Qt.UserRole)
         self.secili_banka_id = int(bid)
-        self.txt_b_kod.setText(self.tbl_bankalar.item(r, 0).text())
+        kod = self.tbl_bankalar.item(r, 0).text()
+        self.txt_b_kod.setText(kod)
         self.txt_b_ad.setText(self.tbl_bankalar.item(r, 1).text())
         self.txt_b_sube.setText(self.tbl_bankalar.item(r, 2).text())
         self.txt_b_hesap.setText(self.tbl_bankalar.item(r, 3).text())
         self.txt_b_iban.setText(self.tbl_bankalar.item(r, 4).text())
         self.txt_b_muh.setText(self.tbl_bankalar.item(r, 5).text())
+
+        from zirvepardus.ui.zirve_finansman_dialogs import _load_kv_json
+
+        kk_map = _load_kv_json(self.repo, f"zirve_banka_kk_{self.firma_id}", {})
+        kk = kk_map.get(kod.upper(), {}) if isinstance(kk_map, dict) else {}
+        if kk:
+            self.txt_b_pos_terminal.setText(str(kk.get("pos_terminal") or ""))
+            self.spn_b_pos_komisyon.setValue(float(kk.get("pos_komisyon") or 0.0))
+            self.txt_b_komisyon_muh.setText(str(kk.get("komisyon_muh") or "780.01"))
+            self.txt_b_promosyon_muh.setText(str(kk.get("promosyon_muh") or "760.01"))
+            self.txt_b_hizmet_muh.setText(str(kk.get("hizmet_muh") or "770.01"))
+            rows = kk.get("pos_rows")
+            if isinstance(rows, list) and rows:
+                self._populate_pos_table(rows)
 
     def _clear_banka_form(self) -> None:
         self.secili_banka_id = None
@@ -1988,6 +2140,12 @@ class BankaModuleWidget(QtWidgets.QWidget):
         self.txt_b_hesap.clear()
         self.txt_b_iban.clear()
         self.txt_b_muh.setText(f"102.{sayi:02d}")
+        self.txt_b_pos_terminal.clear()
+        self.spn_b_pos_komisyon.setValue(0.0)
+        self.txt_b_komisyon_muh.setText("780.01")
+        self.txt_b_promosyon_muh.setText("760.01")
+        self.txt_b_hizmet_muh.setText("770.01")
+        self._populate_pos_table(self._default_pos_rows())
         self.txt_b_ad.setFocus()
 
     def open_new_banka_dialog(self) -> None:
@@ -2028,6 +2186,20 @@ class BankaModuleWidget(QtWidgets.QWidget):
 
         try:
             self.repo.upsert_banka(self.firma_id, kod, ad, sube, hesap, iban, muh)
+            from zirvepardus.ui.zirve_finansman_dialogs import _load_kv_json, _save_kv_json
+
+            kk_map = _load_kv_json(self.repo, f"zirve_banka_kk_{self.firma_id}", {})
+            if not isinstance(kk_map, dict):
+                kk_map = {}
+            kk_map[kod] = {
+                "pos_terminal": self.txt_b_pos_terminal.text().strip(),
+                "pos_komisyon": float(self.spn_b_pos_komisyon.value()),
+                "komisyon_muh": self.txt_b_komisyon_muh.text().strip(),
+                "promosyon_muh": self.txt_b_promosyon_muh.text().strip(),
+                "hizmet_muh": self.txt_b_hizmet_muh.text().strip(),
+                "pos_rows": self._collect_pos_rows(),
+            }
+            _save_kv_json(self.repo, f"zirve_banka_kk_{self.firma_id}", kk_map)
             self.refresh_all()
             self.veri_degisti.emit()
             if QtWidgets.QApplication.platformName() != "offscreen":

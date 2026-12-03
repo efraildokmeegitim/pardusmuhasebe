@@ -6537,6 +6537,497 @@ class ZirveGenelKurulDialog(QtWidgets.QDialog):
         return data
 
 
+class ZirveTaksitliSatisDialog(QtWidgets.QDialog):
+    """Zirve Finansman Taksitli Satışlar ve Ödeme Planları ekranı (cari/122625.png)."""
+
+    def __init__(
+        self,
+        repo: Repository,
+        firma_id: int,
+        selected_cari_id: int | None = None,
+        parent: QtWidgets.QWidget | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+        self._initial_cari_id = selected_cari_id
+        self._kv_key = f"zirve_taksit_planlari_{self.firma_id}"
+        self._planlar: list[dict[str, Any]] = _load_kv_json(self.repo, self._kv_key, [])
+        if not isinstance(self._planlar, list):
+            self._planlar = []
+        self._cariler: list[dict[str, Any]] = []
+        self._filtered_cariler: list[dict[str, Any]] = []
+        self._visible_planlar: list[dict[str, Any]] = []
+
+        self.setWindowTitle("Taksitli Satışlar ve Ödeme Planları")
+        self.resize(1120, 680)
+        self.setModal(True)
+        self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+
+        root = QtWidgets.QVBoxLayout(self)
+        root.setContentsMargins(8, 8, 8, 8)
+        root.setSpacing(6)
+
+        # ── Üst Bölüm: Cari Arama + Cari Listesi ────────────────────────────────
+        top_bar = QtWidgets.QHBoxLayout()
+        top_bar.setSpacing(6)
+        top_bar.addWidget(zirve_field_label("Cari Arama (Kod / Ünvan):", "blue"))
+        self.txt_cari_ara = QtWidgets.QLineEdit()
+        self.txt_cari_ara.setPlaceholderText("Cari kodu veya ünvanı yazınız...")
+        self.txt_cari_ara.textChanged.connect(self._refresh_cariler)
+        top_bar.addWidget(self.txt_cari_ara, 1)
+        root.addLayout(top_bar)
+
+        self.tbl_cari = QtWidgets.QTableWidget(0, 8)
+        self.tbl_cari.setHorizontalHeaderLabels(
+            ["Cari Kodu", "Ünvanı", "Giriş Tutarı", "Çıkış Tutarı", "Bakiye", "B/A", "Ödeme Plan Bakiye", "Şehir"]
+        )
+        self.tbl_cari.setStyleSheet(ZIRVE_BLUE_GRID_CSS)
+        self.tbl_cari.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl_cari.setSelectionMode(QtWidgets.QAbstractItemView.SingleSelection)
+        self.tbl_cari.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_cari.setAlternatingRowColors(True)
+        self.tbl_cari.verticalHeader().setVisible(False)
+        self.tbl_cari.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
+        self.tbl_cari.setColumnWidth(6, 135)
+        self.tbl_cari.setMinimumHeight(140)
+        self.tbl_cari.itemSelectionChanged.connect(self._refresh_planlar)
+        root.addWidget(self.tbl_cari, 2)
+
+        # ── Orta Bölüm: Ödeme Planı Araç Çubuğu + Plan Listesi ─────────────────
+        mid_bar = QtWidgets.QHBoxLayout()
+        mid_bar.setSpacing(5)
+        self.btn_yeni_plan = zirve_metal_btn("Yeni Plan (F3)", text_color="#0F5132", min_h=25)
+        self.btn_yeni_plan.clicked.connect(self.create_plan_dialog)
+        self.btn_iptal = zirve_metal_btn("İptal Et / Geri Al", min_h=25)
+        self.btn_iptal.clicked.connect(self.toggle_selected_plan_active)
+        self.btn_plan_sil = zirve_metal_btn("Plan Sil", text_color="#8B0000", min_h=25)
+        self.btn_plan_sil.clicked.connect(self.delete_selected_plan)
+        self.btn_yazdir = zirve_metal_btn("Excel / CSV", min_h=25)
+        self.btn_yazdir.clicked.connect(self._export_taksitler)
+        self.btn_kapat = zirve_metal_btn("Kapat (Esc)", min_h=25)
+        self.btn_kapat.clicked.connect(self.reject)
+
+        for b in (self.btn_yeni_plan, self.btn_iptal, self.btn_plan_sil, self.btn_yazdir):
+            mid_bar.addWidget(b)
+        mid_bar.addStretch(1)
+        mid_bar.addWidget(self.btn_kapat)
+        root.addLayout(mid_bar)
+
+        self.tbl_plan = QtWidgets.QTableWidget(0, 9)
+        self.tbl_plan.setHorizontalHeaderLabels(
+            ["Tarih", "Evrak No", "Evrak Türü", "Aktif (E/H)", "Dvz. Cinsi", "Tutar (TL)", "Tahsilat (TL)", "Bakiye (TL)", "Açıklama"]
+        )
+        self.tbl_plan.setStyleSheet(ZIRVE_BLUE_GRID_CSS)
+        self.tbl_plan.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl_plan.setSelectionMode(QtWidgets.QAbstractItemView.SingleSelection)
+        self.tbl_plan.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_plan.setAlternatingRowColors(True)
+        self.tbl_plan.verticalHeader().setVisible(False)
+        self.tbl_plan.horizontalHeader().setSectionResizeMode(8, QtWidgets.QHeaderView.Stretch)
+        self.tbl_plan.setMinimumHeight(130)
+        self.tbl_plan.itemSelectionChanged.connect(self._refresh_taksitler)
+        root.addWidget(self.tbl_plan, 2)
+
+        # ── Alt Bölüm: Sol Özet Paneli + Sağ Taksit Hareketleri ─────────────────
+        bot_row = QtWidgets.QHBoxLayout()
+        bot_row.setSpacing(8)
+
+        grp_ozet = QtWidgets.QGroupBox("Seçili Plan Özeti")
+        grp_ozet.setFixedWidth(250)
+        og = QtWidgets.QGridLayout(grp_ozet)
+        og.setContentsMargins(10, 12, 10, 10)
+        og.setVerticalSpacing(6)
+        self.lbl_ozet_toplam = QtWidgets.QLabel("0,00 TL")
+        self.lbl_ozet_odenen = QtWidgets.QLabel("0,00 TL")
+        self.lbl_ozet_kalan = QtWidgets.QLabel("0,00 TL")
+        self.lbl_ozet_adet = QtWidgets.QLabel("0 / 0")
+        for lbl in (self.lbl_ozet_toplam, self.lbl_ozet_odenen, self.lbl_ozet_kalan, self.lbl_ozet_adet):
+            lbl.setStyleSheet("font-weight: bold; color: #0F172A;")
+        self.lbl_ozet_kalan.setStyleSheet("font-weight: bold; color: #8B0000;")
+        og.addWidget(zirve_field_label("Toplam Tutar :", "blue"), 0, 0)
+        og.addWidget(self.lbl_ozet_toplam, 0, 1, QtCore.Qt.AlignRight)
+        og.addWidget(zirve_field_label("Tahsil Edilen :", "blue"), 1, 0)
+        og.addWidget(self.lbl_ozet_odenen, 1, 1, QtCore.Qt.AlignRight)
+        og.addWidget(zirve_field_label("Kalan Bakiye :", "blue"), 2, 0)
+        og.addWidget(self.lbl_ozet_kalan, 2, 1, QtCore.Qt.AlignRight)
+        og.addWidget(zirve_field_label("Ödenen / Adet :", "blue"), 3, 0)
+        og.addWidget(self.lbl_ozet_adet, 3, 1, QtCore.Qt.AlignRight)
+        og.setRowStretch(4, 1)
+        bot_row.addWidget(grp_ozet)
+
+        taksit_box = QtWidgets.QVBoxLayout()
+        taksit_box.setSpacing(4)
+        taksit_bar = QtWidgets.QHBoxLayout()
+        taksit_bar.setSpacing(5)
+        self.btn_tahsil_et = zirve_metal_btn("Taksit Tahsil Et (F2)", text_color="#0F5132", min_h=24)
+        self.btn_tahsil_et.clicked.connect(self.pay_selected_installment)
+        self.btn_odeme_sil = zirve_metal_btn("Ödeme Sil (Ctrl+Del)", text_color="#8B0000", min_h=24)
+        self.btn_odeme_sil.clicked.connect(self.unpay_selected_installment)
+        taksit_bar.addWidget(self.btn_tahsil_et)
+        taksit_bar.addWidget(self.btn_odeme_sil)
+        taksit_bar.addStretch(1)
+        taksit_box.addLayout(taksit_bar)
+
+        self.tbl_taksit = QtWidgets.QTableWidget(0, 8)
+        self.tbl_taksit.setHorizontalHeaderLabels(
+            ["Vade Tarihi", "Ö.Plan Kodu", "Evrak No", "Ödendi", "Tutar (TL)", "Ödenen (TL)", "Bakiye (TL)", "Döviz Cinsi"]
+        )
+        self.tbl_taksit.setStyleSheet(ZIRVE_SILVER_GRID_CSS)
+        self.tbl_taksit.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl_taksit.setSelectionMode(QtWidgets.QAbstractItemView.SingleSelection)
+        self.tbl_taksit.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_taksit.setAlternatingRowColors(True)
+        self.tbl_taksit.verticalHeader().setVisible(False)
+        self.tbl_taksit.horizontalHeader().setSectionResizeMode(2, QtWidgets.QHeaderView.Stretch)
+        taksit_box.addWidget(self.tbl_taksit, 1)
+        bot_row.addLayout(taksit_box, 1)
+
+        root.addLayout(bot_row, 2)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("F3"), self, activated=self.create_plan_dialog)
+        QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, activated=self.pay_selected_installment)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+Delete"), self, activated=self.unpay_selected_installment)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, activated=self.reject)
+
+        self._refresh_cariler()
+
+    def _save_plans(self) -> None:
+        _save_kv_json(self.repo, self._kv_key, self._planlar)
+
+    def _selected_cari_id(self) -> int | None:
+        row = self.tbl_cari.currentRow()
+        if 0 <= row < len(self._filtered_cariler):
+            return int(self._filtered_cariler[row]["id"])
+        return None
+
+    def _selected_plan(self) -> dict[str, Any] | None:
+        row = self.tbl_plan.currentRow()
+        if 0 <= row < len(self._visible_planlar):
+            return self._visible_planlar[row]
+        return None
+
+    def _cari_plan_bakiye(self, cari_id: int) -> float:
+        total = 0.0
+        for p in self._planlar:
+            if int(p.get("cari_id") or 0) == cari_id and str(p.get("aktif", "E")) == "E":
+                total += sum(float(t.get("bakiye") or 0.0) for t in p.get("taksitler", []))
+        return total
+
+    def _refresh_cariler(self) -> None:
+        prev_cid = self._selected_cari_id() or self._initial_cari_id
+        self._initial_cari_id = None
+        self._cariler = self.repo.list_cariler(self.firma_id)
+        q = self.txt_cari_ara.text().strip().lower()
+        if q:
+            self._filtered_cariler = [
+                c
+                for c in self._cariler
+                if q in str(c.get("kod", "")).lower() or q in str(c.get("unvan", "")).lower()
+            ]
+        else:
+            self._filtered_cariler = list(self._cariler)
+
+        self.tbl_cari.blockSignals(True)
+        self.tbl_cari.setRowCount(len(self._filtered_cariler))
+        sel_row = 0 if self._filtered_cariler else -1
+        for i, c in enumerate(self._filtered_cariler):
+            cid = int(c["id"])
+            if prev_cid and cid == prev_cid:
+                sel_row = i
+            borc = float(c.get("toplam_borc") or 0.0)
+            alacak = float(c.get("toplam_alacak") or 0.0)
+            bak = borc - alacak
+            ba = "B" if bak > 0 else ("A" if bak < 0 else "-")
+            plan_bak = self._cari_plan_bakiye(cid)
+            vals = [
+                str(c.get("kod", "")),
+                str(c.get("unvan", "")),
+                fmt_money(borc),
+                fmt_money(alacak),
+                fmt_money(abs(bak)),
+                ba,
+                fmt_money(plan_bak),
+                str(c.get("sehir", "") or ""),
+            ]
+            for col, val in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(val)
+                if col in (2, 3, 4, 6):
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.tbl_cari.setItem(i, col, it)
+        self.tbl_cari.blockSignals(False)
+        if sel_row >= 0:
+            self.tbl_cari.selectRow(sel_row)
+        self._refresh_planlar()
+
+    def _refresh_planlar(self) -> None:
+        cid = self._selected_cari_id()
+        if cid is None:
+            self._visible_planlar = []
+        else:
+            self._visible_planlar = [p for p in self._planlar if int(p.get("cari_id") or 0) == cid]
+
+        self.tbl_plan.blockSignals(True)
+        self.tbl_plan.setRowCount(len(self._visible_planlar))
+        for i, p in enumerate(self._visible_planlar):
+            taksitler = p.get("taksitler", [])
+            tutar = sum(float(t.get("tutar") or 0.0) for t in taksitler)
+            tahsil = sum(float(t.get("odenen") or 0.0) for t in taksitler)
+            bakiye = sum(float(t.get("bakiye") or 0.0) for t in taksitler)
+            vals = [
+                str(p.get("tarih", "")),
+                str(p.get("evrak_no", "")),
+                str(p.get("evrak_turu", "Taksitli Satış")),
+                str(p.get("aktif", "E")),
+                str(p.get("dvz", "TL")),
+                fmt_money(tutar),
+                fmt_money(tahsil),
+                fmt_money(bakiye),
+                str(p.get("aciklama", "")),
+            ]
+            for col, val in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(val)
+                if col in (5, 6, 7):
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.tbl_plan.setItem(i, col, it)
+        self.tbl_plan.blockSignals(False)
+        if self._visible_planlar:
+            self.tbl_plan.selectRow(0)
+        self._refresh_taksitler()
+
+    def _refresh_taksitler(self) -> None:
+        plan = self._selected_plan()
+        if not plan:
+            self.tbl_taksit.setRowCount(0)
+            self.lbl_ozet_toplam.setText("0,00 TL")
+            self.lbl_ozet_odenen.setText("0,00 TL")
+            self.lbl_ozet_kalan.setText("0,00 TL")
+            self.lbl_ozet_adet.setText("0 / 0")
+            return
+
+        taksitler = plan.get("taksitler", [])
+        self.tbl_taksit.setRowCount(len(taksitler))
+        toplam = 0.0
+        odenen = 0.0
+        kalan = 0.0
+        odenen_adet = 0
+        for i, t in enumerate(taksitler):
+            tt = float(t.get("tutar") or 0.0)
+            oo = float(t.get("odenen") or 0.0)
+            kk = float(t.get("bakiye") or 0.0)
+            toplam += tt
+            odenen += oo
+            kalan += kk
+            if str(t.get("odendi", "H")) == "E":
+                odenen_adet += 1
+            vals = [
+                str(t.get("vade_tarihi", "")),
+                str(t.get("plan_kodu", "")),
+                str(t.get("evrak_no", "")),
+                str(t.get("odendi", "H")),
+                fmt_money(tt),
+                fmt_money(oo),
+                fmt_money(kk),
+                str(t.get("dvz", plan.get("dvz", "TL"))),
+            ]
+            for col, val in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(val)
+                if col in (4, 5, 6):
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                if col == 3 and val == "E":
+                    it.setForeground(QtGui.QColor("#0F5132"))
+                self.tbl_taksit.setItem(i, col, it)
+
+        dvz = str(plan.get("dvz", "TL"))
+        self.lbl_ozet_toplam.setText(f"{fmt_money(toplam)} {dvz}")
+        self.lbl_ozet_odenen.setText(f"{fmt_money(odenen)} {dvz}")
+        self.lbl_ozet_kalan.setText(f"{fmt_money(kalan)} {dvz}")
+        self.lbl_ozet_adet.setText(f"{odenen_adet} / {len(taksitler)}")
+
+    def add_plan(
+        self,
+        cari_id: int,
+        evrak_no: str,
+        evrak_turu: str = "Taksitli Satış",
+        tarih_str: str | None = None,
+        tutar: float = 0.0,
+        pesinat: float = 0.0,
+        taksit_sayisi: int = 3,
+        dvz: str = "TL",
+        aciklama: str = "",
+    ) -> dict[str, Any]:
+        qd = QtCore.QDate.fromString(tarih_str, "dd.MM.yyyy") if tarih_str else QtCore.QDate.currentDate()
+        if not qd.isValid():
+            qd = QtCore.QDate.currentDate()
+        adet = max(1, int(taksit_sayisi))
+        kalan_ana = max(0.0, float(tutar) - float(pesinat))
+        taksit_tutari = round(kalan_ana / adet, 2)
+        plan_kodu = f"OP-{len(self._planlar) + 1:04d}"
+
+        taksitler: list[dict[str, Any]] = []
+        if pesinat > 0:
+            taksitler.append(
+                {
+                    "vade_tarihi": qd.toString("dd.MM.yyyy"),
+                    "plan_kodu": plan_kodu,
+                    "evrak_no": f"{evrak_no}-P",
+                    "odendi": "E",
+                    "tutar": round(float(pesinat), 2),
+                    "odenen": round(float(pesinat), 2),
+                    "bakiye": 0.0,
+                    "dvz": dvz,
+                }
+            )
+        dagitilan = 0.0
+        for idx in range(adet):
+            pay = round(kalan_ana - dagitilan, 2) if idx == adet - 1 else taksit_tutari
+            dagitilan += pay
+            vade = qd.addMonths(idx + 1).toString("dd.MM.yyyy")
+            taksitler.append(
+                {
+                    "vade_tarihi": vade,
+                    "plan_kodu": plan_kodu,
+                    "evrak_no": f"{evrak_no}/{idx + 1}",
+                    "odendi": "H",
+                    "tutar": pay,
+                    "odenen": 0.0,
+                    "bakiye": pay,
+                    "dvz": dvz,
+                }
+            )
+
+        plan = {
+            "id": len(self._planlar) + 1,
+            "cari_id": int(cari_id),
+            "plan_kodu": plan_kodu,
+            "tarih": qd.toString("dd.MM.yyyy"),
+            "evrak_no": evrak_no.strip() or plan_kodu,
+            "evrak_turu": evrak_turu,
+            "aktif": "E",
+            "dvz": dvz,
+            "aciklama": aciklama.strip(),
+            "taksitler": taksitler,
+        }
+        self._planlar.append(plan)
+        self._save_plans()
+        self._refresh_cariler()
+        return plan
+
+    def create_plan_dialog(self) -> None:
+        cid = self._selected_cari_id()
+        if cid is None:
+            QtWidgets.QMessageBox.information(self, "Uyarı", "Lütfen önce bir Cari Hesap seçiniz.")
+            return
+
+        dlg = QtWidgets.QDialog(self)
+        dlg.setWindowTitle("Yeni Taksitli Satış / Ödeme Planı")
+        dlg.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+        dlg.resize(440, 320)
+        fl = QtWidgets.QFormLayout(dlg)
+        fl.setContentsMargins(12, 12, 12, 12)
+        fl.setSpacing(8)
+
+        ed_evrak = QtWidgets.QLineEdit(f"TS-{len(self._planlar) + 1:04d}")
+        cmb_tur = QtWidgets.QComboBox()
+        cmb_tur.addItems(["Taksitli Satış", "Ödeme Planı", "Senetli Satış"])
+        dt_bas = QtWidgets.QDateEdit(QtCore.QDate.currentDate())
+        dt_bas.setCalendarPopup(True)
+        dt_bas.setDisplayFormat("dd.MM.yyyy")
+        spn_tutar = QtWidgets.QDoubleSpinBox()
+        spn_tutar.setRange(0.0, 999_999_999.0)
+        spn_tutar.setDecimals(2)
+        spn_tutar.setValue(12000.0)
+        spn_pesinat = QtWidgets.QDoubleSpinBox()
+        spn_pesinat.setRange(0.0, 999_999_999.0)
+        spn_pesinat.setDecimals(2)
+        spn_taksit = QtWidgets.QSpinBox()
+        spn_taksit.setRange(1, 60)
+        spn_taksit.setValue(6)
+        cmb_dvz = QtWidgets.QComboBox()
+        cmb_dvz.addItems(["TL", "USD", "EUR"])
+        ed_ack = QtWidgets.QLineEdit()
+
+        fl.addRow("Evrak No:", ed_evrak)
+        fl.addRow("Evrak Türü:", cmb_tur)
+        fl.addRow("Başlangıç Tarihi:", dt_bas)
+        fl.addRow("Toplam Tutar:", spn_tutar)
+        fl.addRow("Peşinat:", spn_pesinat)
+        fl.addRow("Taksit Sayısı:", spn_taksit)
+        fl.addRow("Döviz Cinsi:", cmb_dvz)
+        fl.addRow("Açıklama:", ed_ack)
+
+        btns = QtWidgets.QHBoxLayout()
+        b_ok = zirve_metal_btn("Planı Oluştur (F2)", text_color="#0F5132", min_h=26)
+        b_cancel = zirve_metal_btn("Vazgeç", min_h=26)
+        b_ok.clicked.connect(dlg.accept)
+        b_cancel.clicked.connect(dlg.reject)
+        btns.addStretch(1)
+        btns.addWidget(b_ok)
+        btns.addWidget(b_cancel)
+        fl.addRow(btns)
+
+        if dlg.exec_() == QtWidgets.QDialog.Accepted:
+            self.add_plan(
+                cari_id=cid,
+                evrak_no=ed_evrak.text(),
+                evrak_turu=cmb_tur.currentText(),
+                tarih_str=dt_bas.date().toString("dd.MM.yyyy"),
+                tutar=spn_tutar.value(),
+                pesinat=spn_pesinat.value(),
+                taksit_sayisi=spn_taksit.value(),
+                dvz=cmb_dvz.currentText(),
+                aciklama=ed_ack.text(),
+            )
+
+    def toggle_selected_plan_active(self) -> None:
+        plan = self._selected_plan()
+        if not plan:
+            return
+        plan["aktif"] = "H" if str(plan.get("aktif", "E")) == "E" else "E"
+        self._save_plans()
+        self._refresh_cariler()
+
+    def delete_selected_plan(self) -> None:
+        plan = self._selected_plan()
+        if not plan:
+            return
+        self._planlar = [p for p in self._planlar if p is not plan]
+        self._save_plans()
+        self._refresh_cariler()
+
+    def pay_selected_installment(self) -> None:
+        plan = self._selected_plan()
+        row = self.tbl_taksit.currentRow()
+        if not plan or row < 0 or row >= len(plan.get("taksitler", [])):
+            return
+        t = plan["taksitler"][row]
+        tt = float(t.get("tutar") or 0.0)
+        t["odendi"] = "E"
+        t["odenen"] = tt
+        t["bakiye"] = 0.0
+        self._save_plans()
+        self._refresh_cariler()
+
+    def unpay_selected_installment(self) -> None:
+        plan = self._selected_plan()
+        row = self.tbl_taksit.currentRow()
+        if not plan or row < 0 or row >= len(plan.get("taksitler", [])):
+            return
+        t = plan["taksitler"][row]
+        tt = float(t.get("tutar") or 0.0)
+        t["odendi"] = "H"
+        t["odenen"] = 0.0
+        t["bakiye"] = tt
+        self._save_plans()
+        self._refresh_cariler()
+
+    def _export_taksitler(self) -> None:
+        from zirvepardus.ui.widgets import export_table_to_csv
+
+        export_table_to_csv(self, self.tbl_taksit, "taksit_plani.csv")
+
+
+
 
 
 
