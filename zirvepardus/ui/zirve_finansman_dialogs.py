@@ -7846,6 +7846,409 @@ class ZirveKdvBeyannamesiDialog(QtWidgets.QDialog):
         ZirveMizanDialog(self.repo, self.firma_id, parent=self).exec_()
 
 
+class ZirveETebligatDialog(QtWidgets.QDialog):
+    """Zirve e-Tebligat İşlemleri ekranı (FİRMA BİLGİLERİ/122033.png)."""
+
+    def __init__(
+        self,
+        repo: Repository,
+        firma_id: int,
+        parent: QtWidgets.QWidget | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+        self._kv_key = f"zirve_etebligat_{self.firma_id}"
+        firma = self.repo.get_firma(self.firma_id) or {}
+        self._firma_kod = str(firma.get("kisa_kod") or firma.get("unvan") or "FİRMA")
+
+        self.setWindowTitle(f"{self._firma_kod} e-Tebligat İşlemleri")
+        self.resize(1080, 580)
+        self.setModal(True)
+        self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+
+        root = QtWidgets.QVBoxLayout(self)
+        root.setContentsMargins(10, 10, 10, 10)
+        root.setSpacing(8)
+
+        lbl_title = QtWidgets.QLabel(f"{self._firma_kod} e-Tebligat İşlemleri")
+        lbl_title.setAlignment(QtCore.Qt.AlignCenter)
+        lbl_title.setStyleSheet("font-size: 13px; font-weight: bold; color: #1E3A8A;")
+        root.addWidget(lbl_title)
+
+        top_bar = QtWidgets.QHBoxLayout()
+        top_bar.setSpacing(8)
+        self.cmb_kurum = QtWidgets.QComboBox()
+        self.cmb_kurum.addItems(
+            [
+                "Gelir İdaresi Başkanlığı",
+                "Sosyal Güvenlik Kurumu (SGK)",
+                "Ticaret Bakanlığı",
+                "UETS / Adalet Bakanlığı",
+                "Tümü",
+            ]
+        )
+        self.cmb_kurum.setFixedWidth(230)
+        self.cmb_kurum.currentIndexChanged.connect(self._refresh_table)
+
+        self.btn_kontrol = zirve_metal_btn("e-Tebligat Kontrol Başlat (F2)", min_h=25)
+        self.btn_kontrol.clicked.connect(lambda: self.kontrol_baslat(show_msg=True))
+        self.btn_goster = zirve_metal_btn("e-Tebligat Göster", min_h=25)
+        self.btn_goster.clicked.connect(lambda: self.show_selected_tebligat(show_msg=True))
+        self.btn_yeni_kayit = zirve_metal_btn("Yeni Tebligat Kaydı", text_color="#0F5132", min_h=25)
+        self.btn_yeni_kayit.clicked.connect(self._open_add_dialog)
+
+        top_bar.addWidget(self.cmb_kurum)
+        top_bar.addWidget(self.btn_kontrol)
+        top_bar.addWidget(self.btn_goster)
+        top_bar.addWidget(self.btn_yeni_kayit)
+        top_bar.addStretch(1)
+        root.addLayout(top_bar)
+
+        lbl_list = QtWidgets.QLabel("Tebligat Listesi")
+        lbl_list.setAlignment(QtCore.Qt.AlignCenter)
+        lbl_list.setStyleSheet("background: #2E4D7B; color: #FFFFFF; font-weight: bold; padding: 4px;")
+        root.addWidget(lbl_list)
+
+        self.tbl_tebligat = QtWidgets.QTableWidget(0, 8)
+        self.tbl_tebligat.setHorizontalHeaderLabels(
+            [
+                "Kurum",
+                "Gönderen Birim",
+                "Tebliğ Edilen Belge Türü",
+                "Belge No",
+                "Gönderme Tarihi",
+                "Tebliğ Tarihi",
+                "Okundu mu?",
+                "Döküman",
+            ]
+        )
+        self.tbl_tebligat.setStyleSheet(ZIRVE_BLUE_GRID_CSS)
+        self.tbl_tebligat.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl_tebligat.setSelectionMode(QtWidgets.QAbstractItemView.SingleSelection)
+        self.tbl_tebligat.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_tebligat.setAlternatingRowColors(True)
+        self.tbl_tebligat.verticalHeader().setVisible(False)
+        self.tbl_tebligat.horizontalHeader().setSectionResizeMode(2, QtWidgets.QHeaderView.Stretch)
+        self.tbl_tebligat.setColumnWidth(0, 165)
+        self.tbl_tebligat.setColumnWidth(1, 155)
+        self.tbl_tebligat.setColumnWidth(3, 115)
+        self.tbl_tebligat.setColumnWidth(4, 128)
+        self.tbl_tebligat.setColumnWidth(5, 115)
+        self.tbl_tebligat.setColumnWidth(6, 95)
+        self.tbl_tebligat.setColumnWidth(7, 85)
+        root.addWidget(self.tbl_tebligat, 1)
+
+        bot_row = QtWidgets.QHBoxLayout()
+        left_info = QtWidgets.QVBoxLayout()
+        self.lbl_kayit_sayisi = QtWidgets.QLabel("Kayıt Sayısı = 0")
+        self.lbl_kayit_sayisi.setStyleSheet("font-weight: bold; color: #0F172A;")
+        lbl_not = QtWidgets.QLabel(
+            "*e-Tebligat kontrol edebilmek için Firma Bilgileri e-İşlemler sekmesi Firma Vergi Dairesi Şifresi alanına şifrelerinizi tanımlamanız gerekmektedir.\n"
+            "** Tebligat göster butonuna basıldığında tebliğ edildi olarak değerlendirilmektedir."
+        )
+        lbl_not.setStyleSheet("color: #334155; font-size: 10px;")
+        left_info.addWidget(self.lbl_kayit_sayisi)
+        left_info.addWidget(lbl_not)
+        bot_row.addLayout(left_info, 1)
+
+        self.btn_kapat = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=25)
+        self.btn_kapat.clicked.connect(self.reject)
+        bot_row.addWidget(self.btn_kapat, 0, QtCore.Qt.AlignBottom)
+        root.addLayout(bot_row)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, activated=lambda: self.kontrol_baslat(show_msg=True))
+        QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, activated=self.reject)
+
+        self._visible_indices: list[int] = []
+        self._refresh_table()
+
+    def _load_records(self) -> list[dict[str, Any]]:
+        data = _load_kv_json(self.repo, self._kv_key, [])
+        return data if isinstance(data, list) else []
+
+    def _save_records(self, data: list[dict[str, Any]]) -> None:
+        _save_kv_json(self.repo, self._kv_key, data)
+
+    def add_tebligat(
+        self,
+        kurum: str,
+        gonderen_birim: str,
+        belge_turu: str,
+        belge_no: str,
+        gonderme_tarihi: str | None = None,
+        teblig_tarihi: str | None = None,
+        okundu: str = "Hayır",
+        dokuman: str = "PDF",
+    ) -> dict[str, Any]:
+        today_s = QtCore.QDate.currentDate().toString("dd.MM.yyyy")
+        rec = {
+            "kurum": kurum.strip(),
+            "gonderen_birim": gonderen_birim.strip(),
+            "belge_turu": belge_turu.strip(),
+            "belge_no": belge_no.strip(),
+            "gonderme_tarihi": gonderme_tarihi or today_s,
+            "teblig_tarihi": teblig_tarihi or today_s,
+            "okundu": okundu,
+            "dokuman": dokuman,
+        }
+        records = self._load_records()
+        records.append(rec)
+        self._save_records(records)
+        self._refresh_table()
+        return rec
+
+    def _refresh_table(self) -> None:
+        records = self._load_records()
+        sel_kurum = self.cmb_kurum.currentText()
+        self._visible_indices = [
+            i for i, r in enumerate(records) if sel_kurum == "Tümü" or str(r.get("kurum", "")) == sel_kurum
+        ]
+        self.tbl_tebligat.setRowCount(len(self._visible_indices))
+        for row_i, rec_idx in enumerate(self._visible_indices):
+            r = records[rec_idx]
+            vals = [
+                str(r.get("kurum", "")),
+                str(r.get("gonderen_birim", "")),
+                str(r.get("belge_turu", "")),
+                str(r.get("belge_no", "")),
+                str(r.get("gonderme_tarihi", "")),
+                str(r.get("teblig_tarihi", "")),
+                str(r.get("okundu", "Hayır")),
+                str(r.get("dokuman", "PDF")),
+            ]
+            for c_i, val in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(val)
+                if c_i == 6 and val == "Evet":
+                    it.setForeground(QtGui.QColor("#0F5132"))
+                self.tbl_tebligat.setItem(row_i, c_i, it)
+        self.lbl_kayit_sayisi.setText(f"Kayıt Sayısı = {len(self._visible_indices)}")
+        if self._visible_indices:
+            self.tbl_tebligat.selectRow(0)
+
+    def kontrol_baslat(self, show_msg: bool = True) -> None:
+        self._refresh_table()
+        if show_msg and QtWidgets.QApplication.platformName() != "offscreen":
+            QtWidgets.QMessageBox.information(
+                self,
+                "e-Tebligat Kontrolü",
+                f"{self.cmb_kurum.currentText()} için tebligat listesi güncellendi ({len(self._visible_indices)} kayıt).",
+            )
+
+    def show_selected_tebligat(self, show_msg: bool = True) -> dict[str, Any] | None:
+        row = self.tbl_tebligat.currentRow()
+        if row < 0 or row >= len(self._visible_indices):
+            if show_msg and QtWidgets.QApplication.platformName() != "offscreen":
+                QtWidgets.QMessageBox.information(self, "Bilgi", "Lütfen görüntülenecek bir tebligat seçiniz.")
+            return None
+        rec_idx = self._visible_indices[row]
+        records = self._load_records()
+        rec = records[rec_idx]
+        rec["okundu"] = "Evet"
+        self._save_records(records)
+        self._refresh_table()
+        if show_msg and QtWidgets.QApplication.platformName() != "offscreen":
+            QtWidgets.QMessageBox.information(
+                self,
+                "e-Tebligat Görüntüleme",
+                f"Kurum: {rec.get('kurum')}\nBirim: {rec.get('gonderen_birim')}\nBelge: {rec.get('belge_turu')} ({rec.get('belge_no')})",
+            )
+        return rec
+
+    def _open_add_dialog(self) -> None:
+        dlg = QtWidgets.QDialog(self)
+        dlg.setWindowTitle("Yeni e-Tebligat Kaydı")
+        dlg.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+        dlg.resize(420, 220)
+        fl = QtWidgets.QFormLayout(dlg)
+        fl.setContentsMargins(12, 12, 12, 12)
+        fl.setSpacing(8)
+
+        cmb_k = QtWidgets.QComboBox()
+        cmb_k.addItems(["Gelir İdaresi Başkanlığı", "Sosyal Güvenlik Kurumu (SGK)", "Ticaret Bakanlığı", "UETS / Adalet Bakanlığı"])
+        ed_birim = QtWidgets.QLineEdit("Çankaya Vergi Dairesi")
+        ed_tur = QtWidgets.QLineEdit("Ödeme Emri / Bilgi İsteme Yazısı")
+        ed_no = QtWidgets.QLineEdit(f"ETB-{len(self._load_records()) + 1:04d}")
+        fl.addRow("Kurum:", cmb_k)
+        fl.addRow("Gönderen Birim:", ed_birim)
+        fl.addRow("Belge Türü:", ed_tur)
+        fl.addRow("Belge No:", ed_no)
+
+        btns = QtWidgets.QHBoxLayout()
+        b_ok = zirve_metal_btn("Kaydet (F2)", text_color="#0F5132", min_h=25)
+        b_ok.clicked.connect(dlg.accept)
+        b_cancel = zirve_metal_btn("Vazgeç", min_h=25)
+        b_cancel.clicked.connect(dlg.reject)
+        btns.addStretch(1)
+        btns.addWidget(b_ok)
+        btns.addWidget(b_cancel)
+        fl.addRow(btns)
+
+        if dlg.exec_() == QtWidgets.QDialog.Accepted:
+            self.add_tebligat(
+                kurum=cmb_k.currentText(),
+                gonderen_birim=ed_birim.text(),
+                belge_turu=ed_tur.text(),
+                belge_no=ed_no.text(),
+            )
+
+
+class ZirveVadesiGelmisFaturalarDialog(QtWidgets.QDialog):
+    """Zirve Vadesi Gelmiş Faturalar ve Gecikme Takibi ekranı (fatura/10.png)."""
+
+    def __init__(
+        self,
+        repo: Repository,
+        firma_id: int,
+        parent: QtWidgets.QWidget | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+
+        self.setWindowTitle("Vadesi Gelmiş Faturalar ve Gecikme Takibi")
+        self.resize(1020, 560)
+        self.setModal(True)
+        self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+
+        root = QtWidgets.QVBoxLayout(self)
+        root.setContentsMargins(10, 10, 10, 10)
+        root.setSpacing(8)
+
+        flt = QtWidgets.QHBoxLayout()
+        flt.setSpacing(6)
+        flt.addWidget(zirve_field_label("Referans Tarihi:", "blue"))
+        self.dt_referans = QtWidgets.QDateEdit(QtCore.QDate.currentDate())
+        self.dt_referans.setCalendarPopup(True)
+        self.dt_referans.setDisplayFormat("dd.MM.yyyy")
+        self.dt_referans.dateChanged.connect(self.refresh_list)
+        flt.addWidget(self.dt_referans)
+
+        flt.addWidget(zirve_field_label("Tür:", "blue"))
+        self.cmb_tur = QtWidgets.QComboBox()
+        self.cmb_tur.addItems(["Hepsi", "SATIS", "ALIS"])
+        self.cmb_tur.currentIndexChanged.connect(self.refresh_list)
+        flt.addWidget(self.cmb_tur)
+
+        flt.addWidget(zirve_field_label("Cari:", "blue"))
+        self.txt_cari_ara = QtWidgets.QLineEdit()
+        self.txt_cari_ara.setPlaceholderText("Cari ünvanı veya fatura no...")
+        self.txt_cari_ara.textChanged.connect(self.refresh_list)
+        flt.addWidget(self.txt_cari_ara, 1)
+
+        self.btn_filtrele = zirve_metal_btn("Filtrele (F2)", min_h=24)
+        self.btn_filtrele.clicked.connect(self.refresh_list)
+        self.btn_excel = zirve_metal_btn("Excel / CSV", min_h=24)
+        self.btn_excel.clicked.connect(self._export_csv)
+        self.btn_kapat = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
+        self.btn_kapat.clicked.connect(self.reject)
+        flt.addWidget(self.btn_filtrele)
+        flt.addWidget(self.btn_excel)
+        flt.addWidget(self.btn_kapat)
+        root.addLayout(flt)
+
+        self.tbl_vade = QtWidgets.QTableWidget(0, 8)
+        self.tbl_vade.setHorizontalHeaderLabels(
+            [
+                "Fatura Tarihi",
+                "Vade Tarihi",
+                "Fatura No",
+                "Fatura Türü",
+                "Cari Ünvanı",
+                "Gecikme (Gün)",
+                "KDV Dahil Tutar (TL)",
+                "Durum",
+            ]
+        )
+        self.tbl_vade.setStyleSheet(ZIRVE_BLUE_GRID_CSS)
+        self.tbl_vade.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl_vade.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_vade.setAlternatingRowColors(True)
+        self.tbl_vade.verticalHeader().setVisible(False)
+        self.tbl_vade.horizontalHeader().setSectionResizeMode(4, QtWidgets.QHeaderView.Stretch)
+        self.tbl_vade.setColumnWidth(5, 110)
+        self.tbl_vade.setColumnWidth(6, 150)
+        self.tbl_vade.setColumnWidth(7, 145)
+        root.addWidget(self.tbl_vade, 1)
+
+        self.lbl_ozet = QtWidgets.QLabel("Toplam Fatura: 0 | Toplam Tutar: 0,00 TL")
+        self.lbl_ozet.setStyleSheet(
+            "background: #EAEAEA; border: 1px solid #BDBDBD; padding: 5px 10px; font-weight: bold; color: #8B0000;"
+        )
+        root.addWidget(self.lbl_ozet)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, activated=self.refresh_list)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, activated=self.reject)
+
+        self.refresh_list()
+
+    @staticmethod
+    def _parse_qdate(s: str) -> QtCore.QDate:
+        txt = str(s or "").strip()
+        for fmt in ("yyyy-MM-dd", "dd.MM.yyyy"):
+            qd = QtCore.QDate.fromString(txt[:10], fmt)
+            if qd.isValid():
+                return qd
+        return QtCore.QDate.currentDate()
+
+    def refresh_list(self) -> None:
+        ref_date = self.dt_referans.date()
+        tur_flt = self.cmb_tur.currentText()
+        q = self.txt_cari_ara.text().strip().lower()
+
+        faturalar = self.repo.list_faturalar(self.firma_id)
+        rows: list[tuple[str, str, str, str, str, int, float, str]] = []
+        toplam = 0.0
+        for f in faturalar:
+            ftur = str(f.get("fatura_turu") or "SATIS").upper()
+            if tur_flt != "Hepsi" and tur_flt not in ftur:
+                continue
+            cari_ad = str(f.get("cari_unvan") or "")
+            fno = str(f.get("fatura_no") or "")
+            if q and q not in cari_ad.lower() and q not in fno.lower():
+                continue
+            f_tarih = str(f.get("tarih") or "")
+            v_tarih = str(f.get("vade_tarihi") or f_tarih)
+            qd_vade = self._parse_qdate(v_tarih)
+            gecikme = qd_vade.daysTo(ref_date)
+            if gecikme < 0:
+                continue
+            tutar = float(f.get("genel_toplam") or 0.0)
+            toplam += tutar
+            durum = f"{gecikme} Gün Gecikmiş" if gecikme > 0 else "Bugün Vadesi Doluyor"
+            rows.append(
+                (
+                    self._parse_qdate(f_tarih).toString("dd.MM.yyyy"),
+                    qd_vade.toString("dd.MM.yyyy"),
+                    fno,
+                    ftur,
+                    cari_ad,
+                    gecikme,
+                    tutar,
+                    durum,
+                )
+            )
+
+        self.tbl_vade.setRowCount(len(rows))
+        for r_i, r in enumerate(rows):
+            vals = [r[0], r[1], r[2], r[3], r[4], str(r[5]), fmt_money(r[6]), r[7]]
+            for c_i, val in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(val)
+                if c_i in (5, 6):
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                if r[5] > 0 and c_i in (5, 7):
+                    it.setForeground(QtGui.QColor("#8B0000"))
+                self.tbl_vade.setItem(r_i, c_i, it)
+
+        self.lbl_ozet.setText(f"Toplam Fatura: {len(rows)} | Toplam Tutar: {fmt_money(toplam)} TL")
+
+    def _export_csv(self) -> None:
+        from zirvepardus.ui.widgets import export_table_to_csv
+
+        export_table_to_csv(self, self.tbl_vade, "vadesi_gelmis_faturalar.csv")
+
+
+
 
 
 

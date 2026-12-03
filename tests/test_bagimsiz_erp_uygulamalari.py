@@ -2181,6 +2181,56 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertTrue(hasattr(iw, "zb_kdv_beyan"))
         win_i.close()
 
+    def test_zirve_e_tebligat_ve_vadesi_gelmis_faturalar(self) -> None:
+        from PyQt5 import QtCore, QtWidgets
+        from zirvepardus.ui.fatura_irsaliye import FaturaModuleWidget
+        from zirvepardus.ui.login_firma import FirmaBilgileriWidget
+        from zirvepardus.ui.zirve_finansman_dialogs import (
+            ZirveETebligatDialog,
+            ZirveVadesiGelmisFaturalarDialog,
+        )
+
+        QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+
+        # 1. ZirveETebligatDialog: ekle, okundu işaretle, KV kalıcılığı doğrula
+        d_etb = ZirveETebligatDialog(self.repo, self.firma_id)
+        d_etb.add_tebligat(
+            kurum="Gelir İdaresi Başkanlığı",
+            gonderen_birim="Çankaya Vergi Dairesi",
+            belge_turu="Bilgi İsteme Yazısı",
+            belge_no="ETB-2026-01",
+        )
+        self.assertEqual(d_etb.tbl_tebligat.rowCount(), 1)
+        self.assertEqual(d_etb.tbl_tebligat.item(0, 6).text(), "Hayır")
+        d_etb.tbl_tebligat.selectRow(0)
+        d_etb.show_selected_tebligat(show_msg=False)
+        self.assertEqual(d_etb.tbl_tebligat.item(0, 6).text(), "Evet")
+
+        d_etb2 = ZirveETebligatDialog(self.repo, self.firma_id)
+        self.assertEqual(d_etb2.tbl_tebligat.rowCount(), 1)
+        self.assertEqual(d_etb2.tbl_tebligat.item(0, 6).text(), "Evet")
+
+        # 2. ZirveVadesiGelmisFaturalarDialog: gecikme gününü ve listeyi doğrula
+        d_vade = ZirveVadesiGelmisFaturalarDialog(self.repo, self.firma_id)
+        d_vade.dt_referans.setDate(QtCore.QDate.currentDate().addDays(365))
+        d_vade.refresh_list()
+        faturalar = self.repo.list_faturalar(self.firma_id)
+        if faturalar:
+            self.assertGreaterEqual(d_vade.tbl_vade.rowCount(), 1)
+
+        # 3. Modül buton bağlantıları
+        win_fb = QtWidgets.QMainWindow()
+        win_fb.arayuz_profili = "KLASIK"
+        fb = FirmaBilgileriWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_fb)
+        self.assertTrue(hasattr(fb, "zb_tebligat"))
+        win_fb.close()
+
+        win_fm = QtWidgets.QMainWindow()
+        win_fm.arayuz_profili = "KLASIK"
+        fm = FaturaModuleWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_fm)
+        self.assertTrue(hasattr(fm, "z_vade"))
+        win_fm.close()
+
 
 if __name__ == "__main__":
     unittest.main()

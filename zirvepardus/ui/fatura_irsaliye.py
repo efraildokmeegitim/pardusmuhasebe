@@ -362,6 +362,9 @@ class FaturaModuleWidget(QtWidgets.QWidget):
                 top_zirve.addWidget(zb, 0, idx_b)
             for idx_b, zb in enumerate([z_b7, z_b8, z_b9, z_b10, z_b11, z_b12]):
                 top_zirve.addWidget(zb, 1, idx_b)
+            self.z_vade = zirve_metal_btn("Vadesi Gelmiş Faturalar", text_color="#4C1D95", min_h=23)
+            self.z_vade.clicked.connect(self.open_vadesi_gelmis_faturalar_dialog)
+            top_zirve.addWidget(self.z_vade, 2, 0, 1, 2)
             vbox.addLayout(top_zirve)
 
         self.tabs = QtWidgets.QTabWidget()
@@ -444,6 +447,12 @@ class FaturaModuleWidget(QtWidgets.QWidget):
         from zirvepardus.ui.zirve_finansman_dialogs import ZirveFaturaRaporDialog
 
         dlg = ZirveFaturaRaporDialog(self.repo, self.firma_id, parent=self)
+        dlg.exec_()
+
+    def open_vadesi_gelmis_faturalar_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveVadesiGelmisFaturalarDialog
+
+        dlg = ZirveVadesiGelmisFaturalarDialog(self.repo, self.firma_id, parent=self)
         dlg.exec_()
 
     # ------------------------------------------------------------------

@@ -1472,6 +1472,7 @@ class FirmaBilgileriWidget(QtWidgets.QWidget):
             zb_mat = zirve_metal_btn("Matrah Artırımı (7440)", min_h=24)
             zb_dt = zirve_metal_btn("Defter Tasdik", min_h=24)
             zb_gk = zirve_metal_btn("Genel Kurul", min_h=24)
+            self.zb_tebligat = zirve_metal_btn("e-Tebligat", min_h=24)
             zb_kap = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
             zb_yf.clicked.connect(self._open_yeni_firma_dialog)
             zb_kay.clicked.connect(self.save)
@@ -1480,11 +1481,12 @@ class FirmaBilgileriWidget(QtWidgets.QWidget):
             zb_mat.clicked.connect(self.open_matrah_artirimi_dialog)
             zb_dt.clicked.connect(self.open_defter_tasdik_dialog)
             zb_gk.clicked.connect(self.open_genel_kurul_dialog)
+            self.zb_tebligat.clicked.connect(self.open_etebligat_dialog)
             self.zb_mat = zb_mat
             self.zb_dt = zb_dt
             self.zb_gk = zb_gk
             zb_kap.clicked.connect(self.close_cb)
-            for zb in (zb_yf, zb_kay, zb_yaz, zb_gun, zb_mat, zb_dt, zb_gk, zb_kap):
+            for zb in (zb_yf, zb_kay, zb_yaz, zb_gun, zb_mat, zb_dt, zb_gk, self.zb_tebligat, zb_kap):
                 z_bar.addWidget(zb, 1)
             vbox.addLayout(z_bar)
 
@@ -2239,6 +2241,12 @@ class FirmaBilgileriWidget(QtWidgets.QWidget):
         from zirvepardus.ui.zirve_finansman_dialogs import ZirveGenelKurulDialog
 
         dlg = ZirveGenelKurulDialog(self.repo, self.firma_id, parent=self)
+        dlg.exec_()
+
+    def open_etebligat_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveETebligatDialog
+
+        dlg = ZirveETebligatDialog(self.repo, self.firma_id, parent=self)
         dlg.exec_()
 
     def _open_yeni_firma_dialog(self) -> None:
