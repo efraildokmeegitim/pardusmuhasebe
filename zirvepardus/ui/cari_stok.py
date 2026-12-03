@@ -1474,7 +1474,18 @@ class CariModuleWidget(QtWidgets.QWidget):
         self.txt_ara.setObjectName("SearchInput")
         self.txt_ara.textChanged.connect(self.refresh_cariler)
         self.cmb_tip_filtre = QtWidgets.QComboBox()
-        for lbl, val in [("HEPSİ", "all"), ("ALICI", "alici"), ("SATICI", "satici"), ("BORÇLU (B)", "borc"), ("ALACAKLI (A)", "alacak")]:
+        for lbl, val in [
+            ("HEPSİ", "all"),
+            ("ALICI", "alici"),
+            ("SATICI", "satici"),
+            ("HER İKİSİ", "her_ikisi"),
+            ("ORTAK", "ortak"),
+            ("ÖZEL CARİ", "ozel"),
+            ("PERSONEL", "personel"),
+            ("PLASİYER", "plasiyer"),
+            ("BORÇLU (B)", "borc"),
+            ("ALACAKLI (A)", "alacak"),
+        ]:
             self.cmb_tip_filtre.addItem(lbl, val)
         self.cmb_tip_filtre.setFixedWidth(115)
         self.cmb_tip_filtre.currentIndexChanged.connect(lambda: self._set_filter_kategori(str(self.cmb_tip_filtre.currentData() or "all")))
@@ -2121,6 +2132,16 @@ class CariModuleWidget(QtWidgets.QWidget):
             rows = [r for r in rows if r["cari_tipi"] == "ALICI" or r["muhasebe_kodu"].startswith("120")]
         elif cat == "satici":
             rows = [r for r in rows if r["cari_tipi"] == "SATICI" or r["muhasebe_kodu"].startswith("320")]
+        elif cat in ("her_ikisi", "ortak", "ozel", "personel", "plasiyer"):
+            tip_map = {
+                "her_ikisi": ("HER_IKISI", "HER İKİSİ", "ALICI/SATICI"),
+                "ortak": ("ORTAK",),
+                "ozel": ("OZEL", "ÖZEL CARİ", "OZEL CARI"),
+                "personel": ("PERSONEL",),
+                "plasiyer": ("PLASIYER", "PLASİYER"),
+            }
+            targets = tip_map[cat]
+            rows = [r for r in rows if str(r.get("cari_tipi") or "").upper() in targets]
 
         # Mini KPI Kartlarını Güncelle
         tum_cariler = self.repo.list_cariler(self.firma_id)
@@ -3227,19 +3248,35 @@ class StokModuleWidget(QtWidgets.QWidget):
 
             z_top = QtWidgets.QHBoxLayout()
             z_top.setSpacing(6)
-            zb_yeni = zirve_metal_btn("Yeni Stok Kartı (F3)", min_h=24, primary_blue=True)
-            zb_duz = zirve_metal_btn("Kart İncele - Düzelt (F4)", min_h=24)
-            zb_depo = zirve_metal_btn("Depo Durumu (F7)", min_h=24)
-            zb_seri = zirve_metal_btn("Seri No Takibi", min_h=24)
-            zb_sil = zirve_metal_btn("Kart Sil (Ctrl+Del)", min_h=24)
-            zb_kap = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
-            zb_yeni.clicked.connect(self.open_new_stok_dialog)
-            zb_duz.clicked.connect(self.open_edit_stok_dialog)
-            zb_depo.clicked.connect(self.show_depo_durumu_dialog)
-            zb_seri.clicked.connect(self.show_seri_no_takip_dialog)
-            zb_sil.clicked.connect(self.delete_current_stok)
-            zb_kap.clicked.connect(self.close_cb)
-            for zb in (zb_yeni, zb_duz, zb_depo, zb_seri, zb_sil, zb_kap):
+            self.zb_yeni = zirve_metal_btn("Yeni Stok Kartı (F3)", min_h=24, primary_blue=True)
+            self.zb_duz = zirve_metal_btn("Kart İncele - Düzelt (F4)", min_h=24)
+            self.zb_kopya = zirve_metal_btn("Kart Kopyala (F6)", min_h=24)
+            self.zb_depo = zirve_metal_btn("Depo Durumu (F7)", min_h=24)
+            self.zb_seri = zirve_metal_btn("Seri No Takibi", min_h=24)
+            self.zb_rapor = zirve_metal_btn("Raporlar (F5)", text_color="#8B0000", min_h=24)
+            self.zb_yazdir = zirve_metal_btn("Yazdır (F8)", min_h=24)
+            self.zb_sil = zirve_metal_btn("Kart Sil (Ctrl+Del)", min_h=24)
+            self.zb_kap = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
+            self.zb_yeni.clicked.connect(self.open_new_stok_dialog)
+            self.zb_duz.clicked.connect(self.open_edit_stok_dialog)
+            self.zb_kopya.clicked.connect(self.copy_selected_stok)
+            self.zb_depo.clicked.connect(self.show_depo_durumu_dialog)
+            self.zb_seri.clicked.connect(self.show_seri_no_takip_dialog)
+            self.zb_rapor.clicked.connect(lambda: self.tabs.setCurrentIndex(self.tabs.count() - 1))
+            self.zb_yazdir.clicked.connect(self.handle_f8)
+            self.zb_sil.clicked.connect(self.delete_current_stok)
+            self.zb_kap.clicked.connect(self.close_cb)
+            for zb in (
+                self.zb_yeni,
+                self.zb_duz,
+                self.zb_kopya,
+                self.zb_depo,
+                self.zb_seri,
+                self.zb_rapor,
+                self.zb_yazdir,
+                self.zb_sil,
+                self.zb_kap,
+            ):
                 z_top.addWidget(zb, 1)
             vbox.insertLayout(0, z_top)
             apply_zirve_classic_to_widget(self, primary_table=self.tbl_stok)
@@ -4032,6 +4069,20 @@ class StokModuleWidget(QtWidgets.QWidget):
         from zirvepardus.ui.erp_forms import open_stok_kart_form
 
         open_stok_kart_form(self, mode="NEW", stok_data=None)
+
+    def copy_selected_stok(self) -> None:
+        if not self.secili_stok_id:
+            if QtWidgets.QApplication.platformName() != "offscreen":
+                QtWidgets.QMessageBox.information(self, "Bilgi", "Lütfen kopyalamak istediğiniz stok kartını seçiniz.")
+            return
+        stok_data = dict(self.repo.get_stok(self.secili_stok_id) or {})
+        if not stok_data:
+            return
+        stok_data.pop("id", None)
+        stok_data["kod"] = f"{stok_data.get('kod', 'STK')}-K"
+        from zirvepardus.ui.erp_forms import open_stok_kart_form
+
+        open_stok_kart_form(self, mode="NEW", stok_data=stok_data)
 
     def open_inspect_stok_dialog(self) -> None:
         if not self.secili_stok_id:

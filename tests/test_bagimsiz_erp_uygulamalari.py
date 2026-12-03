@@ -2067,6 +2067,58 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         win.close()
         app.processEvents()
 
+    def test_banka_sirket_kk_cari_filtre_ve_stok_kisayollari(self) -> None:
+        from PyQt5 import QtCore, QtGui, QtWidgets
+        from zirvepardus.ui.cari_stok import CariModuleWidget, StokModuleWidget
+        from zirvepardus.ui.finans_kasa_banka import BankaModuleWidget
+        from zirvepardus.ui.zirve_classic_theme import install_window_maximize_support
+
+        app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+        flt = install_window_maximize_support(app)
+
+        # 1. BankaModuleWidget -> 4. alt sekme: Şirket Kredi Kartları
+        win_b = QtWidgets.QMainWindow()
+        win_b.arayuz_profili = "KLASIK"
+        bm = BankaModuleWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_b)
+        self.assertEqual(bm.bottom_tabs.count(), 4)
+        self.assertEqual(bm.bottom_tabs.tabText(3), "Şirket Kredi Kartları")
+        bm.add_sirket_kk("SKK-01", "GARANTİ BONUS BUSINESS", "4321", limit=100000.0)
+        bm.add_sirket_kk_hareket("SKK-01", "HARCAMA", 15000.0, "Yakıt ve Ofis", "KK-001", taksit=3)
+        bm.add_sirket_kk_hareket("SKK-01", "ODEME", 5000.0, "Kısmi Ekstre Ödemesi", "KK-002", taksit=1)
+        self.assertEqual(bm.tbl_sirket_kk.rowCount(), 1)
+        self.assertIn("10.000,00", bm.tbl_sirket_kk.item(0, 4).text())
+        self.assertIn("90.000,00", bm.tbl_sirket_kk.item(0, 5).text())
+        self.assertEqual(bm.tbl_sirket_kk_har.rowCount(), 2)
+
+        bm2 = BankaModuleWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_b)
+        self.assertEqual(bm2.tbl_sirket_kk.rowCount(), 1)
+        self.assertIn("90.000,00", bm2.tbl_sirket_kk.item(0, 5).text())
+
+        # 2. CariModuleWidget -> Zirve Cari Tipi Filtreleri
+        win_c = QtWidgets.QMainWindow()
+        win_c.arayuz_profili = "KLASIK"
+        cm = CariModuleWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_c)
+        items = [cm.cmb_tip_filtre.itemText(i) for i in range(cm.cmb_tip_filtre.count())]
+        for expected in ("HEPSİ", "ALICI", "SATICI", "HER İKİSİ", "ORTAK", "ÖZEL CARİ", "PERSONEL", "PLASİYER"):
+            self.assertIn(expected, items)
+
+        # 3. StokModuleWidget -> Klasik Zirve Üst Bar ve Kısayollar (F5, Esc)
+        win_s = QtWidgets.QMainWindow()
+        win_s.arayuz_profili = "KLASIK"
+        closed_s = []
+        sm = StokModuleWidget(self.repo, self.firma_id, close_cb=lambda: closed_s.append(True), parent=win_s)
+        for attr in ("zb_yeni", "zb_duz", "zb_kopya", "zb_depo", "zb_seri", "zb_rapor", "zb_yazdir", "zb_sil", "zb_kap"):
+            self.assertTrue(hasattr(sm, attr), f"Eksik Stok butonu: {attr}")
+        win_s.setCentralWidget(sm)
+        win_s.show()
+        app.processEvents()
+        self.assertTrue(flt.eventFilter(sm.tbl_stok, QtGui.QKeyEvent(QtCore.QEvent.KeyPress, QtCore.Qt.Key_F5, QtCore.Qt.NoModifier)))
+        self.assertEqual(sm.tabs.currentIndex(), sm.tabs.count() - 1)
+        self.assertTrue(flt.eventFilter(sm.tbl_stok, QtGui.QKeyEvent(QtCore.QEvent.KeyPress, QtCore.Qt.Key_Escape, QtCore.Qt.NoModifier)))
+        self.assertEqual(len(closed_s), 1)
+        win_s.close()
+        app.processEvents()
+
 
 if __name__ == "__main__":
     unittest.main()

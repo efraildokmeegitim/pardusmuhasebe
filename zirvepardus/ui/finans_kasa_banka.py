@@ -1285,6 +1285,7 @@ class BankaModuleWidget(QtWidgets.QWidget):
         self.bottom_tabs.addTab(self.table, "Banka Hareketleri")
         self.bottom_tabs.addTab(self._build_pos_tab(), "Pos Hareketleri")
         self.bottom_tabs.addTab(self._build_kredi_tab(), "Banka Kredileri")
+        self.bottom_tabs.addTab(self._build_sirket_kk_tab(), "Şirket Kredi Kartları")
         bv.addWidget(self.bottom_tabs, 1)
 
         self.lbl_bakiye = QtWidgets.QLabel("Genel Toplam")
@@ -1817,6 +1818,327 @@ class BankaModuleWidget(QtWidgets.QWidget):
         v.addWidget(self.tbl_kredi_plan, 1)
         self.hesapla_kredi_plani()
         return w
+
+    def _build_sirket_kk_tab(self) -> QtWidgets.QWidget:
+        from zirvepardus.ui.zirve_classic_theme import (
+            ZIRVE_BLUE_GRID_CSS,
+            ZIRVE_SILVER_GRID_CSS,
+            zirve_metal_btn,
+        )
+
+        w = QtWidgets.QWidget()
+        v = QtWidgets.QVBoxLayout(w)
+        v.setContentsMargins(6, 6, 6, 6)
+        v.setSpacing(6)
+
+        bar = QtWidgets.QHBoxLayout()
+        bar.setSpacing(5)
+        self.btn_skk_yeni = zirve_metal_btn("Yeni Şirket Kartı", text_color="#0F5132", min_h=24)
+        self.btn_skk_yeni.clicked.connect(self._open_yeni_sirket_kk_dialog)
+        self.btn_skk_harcama = zirve_metal_btn("Harcama Ekle", min_h=24)
+        self.btn_skk_harcama.clicked.connect(lambda: self._open_sirket_kk_islem_dialog("HARCAMA"))
+        self.btn_skk_odeme = zirve_metal_btn("Ekstre Ödemesi", min_h=24)
+        self.btn_skk_odeme.clicked.connect(lambda: self._open_sirket_kk_islem_dialog("ODEME"))
+        self.btn_skk_sil = zirve_metal_btn("Kart Sil", text_color="#8B0000", min_h=24)
+        self.btn_skk_sil.clicked.connect(self._delete_selected_sirket_kk)
+
+        for b in (self.btn_skk_yeni, self.btn_skk_harcama, self.btn_skk_odeme, self.btn_skk_sil):
+            bar.addWidget(b)
+        bar.addStretch(1)
+        v.addLayout(bar)
+
+        self.tbl_sirket_kk = QtWidgets.QTableWidget(0, 9)
+        self.tbl_sirket_kk.setHorizontalHeaderLabels(
+            [
+                "Kart Kodu",
+                "Kart Adı / Banka",
+                "Kart No (Son 4)",
+                "Limit (TL)",
+                "Kullanılan (TL)",
+                "Kalan Limit (TL)",
+                "Hesap Kesim",
+                "Son Ödeme",
+                "Muh. Kodu",
+            ]
+        )
+        self.tbl_sirket_kk.setStyleSheet(ZIRVE_BLUE_GRID_CSS)
+        self.tbl_sirket_kk.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl_sirket_kk.setSelectionMode(QtWidgets.QAbstractItemView.SingleSelection)
+        self.tbl_sirket_kk.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_sirket_kk.setAlternatingRowColors(True)
+        self.tbl_sirket_kk.verticalHeader().setVisible(False)
+        self.tbl_sirket_kk.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
+        self.tbl_sirket_kk.setColumnWidth(2, 118)
+        self.tbl_sirket_kk.setColumnWidth(5, 122)
+        self.tbl_sirket_kk.itemSelectionChanged.connect(self._refresh_sirket_kk_hareketler)
+        v.addWidget(self.tbl_sirket_kk, 2)
+
+        self.tbl_sirket_kk_har = QtWidgets.QTableWidget(0, 6)
+        self.tbl_sirket_kk_har.setHorizontalHeaderLabels(
+            ["Tarih", "Evrak No", "İşlem Türü", "Açıklama", "Taksit", "Tutar (TL)"]
+        )
+        self.tbl_sirket_kk_har.setStyleSheet(ZIRVE_SILVER_GRID_CSS)
+        self.tbl_sirket_kk_har.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.tbl_sirket_kk_har.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.tbl_sirket_kk_har.setAlternatingRowColors(True)
+        self.tbl_sirket_kk_har.verticalHeader().setVisible(False)
+        self.tbl_sirket_kk_har.horizontalHeader().setSectionResizeMode(3, QtWidgets.QHeaderView.Stretch)
+        v.addWidget(self.tbl_sirket_kk_har, 2)
+
+        self._refresh_sirket_kk_tables()
+        return w
+
+    def _load_sirket_kk_data(self) -> list[dict[str, Any]]:
+        from zirvepardus.ui.zirve_finansman_dialogs import _load_kv_json
+
+        data = _load_kv_json(self.repo, f"zirve_sirket_kk_{self.firma_id}", [])
+        return data if isinstance(data, list) else []
+
+    def _save_sirket_kk_data(self, data: list[dict[str, Any]]) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import _save_kv_json
+
+        _save_kv_json(self.repo, f"zirve_sirket_kk_{self.firma_id}", data)
+
+    def add_sirket_kk(
+        self,
+        kod: str,
+        ad: str,
+        son4: str = "0000",
+        limit: float = 50000.0,
+        kesim_gunu: int = 15,
+        son_odeme_gunu: int = 25,
+        muh_kodu: str = "309.01",
+    ) -> dict[str, Any]:
+        kartlar = self._load_sirket_kk_data()
+        kart = {
+            "kod": kod.strip().upper(),
+            "ad": ad.strip(),
+            "son4": son4.strip()[-4:] or "0000",
+            "limit": round(float(limit), 2),
+            "kesim_gunu": int(kesim_gunu),
+            "son_odeme_gunu": int(son_odeme_gunu),
+            "muh_kodu": muh_kodu.strip() or "309.01",
+            "hareketler": [],
+        }
+        kartlar.append(kart)
+        self._save_sirket_kk_data(kartlar)
+        self._refresh_sirket_kk_tables()
+        return kart
+
+    def add_sirket_kk_hareket(
+        self,
+        kart_kodu: str,
+        islem_turu: str,
+        tutar: float,
+        aciklama: str = "",
+        evrak_no: str = "",
+        taksit: int = 1,
+        tarih: str | None = None,
+    ) -> dict[str, Any] | None:
+        kartlar = self._load_sirket_kk_data()
+        target = next((k for k in kartlar if str(k.get("kod", "")).upper() == kart_kodu.strip().upper()), None)
+        if target is None:
+            return None
+        hareket = {
+            "tarih": tarih or QtCore.QDate.currentDate().toString("dd.MM.yyyy"),
+            "evrak_no": evrak_no.strip() or f"KK-{len(target.get('hareketler', [])) + 1:03d}",
+            "islem_turu": islem_turu.upper(),
+            "aciklama": aciklama.strip(),
+            "taksit": max(1, int(taksit)),
+            "tutar": round(float(tutar), 2),
+        }
+        target.setdefault("hareketler", []).append(hareket)
+        self._save_sirket_kk_data(kartlar)
+        self._refresh_sirket_kk_tables()
+        return hareket
+
+    def _refresh_sirket_kk_tables(self) -> None:
+        if not hasattr(self, "tbl_sirket_kk"):
+            return
+        kartlar = self._load_sirket_kk_data()
+        prev_row = self.tbl_sirket_kk.currentRow()
+        self.tbl_sirket_kk.blockSignals(True)
+        self.tbl_sirket_kk.setRowCount(len(kartlar))
+        for i, k in enumerate(kartlar):
+            harcamalar = sum(
+                float(h.get("tutar") or 0.0)
+                for h in k.get("hareketler", [])
+                if str(h.get("islem_turu", "")).upper() == "HARCAMA"
+            )
+            odemeler = sum(
+                float(h.get("tutar") or 0.0)
+                for h in k.get("hareketler", [])
+                if str(h.get("islem_turu", "")).upper() == "ODEME"
+            )
+            kullanilan = max(0.0, harcamalar - odemeler)
+            limit = float(k.get("limit") or 0.0)
+            kalan = limit - kullanilan
+            vals = [
+                str(k.get("kod", "")),
+                str(k.get("ad", "")),
+                str(k.get("son4", "")),
+                fmt_money(limit),
+                fmt_money(kullanilan),
+                fmt_money(kalan),
+                f"Ayın {k.get('kesim_gunu', 15)}'i",
+                f"Ayın {k.get('son_odeme_gunu', 25)}'i",
+                str(k.get("muh_kodu", "309.01")),
+            ]
+            for c_i, val in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(val)
+                if c_i in (3, 4, 5):
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.tbl_sirket_kk.setItem(i, c_i, it)
+        self.tbl_sirket_kk.blockSignals(False)
+        if kartlar:
+            sel = prev_row if 0 <= prev_row < len(kartlar) else 0
+            self.tbl_sirket_kk.selectRow(sel)
+        self._refresh_sirket_kk_hareketler()
+
+    def _refresh_sirket_kk_hareketler(self) -> None:
+        if not hasattr(self, "tbl_sirket_kk_har"):
+            return
+        kartlar = self._load_sirket_kk_data()
+        row = self.tbl_sirket_kk.currentRow()
+        if row < 0 or row >= len(kartlar):
+            self.tbl_sirket_kk_har.setRowCount(0)
+            return
+        hareketler = kartlar[row].get("hareketler", [])
+        self.tbl_sirket_kk_har.setRowCount(len(hareketler))
+        for i, h in enumerate(hareketler):
+            vals = [
+                str(h.get("tarih", "")),
+                str(h.get("evrak_no", "")),
+                str(h.get("islem_turu", "")),
+                str(h.get("aciklama", "")),
+                str(h.get("taksit", 1)),
+                fmt_money(float(h.get("tutar") or 0.0)),
+            ]
+            for c_i, val in enumerate(vals):
+                it = QtWidgets.QTableWidgetItem(val)
+                if c_i in (4, 5):
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.tbl_sirket_kk_har.setItem(i, c_i, it)
+
+    def _open_yeni_sirket_kk_dialog(self) -> None:
+        from zirvepardus.ui.zirve_classic_theme import ZIRVE_FORM_DIALOG_QSS, zirve_metal_btn
+
+        dlg = QtWidgets.QDialog(self)
+        dlg.setWindowTitle("Yeni Şirket Kredi Kartı")
+        dlg.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+        dlg.resize(400, 270)
+        fl = QtWidgets.QFormLayout(dlg)
+        fl.setContentsMargins(12, 12, 12, 12)
+        fl.setSpacing(8)
+
+        kartlar = self._load_sirket_kk_data()
+        ed_kod = QtWidgets.QLineEdit(f"SKK-{len(kartlar) + 1:02d}")
+        ed_ad = QtWidgets.QLineEdit()
+        ed_son4 = QtWidgets.QLineEdit("0000")
+        spn_lim = QtWidgets.QDoubleSpinBox()
+        spn_lim.setRange(0.0, 99_999_999.0)
+        spn_lim.setValue(50000.0)
+        spn_kesim = QtWidgets.QSpinBox()
+        spn_kesim.setRange(1, 31)
+        spn_kesim.setValue(15)
+        spn_son = QtWidgets.QSpinBox()
+        spn_son.setRange(1, 31)
+        spn_son.setValue(25)
+        ed_muh = QtWidgets.QLineEdit("309.01")
+
+        fl.addRow("Kart Kodu:", ed_kod)
+        fl.addRow("Kart Adı / Banka:", ed_ad)
+        fl.addRow("Kart Son 4 Hane:", ed_son4)
+        fl.addRow("Kart Limiti (TL):", spn_lim)
+        fl.addRow("Hesap Kesim Günü:", spn_kesim)
+        fl.addRow("Son Ödeme Günü:", spn_son)
+        fl.addRow("Muhasebe Kodu:", ed_muh)
+
+        btns = QtWidgets.QHBoxLayout()
+        b_ok = zirve_metal_btn("Kaydet (F2)", text_color="#0F5132", min_h=25)
+        b_ok.clicked.connect(dlg.accept)
+        b_cancel = zirve_metal_btn("Vazgeç", min_h=25)
+        b_cancel.clicked.connect(dlg.reject)
+        btns.addStretch(1)
+        btns.addWidget(b_ok)
+        btns.addWidget(b_cancel)
+        fl.addRow(btns)
+
+        if dlg.exec_() == QtWidgets.QDialog.Accepted and ed_kod.text().strip() and ed_ad.text().strip():
+            self.add_sirket_kk(
+                kod=ed_kod.text(),
+                ad=ed_ad.text(),
+                son4=ed_son4.text(),
+                limit=spn_lim.value(),
+                kesim_gunu=spn_kesim.value(),
+                son_odeme_gunu=spn_son.value(),
+                muh_kodu=ed_muh.text(),
+            )
+
+    def _open_sirket_kk_islem_dialog(self, islem_turu: str) -> None:
+        from zirvepardus.ui.zirve_classic_theme import ZIRVE_FORM_DIALOG_QSS, zirve_metal_btn
+
+        kartlar = self._load_sirket_kk_data()
+        row = self.tbl_sirket_kk.currentRow()
+        if row < 0 or row >= len(kartlar):
+            QtWidgets.QMessageBox.information(self, "Bilgi", "Lütfen önce bir Şirket Kredi Kartı seçiniz.")
+            return
+        kart = kartlar[row]
+
+        dlg = QtWidgets.QDialog(self)
+        dlg.setWindowTitle("Şirket Kartı Harcaması" if islem_turu == "HARCAMA" else "Şirket Kartı Ekstre Ödemesi")
+        dlg.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+        dlg.resize(380, 210)
+        fl = QtWidgets.QFormLayout(dlg)
+        fl.setContentsMargins(12, 12, 12, 12)
+        fl.setSpacing(8)
+
+        dt_islem = QtWidgets.QDateEdit(QtCore.QDate.currentDate())
+        dt_islem.setCalendarPopup(True)
+        dt_islem.setDisplayFormat("dd.MM.yyyy")
+        ed_evrak = QtWidgets.QLineEdit(f"KK-{len(kart.get('hareketler', [])) + 1:03d}")
+        spn_tutar = QtWidgets.QDoubleSpinBox()
+        spn_tutar.setRange(0.01, 99_999_999.0)
+        spn_tutar.setValue(1000.0)
+        spn_taksit = QtWidgets.QSpinBox()
+        spn_taksit.setRange(1, 36)
+        ed_ack = QtWidgets.QLineEdit()
+
+        fl.addRow("Tarih:", dt_islem)
+        fl.addRow("Evrak No:", ed_evrak)
+        fl.addRow("Tutar (TL):", spn_tutar)
+        fl.addRow("Taksit:", spn_taksit)
+        fl.addRow("Açıklama:", ed_ack)
+
+        btns = QtWidgets.QHBoxLayout()
+        b_ok = zirve_metal_btn("Kaydet (F2)", text_color="#0F5132", min_h=25)
+        b_ok.clicked.connect(dlg.accept)
+        b_cancel = zirve_metal_btn("Vazgeç", min_h=25)
+        b_cancel.clicked.connect(dlg.reject)
+        btns.addStretch(1)
+        btns.addWidget(b_ok)
+        btns.addWidget(b_cancel)
+        fl.addRow(btns)
+
+        if dlg.exec_() == QtWidgets.QDialog.Accepted:
+            self.add_sirket_kk_hareket(
+                kart_kodu=str(kart.get("kod", "")),
+                islem_turu=islem_turu,
+                tutar=spn_tutar.value(),
+                aciklama=ed_ack.text(),
+                evrak_no=ed_evrak.text(),
+                taksit=spn_taksit.value(),
+                tarih=dt_islem.date().toString("dd.MM.yyyy"),
+            )
+
+    def _delete_selected_sirket_kk(self) -> None:
+        kartlar = self._load_sirket_kk_data()
+        row = self.tbl_sirket_kk.currentRow()
+        if row < 0 or row >= len(kartlar):
+            return
+        del kartlar[row]
+        self._save_sirket_kk_data(kartlar)
+        self._refresh_sirket_kk_tables()
 
     def open_banka_kredisi_dialog(self) -> None:
         from zirvepardus.ui.zirve_finansman_dialogs import ZirveBankaKredisiDialog
