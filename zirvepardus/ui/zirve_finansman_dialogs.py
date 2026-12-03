@@ -7027,6 +7027,827 @@ class ZirveTaksitliSatisDialog(QtWidgets.QDialog):
         export_table_to_csv(self, self.tbl_taksit, "taksit_plani.csv")
 
 
+class ZirveExcelVeriCekmeDialog(QtWidgets.QDialog):
+    """Zirve İşletme Defteri Excel'den Veri Çekme Formu (işl7.png)."""
+
+    def __init__(
+        self,
+        repo: Repository,
+        firma_id: int,
+        parent: QtWidgets.QWidget | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+        self._kv_key = f"zirve_excel_sablon_{self.firma_id}"
+        self.imported_count = 0
+
+        self.setWindowTitle("Excel'den Veri Çekme Formu")
+        self.resize(760, 620)
+        self.setModal(True)
+        self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+
+        root = QtWidgets.QVBoxLayout(self)
+        root.setContentsMargins(10, 10, 10, 10)
+        root.setSpacing(8)
+
+        grp_ust = QtWidgets.QGroupBox("Excel Dosyası Bilgileri")
+        ug = QtWidgets.QVBoxLayout(grp_ust)
+        ug.setContentsMargins(10, 12, 10, 10)
+        ug.setSpacing(6)
+
+        row_ack = QtWidgets.QHBoxLayout()
+        row_ack.addWidget(zirve_field_label("Açıklama - Excel Sayfa Adı :", "blue"))
+        self.ed_sayfa_ack = QtWidgets.QLineEdit("İşletme Defteri Aktarımı - Sayfa1")
+        row_ack.addWidget(self.ed_sayfa_ack, 1)
+        ug.addLayout(row_ack)
+
+        self.tbl_sayfalar = QtWidgets.QTableWidget(1, 3)
+        self.tbl_sayfalar.setHorizontalHeaderLabels(["Açıklama", "Excel Sayfa Adı", "Ondalık Simgesi"])
+        self.tbl_sayfalar.setStyleSheet(ZIRVE_BLUE_GRID_CSS)
+        self.tbl_sayfalar.verticalHeader().setVisible(False)
+        self.tbl_sayfalar.horizontalHeader().setSectionResizeMode(0, QtWidgets.QHeaderView.Stretch)
+        self.tbl_sayfalar.setColumnWidth(1, 135)
+        self.tbl_sayfalar.setColumnWidth(2, 135)
+        self.tbl_sayfalar.setFixedHeight(66)
+        for c, val in enumerate(["İşletme Defteri Aktarımı", "Sayfa1", ","]):
+            self.tbl_sayfalar.setItem(0, c, QtWidgets.QTableWidgetItem(val))
+        ug.addWidget(self.tbl_sayfalar)
+
+        ug.addWidget(zirve_field_label("Excel Sütun No - Zirve Tablo Sütun Adı", "blue"))
+        self.tbl_esleme = QtWidgets.QTableWidget(0, 2)
+        self.tbl_esleme.setHorizontalHeaderLabels(["Excel Sütun No", "Zirve Tablo Sütun Başlık Adı"])
+        self.tbl_esleme.setStyleSheet(ZIRVE_SILVER_GRID_CSS)
+        self.tbl_esleme.verticalHeader().setVisible(False)
+        self.tbl_esleme.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
+        self.tbl_esleme.setColumnWidth(0, 140)
+        ug.addWidget(self.tbl_esleme, 1)
+
+        btn_tab_row = QtWidgets.QHBoxLayout()
+        btn_tab_row.addStretch(1)
+        self.btn_tablo_kaydet = zirve_metal_btn("Tabloları Kaydet (F2)", min_h=25)
+        self.btn_tablo_kaydet.clicked.connect(lambda: self.save_template(show_msg=True))
+        btn_tab_row.addWidget(self.btn_tablo_kaydet)
+        btn_tab_row.addStretch(1)
+        ug.addLayout(btn_tab_row)
+        root.addWidget(grp_ust, 1)
+
+        grp_alt = QtWidgets.QGroupBox("Aktarım Ayarları ve Dosya Seçimi")
+        ag = QtWidgets.QGridLayout(grp_alt)
+        ag.setContentsMargins(10, 12, 10, 10)
+        ag.setHorizontalSpacing(10)
+        ag.setVerticalSpacing(6)
+
+        self.cmb_ana_kod = QtWidgets.QComboBox()
+        self.cmb_ana_kod.addItems(["ML", "Gİ", "DE", "Dİ", "Mİ", "Sİ"])
+        self.cmb_sayfa_turu = QtWidgets.QComboBox()
+        self.cmb_sayfa_turu.addItems(["GIDER", "GELIR"])
+
+        w_kod = QtWidgets.QWidget()
+        hk = QtWidgets.QHBoxLayout(w_kod)
+        hk.setContentsMargins(0, 0, 0, 0)
+        hk.setSpacing(6)
+        hk.addWidget(zirve_field_label("Ana Hesap Kodu:", "blue"))
+        hk.addWidget(self.cmb_ana_kod)
+        hk.addWidget(zirve_field_label("Sayfa:", "blue"))
+        hk.addWidget(self.cmb_sayfa_turu)
+        ag.addWidget(w_kod, 0, 0)
+
+        lbl_not = QtWidgets.QLabel(
+            "Not : İşletme Defteri Excel aktarımı için; Tarih, Açıklama,\n"
+            "Evrak Tarihi, KDV Oran ve Matrah sütunları mutlaka girilmelidir."
+        )
+        lbl_not.setStyleSheet("color: #8B0000; font-size: 10.5px;")
+        ag.addWidget(lbl_not, 0, 1)
+
+        grp_kdv = QtWidgets.QGroupBox("KDV")
+        kl = QtWidgets.QHBoxLayout(grp_kdv)
+        kl.setContentsMargins(8, 6, 8, 6)
+        self.rb_kdv_dahil = QtWidgets.QRadioButton("Dahil")
+        self.rb_kdv_haric = QtWidgets.QRadioButton("Hariç")
+        self.rb_kdv_haric.setChecked(True)
+        kl.addWidget(self.rb_kdv_dahil)
+        kl.addWidget(self.rb_kdv_haric)
+        ag.addWidget(grp_kdv, 0, 2)
+
+        dosya_row = QtWidgets.QHBoxLayout()
+        dosya_row.addWidget(zirve_field_label("Excel Dosya Adı (F1) :", "red"))
+        self.ed_dosya = QtWidgets.QLineEdit()
+        self.ed_dosya.setPlaceholderText("CSV / TSV / Excel dosyası seçiniz...")
+        self.btn_dosya_sec = zirve_metal_btn("...", min_h=23)
+        self.btn_dosya_sec.setFixedWidth(32)
+        self.btn_dosya_sec.clicked.connect(self._browse_file)
+        dosya_row.addWidget(self.ed_dosya, 1)
+        dosya_row.addWidget(self.btn_dosya_sec)
+        ag.addLayout(dosya_row, 1, 0, 1, 3)
+
+        act_row = QtWidgets.QHBoxLayout()
+        act_row.addStretch(1)
+        self.btn_aktar = zirve_metal_btn("Aktar (F3)", text_color="#0F5132", min_h=26)
+        self.btn_aktar.clicked.connect(self._on_aktar)
+        self.btn_kapat = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=26)
+        self.btn_kapat.clicked.connect(self.reject)
+        act_row.addWidget(self.btn_aktar)
+        act_row.addWidget(self.btn_kapat)
+        act_row.addStretch(1)
+        ag.addLayout(act_row, 2, 0, 1, 3)
+
+        root.addWidget(grp_alt)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("F1"), self, activated=self._browse_file)
+        QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, activated=lambda: self.save_template(show_msg=True))
+        QtWidgets.QShortcut(QtGui.QKeySequence("F3"), self, activated=self._on_aktar)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, activated=self.reject)
+
+        self._load_template()
+
+    def _default_mapping(self) -> list[list[str]]:
+        return [
+            ["A", "Tarih"],
+            ["B", "Evrak Tarihi"],
+            ["C", "Evrak No"],
+            ["D", "Açıklama"],
+            ["E", "KDV Oranı"],
+            ["F", "Matrah"],
+            ["G", "Toplam"],
+            ["H", "Hesap Kodu"],
+        ]
+
+    def _load_template(self) -> None:
+        saved = _load_kv_json(self.repo, self._kv_key, None)
+        rows = self._default_mapping()
+        if isinstance(saved, dict):
+            if saved.get("sayfa_ack"):
+                self.ed_sayfa_ack.setText(str(saved["sayfa_ack"]))
+            if isinstance(saved.get("esleme"), list) and saved["esleme"]:
+                rows = saved["esleme"]
+        self.tbl_esleme.setRowCount(len(rows))
+        for r_i, pair in enumerate(rows):
+            self.tbl_esleme.setItem(r_i, 0, QtWidgets.QTableWidgetItem(str(pair[0]) if len(pair) > 0 else ""))
+            self.tbl_esleme.setItem(r_i, 1, QtWidgets.QTableWidgetItem(str(pair[1]) if len(pair) > 1 else ""))
+
+    def save_template(self, show_msg: bool = True) -> dict[str, Any]:
+        esleme: list[list[str]] = []
+        for r_i in range(self.tbl_esleme.rowCount()):
+            c0 = self.tbl_esleme.item(r_i, 0)
+            c1 = self.tbl_esleme.item(r_i, 1)
+            esleme.append([c0.text().strip() if c0 else "", c1.text().strip() if c1 else ""])
+        data = {
+            "sayfa_ack": self.ed_sayfa_ack.text().strip(),
+            "ana_kod": self.cmb_ana_kod.currentText(),
+            "sayfa_turu": self.cmb_sayfa_turu.currentText(),
+            "kdv_dahil": self.rb_kdv_dahil.isChecked(),
+            "esleme": esleme,
+        }
+        _save_kv_json(self.repo, self._kv_key, data)
+        if show_msg and QtWidgets.QApplication.platformName() != "offscreen":
+            QtWidgets.QMessageBox.information(self, "Şablon Kaydedildi", "Excel sütun eşleme tablosu kaydedildi.")
+        return data
+
+    def _browse_file(self) -> None:
+        path, _ = QtWidgets.QFileDialog.getOpenFileName(
+            self,
+            "Excel / CSV Dosyası Seç",
+            "",
+            "Veri Dosyaları (*.csv *.tsv *.txt *.xlsx);;Tüm Dosyalar (*)",
+        )
+        if path:
+            self.ed_dosya.setText(path)
+
+    @staticmethod
+    def _col_letter_to_idx(letter: str) -> int | None:
+        s = letter.strip().upper()
+        if not s or not s.isalpha():
+            return None
+        idx = 0
+        for ch in s:
+            idx = idx * 26 + (ord(ch) - ord("A") + 1)
+        return idx - 1
+
+    @staticmethod
+    def _parse_num(val: str) -> float:
+        s = str(val or "").strip().replace(" ", "")
+        if not s:
+            return 0.0
+        if "," in s and "." in s:
+            if s.rfind(",") > s.rfind("."):
+                s = s.replace(".", "").replace(",", ".")
+            else:
+                s = s.replace(",", "")
+        elif "," in s:
+            s = s.replace(",", ".")
+        try:
+            return float(s)
+        except ValueError:
+            return 0.0
+
+    def import_csv_file(self, path: str, show_msg: bool = True) -> int:
+        import csv
+        from pathlib import Path
+
+        p = Path(path)
+        if not p.exists():
+            if show_msg and QtWidgets.QApplication.platformName() != "offscreen":
+                QtWidgets.QMessageBox.warning(self, "Dosya Bulunamadı", f"Dosya bulunamadı: {path}")
+            return 0
+
+        self.save_template(show_msg=False)
+        col_map: dict[str, int] = {}
+        for r_i in range(self.tbl_esleme.rowCount()):
+            c0 = self.tbl_esleme.item(r_i, 0)
+            c1 = self.tbl_esleme.item(r_i, 1)
+            idx = self._col_letter_to_idx(c0.text() if c0 else "")
+            name = (c1.text() if c1 else "").strip().lower()
+            if idx is not None and name:
+                col_map[name] = idx
+
+        raw = p.read_text(encoding="utf-8-sig", errors="replace")
+        lines = [ln for ln in raw.splitlines() if ln.strip()]
+        if not lines:
+            return 0
+        delim = ";" if lines[0].count(";") >= lines[0].count(",") else ","
+        reader = csv.reader(lines, delimiter=delim)
+        ana_kod = self.cmb_ana_kod.currentText()
+        sayfa_turu = self.cmb_sayfa_turu.currentText()
+        kdv_dahil = self.rb_kdv_dahil.isChecked()
+        alt_tur = "GIDER" if sayfa_turu == "GIDER" else "DIGER_GELIR"
+
+        count = 0
+        for row_idx, row in enumerate(reader):
+            if not row:
+                continue
+            first_cell = str(row[0]).strip().lower()
+            if row_idx == 0 and any(h in first_cell for h in ("tarih", "date", "kod")):
+                continue
+
+            def _get(key: str, default: str = "") -> str:
+                ci = col_map.get(key)
+                if ci is not None and 0 <= ci < len(row):
+                    return str(row[ci]).strip()
+                return default
+
+            tarih = _get("tarih") or QtCore.QDate.currentDate().toString("yyyy-MM-dd")
+            evrak_t = _get("evrak tarihi") or tarih
+            evrak_no = _get("evrak no") or f"XLS-{count + 1:03d}"
+            ack = _get("açıklama") or "Excel Aktarımı"
+            kdv_oran = self._parse_num(_get("kdv oranı") or "20")
+            raw_matrah = self._parse_num(_get("matrah") or "0")
+            raw_toplam = self._parse_num(_get("toplam") or "0")
+            hesap_kodu = _get("hesap kodu")
+
+            if kdv_dahil and raw_matrah > 0 and kdv_oran > 0:
+                matrah = round(raw_matrah / (1.0 + kdv_oran / 100.0), 2)
+                kdv_tutar = round(raw_matrah - matrah, 2)
+            elif raw_matrah > 0:
+                matrah = round(raw_matrah, 2)
+                kdv_tutar = round(matrah * kdv_oran / 100.0, 2)
+            elif raw_toplam > 0:
+                matrah = round(raw_toplam / (1.0 + kdv_oran / 100.0), 2)
+                kdv_tutar = round(raw_toplam - matrah, 2)
+            else:
+                matrah = 0.0
+                kdv_tutar = 0.0
+
+            self.repo.save_isletme_kaydi(
+                firma_id=self.firma_id,
+                sayfa_turu=sayfa_turu,
+                kayit_tarihi=tarih,
+                belge_tarihi=evrak_t,
+                belge_no=evrak_no,
+                belge_turu="FT",
+                islem_kodu=ana_kod,
+                alt_tur=alt_tur,
+                cari_unvan=ack,
+                aciklama=ack,
+                kdv_orani=kdv_oran,
+                matrah_tutar=matrah,
+                kdv_tutar=kdv_tutar,
+                hesap_kodu=hesap_kodu,
+            )
+            count += 1
+
+        self.imported_count = count
+        if show_msg and QtWidgets.QApplication.platformName() != "offscreen":
+            QtWidgets.QMessageBox.information(self, "Aktarım Tamamlandı", f"{count} adet kayıt işletme defterine aktarıldı.")
+        return count
+
+    def _on_aktar(self) -> None:
+        path = self.ed_dosya.text().strip()
+        if not path:
+            QtWidgets.QMessageBox.information(self, "Uyarı", "Lütfen aktarılacak CSV/Excel dosyasını seçiniz.")
+            return
+        if self.import_csv_file(path, show_msg=True) > 0:
+            self.accept()
+
+
+class ZirveKdvBeyannamesiDialog(QtWidgets.QDialog):
+    """Zirve 9 Sekmeli Katma Değer Vergisi Beyannamesi (KDV-1, işl8.png)."""
+
+    _AYLAR = [
+        "OCAK",
+        "ŞUBAT",
+        "MART",
+        "NİSAN",
+        "MAYIS",
+        "HAZİRAN",
+        "TEMMUZ",
+        "AĞUSTOS",
+        "EYLÜL",
+        "EKİM",
+        "KASIM",
+        "ARALIK",
+    ]
+
+    def __init__(
+        self,
+        repo: Repository,
+        firma_id: int,
+        parent: QtWidgets.QWidget | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self.repo = repo
+        self.firma_id = firma_id
+        self._firma = self.repo.get_firma(self.firma_id) or {}
+
+        self.setWindowTitle("Katma Değer Vergisi Beyannamesi (KDV-1)")
+        self.resize(1060, 680)
+        self.setModal(True)
+        self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+
+        root = QtWidgets.QVBoxLayout(self)
+        root.setContentsMargins(8, 8, 8, 8)
+        root.setSpacing(6)
+
+        # ── Üst 2 Satırlı Klasik Zirve Buton Barı ───────────────────────────────
+        top_grid = QtWidgets.QGridLayout()
+        top_grid.setSpacing(4)
+        self.btn_kaydet = zirve_metal_btn("Kaydet (F2)", text_color="#0F5132", min_h=24)
+        self.btn_kod_tablo = zirve_metal_btn("Kod Tablosu Hazırla (F5)", min_h=24)
+        self.btn_hazirla = zirve_metal_btn("Beyanname Hazırla (F9)", text_color="#1E3A8A", min_h=24)
+        self.btn_kontrol = zirve_metal_btn("KDV Kontrol (F6)", min_h=24)
+        self.btn_xml = zirve_metal_btn("XML Dosya Oluştur (F11)", min_h=24)
+        self.btn_yazdir = zirve_metal_btn("Yazdır (F12)", min_h=24)
+
+        self.btn_sil = zirve_metal_btn("Sil (Ctrl+Del)", text_color="#8B0000", min_h=24)
+        self.btn_kopyala = zirve_metal_btn("Kod Tablosu Kopyala (F7)", min_h=24)
+        self.btn_muavin = zirve_metal_btn("Muavin (F4)", min_h=24)
+        self.btn_pos = zirve_metal_btn("Pos Kontrol", min_h=24)
+        self.btn_mizan = zirve_metal_btn("Mizan (Alt+M)", min_h=24)
+        self.btn_kapat = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
+
+        row1 = [self.btn_kaydet, self.btn_kod_tablo, self.btn_hazirla, self.btn_kontrol, self.btn_xml, self.btn_yazdir]
+        row2 = [self.btn_sil, self.btn_kopyala, self.btn_muavin, self.btn_pos, self.btn_mizan, self.btn_kapat]
+        for c, b in enumerate(row1):
+            top_grid.addWidget(b, 0, c)
+        for c, b in enumerate(row2):
+            top_grid.addWidget(b, 1, c)
+        root.addLayout(top_grid)
+
+        # ── Dönem ve Firma Satırı ───────────────────────────────────────────────
+        info_bar = QtWidgets.QHBoxLayout()
+        info_bar.setSpacing(8)
+        info_bar.addWidget(zirve_field_label("KDV Ayı / Ayları (F3):", "blue"))
+        self.cmb_ay = QtWidgets.QComboBox()
+        for idx, ay in enumerate(self._AYLAR, 1):
+            self.cmb_ay.addItem(ay, idx)
+        cur_m = max(1, min(12, QtCore.QDate.currentDate().month()))
+        self.cmb_ay.setCurrentIndex(cur_m - 1)
+        self.cmb_ay.setFixedWidth(140)
+        self.cmb_ay.currentIndexChanged.connect(lambda: self._load_saved_or_prepare())
+        info_bar.addWidget(self.cmb_ay)
+
+        info_bar.addWidget(zirve_field_label("Firma Tanıtıcı Adı (F8):", "blue"))
+        self.ed_firma_tanitici = QtWidgets.QLineEdit(
+            f"{self._firma.get('kisa_kod', '')} - {self._firma.get('unvan', '')}".strip(" -")
+        )
+        self.ed_firma_tanitici.setReadOnly(True)
+        info_bar.addWidget(self.ed_firma_tanitici, 1)
+        root.addLayout(info_bar)
+
+        # ── 9 Sekmeli KDV-1 Yapısı ──────────────────────────────────────────────
+        self.tabs = QtWidgets.QTabWidget()
+        self.tabs.setUsesScrollButtons(False)
+
+        # 1. Genel Bilgiler
+        t_genel = QtWidgets.QWidget()
+        gl = QtWidgets.QFormLayout(t_genel)
+        gl.setContentsMargins(14, 14, 14, 14)
+        gl.setSpacing(8)
+        self.ed_yil = QtWidgets.QLineEdit(str(QtCore.QDate.currentDate().year()))
+        self.ed_unvan = QtWidgets.QLineEdit(str(self._firma.get("unvan", "")))
+        self.ed_vkn = QtWidgets.QLineEdit(str(self._firma.get("vergi_no", "") or ""))
+        self.ed_vd = QtWidgets.QLineEdit(str(self._firma.get("vergi_dairesi", "") or ""))
+        gl.addRow("Vergilendirme Yılı:", self.ed_yil)
+        gl.addRow("Mükellef Ünvanı:", self.ed_unvan)
+        gl.addRow("Vergi Kimlik / TC No:", self.ed_vkn)
+        gl.addRow("Vergi Dairesi:", self.ed_vd)
+        self.tabs.addTab(t_genel, "Genel Bilgiler F10")
+
+        # 2. Tamamı (TABLO-1 + TABLO-2)
+        t_tam = QtWidgets.QWidget()
+        tl = QtWidgets.QVBoxLayout(t_tam)
+        tl.setContentsMargins(8, 8, 8, 8)
+        tl.setSpacing(8)
+
+        grp_t1 = QtWidgets.QGroupBox("TABLO - 1  TEVKİFAT UYGULANMAYAN İŞLEMLER")
+        t1g = QtWidgets.QGridLayout(grp_t1)
+        t1g.setContentsMargins(10, 12, 10, 8)
+        t1g.setHorizontalSpacing(10)
+        t1g.setVerticalSpacing(6)
+        t1g.addWidget(zirve_field_label("MATRAH", "blue"), 0, 1)
+        t1g.addWidget(zirve_field_label("KDV ORANI (%)", "blue"), 0, 2)
+        t1g.addWidget(zirve_field_label("VERGİ", "blue"), 0, 3)
+
+        self.spn_matrah_1 = QtWidgets.QDoubleSpinBox()
+        self.spn_matrah_10 = QtWidgets.QDoubleSpinBox()
+        self.spn_matrah_20 = QtWidgets.QDoubleSpinBox()
+        self.spn_vergi_1 = QtWidgets.QDoubleSpinBox()
+        self.spn_vergi_10 = QtWidgets.QDoubleSpinBox()
+        self.spn_vergi_20 = QtWidgets.QDoubleSpinBox()
+        for spn in (
+            self.spn_matrah_1,
+            self.spn_matrah_10,
+            self.spn_matrah_20,
+            self.spn_vergi_1,
+            self.spn_vergi_10,
+            self.spn_vergi_20,
+        ):
+            spn.setRange(0.0, 999_999_999.0)
+            spn.setDecimals(2)
+            spn.setGroupSeparatorShown(True)
+            spn.valueChanged.connect(self._recalc_totals)
+
+        t1_rows = [
+            ("503 - %1 KDV İşlemleri", self.spn_matrah_1, "1", self.spn_vergi_1),
+            ("504 - %10 KDV İşlemleri", self.spn_matrah_10, "10", self.spn_vergi_10),
+            ("505 - %20 KDV İşlemleri", self.spn_matrah_20, "20", self.spn_vergi_20),
+        ]
+        for r_i, (lbl_t, s_mat, oran_t, s_ver) in enumerate(t1_rows, 1):
+            t1g.addWidget(QtWidgets.QLabel(lbl_t), r_i, 0)
+            t1g.addWidget(s_mat, r_i, 1)
+            lbl_o = QtWidgets.QLabel(oran_t)
+            lbl_o.setAlignment(QtCore.Qt.AlignCenter)
+            t1g.addWidget(lbl_o, r_i, 2)
+            t1g.addWidget(s_ver, r_i, 3)
+        t1g.setColumnStretch(1, 1)
+        t1g.setColumnStretch(3, 1)
+        tl.addWidget(grp_t1)
+
+        self.tbl_tablo1 = QtWidgets.QTableWidget(0, 4)
+        self.tbl_tablo1.setHorizontalHeaderLabels(["İşlem Türü", "Matrah", "KDV Oranı (%)", "Vergi"])
+        self.tbl_tablo1.setStyleSheet(ZIRVE_BLUE_GRID_CSS)
+        self.tbl_tablo1.verticalHeader().setVisible(False)
+        self.tbl_tablo1.horizontalHeader().setSectionResizeMode(0, QtWidgets.QHeaderView.Stretch)
+        tl.addWidget(self.tbl_tablo1, 1)
+
+        grp_t2 = QtWidgets.QGroupBox("TABLO - 2  KISMİ TEVKİFAT UYGULANAN İŞLEMLER")
+        t2l = QtWidgets.QHBoxLayout(grp_t2)
+        t2l.setContentsMargins(10, 12, 10, 8)
+        self.tbl_tablo2 = QtWidgets.QTableWidget(0, 5)
+        self.tbl_tablo2.setHorizontalHeaderLabels(["İşlem Türü", "Matrah", "KDV Oranı", "Tevkifat Oranı", "Vergi"])
+        self.tbl_tablo2.setStyleSheet(ZIRVE_SILVER_GRID_CSS)
+        self.tbl_tablo2.verticalHeader().setVisible(False)
+        self.tbl_tablo2.horizontalHeader().setSectionResizeMode(0, QtWidgets.QHeaderView.Stretch)
+        t2l.addWidget(self.tbl_tablo2, 1)
+        self.btn_oto_doldur = zirve_metal_btn("Otomatik Doldur", min_h=25)
+        self.btn_oto_doldur.clicked.connect(lambda: self.prepare_beyanname(show_msg=True))
+        t2l.addWidget(self.btn_oto_doldur, 0, QtCore.Qt.AlignTop)
+        tl.addWidget(grp_t2, 1)
+        self.tabs.addTab(t_tam, "Tamamı F10")
+
+        # 3. Matrah F10
+        t_matrah = QtWidgets.QWidget()
+        ml = QtWidgets.QVBoxLayout(t_matrah)
+        ml.addWidget(QtWidgets.QLabel("Matrah dağılımı Tamamı sekmesindeki TABLO-1 ve TABLO-2 üzerinden hesaplanmaktadır."))
+        ml.addStretch(1)
+        self.tabs.addTab(t_matrah, "Matrah F10")
+
+        # 4. İndirimler F10
+        t_ind = QtWidgets.QWidget()
+        il = QtWidgets.QFormLayout(t_ind)
+        il.setContentsMargins(14, 14, 14, 14)
+        il.setSpacing(8)
+        self.spn_onceki_devreden = QtWidgets.QDoubleSpinBox()
+        self.spn_bu_donem_ind = QtWidgets.QDoubleSpinBox()
+        self.spn_ind_toplam = QtWidgets.QDoubleSpinBox()
+        for spn in (self.spn_onceki_devreden, self.spn_bu_donem_ind, self.spn_ind_toplam):
+            spn.setRange(0.0, 999_999_999.0)
+            spn.setDecimals(2)
+            spn.setGroupSeparatorShown(True)
+        self.spn_ind_toplam.setReadOnly(True)
+        self.spn_onceki_devreden.valueChanged.connect(self._recalc_totals)
+        self.spn_bu_donem_ind.valueChanged.connect(self._recalc_totals)
+        il.addRow("101 - Önceki Dönemden Devreden İnd. KDV:", self.spn_onceki_devreden)
+        il.addRow("102 - Bu Döneme Ait İndirilecek KDV:", self.spn_bu_donem_ind)
+        il.addRow("İndirimler Toplamı:", self.spn_ind_toplam)
+        self.tabs.addTab(t_ind, "İndirimler F10")
+
+        # 5. İhraç Kaydıyla Teslimler F10
+        t_ihrac = QtWidgets.QWidget()
+        ihl = QtWidgets.QVBoxLayout(t_ihrac)
+        self.tbl_ihrac = QtWidgets.QTableWidget(0, 4)
+        self.tbl_ihrac.setHorizontalHeaderLabels(["İstisna Kodu", "Teslim Tutarı", "KDV Oranı", "Tecil Edilebilir KDV"])
+        self.tbl_ihrac.setStyleSheet(ZIRVE_SILVER_GRID_CSS)
+        self.tbl_ihrac.verticalHeader().setVisible(False)
+        ihl.addWidget(self.tbl_ihrac)
+        self.tabs.addTab(t_ihrac, "İhraç Kaydıyla Teslimler F10")
+
+        # 6. İstisnalar F10
+        t_ist = QtWidgets.QWidget()
+        isl = QtWidgets.QVBoxLayout(t_ist)
+        self.tbl_istisna = QtWidgets.QTableWidget(0, 3)
+        self.tbl_istisna.setHorizontalHeaderLabels(["İstisna Türü", "Teslim / Hizmet Tutarı", "Yüklenilen KDV"])
+        self.tbl_istisna.setStyleSheet(ZIRVE_SILVER_GRID_CSS)
+        self.tbl_istisna.verticalHeader().setVisible(False)
+        isl.addWidget(self.tbl_istisna)
+        self.tabs.addTab(t_ist, "İstisnalar F10")
+
+        # 7. Sonuç Hesapları F10
+        t_sonuc = QtWidgets.QWidget()
+        sl = QtWidgets.QFormLayout(t_sonuc)
+        sl.setContentsMargins(14, 14, 14, 14)
+        sl.setSpacing(8)
+        self.lbl_hesaplanan_kdv = QtWidgets.QLabel("0,00 TL")
+        self.lbl_indirilecek_kdv = QtWidgets.QLabel("0,00 TL")
+        self.lbl_odenecek_kdv = QtWidgets.QLabel("0,00 TL")
+        self.lbl_sonraki_devreden = QtWidgets.QLabel("0,00 TL")
+        for lbl in (self.lbl_hesaplanan_kdv, self.lbl_indirilecek_kdv, self.lbl_odenecek_kdv, self.lbl_sonraki_devreden):
+            lbl.setStyleSheet("font-weight: bold; font-size: 12px; color: #0F172A;")
+        self.lbl_odenecek_kdv.setStyleSheet("font-weight: bold; font-size: 12px; color: #8B0000;")
+        sl.addRow("Toplam Hesaplanan KDV:", self.lbl_hesaplanan_kdv)
+        sl.addRow("Toplam İndirilecek KDV:", self.lbl_indirilecek_kdv)
+        sl.addRow("Ödenmesi Gereken KDV:", self.lbl_odenecek_kdv)
+        sl.addRow("Sonraki Döneme Devreden KDV:", self.lbl_sonraki_devreden)
+        self.tabs.addTab(t_sonuc, "Sonuç Hesapları F10")
+
+        # 8. Düzenleme Bilgileri F10
+        t_duz = QtWidgets.QWidget()
+        dl = QtWidgets.QFormLayout(t_duz)
+        dl.setContentsMargins(14, 14, 14, 14)
+        self.ed_smmm_ad = QtWidgets.QLineEdit("SMMM / YETKİLİ")
+        self.ed_smmm_oda = QtWidgets.QLineEdit("")
+        dl.addRow("Beyannameyi Düzenleyen (SMMM):", self.ed_smmm_ad)
+        dl.addRow("Oda Sicil / Ruhsat No:", self.ed_smmm_oda)
+        self.tabs.addTab(t_duz, "Düzenleme Bilgileri F10")
+
+        # 9. Ekler F10
+        t_ek = QtWidgets.QWidget()
+        ekl = QtWidgets.QVBoxLayout(t_ek)
+        self.txt_ek_not = QtWidgets.QPlainTextEdit("İndirilecek KDV Listesi ve Yüklenilen KDV Ekleri")
+        ekl.addWidget(self.txt_ek_not)
+        self.tabs.addTab(t_ek, "Ekler F10")
+
+        self.tabs.setCurrentIndex(1)
+        root.addWidget(self.tabs, 1)
+
+        # Bağlantılar ve kısayollar
+        self.btn_kaydet.clicked.connect(lambda: self.save_beyanname(show_msg=True))
+        self.btn_hazirla.clicked.connect(lambda: self.prepare_beyanname(show_msg=True))
+        self.btn_kod_tablo.clicked.connect(lambda: self.prepare_beyanname(show_msg=False))
+        self.btn_kontrol.clicked.connect(lambda: self.tabs.setCurrentIndex(6))
+        self.btn_xml.clicked.connect(self._export_xml_dialog)
+        self.btn_yazdir.clicked.connect(self._print_beyanname)
+        self.btn_sil.clicked.connect(self._clear_beyanname)
+        self.btn_mizan.clicked.connect(self._open_mizan)
+        self.btn_muavin.clicked.connect(self._open_mizan)
+        self.btn_kapat.clicked.connect(self.reject)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, activated=lambda: self.save_beyanname(show_msg=True))
+        QtWidgets.QShortcut(QtGui.QKeySequence("F9"), self, activated=lambda: self.prepare_beyanname(show_msg=True))
+        QtWidgets.QShortcut(QtGui.QKeySequence("F11"), self, activated=self._export_xml_dialog)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, activated=self.reject)
+
+        self._load_saved_or_prepare()
+
+    def _kv_key(self) -> str:
+        ay_no = int(self.cmb_ay.currentData() or 1)
+        return f"zirve_kdv_beyan_{self.firma_id}_{ay_no:02d}"
+
+    def _recalc_totals(self) -> None:
+        hesaplanan = (
+            float(self.spn_vergi_1.value())
+            + float(self.spn_vergi_10.value())
+            + float(self.spn_vergi_20.value())
+        )
+        ind_top = float(self.spn_onceki_devreden.value()) + float(self.spn_bu_donem_ind.value())
+        self.spn_ind_toplam.blockSignals(True)
+        self.spn_ind_toplam.setValue(round(ind_top, 2))
+        self.spn_ind_toplam.blockSignals(False)
+
+        odenecek = max(0.0, hesaplanan - ind_top)
+        devreden = max(0.0, ind_top - hesaplanan)
+        self.lbl_hesaplanan_kdv.setText(f"{fmt_money(hesaplanan)} TL")
+        self.lbl_indirilecek_kdv.setText(f"{fmt_money(ind_top)} TL")
+        self.lbl_odenecek_kdv.setText(f"{fmt_money(odenecek)} TL")
+        self.lbl_sonraki_devreden.setText(f"{fmt_money(devreden)} TL")
+
+        rows = [
+            ("503 - %1 KDV'ye Tabi İşlemler", self.spn_matrah_1.value(), "1", self.spn_vergi_1.value()),
+            ("504 - %10 KDV'ye Tabi İşlemler", self.spn_matrah_10.value(), "10", self.spn_vergi_10.value()),
+            ("505 - %20 KDV'ye Tabi İşlemler", self.spn_matrah_20.value(), "20", self.spn_vergi_20.value()),
+        ]
+        self.tbl_tablo1.setRowCount(len(rows))
+        for r_i, (tur, mat, orn, vrg) in enumerate(rows):
+            self.tbl_tablo1.setItem(r_i, 0, QtWidgets.QTableWidgetItem(tur))
+            it_m = QtWidgets.QTableWidgetItem(fmt_money(mat))
+            it_m.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+            self.tbl_tablo1.setItem(r_i, 1, it_m)
+            it_o = QtWidgets.QTableWidgetItem(orn)
+            it_o.setTextAlignment(QtCore.Qt.AlignCenter)
+            self.tbl_tablo1.setItem(r_i, 2, it_o)
+            it_v = QtWidgets.QTableWidgetItem(fmt_money(vrg))
+            it_v.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+            self.tbl_tablo1.setItem(r_i, 3, it_v)
+
+    def _load_saved_or_prepare(self) -> None:
+        saved = _load_kv_json(self.repo, self._kv_key(), None)
+        if isinstance(saved, dict):
+            self.spn_matrah_1.setValue(float(saved.get("matrah_1") or 0.0))
+            self.spn_matrah_10.setValue(float(saved.get("matrah_10") or 0.0))
+            self.spn_matrah_20.setValue(float(saved.get("matrah_20") or 0.0))
+            self.spn_vergi_1.setValue(float(saved.get("vergi_1") or 0.0))
+            self.spn_vergi_10.setValue(float(saved.get("vergi_10") or 0.0))
+            self.spn_vergi_20.setValue(float(saved.get("vergi_20") or 0.0))
+            self.spn_onceki_devreden.setValue(float(saved.get("onceki_devreden") or 0.0))
+            self.spn_bu_donem_ind.setValue(float(saved.get("bu_donem_ind") or 0.0))
+            self._recalc_totals()
+        else:
+            self.prepare_beyanname(show_msg=False)
+
+    def prepare_beyanname(self, show_msg: bool = True) -> dict[str, float]:
+        ay_no = int(self.cmb_ay.currentData() or 1)
+        m1 = m10 = m20 = 0.0
+        v1 = v10 = v20 = 0.0
+        ind_kdv = 0.0
+
+        def _in_month(tarih_str: str) -> bool:
+            s = str(tarih_str or "").strip()
+            if len(s) >= 7 and s[4] == "-":
+                try:
+                    return int(s[5:7]) == ay_no
+                except ValueError:
+                    return True
+            if len(s) >= 5 and s[2] == ".":
+                try:
+                    return int(s[3:5]) == ay_no
+                except ValueError:
+                    return True
+            return True
+
+        for f in self.repo.list_faturalar(self.firma_id):
+            if not _in_month(str(f.get("tarih") or "")):
+                continue
+            tur = str(f.get("fatura_turu") or "").upper()
+            matrah = float(f.get("ara_toplam") or f.get("matrah") or 0.0)
+            kdv = float(f.get("kdv_toplam") or 0.0)
+            if "ALIS" in tur:
+                ind_kdv += kdv
+            else:
+                oran = round((kdv / matrah) * 100.0) if matrah > 0 else 20
+                if oran <= 2:
+                    m1 += matrah
+                    v1 += kdv
+                elif oran <= 12:
+                    m10 += matrah
+                    v10 += kdv
+                else:
+                    m20 += matrah
+                    v20 += kdv
+
+        for g in self.repo.list_isletme_kayitlari(self.firma_id, "GELIR"):
+            if not _in_month(str(g.get("kayit_tarihi") or "")):
+                continue
+            matrah = float(g.get("matrah_tutar") or 0.0)
+            kdv = float(g.get("kdv_tutar") or 0.0)
+            oran = float(g.get("kdv_orani") or 20.0)
+            if oran <= 2:
+                m1 += matrah
+                v1 += kdv
+            elif oran <= 12:
+                m10 += matrah
+                v10 += kdv
+            else:
+                m20 += matrah
+                v20 += kdv
+
+        for gd in self.repo.list_isletme_kayitlari(self.firma_id, "GIDER"):
+            if not _in_month(str(gd.get("kayit_tarihi") or "")):
+                continue
+            ind_kdv += float(gd.get("kdv_tutar") or 0.0)
+
+        self.spn_matrah_1.setValue(round(m1, 2))
+        self.spn_matrah_10.setValue(round(m10, 2))
+        self.spn_matrah_20.setValue(round(m20, 2))
+        self.spn_vergi_1.setValue(round(v1, 2))
+        self.spn_vergi_10.setValue(round(v10, 2))
+        self.spn_vergi_20.setValue(round(v20, 2))
+        self.spn_bu_donem_ind.setValue(round(ind_kdv, 2))
+        self._recalc_totals()
+
+        if show_msg and QtWidgets.QApplication.platformName() != "offscreen":
+            QtWidgets.QMessageBox.information(
+                self,
+                "KDV Beyannamesi",
+                f"{self.cmb_ay.currentText()} dönemi için fatura ve işletme kayıtlarından beyanname hazırlandı.",
+            )
+        return {
+            "hesaplanan_kdv": round(v1 + v10 + v20, 2),
+            "indirilecek_kdv": round(ind_kdv, 2),
+        }
+
+    def save_beyanname(self, show_msg: bool = True) -> dict[str, Any]:
+        data = {
+            "donem_ay": int(self.cmb_ay.currentData() or 1),
+            "yil": self.ed_yil.text().strip(),
+            "matrah_1": round(self.spn_matrah_1.value(), 2),
+            "matrah_10": round(self.spn_matrah_10.value(), 2),
+            "matrah_20": round(self.spn_matrah_20.value(), 2),
+            "vergi_1": round(self.spn_vergi_1.value(), 2),
+            "vergi_10": round(self.spn_vergi_10.value(), 2),
+            "vergi_20": round(self.spn_vergi_20.value(), 2),
+            "onceki_devreden": round(self.spn_onceki_devreden.value(), 2),
+            "bu_donem_ind": round(self.spn_bu_donem_ind.value(), 2),
+        }
+        _save_kv_json(self.repo, self._kv_key(), data)
+        if show_msg and QtWidgets.QApplication.platformName() != "offscreen":
+            QtWidgets.QMessageBox.information(self, "Kaydedildi", f"{self.cmb_ay.currentText()} KDV-1 beyannamesi kaydedildi.")
+        return data
+
+    def build_xml_content(self) -> str:
+        hesaplanan = round(self.spn_vergi_1.value() + self.spn_vergi_10.value() + self.spn_vergi_20.value(), 2)
+        ind_top = round(self.spn_onceki_devreden.value() + self.spn_bu_donem_ind.value(), 2)
+        odenecek = round(max(0.0, hesaplanan - ind_top), 2)
+        devreden = round(max(0.0, ind_top - hesaplanan), 2)
+        return (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<beyanname kodVer="KDV1_33">\n'
+            "  <genel>\n"
+            f"    <yil>{self.ed_yil.text().strip()}</yil>\n"
+            f"    <ay>{int(self.cmb_ay.currentData() or 1):02d}</ay>\n"
+            f"    <vkn>{self.ed_vkn.text().strip()}</vkn>\n"
+            f"    <unvan>{self.ed_unvan.text().strip()}</unvan>\n"
+            "  </genel>\n"
+            "  <matrah>\n"
+            f"    <oran1 matrah=\"{self.spn_matrah_1.value():.2f}\" vergi=\"{self.spn_vergi_1.value():.2f}\" />\n"
+            f"    <oran10 matrah=\"{self.spn_matrah_10.value():.2f}\" vergi=\"{self.spn_vergi_10.value():.2f}\" />\n"
+            f"    <oran20 matrah=\"{self.spn_matrah_20.value():.2f}\" vergi=\"{self.spn_vergi_20.value():.2f}\" />\n"
+            "  </matrah>\n"
+            "  <ozet>\n"
+            f"    <hesaplananKdv>{hesaplanan:.2f}</hesaplananKdv>\n"
+            f"    <indirilecekKdv>{ind_top:.2f}</indirilecekKdv>\n"
+            f"    <odenecekKdv>{odenecek:.2f}</odenecekKdv>\n"
+            f"    <devredenKdv>{devreden:.2f}</devredenKdv>\n"
+            "  </ozet>\n"
+            "</beyanname>\n"
+        )
+
+    def _export_xml_dialog(self) -> None:
+        xml_txt = self.build_xml_content()
+        path, _ = QtWidgets.QFileDialog.getSaveFileName(
+            self,
+            "KDV Beyannamesi XML Kaydet",
+            f"KDV1_{self.ed_yil.text().strip()}_{int(self.cmb_ay.currentData() or 1):02d}.xml",
+            "XML Dosyaları (*.xml)",
+        )
+        if path:
+            from pathlib import Path
+
+            Path(path).write_text(xml_txt, encoding="utf-8")
+            QtWidgets.QMessageBox.information(self, "XML Oluşturuldu", f"KDV-1 XML dosyası oluşturuldu:\n{path}")
+
+    def _print_beyanname(self) -> None:
+        from zirvepardus.ui.widgets import HtmlReportDialog, build_report_html
+
+        govde = (
+            f"<h3>KDV-1 Beyanname Özeti ({self.cmb_ay.currentText()} {self.ed_yil.text().strip()})</h3>"
+            f"<p><b>Toplam Hesaplanan KDV:</b> {self.lbl_hesaplanan_kdv.text()}<br>"
+            f"<b>Toplam İndirilecek KDV:</b> {self.lbl_indirilecek_kdv.text()}<br>"
+            f"<b>Ödenecek KDV:</b> {self.lbl_odenecek_kdv.text()}<br>"
+            f"<b>Sonraki Döneme Devreden KDV:</b> {self.lbl_sonraki_devreden.text()}</p>"
+        )
+        html = build_report_html(self._firma, "KDV-1 BEYANNAMESİ", self.cmb_ay.currentText(), govde)
+        HtmlReportDialog("KDV-1 Beyannamesi", html, "kdv1_beyan.pdf", parent=self).exec_()
+
+    def _clear_beyanname(self) -> None:
+        for spn in (
+            self.spn_matrah_1,
+            self.spn_matrah_10,
+            self.spn_matrah_20,
+            self.spn_vergi_1,
+            self.spn_vergi_10,
+            self.spn_vergi_20,
+            self.spn_onceki_devreden,
+            self.spn_bu_donem_ind,
+        ):
+            spn.setValue(0.0)
+        self._recalc_totals()
+
+    def _open_mizan(self) -> None:
+        ZirveMizanDialog(self.repo, self.firma_id, parent=self).exec_()
+
+
+
+
 
 
 

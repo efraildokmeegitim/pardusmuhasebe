@@ -1314,6 +1314,8 @@ class IsletmeDefteriWidget(QtWidgets.QWidget):
             zb_kdv = zirve_metal_btn("KDV Kontrolü (F6)", min_h=24)
             zb_ozet = zirve_metal_btn("Hesap Özeti (Alt+H)", min_h=24)
             zb_rap = zirve_metal_btn("Raporlar (F12)", min_h=24)
+            self.zb_excel = zirve_metal_btn("Excel Yükle (Ctrl+Shift+X)", min_h=24)
+            self.zb_kdv_beyan = zirve_metal_btn("KDV Beyannamesi (Alt+K)", text_color="#8B0000", min_h=24)
             zb_kap = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
             zb_kay.clicked.connect(self.handle_f2)
             zb_ekl.clicked.connect(self.handle_f3)
@@ -1322,8 +1324,10 @@ class IsletmeDefteriWidget(QtWidgets.QWidget):
             zb_ozet.clicked.connect(self.open_hesap_ozeti_dialog)
             self.zb_ozet = zb_ozet
             zb_rap.clicked.connect(self.print_ozet)
+            self.zb_excel.clicked.connect(self.open_excel_veri_cekme_dialog)
+            self.zb_kdv_beyan.clicked.connect(self.open_kdv_beyannamesi_dialog)
             zb_kap.clicked.connect(self.handle_esc)
-            for zb in (zb_kay, zb_ekl, zb_sil, zb_kdv, zb_ozet, zb_rap, zb_kap):
+            for zb in (zb_kay, zb_ekl, zb_sil, zb_kdv, zb_ozet, zb_rap, self.zb_excel, self.zb_kdv_beyan, zb_kap):
                 z_top.addWidget(zb, 1)
             vbox.insertLayout(0, z_top)
             apply_zirve_classic_to_widget(self)
@@ -1626,6 +1630,19 @@ class IsletmeDefteriWidget(QtWidgets.QWidget):
         from zirvepardus.ui.zirve_finansman_dialogs import ZirveIsletmeHesapOzetiDialog
 
         dlg = ZirveIsletmeHesapOzetiDialog(self.repo, self.firma_id, parent=self)
+        dlg.exec_()
+
+    def open_excel_veri_cekme_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveExcelVeriCekmeDialog
+
+        dlg = ZirveExcelVeriCekmeDialog(self.repo, self.firma_id, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted and dlg.imported_count > 0:
+            self.refresh_all()
+
+    def open_kdv_beyannamesi_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveKdvBeyannamesiDialog
+
+        dlg = ZirveKdvBeyannamesiDialog(self.repo, self.firma_id, parent=self)
         dlg.exec_()
 
     def print_ozet(self) -> None:

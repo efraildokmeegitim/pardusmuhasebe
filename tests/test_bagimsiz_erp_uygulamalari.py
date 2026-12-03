@@ -2119,6 +2119,68 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         win_s.close()
         app.processEvents()
 
+    def test_zirve_excel_veri_cekme_ve_kdv_beyannamesi(self) -> None:
+        import tempfile
+        from pathlib import Path
+        from PyQt5 import QtWidgets
+        from zirvepardus.ui.isletme_defteri import IsletmeDefteriWidget
+        from zirvepardus.ui.zirve_finansman_dialogs import (
+            ZirveExcelVeriCekmeDialog,
+            ZirveKdvBeyannamesiDialog,
+        )
+
+        QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+
+        # 1. ZirveExcelVeriCekmeDialog: CSV/Excel aktarımı ve şablon kalıcılığı
+        dlg_xls = ZirveExcelVeriCekmeDialog(self.repo, self.firma_id)
+        with tempfile.TemporaryDirectory() as td:
+            csv_p = Path(td) / "isletme_import.csv"
+            csv_p.write_text(
+                "Tarih;Evrak Tarihi;Evrak No;Açıklama;KDV Oranı;Matrah;Toplam;Hesap Kodu\n"
+                "2026-12-01;2026-12-01;FT-X101;Kırtasiye Malzeme Alımı;20;1000;1200;153\n",
+                encoding="utf-8",
+            )
+            cnt = dlg_xls.import_csv_file(str(csv_p), show_msg=False)
+            self.assertEqual(cnt, 1)
+
+        giderler = self.repo.list_isletme_kayitlari(self.firma_id, "GIDER")
+        self.assertTrue(any(g.get("belge_no") == "FT-X101" for g in giderler))
+
+        # 2. ZirveKdvBeyannamesiDialog: 9 sekme, hazırlama, kaydetme, XML çıktısı
+        self.repo.save_isletme_kaydi(
+            firma_id=self.firma_id,
+            sayfa_turu="GELIR",
+            kayit_tarihi="2026-12-02",
+            belge_tarihi="2026-12-02",
+            belge_no="SAT-01",
+            belge_turu="FT",
+            islem_kodu="MS",
+            alt_tur="MAL_SATIS",
+            cari_unvan="MÜŞTERİ A.Ş.",
+            aciklama="Mal Satışı",
+            kdv_orani=20.0,
+            matrah_tutar=5000.0,
+        )
+        dlg_kdv = ZirveKdvBeyannamesiDialog(self.repo, self.firma_id)
+        self.assertEqual(dlg_kdv.tabs.count(), 9)
+        dlg_kdv.cmb_ay.setCurrentIndex(11)  # ARALIK
+        res = dlg_kdv.prepare_beyanname(show_msg=False)
+        self.assertGreaterEqual(res["hesaplanan_kdv"], 1000.0)
+        self.assertGreaterEqual(res["indirilecek_kdv"], 200.0)
+        saved = dlg_kdv.save_beyanname(show_msg=False)
+        self.assertEqual(saved["donem_ay"], 12)
+        xml_txt = dlg_kdv.build_xml_content()
+        self.assertIn("<beyanname", xml_txt)
+        self.assertIn("<matrah>", xml_txt)
+
+        # 3. IsletmeDefteriWidget üst bar butonları
+        win_i = QtWidgets.QMainWindow()
+        win_i.arayuz_profili = "KLASIK"
+        iw = IsletmeDefteriWidget(self.repo, self.firma_id, parent=win_i)
+        self.assertTrue(hasattr(iw, "zb_excel"))
+        self.assertTrue(hasattr(iw, "zb_kdv_beyan"))
+        win_i.close()
+
 
 if __name__ == "__main__":
     unittest.main()
