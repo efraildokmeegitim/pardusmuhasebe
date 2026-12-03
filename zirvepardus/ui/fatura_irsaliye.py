@@ -365,6 +365,9 @@ class FaturaModuleWidget(QtWidgets.QWidget):
             self.z_vade = zirve_metal_btn("Vadesi Gelmiş Faturalar", text_color="#4C1D95", min_h=23)
             self.z_vade.clicked.connect(self.open_vadesi_gelmis_faturalar_dialog)
             top_zirve.addWidget(self.z_vade, 2, 0, 1, 2)
+            self.z_ilgili_cari = zirve_metal_btn("İlgili Cari / Sevk Adresi", min_h=23)
+            self.z_ilgili_cari.clicked.connect(self.open_ilgili_cari_dialog)
+            top_zirve.addWidget(self.z_ilgili_cari, 2, 2, 1, 2)
             vbox.addLayout(top_zirve)
 
         self.tabs = QtWidgets.QTabWidget()
@@ -453,6 +456,12 @@ class FaturaModuleWidget(QtWidgets.QWidget):
         from zirvepardus.ui.zirve_finansman_dialogs import ZirveVadesiGelmisFaturalarDialog
 
         dlg = ZirveVadesiGelmisFaturalarDialog(self.repo, self.firma_id, parent=self)
+        dlg.exec_()
+
+    def open_ilgili_cari_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveIlgiliCariDialog
+
+        dlg = ZirveIlgiliCariDialog(self.repo, self.firma_id, parent=self)
         dlg.exec_()
 
     # ------------------------------------------------------------------

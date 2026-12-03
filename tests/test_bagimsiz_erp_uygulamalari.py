@@ -2231,6 +2231,58 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertTrue(hasattr(fm, "z_vade"))
         win_fm.close()
 
+    def test_zirve_hizli_fis_ve_ilgili_cari(self) -> None:
+        from PyQt5 import QtWidgets
+        from zirvepardus.ui.fatura_irsaliye import FaturaModuleWidget
+        from zirvepardus.ui.genel_muhasebe import GenelMuhasebeWidget
+        from zirvepardus.ui.zirve_finansman_dialogs import (
+            ZirveHizliFisDialog,
+            ZirveIlgiliCariDialog,
+        )
+
+        QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+
+        # 1. ZirveHizliFisDialog: Satış Faturası Mahsubu + gerçek muhasebe fişi kaydı
+        d_hf = ZirveHizliFisDialog(self.repo, self.firma_id)
+        d_hf.cmb_sablon.setCurrentIndex(0)
+        d_hf.spn_matrah.setValue(10000.0)
+        d_hf.cmb_kdv.setCurrentText("20")
+        rows = d_hf.build_preview_rows()
+        self.assertEqual(len(rows), 3)
+        self.assertAlmostEqual(sum(r["borc"] for r in rows), 12000.0, places=2)
+        self.assertAlmostEqual(sum(r["alacak"] for r in rows), 12000.0, places=2)
+        fis_id = d_hf.save_fis(show_msg=False)
+        self.assertIsNotNone(fis_id)
+        self.assertGreater(fis_id, 0)
+
+        # 2. ZirveIlgiliCariDialog: sevk adresi kaydetme ve KV kalıcılığı
+        d_ic = ZirveIlgiliCariDialog(self.repo, self.firma_id)
+        d_ic.ed_cari_kod.setText("120.01.001")
+        d_ic.ed_unvan.setText("ANADOLU SEVK A.Ş.")
+        d_ic.txt_adres.setPlainText("OSB 4. Cadde No:18")
+        d_ic.ed_ilce.setText("Sincan")
+        d_ic.ed_sehir.setText("Ankara")
+        d_ic.save_data(show_msg=False)
+
+        d_ic2 = ZirveIlgiliCariDialog(self.repo, self.firma_id)
+        self.assertEqual(d_ic2.ed_cari_kod.text(), "120.01.001")
+        self.assertEqual(d_ic2.ed_unvan.text(), "ANADOLU SEVK A.Ş.")
+        self.assertEqual(d_ic2.ed_sehir.text(), "Ankara")
+
+        # 3. Modül buton bağlantıları
+        win_gm = QtWidgets.QMainWindow()
+        win_gm.arayuz_profili = "KLASIK"
+        gm = GenelMuhasebeWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_gm)
+        for attr in ("zb_bosalt", "zb_kopyala", "zb_kdv1", "zb_hizli_fis"):
+            self.assertTrue(hasattr(gm, attr), f"Eksik GenelMuhasebe butonu: {attr}")
+        win_gm.close()
+
+        win_fm = QtWidgets.QMainWindow()
+        win_fm.arayuz_profili = "KLASIK"
+        fm = FaturaModuleWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_fm)
+        self.assertTrue(hasattr(fm, "z_ilgili_cari"))
+        win_fm.close()
+
 
 if __name__ == "__main__":
     unittest.main()

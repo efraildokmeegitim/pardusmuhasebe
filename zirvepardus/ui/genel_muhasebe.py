@@ -454,6 +454,21 @@ class GenelMuhasebeWidget(QtWidgets.QWidget):
             for zb in (zb_yeni, zb_kay, zb_hp, zb_miz, zb_mua, zb_aylik, zb_oto, zb_kur, zb_fis_isl, zb_yev, zb_kap):
                 z_top.addWidget(zb, 1)
             vbox.insertLayout(0, z_top)
+
+            z_bot = QtWidgets.QHBoxLayout()
+            z_bot.setSpacing(6)
+            self.zb_bosalt = zirve_metal_btn("Ekranı Boşalt (Alt+E)", min_h=23)
+            self.zb_kopyala = zirve_metal_btn("Fiş Düzelt / Kopyala (Alt+Z)", min_h=23)
+            self.zb_kdv1 = zirve_metal_btn("KDV-1 Beyannamesi (Alt+K)", text_color="#8B0000", min_h=23)
+            self.zb_hizli_fis = zirve_metal_btn("Hızlı Fiş (F12)", text_color="#0F5132", min_h=23)
+            self.zb_bosalt.clicked.connect(self.handle_f3)
+            self.zb_kopyala.clicked.connect(self.open_zirve_fis_islemleri_dialog)
+            self.zb_kdv1.clicked.connect(self.open_zirve_kdv_beyannamesi_dialog)
+            self.zb_hizli_fis.clicked.connect(self.open_zirve_hizli_fis_dialog)
+            for zb in (self.zb_bosalt, self.zb_kopyala, self.zb_kdv1, self.zb_hizli_fis):
+                z_bot.addWidget(zb, 1)
+            vbox.addLayout(z_bot)
+
             apply_zirve_classic_to_widget(self, primary_table=getattr(self, "tbl_mizan", None))
 
         self.tabs.currentChanged.connect(self._on_tab_changed)
@@ -1582,6 +1597,20 @@ class GenelMuhasebeWidget(QtWidgets.QWidget):
         dlg = ZirveFisIslemleriDialog(self.repo, self.firma_id, parent=self)
         dlg.exec_()
         if dlg.deleted_count:
+            self.refresh_all()
+            self.veri_degisti.emit()
+
+    def open_zirve_kdv_beyannamesi_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveKdvBeyannamesiDialog
+
+        dlg = ZirveKdvBeyannamesiDialog(self.repo, self.firma_id, parent=self)
+        dlg.exec_()
+
+    def open_zirve_hizli_fis_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveHizliFisDialog
+
+        dlg = ZirveHizliFisDialog(self.repo, self.firma_id, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted and dlg.saved_fis_id:
             self.refresh_all()
             self.veri_degisti.emit()
 
