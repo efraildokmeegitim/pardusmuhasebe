@@ -456,6 +456,8 @@ class GenelMuhasebeWidget(QtWidgets.QWidget):
             oto_menu.addSeparator()
             oto_menu.addAction("Açılış Fişi (Alt+L)", lambda: self.tabs.setCurrentIndex(5))
             oto_menu.addAction("Kapanış Fişi (Alt+P)", lambda: self.tabs.setCurrentIndex(5))
+            oto_menu.addSeparator()
+            oto_menu.addAction("Zirve e-Defter Yönetim Merkezi", self.open_zirve_edefter_dialog)
             zb_oto.setMenu(oto_menu)
 
             self.zb_hp = zb_hp
@@ -1688,6 +1690,18 @@ class GenelMuhasebeWidget(QtWidgets.QWidget):
             if dlg.saved_fis_id:
                 self.refresh_all()
                 self.veri_degisti.emit()
+
+    def open_zirve_edefter_dialog(self) -> None:
+        from zirvepardus.ui.e_defter import ZirveEDefterWidget
+
+        dlg = QtWidgets.QDialog(self)
+        dlg.setWindowTitle("Zirve e-Defter V.1.00")
+        dlg.resize(1180, 680)
+        vl = QtWidgets.QVBoxLayout(dlg)
+        vl.setContentsMargins(4, 4, 4, 4)
+        w = ZirveEDefterWidget(self.repo, self.firma_id, close_cb=dlg.accept, parent=dlg)
+        vl.addWidget(w)
+        dlg.exec_()
 
     def _update_classic_hesap_info(self, row: int, _col: int, _pr: int, _pc: int) -> None:
         if not hasattr(self, "lbl_z_ana_hesap") or row < 0:

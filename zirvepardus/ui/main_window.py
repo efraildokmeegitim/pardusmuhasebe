@@ -797,6 +797,15 @@ class MainWindow(QtWidgets.QMainWindow):
             "shortcut": "Ctrl+G",
         },
         {
+            "key": "e_defter",
+            "title": "Zirve e-Defter Yönetimi",
+            "subtitle": "Yevmiye, Kebir, Envanter, Berat & Uygunluk",
+            "badge": "EDF",
+            "color": "#1E3A8A",
+            "tag": "e-Defter V.1.00",
+            "shortcut": "Ctrl+Shift+D",
+        },
+        {
             "key": "beyannameler",
             "title": "Beyannameler (e-Beyan)",
             "subtitle": "KDV-1, Muhtasar, Form Ba-Bs",
@@ -1222,6 +1231,7 @@ class MainWindow(QtWidgets.QMainWindow):
         m_muh.addAction("Kira Entegrasyonu ve Tahakkuk Fişi", lambda: self.open_module("kira_entegrasyonu"))
         m_muh.addAction("Serbest Meslek Makbuzu (e-SMM) [Ctrl+Shift+S]", lambda: self.open_module("smm"))
         m_muh.addAction("GİB e-Belge Entegrasyonu (Express Aktarım) [Ctrl+G]", lambda: self.open_module("gib_ebelge"))
+        m_muh.addAction("📘 Zirve e-Defter Yönetim Merkezi [Ctrl+Shift+D]", lambda: self.open_module("e_defter"))
         m_muh.addSeparator()
         m_muh.addAction("Tekdüzen Hesap Planı [F1]", lambda: self._open_tdhp_direct())
         m_muh.addAction("7/A Yansıtma Fişi Kes", lambda: self._open_yansitma_direct())
@@ -1256,6 +1266,7 @@ class MainWindow(QtWidgets.QMainWindow):
         m_edonusum.addAction("🛡️ SGK İşveren Sistemi (e-Sigorta)", lambda: self.open_edonusum_simulator(2))
         m_edonusum.addAction("📘 Defter-Beyan Sistemi (defterbeyan.gov.tr)", lambda: self.open_edonusum_simulator(3))
         m_edonusum.addAction("📑 GİB e-Defter ve Berat Portalı", lambda: self.open_edonusum_simulator(4))
+        m_edonusum.addAction("📘 Zirve e-Defter Yönetim Merkezi", lambda: self.open_module("e_defter"))
         m_edonusum.addAction("🧾 GİB e-Arşiv Fatura (5.000 / 30.000 TL)", lambda: self.open_edonusum_simulator(5))
 
         # Eğitim ve Güvenlik
@@ -2516,6 +2527,10 @@ class MainWindow(QtWidgets.QMainWindow):
             return MustahsilMakbuzuModuleWidget(self.repo, fid, close_cb, self)
         if module_key in ("gib_ebelge", "ebelge", "express_aktarim"):
             return ZirveGibEBelgeWidget(self.repo, fid, close_cb, self)
+        if module_key in ("e_defter", "edefter"):
+            from zirvepardus.ui.e_defter import ZirveEDefterWidget
+
+            return ZirveEDefterWidget(self.repo, fid, close_cb, self)
         if module_key in ("beyannameler", "beyanname"):
             return BeyannamelerModuleWidget(self.repo, fid, close_cb, self)
         if module_key in ("mali_takvim", "takvim", "ajanda"):

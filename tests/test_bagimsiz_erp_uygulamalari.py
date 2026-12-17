@@ -2626,6 +2626,63 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         gm.close()
         win.close()
 
+    def test_zirve_e_defter_modulu(self) -> None:
+        from zirvepardus.ui.e_defter import (
+            ZirveEDefterHazirlaDialog,
+            ZirveEDefterMaliMuhurDialog,
+            ZirveEDefterWidget,
+        )
+
+        # 1. Mali Mühür Bilgileri kalıcılığı
+        mm = ZirveEDefterMaliMuhurDialog(self.repo, self.firma_id)
+        mm.rb_bulut.setChecked(True)
+        mm.save_and_accept()
+        mm.close()
+
+        mm2 = ZirveEDefterMaliMuhurDialog(self.repo, self.firma_id)
+        self.assertTrue(mm2.rb_bulut.isChecked())
+        mm2.close()
+
+        # 2. Yeni E-Defter Sihirbazı seçenekleri
+        hz = ZirveEDefterHazirlaDialog()
+        self.assertTrue(hz.chk_uygunluk.isChecked())
+        self.assertTrue(hz.chk_ikincil_kopya.isChecked())
+        opts = hz.get_options()
+        self.assertIn("defter_tipi", opts)
+        hz.close()
+
+        # 3. ZirveEDefterWidget 5 sekme + hazırlama + gönderim + uygunluk + silme
+        ed = ZirveEDefterWidget(self.repo, self.firma_id, close_cb=lambda: None)
+        self.assertEqual(ed.tabs.count(), 5)
+        self.assertIn("Bulutta İmzalama", ed.lbl_firma_bant.text())
+
+        olusan = ed.hazirla_defter(3, 2026, "YEVMIYE_KEBIR")
+        self.assertEqual(len(olusan), 2)
+        self.assertEqual(ed.tbl_yevmiye.rowCount(), 1)
+        self.assertEqual(ed.tbl_kebir.rowCount(), 1)
+
+        env = ed.hazirla_defter(12, 2026, "ENVANTER")
+        self.assertEqual(len(env), 1)
+        self.assertEqual(ed.tbl_envanter.rowCount(), 1)
+
+        gonderilen = ed.gonder_tum_bekleyenler()
+        self.assertEqual(gonderilen, 3)
+        self.assertEqual(ed.tbl_yevmiye.item(0, 8).text(), "Evet")
+        self.assertIn("GİB Onaylı", ed.tbl_yevmiye.item(0, 7).text())
+        self.assertEqual(ed.tbl_yedek.rowCount(), 3)
+
+        ozet = ed.run_uygunluk_kontrolu()
+        self.assertIn("vuk_disi", ozet)
+        self.assertIn("tms_disi", ozet)
+
+        ed.tabs.setCurrentIndex(0)
+        ed.tbl_yevmiye.selectRow(0)
+        self.assertTrue(ed.sil_secili_defter())
+        self.assertEqual(ed.tbl_yevmiye.rowCount(), 0)
+        ed.chk_silinmis.setChecked(True)
+        self.assertEqual(ed.tbl_yevmiye.rowCount(), 1)
+        ed.close()
+
 
 if __name__ == "__main__":
     unittest.main()
