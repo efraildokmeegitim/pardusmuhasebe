@@ -2457,6 +2457,43 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         dlg_ygv.close()
         win_pb2.close()
 
+    def test_zirve_muhsgk_1003a_ve_epaket_klasik(self) -> None:
+        from PyQt5 import QtWidgets
+        from zirvepardus.ui.bordro_beyanname import BeyannamelerModuleWidget
+        from zirvepardus.ui.zirve_finansman_dialogs import (
+            ZirveEBeyannamePaketDialog,
+            ZirveMuhsgkBeyannamesiDialog,
+        )
+
+        QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+
+        # 1. ZirveMuhsgkBeyannamesiDialog (1003A)
+        d_muh = ZirveMuhsgkBeyannamesiDialog(self.repo, self.firma_id, ay=1)
+        self.assertEqual(d_muh.tabs.count(), 8)
+        res_m = d_muh.prepare_beyanname(show_msg=False)
+        self.assertGreaterEqual(res_m["matrah"], 0.0)
+        d_muh.save_beyanname(show_msg=False)
+        self.assertGreaterEqual(d_muh.lst_hazir_donemler.count(), 1)
+        self.assertIn("MUHSGK_1003A", d_muh.build_xml_content())
+        d_muh.close()
+
+        # 2. ZirveEBeyannamePaketDialog
+        d_ep = ZirveEBeyannamePaketDialog(self.repo, self.firma_id)
+        self.assertEqual(d_ep.tbl_paket.columnCount(), 14)
+        self.assertGreaterEqual(d_ep.tbl_paket.rowCount(), 1)
+        d_ep.scan_records()
+        pkg = d_ep.create_package(show_msg=False)
+        self.assertEqual(pkg["paket_adi"], "BEYAN_PAKET")
+        d_ep.close()
+
+        # 3. BeyannamelerModuleWidget klasik üst bar yeni butonları
+        win_by = QtWidgets.QMainWindow()
+        win_by.arayuz_profili = "KLASIK"
+        bm = BeyannamelerModuleWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_by)
+        for attr in ("zb_muhsgk", "zb_epaket", "open_zirve_muhsgk_dialog", "open_ebeyanname_paket_dialog"):
+            self.assertTrue(hasattr(bm, attr), f"Eksik Beyanname özelliği: {attr}")
+        win_by.close()
+
 
 if __name__ == "__main__":
     unittest.main()
