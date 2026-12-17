@@ -2392,6 +2392,30 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertEqual(len(dlg_r.rapor_radios), 20)
         self.assertTrue(dlg_r.rapor_radios[0][0].isChecked())
         dlg_r.close()
+
+        self.assertTrue(pb2.chk_zb_genel.isChecked())
+        self.assertEqual(pb2.tbl_zb_genel_liste.columnCount(), 5)
+        self.assertGreaterEqual(pb2.tbl_zb_genel_liste.rowCount(), 1)
+        pb2.zb_sayfa_gec.click()
+        self.assertEqual(pb2._zirve_bordro_stack.currentIndex(), 1)
+        self.assertEqual(pb2.tbl_zb_b1.columnCount(), 14)
+        self.assertEqual(pb2.tbl_zb_b2.columnCount(), 15)
+        self.assertEqual(pb2.tbl_zb_b3.columnCount(), 11)
+        self.assertEqual(pb2.tbl_zb_b4.columnCount(), 10)
+        pb2.zb_sayfa_gec.click()
+        self.assertEqual(pb2._zirve_bordro_stack.currentIndex(), 0)
+
+        from zirvepardus.ui.bordro_beyanname import ZirveBildirgeRaporlarDialog, ZirvePuantajBilgiGirisiDialog
+
+        dlg_p = ZirvePuantajBilgiGirisiDialog(self.repo, self.firma_id, donem_ay=11, donem_yil=2026, parent=pb2)
+        self.assertEqual(dlg_p.tbl_puantaj_f4.columnCount(), 18)
+        self.assertGreaterEqual(dlg_p.tbl_puantaj_f4.rowCount(), 1)
+        dlg_p.close()
+
+        dlg_e = ZirveBildirgeRaporlarDialog(self.repo, self.firma_id, parent=pb2)
+        self.assertEqual(dlg_e.lst_raporlar.count(), 6)
+        self.assertGreaterEqual(len(dlg_e._evrak_radios), 38)
+        dlg_e.close()
         win_pb2.close()
 
 
