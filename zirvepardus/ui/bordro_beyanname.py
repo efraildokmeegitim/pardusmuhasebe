@@ -1628,9 +1628,19 @@ class PersonelBordroWidget(QtWidgets.QWidget):
         hdr_row.addWidget(self.cmb_zb_ay)
 
         hdr_row.addWidget(zirve_field_label("Firma Tanıtıcı Adı (F8) :", "blue"))
-        self.ed_zb_firma = QtWidgets.QLineEdit(str(firma.get("kisa_kod") or firma.get("unvan") or ""))
-        self.ed_zb_firma.setReadOnly(True)
-        hdr_row.addWidget(self.ed_zb_firma, 1)
+        self.cmb_zb_firma = QtWidgets.QComboBox()
+        firmalar = self.repo.list_firmalar() if hasattr(self.repo, "list_firmalar") else []
+        for f_row in firmalar:
+            kod = str(f_row.get("kisa_kod") or f_row.get("unvan") or "")
+            self.cmb_zb_firma.addItem(kod, f_row.get("id"))
+        if self.cmb_zb_firma.count() == 0:
+            self.cmb_zb_firma.addItem(str(firma.get("kisa_kod") or firma.get("unvan") or ""), self.firma_id)
+        else:
+            idx_f = self.cmb_zb_firma.findData(self.firma_id)
+            if idx_f >= 0:
+                self.cmb_zb_firma.setCurrentIndex(idx_f)
+        self.cmb_zb_firma.setStyleSheet("font-weight: bold; color: #111827;")
+        hdr_row.addWidget(self.cmb_zb_firma, 1)
 
         lbl_sgk_url = QtWidgets.QLabel('<a href="https://www.sgk.gov.tr">www.sgk.gov.tr</a>')
         lbl_sgk_url.setStyleSheet("color: #1D4ED8; font-weight: bold; text-decoration: underline;")
@@ -1727,10 +1737,11 @@ class PersonelBordroWidget(QtWidgets.QWidget):
 
         self.lst_zirve_personel = QtWidgets.QListWidget()
         self.lst_zirve_personel.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
-        self.lst_zirve_personel.setMinimumHeight(185)
+        self.lst_zirve_personel.setMinimumHeight(145)
+        self.lst_zirve_personel.setAlternatingRowColors(True)
         self.lst_zirve_personel.setStyleSheet(
-            "QListWidget { background: #FFFFFF; border: 1px solid #8E8E8E; font-weight: bold; } "
-            "QListWidget::item:selected { background: #C69C7B; color: #111111; }"
+            "QListWidget { background: #FFFFFF; alternate-background-color: #EBF1F6; border: 1px solid #8E8E8E; font-weight: bold; color: #111111; } "
+            "QListWidget::item:selected { background: #B89882; color: #111111; }"
         )
         self.lst_zirve_personel.currentRowChanged.connect(self._on_zirve_personel_selected)
         per_list_box.addWidget(self.lst_zirve_personel, 1)
@@ -1756,12 +1767,11 @@ class PersonelBordroWidget(QtWidgets.QWidget):
         sube_box.addWidget(lbl_fsl)
 
         ed_sube_ara = QtWidgets.QLineEdit()
-        ed_sube_ara.setPlaceholderText("Şube ara...")
         sube_box.addWidget(ed_sube_ara)
 
         lst_sube = QtWidgets.QListWidget()
         lst_sube.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
-        lst_sube.setMinimumHeight(140)
+        lst_sube.setMinimumHeight(110)
         lst_sube.setStyleSheet("QListWidget { background: #FFFFF0; border: 1px solid #8E8E8E; } QListWidget::item:selected { background: #0078D7; color: #FFFFFF; }")
         lst_sube.addItem("1 - MERKEZ")
         lst_sube.setCurrentRow(0)
@@ -1771,23 +1781,23 @@ class PersonelBordroWidget(QtWidgets.QWidget):
         # Sağ Bölme: 2 Sütunlu Dikey Zirve Metal Sidebar (raporlu_4.png)
         side_grid = QtWidgets.QGridLayout()
         side_grid.setSpacing(1)
-        b_sgk_k = zirve_metal_btn("SGK Kontrol F4", min_h=18)
-        b_eski_iz = zirve_metal_btn("Eski İzin List.", min_h=18)
-        b_izin_cet = zirve_metal_btn("İzin Cetveli", text_color="#6D28D9", min_h=18)
-        b_f_sgk = zirve_metal_btn("Firma SGK Bilgilerine Geç", min_h=18)
-        b_aile = zirve_metal_btn("Personel Aile Bilgileri", min_h=18)
-        b_para = zirve_metal_btn("Personel Ara", min_h=18)
-        b_bgir = zirve_metal_btn("Bilgi Girişi", min_h=18)
-        self.zb_fazla_mesai = zirve_metal_btn("Fazla Mesai Kayıtları", min_h=18)
-        self.zb_izin_avans = zirve_metal_btn("İzin, Ödeme, Avans, Kısa Ç.", min_h=18)
-        b_5746 = zirve_metal_btn("5746 Takip", min_h=18)
-        b_asg = zirve_metal_btn("Asgari İşçilik", min_h=18)
-        b_muhsgk = zirve_metal_btn("MuhSgk B.", min_h=18)
-        b_maas_xls = zirve_metal_btn("Maaş Excel", text_color="#6D28D9", min_h=18)
-        b_esgk = zirve_metal_btn("E-SGK Uygulamaları", text_color="#1E3A8A", min_h=18)
-        self.zb_icra_bes = zirve_metal_btn("İcra - Nafaka - BES", min_h=18)
-        b_ebil = zirve_metal_btn("e - Bildirge", text_color="#1E3A8A", min_h=18)
-        b_excp = zirve_metal_btn("Exc Pers. Aktar", min_h=18)
+        b_sgk_k = zirve_metal_btn("SGK Kontrol F4", min_h=19)
+        b_eski_iz = zirve_metal_btn("Eski İzin List.", min_h=19)
+        b_izin_cet = zirve_metal_btn("İzin Cetveli", text_color="#6D28D9", min_h=19)
+        b_f_sgk = zirve_metal_btn("Firma SGK Bilgilerine Geç", min_h=19)
+        b_aile = zirve_metal_btn("Personel Aile Bilgileri", min_h=19)
+        b_para = zirve_metal_btn("Personel Ara", min_h=19)
+        b_bgir = zirve_metal_btn("Bilgi Girişi", min_h=19)
+        self.zb_fazla_mesai = zirve_metal_btn("Fazla Mesai Kayıtları", min_h=19)
+        self.zb_izin_avans = zirve_metal_btn("İzin, Ödeme, Avans, Kısa Ç.", min_h=19)
+        b_5746 = zirve_metal_btn("5746 Takip", min_h=19)
+        b_asg = zirve_metal_btn("Asgari İşçilik", min_h=19)
+        b_muhsgk = zirve_metal_btn("MuhSgk B.", min_h=19)
+        b_maas_xls = zirve_metal_btn("Maaş Excel", text_color="#6D28D9", min_h=19)
+        b_esgk = zirve_metal_btn("E-SGK Uygulamaları", text_color="#1E3A8A", min_h=19)
+        self.zb_icra_bes = zirve_metal_btn("İcra - Nafaka - BES", min_h=19)
+        b_ebil = zirve_metal_btn("e - Bildirge", text_color="#1E3A8A", min_h=19)
+        b_excp = zirve_metal_btn("Exc Pers. Aktar", min_h=19)
 
         self.zb_fazla_mesai.clicked.connect(self.open_fazla_mesai_dialog)
         self.zb_izin_avans.clicked.connect(self.open_izin_odeme_avans_dialog)
@@ -1832,36 +1842,70 @@ class PersonelBordroWidget(QtWidgets.QWidget):
 
         self.zirve_per_tabs = QtWidgets.QTabWidget()
         self.zirve_per_tabs.setUsesScrollButtons(False)
+        self.zirve_per_tabs.setStyleSheet(
+            "QTabBar::tab { padding: 3px 10px; border: 1px solid #9A9A9A; background: #ECECEC; font-size: 11px; } "
+            "QTabBar::tab:selected { background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 #C5DAEE, stop:1 #9CBEE3); "
+            "color: #8B0000; border-bottom-color: #C5DAEE; }"
+        )
 
         # Sekme 1: Sicil Bilgileri (F10) — QScrollArea içinde tam raporlu_4.png formu
         sicil_scroll = QtWidgets.QScrollArea()
         sicil_scroll.setWidgetResizable(True)
         sicil_scroll.setFrameShape(QtWidgets.QFrame.NoFrame)
         t_sicil = QtWidgets.QWidget()
+        t_sicil.setStyleSheet("font-size: 11px;")
         sicil_outer = QtWidgets.QHBoxLayout(t_sicil)
-        sicil_outer.setContentsMargins(8, 6, 8, 4)
-        sicil_outer.setSpacing(14)
+        sicil_outer.setContentsMargins(6, 4, 6, 4)
+        sicil_outer.setSpacing(12)
+
+        def _lbl_top(title: str, widget: QtWidgets.QWidget, color: str = "#111827", bold: bool = False, extra_widgets: list | None = None) -> QtWidgets.QVBoxLayout:
+            vb = QtWidgets.QVBoxLayout()
+            vb.setContentsMargins(0, 0, 0, 0)
+            vb.setSpacing(1)
+            lb = QtWidgets.QLabel(title)
+            lb.setStyleSheet(f"color: {color}; font-size: 10.5px; {'font-weight: bold;' if bold else ''}")
+            vb.addWidget(lb)
+            if extra_widgets:
+                hb = QtWidgets.QHBoxLayout()
+                hb.setContentsMargins(0, 0, 0, 0)
+                hb.setSpacing(2)
+                hb.addWidget(widget, 1)
+                for ew in extra_widgets:
+                    hb.addWidget(ew)
+                vb.addLayout(hb)
+            else:
+                vb.addWidget(widget)
+            return vb
+
+        navy_bold = "color: #000080; font-weight: 700;"
 
         left_col = QtWidgets.QGridLayout()
         left_col.setHorizontalSpacing(6)
-        left_col.setVerticalSpacing(3)
+        left_col.setVerticalSpacing(2)
 
         self.ed_zp_ad = QtWidgets.QLineEdit()
+        self.ed_zp_ad.setStyleSheet(navy_bold)
         self.ed_zp_soyad = QtWidgets.QLineEdit()
+        self.ed_zp_soyad.setStyleSheet(navy_bold)
         self.chk_zp_nakil = QtWidgets.QCheckBox("Nakil Sicil Bilgileri")
         self.ed_zp_tc = QtWidgets.QLineEdit()
         self.cmb_zp_cinsiyet = QtWidgets.QComboBox()
         self.cmb_zp_cinsiyet.addItems(["ERKEK", "KADIN"])
         self.ed_zp_sgk_sicil = QtWidgets.QLineEdit()
         self.ed_zp_sira_no = QtWidgets.QLineEdit()
-        self.ed_zp_sira_no.setFixedWidth(48)
+        self.ed_zp_sira_no.setFixedWidth(44)
         self.ed_zp_giris = QtWidgets.QLineEdit(QtCore.QDate.currentDate().toString("dd.MM.yyyy"))
+        self.ed_zp_giris.setStyleSheet(navy_bold)
+        self.ed_zp_giris_gond = QtWidgets.QLineEdit()
+        self.ed_zp_giris_gond.setFixedWidth(28)
         self.ed_zp_cikis = QtWidgets.QLineEdit()
+        self.ed_zp_cikis_gond = QtWidgets.QLineEdit()
+        self.ed_zp_cikis_gond.setFixedWidth(28)
         self.cmb_zp_cikis_neden = QtWidgets.QComboBox()
         self.cmb_zp_cikis_neden.addItems(["", "03 - Belirsiz süreli iş sözleşmesinin işçi tarafından feshi", "04 - Belirsiz süreli iş sözleşmesinin işveren tarafından haklı sebep bildirilmeden feshi", "22 - Diğer nedenler"])
 
-        self.zb_ise_giris = zirve_metal_btn("e işe giriş", min_h=19)
-        self.zb_isten_cikis = zirve_metal_btn("e işten çıkış", min_h=19)
+        self.zb_ise_giris = zirve_metal_btn("e işe giriş", min_h=18)
+        self.zb_isten_cikis = zirve_metal_btn("e işten çıkış", min_h=18)
         self.zb_ise_giris.clicked.connect(self.open_e_ise_giris_dialog)
         self.zb_isten_cikis.clicked.connect(self.open_e_isten_cikis_dialog)
 
@@ -1872,14 +1916,20 @@ class PersonelBordroWidget(QtWidgets.QWidget):
         self.spn_zp_ucret.setRange(0.0, 99_999_999.0)
         self.spn_zp_ucret.setDecimals(2)
         self.spn_zp_ucret.setGroupSeparatorShown(True)
+        self.spn_zp_ucret.setButtonSymbols(QtWidgets.QAbstractSpinBox.NoButtons)
+        self.spn_zp_ucret.setAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+        self.spn_zp_ucret.setStyleSheet(navy_bold)
         self.spn_zp_ucret.setValue(26005.50)
 
         self.cmb_zp_ucret_sekli = QtWidgets.QComboBox()
         self.cmb_zp_ucret_sekli.addItems(["AYLIK", "GÜNLÜK", "SAATLİK"])
+        self.cmb_zp_ucret_sekli.setStyleSheet(navy_bold)
         self.cmb_zp_tahakkuk = QtWidgets.QComboBox()
         self.cmb_zp_tahakkuk.addItems(["NET", "BRÜT"])
+        self.cmb_zp_tahakkuk.setStyleSheet(navy_bold)
         self.cmb_zp_grup = QtWidgets.QComboBox()
         self.cmb_zp_grup.addItems(["NORMAL", "EMEKLİ", "STAJYER", "AR-GE"])
+        self.cmb_zp_grup.setStyleSheet(navy_bold)
         self.ed_zp_masraf = QtWidgets.QLineEdit()
         self.ed_zp_departman = QtWidgets.QLineEdit("GENEL")
         self.cmb_zp_tatil = QtWidgets.QComboBox()
@@ -1888,7 +1938,13 @@ class PersonelBordroWidget(QtWidgets.QWidget):
         # Sol Kolon Satırları
         left_col.addWidget(zirve_field_label("* Adı :", "red"), 0, 0)
         left_col.addWidget(self.ed_zp_ad, 0, 1)
-        left_col.addWidget(zirve_metal_btn("Ara/Kopyala", min_h=19), 0, 2)
+        w_ak = QtWidgets.QHBoxLayout()
+        w_ak.setContentsMargins(0, 0, 0, 0)
+        b_arakop = zirve_metal_btn("Ara/Kopyala", min_h=18)
+        b_arakop.setFixedWidth(108)
+        w_ak.addWidget(b_arakop)
+        w_ak.addStretch(1)
+        left_col.addLayout(w_ak, 0, 2)
 
         left_col.addWidget(zirve_field_label("* Soyadı :", "red"), 1, 0)
         left_col.addWidget(self.ed_zp_soyad, 1, 1)
@@ -1897,174 +1953,231 @@ class PersonelBordroWidget(QtWidgets.QWidget):
         left_col.addWidget(QtWidgets.QLabel("T.C. Kimlik No"), 2, 0)
         left_col.addWidget(self.ed_zp_tc, 2, 1)
         w_tcr = QtWidgets.QHBoxLayout()
-        w_tcr.addWidget(zirve_metal_btn("Bilgi Sorgula", text_color="#6D28D9", min_h=19))
+        w_tcr.setSpacing(4)
+        b_bsorgu = zirve_metal_btn("Bilgi Sorgula", text_color="#6D28D9", min_h=18)
+        b_bsorgu.setFixedWidth(106)
+        w_tcr.addWidget(b_bsorgu)
         w_tcr.addWidget(QtWidgets.QLabel("Cinsiyeti"))
         w_tcr.addWidget(self.cmb_zp_cinsiyet)
+        w_tcr.addStretch(1)
         left_col.addLayout(w_tcr, 2, 2)
 
         left_col.addWidget(QtWidgets.QLabel("Sigorta Sicil No"), 3, 0)
         left_col.addWidget(self.ed_zp_sgk_sicil, 3, 1)
         w_sr = QtWidgets.QHBoxLayout()
+        w_sr.setSpacing(4)
         w_sr.addWidget(QtWidgets.QLabel("Sıra No"))
         w_sr.addWidget(self.ed_zp_sira_no)
-        w_sr.addWidget(zirve_metal_btn("...", min_h=19))
+        b_sr_dot = zirve_metal_btn("...", min_h=18)
+        b_sr_dot.setFixedWidth(24)
+        w_sr.addWidget(b_sr_dot)
         w_sr.addStretch(1)
         left_col.addLayout(w_sr, 3, 2)
 
         left_col.addWidget(zirve_field_label("* İşe Giriş Tarihi :", "red"), 4, 0)
         left_col.addWidget(self.ed_zp_giris, 4, 1)
         w_ig = QtWidgets.QHBoxLayout()
+        w_ig.setSpacing(4)
         w_ig.addWidget(self.zb_ise_giris)
-        w_ig.addWidget(QtWidgets.QLabel("Gönderildi mi? (E/H)"))
-        w_ig.addWidget(zirve_metal_btn("Toplu Giriş (xml)", min_h=19))
+        lbl_g1 = QtWidgets.QLabel("Gönderildi mi?\n(E/H)")
+        lbl_g1.setStyleSheet("font-size: 9.5px;")
+        w_ig.addWidget(lbl_g1)
+        w_ig.addWidget(self.ed_zp_giris_gond)
+        w_ig.addWidget(zirve_metal_btn("Toplu Giriş (xml)", min_h=18))
         left_col.addLayout(w_ig, 4, 2)
 
         left_col.addWidget(QtWidgets.QLabel("İşten Çıkış Tarihi"), 5, 0)
         left_col.addWidget(self.ed_zp_cikis, 5, 1)
         w_ic = QtWidgets.QHBoxLayout()
+        w_ic.setSpacing(4)
         w_ic.addWidget(self.zb_isten_cikis)
-        w_ic.addWidget(QtWidgets.QLabel("Gönderildi mi? (E/H)"))
-        w_ic.addWidget(zirve_metal_btn("Toplu Çıkış (xml)", min_h=19))
+        lbl_g2 = QtWidgets.QLabel("Gönderildi mi?\n(E/H)")
+        lbl_g2.setStyleSheet("font-size: 9.5px;")
+        w_ic.addWidget(lbl_g2)
+        w_ic.addWidget(self.ed_zp_cikis_gond)
+        w_ic.addWidget(zirve_metal_btn("Toplu Çıkış (xml)", min_h=18))
         left_col.addLayout(w_ic, 5, 2)
 
-        left_col.addWidget(QtWidgets.QLabel("İşten Çıkış Nedeni (SGK)"), 6, 0)
-        left_col.addWidget(self.cmb_zp_cikis_neden, 6, 1, 1, 2)
+        left_col.addLayout(_lbl_top("İşten Çıkış Nedeni (SGK)", self.cmb_zp_cikis_neden), 6, 0, 1, 3)
 
         grp_ucr = QtWidgets.QGroupBox("Personelin Ücreti")
         gu_l = QtWidgets.QHBoxLayout(grp_ucr)
-        gu_l.setContentsMargins(6, 4, 6, 4)
+        gu_l.setContentsMargins(6, 2, 6, 2)
         gu_l.addWidget(self.rb_zp_asgari)
         gu_l.addWidget(self.rb_zp_diger)
-        left_col.addWidget(grp_ucr, 7, 0)
 
-        w_ucr = QtWidgets.QHBoxLayout()
-        w_ucr.addWidget(QtWidgets.QLabel("Ücret"))
-        w_ucr.addWidget(self.spn_zp_ucret, 1)
-        w_ucr.addWidget(QtWidgets.QLabel("Ücret Şekli"))
-        w_ucr.addWidget(self.cmb_zp_ucret_sekli)
-        w_ucr.addWidget(QtWidgets.QLabel("Tahakkuk Şekli"))
-        w_ucr.addWidget(self.cmb_zp_tahakkuk)
-        left_col.addLayout(w_ucr, 7, 1, 1, 2)
+        w_ucr_row = QtWidgets.QHBoxLayout()
+        w_ucr_row.setSpacing(6)
+        w_ucr_row.addWidget(grp_ucr)
+        w_ucr_row.addLayout(_lbl_top("Ücret", self.spn_zp_ucret), 1)
+        w_ucr_row.addLayout(_lbl_top("Ücret Şekli", self.cmb_zp_ucret_sekli))
+        w_ucr_row.addLayout(_lbl_top("Tahakkuk Şekli", self.cmb_zp_tahakkuk))
+        left_col.addLayout(w_ucr_row, 7, 0, 1, 3)
 
         lbl_asg_not = QtWidgets.QLabel("(Asgari Ücret'ten farklı ise)")
-        lbl_asg_not.setStyleSheet("color: #8B0000; font-size: 10px;")
+        lbl_asg_not.setStyleSheet("color: #8B0000; font-size: 9.5px;")
+        lbl_asg_not.setAlignment(QtCore.Qt.AlignCenter)
         left_col.addWidget(lbl_asg_not, 8, 1)
 
         w_bot_l = QtWidgets.QHBoxLayout()
-        w_bot_l.addWidget(QtWidgets.QLabel("Personel Grubu"))
-        w_bot_l.addWidget(self.cmb_zp_grup)
-        w_bot_l.addWidget(QtWidgets.QLabel("Masraf Merkezi"))
-        w_bot_l.addWidget(self.ed_zp_masraf)
-        w_bot_l.addWidget(QtWidgets.QLabel("Departman (Grup) F1"))
-        w_bot_l.addWidget(self.ed_zp_departman)
-        w_bot_l.addWidget(QtWidgets.QLabel("Tatil Günü"))
-        w_bot_l.addWidget(self.cmb_zp_tatil)
+        w_bot_l.setSpacing(6)
+        b_grp_dot = zirve_metal_btn("...", min_h=18)
+        b_grp_dot.setFixedWidth(22)
+        b_dep_dot = zirve_metal_btn("...", min_h=18)
+        b_dep_dot.setFixedWidth(22)
+        w_bot_l.addLayout(_lbl_top("Personel Grubu", self.cmb_zp_grup, extra_widgets=[b_grp_dot]), 1)
+        w_bot_l.addLayout(_lbl_top("Masraf Merkezi", self.ed_zp_masraf), 1)
+        w_bot_l.addLayout(_lbl_top("Departman (Grup) F1", self.ed_zp_departman, extra_widgets=[b_dep_dot]), 1)
+        w_bot_l.addLayout(_lbl_top("Tatil Günü", self.cmb_zp_tatil), 1)
         left_col.addLayout(w_bot_l, 9, 0, 1, 3)
+        left_col.setRowStretch(10, 1)
         left_col.setColumnStretch(1, 1)
         sicil_outer.addLayout(left_col, 1)
 
-        # Sağ Kolon
-        right_col = QtWidgets.QGridLayout()
-        right_col.setHorizontalSpacing(6)
-        right_col.setVerticalSpacing(3)
+        # Sağ Kolon (Etiket-Üstte 8 Kompakt Satır)
+        right_col = QtWidgets.QVBoxLayout()
+        right_col.setContentsMargins(0, 0, 0, 0)
+        right_col.setSpacing(3)
 
         self.cmb_zp_kanun = QtWidgets.QComboBox()
+        self.cmb_zp_kanun.setStyleSheet(navy_bold)
         self.cmb_zp_kanun.addItems([
             "05510 (Yeni SGK ya göre İşveren Payından 5 Puanlık İndirimi Olanlar)",
             "06111 (İlave İstihdam Teşviki)",
             "05746 (Ar-Ge ve Tasarım Teşviki)",
             "00000 (Kanunsuz / Normal)",
         ])
+        self.ed_zp_6111 = QtWidgets.QLineEdit()
         self.cmb_zp_durum = QtWidgets.QComboBox()
+        self.cmb_zp_durum.setStyleSheet(navy_bold)
         self.cmb_zp_durum.addItems(["1 - Normal", "2 - Emekli (SGDP)", "3 - Çırak / Stajyer"])
         self.cmb_zp_engelli = QtWidgets.QComboBox()
         self.cmb_zp_engelli.addItems(["", "1. Derece", "2. Derece", "3. Derece"])
+        self.cmb_zp_engel_vergi = QtWidgets.QComboBox()
+        self.cmb_zp_engel_vergi.addItems(["1", "2", "3", ""])
+        self.ed_zp_5921 = QtWidgets.QLineEdit()
+        self.cmb_zp_2821 = QtWidgets.QComboBox()
+        self.cmb_zp_2821.setStyleSheet(navy_bold)
+        self.cmb_zp_2821.addItems(["02", "01", "03", "04"])
         self.ed_zp_meslek_kod = QtWidgets.QLineEdit()
         self.cmb_zp_sig_kolu = QtWidgets.QComboBox()
         self.cmb_zp_sig_kolu.addItems(["0 - Tüm Sig.", "2 - SGDP", "19 - Çırak"])
         self.ed_zp_dev_matrah = QtWidgets.QLineEdit()
         self.ed_zp_asg_dm = QtWidgets.QLineEdit()
         self.ed_zp_kidem_t = QtWidgets.QLineEdit()
-        self.ed_zp_arge_gv = QtWidgets.QLineEdit()
+        self.cmb_zp_arge_gv = QtWidgets.QComboBox()
+        self.cmb_zp_arge_gv.addItems(["", "T", "E", "L", "H", "D"])
         self.chk_zp_sabit_oran = QtWidgets.QCheckBox("Evet")
+        self.cmb_zp_sabit_oran_kod = QtWidgets.QComboBox()
+        self.cmb_zp_sabit_oran_kod.addItems(["", "%15", "%20", "%27"])
         self.cmb_zp_sozlesme = QtWidgets.QComboBox()
+        self.cmb_zp_sozlesme.setStyleSheet(navy_bold)
         self.cmb_zp_sozlesme.addItems(["2 - Belirsiz Süreli", "1 - Belirli Süreli"])
-        self.ed_zp_cal30 = QtWidgets.QLineEdit()
+        self.cmb_zp_muafiyet = QtWidgets.QComboBox()
+        self.cmb_zp_muafiyet.addItems(["1", "2", "3", ""])
+        self.ed_zp_stopaj_tesv = QtWidgets.QLineEdit()
+        self.cmb_zp_cal30_kod = QtWidgets.QComboBox()
+        self.cmb_zp_cal30_kod.addItems(["", "01", "06", "07"])
+        self.ed_zp_cal30_gun = QtWidgets.QLineEdit()
         self.cmb_zp_maas_tipi = QtWidgets.QComboBox()
         self.cmb_zp_maas_tipi.addItems(["1 - Ayın 1 i ile aynı ayın son günü arası", "2 - Ayın 15 i ile sonraki ayın 14 ü arası"])
-        self.ed_zp_6322 = QtWidgets.QLineEdit()
-        self.ed_zp_7103 = QtWidgets.QLineEdit()
+        self.cmb_zp_6322 = QtWidgets.QComboBox()
+        self.cmb_zp_6322.addItems(["", "Var", "Yok"])
         self.chk_zp_sporcu = QtWidgets.QCheckBox("Evet")
+        self.cmb_zp_spor_dali = QtWidgets.QComboBox()
+        self.cmb_zp_spor_dali.addItems(["", "En Üst Lig", "Alt Lig"])
+        self.cmb_zp_agi_uyg = QtWidgets.QComboBox()
+        self.cmb_zp_agi_uyg.addItems(["", "Evet", "Hayır"])
+        self.ed_zp_cocuk = QtWidgets.QLineEdit()
+        self.ed_zp_agi_or = QtWidgets.QLineEdit()
+        self.cmb_zp_7103 = QtWidgets.QComboBox()
+        self.cmb_zp_7103.addItems(["", "Var", "Yok"])
         self.chk_zp_ucus = QtWidgets.QCheckBox("Uçuş ve Dalış Pers.")
         self.chk_zp_asgari_istisna_yok = QtWidgets.QCheckBox("Asgari Ücret İstisnası Uygulanmasın")
+        self.chk_zp_asgari_istisna_yok.setStyleSheet("color: #8B0000; font-size: 10.5px;")
 
-        right_col.addWidget(zirve_field_label("Tabi Olduğu Kanun :", "blue"), 0, 0)
-        right_col.addWidget(self.cmb_zp_kanun, 0, 1, 1, 2)
-        b_tkanun = zirve_metal_btn("Toplu Kanun No Değiştir", min_h=19)
+        # Satır 0: Tabi Olduğu Kanun + Toplu Kanun No Değiştir
+        r0_top = QtWidgets.QHBoxLayout()
+        lbl_tok = QtWidgets.QLabel("Tabi Olduğu Kanun")
+        lbl_tok.setStyleSheet("font-weight: bold; color: #111827; font-size: 10.5px;")
+        r0_top.addWidget(lbl_tok)
+        r0_top.addStretch(1)
+        b_tkanun = zirve_metal_btn("Toplu Kanun No Değiştir", min_h=18)
         b_tkanun.clicked.connect(self.open_toplu_kanun_dialog)
-        right_col.addWidget(b_tkanun, 0, 3)
+        r0_top.addWidget(b_tkanun)
+        right_col.addLayout(r0_top)
+        right_col.addWidget(self.cmb_zp_kanun)
 
-        right_col.addWidget(QtWidgets.QLabel("6111 İçin Ay"), 1, 0)
-        w_r1 = QtWidgets.QHBoxLayout()
-        w_r1.addWidget(QtWidgets.QLineEdit())
-        w_r1.addWidget(QtWidgets.QLabel("Personel Durumu"))
-        w_r1.addWidget(self.cmb_zp_durum)
-        w_r1.addWidget(QtWidgets.QLabel("Engelli Kolu"))
-        w_r1.addWidget(self.cmb_zp_engelli)
-        right_col.addLayout(w_r1, 1, 1, 1, 3)
+        # Satır 1: 6111 İçin Ay | Personel Durumu | Engelli kolu | Engelli (Vergi Muaf.Per.Kodu)
+        r1 = QtWidgets.QHBoxLayout()
+        r1.setSpacing(6)
+        r1.addLayout(_lbl_top("6111 İçin Ay", self.ed_zp_6111), 1)
+        r1.addLayout(_lbl_top("Personel Durumu", self.cmb_zp_durum, bold=True), 2)
+        r1.addLayout(_lbl_top("Engelli kolu", self.cmb_zp_engelli), 1)
+        r1.addLayout(_lbl_top("Engelli (Vergi Muaf.Per.Kodu)", self.cmb_zp_engel_vergi), 2)
+        right_col.addLayout(r1)
 
-        right_col.addWidget(zirve_field_label("5921 Sayılı Kanun (E/H)", "red"), 2, 0)
-        w_r2 = QtWidgets.QHBoxLayout()
-        w_r2.addWidget(QtWidgets.QLineEdit("02"))
-        w_r2.addWidget(QtWidgets.QLabel("Sigortalı Mes. Kodu F1"))
-        w_r2.addWidget(self.ed_zp_meslek_kod)
-        w_r2.addWidget(QtWidgets.QLabel("Sigorta Kolu"))
-        w_r2.addWidget(self.cmb_zp_sig_kolu)
-        right_col.addLayout(w_r2, 2, 1, 1, 3)
+        # Satır 2: 5921 Sayılı Kanun (E/H) | 2821 SK Görev Kodu | Sigortalı Mes. Kodu F1 | Sigorta Kolu
+        r2 = QtWidgets.QHBoxLayout()
+        r2.setSpacing(6)
+        r2.addLayout(_lbl_top("5921 Sayılı Kanun (E/H)", self.ed_zp_5921, color="#B91C1C"), 1)
+        r2.addLayout(_lbl_top("2821 SK Görev Kodu", self.cmb_zp_2821, bold=True), 1)
+        b_mk1 = zirve_metal_btn("...", min_h=18)
+        b_mk1.setFixedWidth(22)
+        b_mk2 = zirve_metal_btn("...", min_h=18)
+        b_mk2.setFixedWidth(22)
+        r2.addLayout(_lbl_top("Sigortalı Mes. Kodu F1", self.ed_zp_meslek_kod, extra_widgets=[b_mk1, b_mk2]), 2)
+        r2.addLayout(_lbl_top("Sigorta Kolu", self.cmb_zp_sig_kolu), 1)
+        right_col.addLayout(r2)
 
-        right_col.addWidget(zirve_field_label("İşe Giriş Dev.Matrahı", "red"), 3, 0)
-        w_r3 = QtWidgets.QHBoxLayout()
-        w_r3.addWidget(self.ed_zp_dev_matrah)
-        w_r3.addWidget(zirve_field_label("İşe Giriş Asg.Ücr.D.M.", "red"))
-        w_r3.addWidget(self.ed_zp_asg_dm)
-        w_r3.addWidget(zirve_field_label("Kıdem Baş.Tarihi", "red"))
-        w_r3.addWidget(self.ed_zp_kidem_t)
-        w_r3.addWidget(QtWidgets.QLabel("Ar-Ge GV Teşvik?"))
-        w_r3.addWidget(self.ed_zp_arge_gv)
-        right_col.addLayout(w_r3, 3, 1, 1, 3)
+        # Satır 3: İşe Giriş Dev.Matrahı | İşe Giriş Asg.Ücr.D.M. | Kıdem Baş.Tarihi | Ar-Ge GV Teşvik?
+        r3 = QtWidgets.QHBoxLayout()
+        r3.setSpacing(6)
+        r3.addLayout(_lbl_top("İşe Giriş\nDev.Matrahı", self.ed_zp_dev_matrah, color="#B91C1C", bold=True), 1)
+        r3.addLayout(_lbl_top("İşe Giriş\nAsg.Ücr.D.M.", self.ed_zp_asg_dm, color="#B91C1C", bold=True), 1)
+        r3.addLayout(_lbl_top("Kıdem Baş.Tarihi", self.ed_zp_kidem_t, color="#B91C1C", bold=True), 1)
+        r3.addLayout(_lbl_top("Ar-Ge GV Teşvik?(T/E/L/H/D)", self.cmb_zp_arge_gv, bold=True), 2)
+        right_col.addLayout(r3)
 
-        right_col.addWidget(zirve_field_label("Sabit Oranlı GelirVer.", "purple"), 4, 0)
-        w_r4 = QtWidgets.QHBoxLayout()
-        w_r4.addWidget(self.chk_zp_sabit_oran)
-        w_r4.addWidget(QtWidgets.QLabel("Sözleşme Türü"))
-        w_r4.addWidget(self.cmb_zp_sozlesme)
-        w_r4.addWidget(QtWidgets.QLabel("Muafiyet Bölgesi"))
-        w_r4.addWidget(QtWidgets.QLineEdit("1"))
-        right_col.addLayout(w_r4, 4, 1, 1, 3)
+        # Satır 4: Sabit Oranlı GelirVer. | Sözleşme Türü | Muafiyet Bölgesi | Stopaj Teşv. Fay. mu?
+        r4 = QtWidgets.QHBoxLayout()
+        r4.setSpacing(6)
+        r4.addLayout(_lbl_top("Sabit Oranlı GelirVer.", self.chk_zp_sabit_oran, color="#6D28D9", bold=True, extra_widgets=[self.cmb_zp_sabit_oran_kod]), 2)
+        r4.addLayout(_lbl_top("Sözleşme Türü", self.cmb_zp_sozlesme), 2)
+        r4.addLayout(_lbl_top("Muafiyet Bölgesi", self.cmb_zp_muafiyet), 1)
+        b_st1 = zirve_metal_btn("...", min_h=18)
+        b_st1.setFixedWidth(22)
+        b_st2 = zirve_metal_btn("...", min_h=18)
+        b_st2.setFixedWidth(22)
+        r4.addLayout(_lbl_top("Stopaj Teşv. Fay. mu? (E/H)", self.ed_zp_stopaj_tesv, extra_widgets=[b_st1, b_st2]), 2)
+        right_col.addLayout(r4)
 
-        right_col.addWidget(QtWidgets.QLabel("Çal. 30 Günden Az"), 5, 0)
-        w_r5 = QtWidgets.QHBoxLayout()
-        w_r5.addWidget(self.ed_zp_cal30)
-        w_r5.addWidget(QtWidgets.QLabel("Maaş Tipi"))
-        w_r5.addWidget(self.cmb_zp_maas_tipi, 1)
-        w_r5.addWidget(zirve_field_label("6322 İstisna", "purple"))
-        w_r5.addWidget(self.ed_zp_6322)
-        right_col.addLayout(w_r5, 5, 1, 1, 3)
+        # Satır 5: Çal. 30 Günden Az | Maaş Tipi | 6322 Gelir Ver.İstisnası
+        r5 = QtWidgets.QHBoxLayout()
+        r5.setSpacing(6)
+        r5.addLayout(_lbl_top("Çal. 30 Günden Az", self.cmb_zp_cal30_kod, extra_widgets=[QtWidgets.QLabel("Gün"), self.ed_zp_cal30_gun]), 2)
+        r5.addLayout(_lbl_top("Maaş Tipi", self.cmb_zp_maas_tipi), 3)
+        r5.addLayout(_lbl_top("6322 Gelir Ver.İstisnası", self.cmb_zp_6322, color="#6D28D9", bold=True), 2)
+        right_col.addLayout(r5)
 
-        right_col.addWidget(zirve_field_label("Sporcu", "purple"), 6, 0)
-        w_r6 = QtWidgets.QHBoxLayout()
-        w_r6.addWidget(self.chk_zp_sporcu)
-        w_r6.addWidget(QtWidgets.QLabel("AGİ Uyg.mı?"))
-        w_r6.addWidget(QtWidgets.QComboBox())
-        w_r6.addWidget(QtWidgets.QLabel("Çocuk Sa."))
-        w_r6.addWidget(QtWidgets.QLineEdit())
-        w_r6.addWidget(zirve_field_label("7103 İstisna", "purple"))
-        w_r6.addWidget(self.ed_zp_7103)
-        right_col.addLayout(w_r6, 6, 1, 1, 3)
+        # Satır 6: Sporcu | Spor Dalı | AGİ Uyg.mı? | Çocuk Sa. | Agi Or.(F1) | 7103 Gelir Ver.İstisnası
+        r6 = QtWidgets.QHBoxLayout()
+        r6.setSpacing(6)
+        r6.addLayout(_lbl_top("Sporcu", self.chk_zp_sporcu, color="#6D28D9", bold=True), 1)
+        r6.addLayout(_lbl_top("Spor Dalı", self.cmb_zp_spor_dali, color="#6D28D9", bold=True), 2)
+        r6.addLayout(_lbl_top("AGİ Uyg.mı?", self.cmb_zp_agi_uyg), 1)
+        r6.addLayout(_lbl_top("Çocuk Sa.", self.ed_zp_cocuk), 1)
+        r6.addLayout(_lbl_top("Agi Or.(F1)", self.ed_zp_agi_or), 1)
+        r6.addLayout(_lbl_top("7103 Gelir Ver.İstisnası", self.cmb_zp_7103, color="#6D28D9", bold=True), 2)
+        right_col.addLayout(r6)
 
-        right_col.addWidget(self.chk_zp_ucus, 7, 1)
-        right_col.addWidget(self.chk_zp_asgari_istisna_yok, 7, 2, 1, 2)
-        right_col.setColumnStretch(1, 1)
+        # Satır 7: Uçuş ve Dalış Pers. | Asgari Ücret İstisnası Uygulanmasın
+        r7 = QtWidgets.QHBoxLayout()
+        r7.addWidget(self.chk_zp_ucus)
+        r7.addStretch(1)
+        r7.addWidget(self.chk_zp_asgari_istisna_yok)
+        right_col.addLayout(r7)
+        right_col.addStretch(1)
         sicil_outer.addLayout(right_col, 1)
 
         sicil_scroll.setWidget(t_sicil)
@@ -2133,11 +2246,19 @@ class PersonelBordroWidget(QtWidgets.QWidget):
 
         pp_v.addWidget(self.zirve_per_tabs, 1)
 
-        lbl_foot = QtWidgets.QLabel(
-            "* --> Doldurulması zorunlu alanlar     F10 --> Personel bilgileri sayfaları arasında geçiş     PageDown --> Sonraki Personel     PageUp --> Önceki Personel"
+        foot_row = QtWidgets.QHBoxLayout()
+        foot_row.setContentsMargins(2, 0, 2, 0)
+        lbl_foot_req = QtWidgets.QLabel("* --> Doldurulması zorunlu alanlar")
+        lbl_foot_req.setStyleSheet("color: #8B0000; font-size: 10px; font-weight: bold;")
+        lbl_foot_keys = QtWidgets.QLabel(
+            "F10 --> Personel bilgileri sayfaları arasında geçiş   PageDown --> Sonraki Personel   PageUp --> Önceki Personel"
         )
-        lbl_foot.setStyleSheet("color: #8B0000; font-size: 10px; font-weight: bold;")
-        pp_v.addWidget(lbl_foot)
+        lbl_foot_keys.setStyleSheet("color: #111111; font-size: 10px; font-weight: bold;")
+        foot_row.addWidget(lbl_foot_req)
+        foot_row.addStretch(1)
+        foot_row.addWidget(lbl_foot_keys)
+        foot_row.addStretch(1)
+        pp_v.addLayout(foot_row)
 
         # Kısayollar: F10 sekme geçişi, PageDown/PageUp personel gezintisi
         QtWidgets.QShortcut(
@@ -3426,6 +3547,12 @@ class PersonelBordroWidget(QtWidgets.QWidget):
         dlg = ZirveBordroHazirlaDialog(self.repo, self.firma_id, parent=self)
         if dlg.exec_() == QtWidgets.QDialog.Accepted:
             self.refresh_all()
+            if hasattr(self, "_zirve_bordro_stack") and getattr(dlg, "chk_puantaj_tablo", None) and dlg.chk_puantaj_tablo.isChecked():
+                self._zirve_bordro_stack.setCurrentIndex(1)
+                if hasattr(self, "tabs"):
+                    self.tabs.setCurrentIndex(1)
+                if hasattr(self, "zb_sayfa_gec"):
+                    self.zb_sayfa_gec.setText("Personel Bilgilerine Geç")
             self.veri_degisti.emit()
 
     def open_bordro_yazdir_dialog(self) -> None:
@@ -5535,99 +5662,147 @@ class ZirveBordroHazirlaDialog(QtWidgets.QDialog):
         self.repo = repo
         self.firma_id = firma_id
 
-        self.setWindowTitle("Bordro Hazırla [F9] - Pardus Bordro/Personel")
-        self.resize(880, 560)
+        from zirvepardus.ui.zirve_classic_theme import ZIRVE_CLASSIC_PAGE_CSS, zirve_metal_btn
+
+        self.setStyleSheet(ZIRVE_CLASSIC_PAGE_CSS)
+        self.setWindowTitle("Bordro Hazırla [F9]")
+        self.resize(560, 415)
 
         main_layout = QtWidgets.QVBoxLayout(self)
-        main_layout.setContentsMargins(8, 8, 8, 8)
-        main_layout.setSpacing(6)
+        main_layout.setContentsMargins(10, 10, 10, 10)
+        main_layout.setSpacing(8)
 
-        # Üst Seçenekler Grubu
-        grp_secenek = QtWidgets.QGroupBox("Bordro Hazırlama Parametreleri ve Kaynak Seçimi")
-        gl = QtWidgets.QVBoxLayout(grp_secenek)
-
-        row1 = QtWidgets.QHBoxLayout()
-        row1.addWidget(QtWidgets.QLabel("Bordro Dönemi:"))
+        # Arka plan uyumluluk alanları
         self.cmb_ay = QtWidgets.QComboBox()
-        aylar = [
-            (1, "01 - Ocak"), (2, "02 - Şubat"), (3, "03 - Mart"), (4, "04 - Nisan"),
-            (5, "05 - Mayıs"), (6, "06 - Haziran"), (7, "07 - Temmuz"), (8, "08 - Ağustos"),
-            (9, "09 - Eylül"), (10, "10 - Ekim"), (11, "11 - Kasım"), (12, "12 - Aralık"),
-        ]
-        for num, text in aylar:
-            self.cmb_ay.addItem(text, num)
+        for num in range(1, 13):
+            self.cmb_ay.addItem(str(num), num)
         self.cmb_ay.setCurrentIndex(date.today().month - 1)
-        row1.addWidget(self.cmb_ay)
-
+        self.cmb_ay.hide()
         self.spn_yil = QtWidgets.QSpinBox()
         self.spn_yil.setRange(2020, 2040)
         self.spn_yil.setValue(2026)
-        row1.addWidget(self.spn_yil)
-
-        row1.addWidget(QtWidgets.QLabel("Bordro Tipi:"))
+        self.spn_yil.hide()
         self.cmb_bordro_tipi = QtWidgets.QComboBox()
         self.cmb_bordro_tipi.addItem("Tüm Personeller", "TUMU")
         self.cmb_bordro_tipi.addItem("Seçilen Personel", "SECILEN")
-        row1.addWidget(self.cmb_bordro_tipi)
-
-        row1.addWidget(QtWidgets.QLabel("Bordro Hazırlama Şekli:"))
+        self.cmb_bordro_tipi.hide()
         self.cmb_hazirlama_sekli = QtWidgets.QComboBox()
-        self.cmb_hazirlama_sekli.addItem("İzin, fazla mesai ve avans kayıtlarını kullan", "KULLAN")
         self.cmb_hazirlama_sekli.addItem("Standart Bordro Hazırla", "STANDART")
-        row1.addWidget(self.cmb_hazirlama_sekli)
-
-        row1.addStretch(1)
-        gl.addLayout(row1)
-
-        row2 = QtWidgets.QHBoxLayout()
-        self.chk_secili_firma = QtWidgets.QCheckBox("✓ Seçili Firma")
+        self.cmb_hazirlama_sekli.addItem("İzin, fazla mesai ve avans kayıtlarını kullan", "KULLAN")
+        self.cmb_hazirlama_sekli.hide()
+        self.chk_secili_firma = QtWidgets.QCheckBox()
         self.chk_secili_firma.setChecked(True)
-        self.chk_ek_kayitlar = QtWidgets.QCheckBox("✓ İzin, Fazla Mesai, Avans Kayıtlarını Kullan")
-        self.chk_ek_kayitlar.setChecked(True)
-        self.chk_entegre = QtWidgets.QCheckBox("✓ 770/335/360/361 Otomatik Tahakkuk Mahsup Fişi Kes")
+        self.chk_secili_firma.hide()
+        self.chk_ek_kayitlar = QtWidgets.QCheckBox()
+        self.chk_ek_kayitlar.setChecked(False)
+        self.chk_ek_kayitlar.hide()
+        self.chk_entegre = QtWidgets.QCheckBox()
         self.chk_entegre.setChecked(True)
-
-        row2.addWidget(self.chk_secili_firma)
-        row2.addWidget(self.chk_ek_kayitlar)
-        row2.addWidget(self.chk_entegre)
-        row2.addStretch(1)
-
-        btn_hazirla_f9 = QtWidgets.QPushButton("⚡ Hazırla [F9]")
-        btn_hazirla_f9.setStyleSheet("background:#2563EB; color:white; font-weight:bold; padding:6px 14px; border-radius:4px;")
-        btn_hazirla_f9.clicked.connect(self._puantaj_onizle)
-        row2.addWidget(btn_hazirla_f9)
-        gl.addLayout(row2)
-
-        main_layout.addWidget(grp_secenek)
-
-        # Önizleme Puantaj Tablosu
+        self.chk_entegre.hide()
         self.tbl_puantaj = QtWidgets.QTableWidget(0, 8)
-        self.tbl_puantaj.setHorizontalHeaderLabels([
-            "Sicil No", "Adı Soyadı", "Görevi", "Prim Gün", "Brüt Ücret (TL)", "Mesai / Ek Kazanç (TL)", "Avans / Kesinti (TL)", "Tahmini Net (TL)"
-        ])
-        self.tbl_puantaj.setAlternatingRowColors(True)
-        self.tbl_puantaj.verticalHeader().setVisible(False)
-        self.tbl_puantaj.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
-        main_layout.addWidget(self.tbl_puantaj, 1)
+        self.tbl_puantaj.hide()
+        self.lbl_durum = QtWidgets.QLabel()
+        self.lbl_durum.hide()
 
-        self.lbl_durum = QtWidgets.QLabel("Puantaj bilgilerini kontrol ettikten sonra 'Bordro Hazırla [F2]' butonuna tıklayınız.")
-        self.lbl_durum.setStyleSheet("color:#475569; font-style:italic;")
-        main_layout.addWidget(self.lbl_durum)
+        red_radio_css = "QRadioButton { color: #7F1D1D; font-weight: bold; font-size: 12px; }"
+        navy_radio_css = "QRadioButton { color: #1E3A8A; font-weight: bold; font-size: 12px; }"
 
-        # Alt Butonlar
+        # 1. Bordro Tipi
+        grp_tip = QtWidgets.QGroupBox("Bordro Tipi")
+        grp_tip.setStyleSheet("QGroupBox { color: #7F1D1D; font-weight: bold; }")
+        tip_h = QtWidgets.QHBoxLayout(grp_tip)
+        tip_h.setContentsMargins(10, 10, 10, 8)
+        tip_h.setSpacing(12)
+
+        tip_l = QtWidgets.QVBoxLayout()
+        tip_l.setSpacing(8)
+        self.rb_tip_personel = QtWidgets.QRadioButton("Seçilen personel")
+        self.rb_tip_firma = QtWidgets.QRadioButton("Seçilen firma")
+        self.rb_tip_tum = QtWidgets.QRadioButton("Tüm Firmalar")
+        self.rb_tip_firma.setChecked(True)
+        for rb in (self.rb_tip_personel, self.rb_tip_firma, self.rb_tip_tum):
+            rb.setStyleSheet(red_radio_css)
+            tip_l.addWidget(rb)
+        tip_h.addLayout(tip_l, 1)
+
+        sube_frame = QtWidgets.QFrame()
+        sube_frame.setFrameShape(QtWidgets.QFrame.StyledPanel)
+        sube_v = QtWidgets.QVBoxLayout(sube_frame)
+        sube_v.setContentsMargins(8, 8, 8, 8)
+        sube_v.setSpacing(6)
+        self.rb_sube_secilen = QtWidgets.QRadioButton("Seçilen Şube")
+        self.rb_sube_tum = QtWidgets.QRadioButton("Tüm Şubeler")
+        self.rb_sube_secilen.setChecked(True)
+        sube_v.addWidget(self.rb_sube_secilen)
+        sube_v.addWidget(self.rb_sube_tum)
+        tip_h.addWidget(sube_frame, 1)
+
+        tip_r = QtWidgets.QVBoxLayout()
+        tip_r.setSpacing(8)
+        tip_r.addWidget(zirve_metal_btn("Belirtilen Gruplara Hazırla", min_h=24))
+        tip_r.addWidget(zirve_metal_btn("Personel Seçimi (F3)", min_h=24))
+        tip_r.addStretch(1)
+        tip_h.addLayout(tip_r, 1)
+        main_layout.addWidget(grp_tip)
+
+        # 2. Bordro Hazırlama Şekli
+        grp_sekil = QtWidgets.QGroupBox("Bordro Hazırlama Şekli")
+        grp_sekil.setStyleSheet("QGroupBox { color: #1E3A8A; font-weight: bold; }")
+        sekil_v = QtWidgets.QVBoxLayout(grp_sekil)
+        sekil_v.setContentsMargins(10, 10, 10, 8)
+        sekil_v.setSpacing(6)
+        self.rb_sekil_1 = QtWidgets.QRadioButton("1 . Standart bordro hazırla")
+        self.rb_sekil_2 = QtWidgets.QRadioButton("2 . İzin, fazla mesai ve avans kayıtlarını kullan")
+        self.rb_sekil_3 = QtWidgets.QRadioButton("3 . Önceki ayın bordrosunu kopyala (Saatlik bordrolar)")
+        self.rb_sekil_4 = QtWidgets.QRadioButton("4 . Hazırlanmış bordroyu düzeltme / yenileme")
+        self.rb_sekil_1.setChecked(True)
+        for rb in (self.rb_sekil_1, self.rb_sekil_2, self.rb_sekil_3, self.rb_sekil_4):
+            rb.setStyleSheet(navy_radio_css)
+            sekil_v.addWidget(rb)
+        self.rb_sekil_2.toggled.connect(lambda ch: self.chk_ek_kayitlar.setChecked(ch))
+        main_layout.addWidget(grp_sekil)
+
+        # 3. Bordro Türü
+        grp_tur = QtWidgets.QGroupBox("Bordro Türü")
+        grp_tur.setStyleSheet("QGroupBox { color: #7F1D1D; font-weight: bold; }")
+        tur_h = QtWidgets.QHBoxLayout(grp_tur)
+        tur_h.setContentsMargins(10, 8, 10, 6)
+        self.rb_tur_asil = QtWidgets.QRadioButton("Asıl (1)")
+        self.rb_tur_ek = QtWidgets.QRadioButton("Ek (2)")
+        self.rb_tur_iptal = QtWidgets.QRadioButton("İptal (3)")
+        self.rb_tur_asil.setChecked(True)
+        for rb in (self.rb_tur_asil, self.rb_tur_ek, self.rb_tur_iptal):
+            rb.setStyleSheet("QRadioButton { color: #B91C1C; font-size: 12px; }")
+            tur_h.addWidget(rb, 1)
+        main_layout.addWidget(grp_tur)
+
+        # 4. Puantaj Checkbox
+        chk_row = QtWidgets.QHBoxLayout()
+        chk_row.addStretch(1)
+        self.chk_puantaj_tablo = QtWidgets.QCheckBox("Puantaj bilgilerini tablo görünümünde göster")
+        self.chk_puantaj_tablo.setChecked(True)
+        self.chk_puantaj_tablo.setStyleSheet("QCheckBox { color: #7F1D1D; font-weight: bold; font-size: 12px; }")
+        chk_row.addWidget(self.chk_puantaj_tablo)
+        chk_row.addStretch(1)
+        main_layout.addLayout(chk_row)
+
+        # 5. Alt Butonlar
         bot_bar = QtWidgets.QHBoxLayout()
-        btn_vazgec = QtWidgets.QPushButton("Vazgeç / İptal [Esc]")
-        btn_vazgec.clicked.connect(self.reject)
-
-        btn_onayla_f2 = QtWidgets.QPushButton("💾 Bordro Hazırla [F2]")
-        btn_onayla_f2.setStyleSheet("background:#10B981; color:white; font-weight:bold; padding:8px 18px; border-radius:4px; font-size:12px;")
-        btn_onayla_f2.clicked.connect(self._onayla_ve_kaydet)
-
+        bot_bar.setSpacing(24)
         bot_bar.addStretch(1)
-        bot_bar.addWidget(btn_vazgec)
-        bot_bar.addWidget(btn_onayla_f2)
+        self.btn_hazirla_f9 = zirve_metal_btn("Hazırla F9", min_h=28)
+        self.btn_hazirla_f9.setFixedWidth(165)
+        self.btn_hazirla_f9.clicked.connect(self._onayla_ve_kaydet)
+        self.btn_vazgec_esc = zirve_metal_btn("Vazgeç Esc", text_color="#8B0000", min_h=28)
+        self.btn_vazgec_esc.setFixedWidth(165)
+        self.btn_vazgec_esc.clicked.connect(self.reject)
+        bot_bar.addWidget(self.btn_hazirla_f9)
+        bot_bar.addWidget(self.btn_vazgec_esc)
+        bot_bar.addStretch(1)
         main_layout.addLayout(bot_bar)
 
+        QtWidgets.QShortcut(QtGui.QKeySequence("F9"), self, activated=self._onayla_ve_kaydet)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, activated=self.reject)
         self._puantaj_onizle()
 
     def _puantaj_onizle(self) -> None:
@@ -5745,80 +5920,281 @@ class ZirveBordroYazdirDialog(QtWidgets.QDialog):
         self.donem_ay = donem_ay
         self.donem_yil = donem_yil
 
-        self.setWindowTitle("Bordro Yazdır [F12] - Pardus Bordro/Personel")
-        self.setMinimumSize(540, 380)
+        from zirvepardus.ui.zirve_classic_theme import ZIRVE_CLASSIC_PAGE_CSS, zirve_field_label, zirve_metal_btn
 
+        self.setStyleSheet(ZIRVE_CLASSIC_PAGE_CSS)
+        self.setWindowTitle("Bordro Raporları [F12]")
+        self.resize(920, 620)
+
+        firma = self.repo.get_firma(self.firma_id) or {}
         main_layout = QtWidgets.QVBoxLayout(self)
-        main_layout.setContentsMargins(10, 10, 10, 10)
-        main_layout.setSpacing(8)
+        main_layout.setContentsMargins(10, 8, 10, 8)
+        main_layout.setSpacing(6)
 
-        # 1. Grup: İşlem Tipi ve Kapsam
-        grp_kapsam = QtWidgets.QGroupBox("Raporlama Kapsamı ve Filtreler")
-        fl1 = QtWidgets.QFormLayout(grp_kapsam)
-
+        # Arka plan uyumluluk alanları
         self.cmb_islem_tipi = QtWidgets.QComboBox()
         self.cmb_islem_tipi.addItem("Seçilen Firma", "SECILEN_FIRMA")
         self.cmb_islem_tipi.addItem("Tüm Firmalar (Grup)", "TUM_FIRMALAR")
-        fl1.addRow("İşlem Tipi:", self.cmb_islem_tipi)
-
+        self.cmb_islem_tipi.hide()
         self.cmb_sube = QtWidgets.QComboBox()
-        self.cmb_sube.addItem("Tüm Şubeleri", "TUM_SUBELER")
-        for d in ["Genel Yönetim", "Pazarlama / Satış", "Üretim", "AR-GE / Bilgi İşlem", "Finans / Muhasebe", "İnsan Kaynakları"]:
-            self.cmb_sube.addItem(d, d)
-        fl1.addRow("Seçilen Firmanın:", self.cmb_sube)
+        self.cmb_sube.addItem("1 - MERKEZ", "1 - MERKEZ")
+        self.cmb_sube.hide()
+        self.cmb_rapor_tipi = QtWidgets.QComboBox()
+        self.cmb_rapor_tipi.addItem("Standart Bordro", "ICMAL")
+        self.cmb_rapor_tipi.addItem("Ücret Pusulası", "PUSULA")
+        self.cmb_rapor_tipi.addItem("Banka İçin Personel Maaş Listesi", "BANKA")
+        self.cmb_rapor_tipi.addItem("Puantaj Cetveli", "PUANTAJ")
+        self.cmb_rapor_tipi.hide()
 
+        # 1. Üst Başlık: Firma Tanıtıcı Adı + Şube + Puantaj + Çalışma Yılı/Ayı
+        hdr = QtWidgets.QGridLayout()
+        hdr.setHorizontalSpacing(8)
+        hdr.setVerticalSpacing(4)
+        hdr.addWidget(QtWidgets.QLabel("Firma Tanıtıcı Adı :"), 0, 0)
+        lbl_fa = QtWidgets.QLabel(str(firma.get("kisa_kod") or firma.get("unvan") or ""))
+        lbl_fa.setStyleSheet("color: #000080; font-weight: bold;")
+        hdr.addWidget(lbl_fa, 0, 1, 1, 3)
+
+        hdr.addWidget(zirve_field_label("Merkez / Şube Kodu :", "blue"), 1, 0)
+        self.cmb_sube_kod = QtWidgets.QComboBox()
+        self.cmb_sube_kod.addItems(["1 - MERKEZ", "2 - ŞUBE"])
+        self.cmb_sube_kod.setStyleSheet("background-color: #FFFFE0; font-weight: bold;")
+        hdr.addWidget(self.cmb_sube_kod, 1, 1, 1, 2)
+
+        hdr.addWidget(zirve_field_label("Çalışma Yılı :", "blue"), 1, 3)
+        self.ed_cal_yil = QtWidgets.QLineEdit(str(self.donem_yil))
+        self.ed_cal_yil.setFixedWidth(90)
+        self.ed_cal_yil.setStyleSheet("background-color: #FEE2E2; color: #8B0000; font-weight: bold;")
+        hdr.addWidget(self.ed_cal_yil, 1, 4)
+
+        hdr.addWidget(zirve_field_label("Puantaj No :", "blue"), 2, 0)
+        self.ed_puantaj_no = QtWidgets.QLineEdit("1")
+        self.ed_puantaj_no.setFixedWidth(60)
+        hdr.addWidget(self.ed_puantaj_no, 2, 1)
+
+        hdr.addWidget(zirve_field_label("Çalışma Ayı :", "blue"), 2, 3)
         self.cmb_donem = QtWidgets.QComboBox()
         aylar = [
-            (1, "01 - Ocak"), (2, "02 - Şubat"), (3, "03 - Mart"), (4, "04 - Nisan"),
-            (5, "05 - Mayıs"), (6, "06 - Haziran"), (7, "07 - Temmuz"), (8, "08 - Ağustos"),
-            (9, "09 - Eylül"), (10, "10 - Ekim"), (11, "11 - Kasım"), (12, "12 - Aralık"),
+            (1, "OCAK"), (2, "ŞUBAT"), (3, "MART"), (4, "NİSAN"),
+            (5, "MAYIS"), (6, "HAZİRAN"), (7, "TEMMUZ"), (8, "AĞUSTOS"),
+            (9, "EYLÜL"), (10, "EKİM"), (11, "KASIM"), (12, "ARALIK"),
         ]
         for num, text in aylar:
-            self.cmb_donem.addItem(f"{text} {self.donem_yil}", num)
-        self.cmb_donem.setCurrentIndex(self.donem_ay - 1)
-        fl1.addRow("Bordro Dönemi:", self.cmb_donem)
-        main_layout.addWidget(grp_kapsam)
+            self.cmb_donem.addItem(text, num)
+        self.cmb_donem.setCurrentIndex(max(0, min(11, self.donem_ay - 1)))
+        hdr.addWidget(self.cmb_donem, 2, 4)
+        hdr.setColumnStretch(2, 1)
+        main_layout.addLayout(hdr)
 
-        # 2. Grup: Rapor Tipi
+        # 2. Orta 4 Sütunlu Grup Kutuları
+        cols = QtWidgets.QHBoxLayout()
+        cols.setSpacing(8)
+
+        # Sütun 1: İşlem Türü + Seçilen Firmanın
+        col1 = QtWidgets.QVBoxLayout()
+        col1.setSpacing(8)
+        grp_islem = QtWidgets.QGroupBox("İşlem Türü")
+        vi = QtWidgets.QVBoxLayout(grp_islem)
+        vi.setSpacing(6)
+        self.rb_r_sec_per = QtWidgets.QRadioButton("Seçilen Personel")
+        self.rb_r_sec_firma = QtWidgets.QRadioButton("Seçilen Firma")
+        self.rb_r_tum_firma = QtWidgets.QRadioButton("Tüm Firmalar")
+        self.rb_r_sec_firma.setChecked(True)
+        for rb in (self.rb_r_sec_per, self.rb_r_sec_firma, self.rb_r_tum_firma):
+            vi.addWidget(rb)
+        col1.addWidget(grp_islem)
+
+        grp_sub = QtWidgets.QGroupBox("Seçilen Firmanın")
+        vs = QtWidgets.QVBoxLayout(grp_sub)
+        vs.setSpacing(6)
+        self.rb_r_sec_sube = QtWidgets.QRadioButton("Seçilen Şubesi")
+        self.rb_r_tum_sube = QtWidgets.QRadioButton("Tüm Şubeleri")
+        self.rb_r_sec_sube.setChecked(True)
+        vs.addWidget(self.rb_r_sec_sube)
+        vs.addWidget(self.rb_r_tum_sube)
+        col1.addWidget(grp_sub)
+        col1.addStretch(1)
+        cols.addLayout(col1, 2)
+
+        # Sütun 2: Rapor Tipi (19 radyo)
         grp_rapor = QtWidgets.QGroupBox("Rapor Tipi")
-        fl2 = QtWidgets.QFormLayout(grp_rapor)
+        vr = QtWidgets.QVBoxLayout(grp_rapor)
+        vr.setContentsMargins(8, 8, 8, 6)
+        vr.setSpacing(2)
+        rapor_tipleri = [
+            ("Standart Bordro", "ICMAL"),
+            ("Ücret Pusulası", "PUSULA"),
+            ("Ücret Pusulası - 2", "PUSULA"),
+            ("Puantaj Cetveli", "PUANTAJ"),
+            ("İzin Cetveli", "PUANTAJ"),
+            ("Mesai Cetveli", "PUANTAJ"),
+            ("Avans Cetveli", "ICMAL"),
+            ("G.V.Stopajı Teşvik B.", "ICMAL"),
+            ("Genel Bordro Listesi", "ICMAL"),
+            ("Aile Durumu Bildirimi", "ICMAL"),
+            ("Asgari Geçim İndirimi Bordrosu", "ICMAL"),
+            ("İşten Çıkışta G.V. Kesinti Listesi", "ICMAL"),
+            ("Banka İçin Personel Maaş Listesi", "BANKA"),
+            ("Asgari Geçim İndirimi Taahhütname", "ICMAL"),
+            ("Maliyet Bordro Listesi", "ICMAL"),
+            ("Bordro ve Puantaj Cetveli", "PUANTAJ"),
+            ("BES Listesi", "ICMAL"),
+            ("ARGE Listesi", "ICMAL"),
+            ("İşçi Alacak Belgesi", "PUSULA"),
+            ("Bordro, Puantaj Cet.ve Ücret Pusulası", "PUSULA"),
+        ]
+        self.rapor_radios: list[tuple[QtWidgets.QRadioButton, str]] = []
+        for idx_rt, (label_rt, code_rt) in enumerate(rapor_tipleri):
+            rb = QtWidgets.QRadioButton(label_rt)
+            rb.setStyleSheet("font-size: 11px;")
+            if idx_rt == 0:
+                rb.setChecked(True)
+            vr.addWidget(rb)
+            self.rapor_radios.append((rb, code_rt))
+        cols.addWidget(grp_rapor, 3)
 
-        self.cmb_rapor_tipi = QtWidgets.QComboBox()
-        self.cmb_rapor_tipi.addItem("✉️ Ücret Pusulası (İş Kanunu Md. 37)", "PUSULA")
-        self.cmb_rapor_tipi.addItem("📊 Aylık Bordro İcmal Cetveli", "ICMAL")
-        self.cmb_rapor_tipi.addItem("🏦 Banka Maaş Ödeme Talimatı ve Listesi (IBAN)", "BANKA")
-        self.cmb_rapor_tipi.addItem("📋 Puantaj Cetveli (Günlük Çalışma Dökümü)", "PUANTAJ")
-        fl2.addRow("Rapor Tipi:", self.cmb_rapor_tipi)
-        main_layout.addWidget(grp_rapor)
+        # Sütun 3: Sayfa Tipi + Standart Bordro İçeriği + Döküm Tarihi Yazılsın
+        col3 = QtWidgets.QVBoxLayout()
+        col3.setSpacing(6)
+        grp_sayfa = QtWidgets.QGroupBox("Sayfa Tipi")
+        vsf = QtWidgets.QGridLayout(grp_sayfa)
+        vsf.setSpacing(4)
+        rb_sf1 = QtWidgets.QRadioButton("Sürekli Form (Dar)")
+        rb_sf2 = QtWidgets.QRadioButton("Sürekli Form (Geniş)")
+        rb_sf3 = QtWidgets.QRadioButton("A4 Dik")
+        rb_sf4 = QtWidgets.QRadioButton("A4 Yan")
+        rb_sf5 = QtWidgets.QRadioButton("A4 Çizgili")
+        rb_sf5.setChecked(True)
+        vsf.addWidget(rb_sf1, 0, 0, 1, 2)
+        vsf.addWidget(rb_sf2, 1, 0, 1, 2)
+        vsf.addWidget(rb_sf3, 2, 0, 1, 2)
+        vsf.addWidget(rb_sf4, 3, 0)
+        vsf.addWidget(rb_sf5, 3, 1)
+        col3.addWidget(grp_sayfa)
 
-        # 3. Grup: Yazdırma Ayarları
+        grp_ic = QtWidgets.QGroupBox("Standart Bordro İçeriği")
+        vic = QtWidgets.QVBoxLayout(grp_ic)
+        vic.setSpacing(4)
+        rb_ic1 = QtWidgets.QRadioButton("Bordro ve Grup İcmal/Tahakkuk Bilgileri Birlikte")
+        rb_ic2 = QtWidgets.QRadioButton("Sadece Bordro")
+        rb_ic3 = QtWidgets.QRadioButton("Sadece Grup İcmal/Tahakkuk Bilgileri")
+        rb_ic1.setChecked(True)
+        vic.addWidget(rb_ic1)
+        vic.addWidget(rb_ic2)
+        vic.addWidget(rb_ic3)
+        col3.addWidget(grp_ic)
+
+        grp_dt = QtWidgets.QGroupBox("Döküm Tarihi Yazılsın")
+        vdt = QtWidgets.QHBoxLayout(grp_dt)
+        rb_dt1 = QtWidgets.QRadioButton("Evet")
+        rb_dt2 = QtWidgets.QRadioButton("Hayır")
+        rb_dt2.setChecked(True)
+        vdt.addWidget(rb_dt1)
+        vdt.addWidget(rb_dt2)
+        col3.addWidget(grp_dt)
+        col3.addStretch(1)
+        cols.addLayout(col3, 3)
+
+        # Sütun 4: Çıktı Tipi + Göstermeden Yazdır
+        col4 = QtWidgets.QVBoxLayout()
+        col4.setSpacing(6)
+        grp_cikti = QtWidgets.QGroupBox("Çıktı Tipi")
+        vck = QtWidgets.QVBoxLayout(grp_cikti)
+        rb_ck1 = QtWidgets.QRadioButton("Windows")
+        rb_ck2 = QtWidgets.QRadioButton("Dos")
+        rb_ck2.setEnabled(False)
+        rb_ck1.setChecked(True)
+        vck.addWidget(rb_ck1)
+        vck.addWidget(rb_ck2)
+        col4.addWidget(grp_cikti)
+
+        grp_gy = QtWidgets.QGroupBox("Göstermeden Yazdır")
+        vgy = QtWidgets.QHBoxLayout(grp_gy)
+        rb_gy1 = QtWidgets.QRadioButton("Evet")
+        rb_gy2 = QtWidgets.QRadioButton("Hayır")
+        rb_gy2.setChecked(True)
+        vgy.addWidget(rb_gy1)
+        vgy.addWidget(rb_gy2)
+        col4.addWidget(grp_gy)
+        col4.addStretch(1)
+        cols.addLayout(col4, 2)
+        main_layout.addLayout(cols)
+
+        # 3. Sıralama Tipi
+        grp_sira = QtWidgets.QGroupBox("Sıralama Tipi")
+        hs = QtWidgets.QHBoxLayout(grp_sira)
+        hs.setContentsMargins(8, 4, 8, 4)
+        for idx_s, stext in enumerate(["Personel No", "İşe Giriş Tarihi", "SSK No", "Personel Grubu", "İsme Göre", "Sıra No"]):
+            rb_s = QtWidgets.QRadioButton(stext)
+            if idx_s == 0:
+                rb_s.setChecked(True)
+            hs.addWidget(rb_s, 1)
+        main_layout.addWidget(grp_sira)
+
+        # 4. Yazdırma Ayarları
         grp_ayar = QtWidgets.QGroupBox("Yazdırma Ayarları")
-        vl_ayar = QtWidgets.QVBoxLayout(grp_ayar)
+        grp_ayar.setStyleSheet("QGroupBox::title { color: #B91C1C; font-weight: bold; }")
+        ga = QtWidgets.QGridLayout(grp_ayar)
+        ga.setContentsMargins(10, 8, 10, 6)
+        ga.setVerticalSpacing(2)
 
-        self.chk_ayni_sayfada = QtWidgets.QCheckBox("2- Ücret Pusulalarını / Bordrolarını / Puantaj Cetvelini Aynı Sayfada Dök")
-        self.chk_ayni_sayfada.setChecked(False)  # Zirve blog tavsiyesi: Her personel ayrı sayfada istenirse işaretsiz olmalı
-        self.chk_ayni_sayfada.setToolTip("İşaret kaldırıldığında her personel ayrı sayfada (sayfa sonu verilerek) dökülür.")
-        vl_ayar.addWidget(self.chk_ayni_sayfada)
+        chk1 = QtWidgets.QCheckBox("1 - İşe Giriş ve Çıkış Tarihlerini Bordrolarda Göster")
+        chk1.setChecked(True)
+        self.chk_ayni_sayfada = QtWidgets.QCheckBox("2 - Ücret Pusulalarını / Bordrolarını / Puantaj Cetvelini Aynı Sayfada Dök")
+        chk3 = QtWidgets.QCheckBox("3 - Ek Ödemeler Bordro Üzerinde Detaylı Gösterilsin")
+        ga.addWidget(chk1, 0, 0, 1, 2)
+        ga.addWidget(self.chk_ayni_sayfada, 1, 0, 1, 2)
+        ga.addWidget(chk3, 2, 0, 1, 2)
+
+        filtre_labels = [
+            ("4 - Sadece Seçilen Personel Grubu Dökülsün", ["NORMAL", "EMEKLİ", "STAJYER"]),
+            ("5 - Seçilen Kanun No'ya Tabi Personeller Dökülsün", ["", "05510", "06111", "05746"]),
+            ("6 - Sadece Seçilen Departman Grubu Dökülsün", ["", "GENEL", "MUHASEBE"]),
+            ("7 - Sadece Seçilen Görev Grubu Dökülsün", ["", "YÖNETİCİ", "UZMAN"]),
+            ("8 - Sadece Seçilen Meslek Grubu Dökülsün", ["", "MUHASEBE", "SATIŞ"]),
+            ("9 - Sadece Seçilen Meslek Dökülsün", ["", "MUHASEBECİ"]),
+        ]
+        for idx_f, (flbl, fitems) in enumerate(filtre_labels, start=3):
+            ga.addWidget(QtWidgets.QCheckBox(flbl), idx_f, 0)
+            cmb_f = QtWidgets.QComboBox()
+            cmb_f.addItems(fitems)
+            cmb_f.setFixedWidth(220)
+            ga.addWidget(cmb_f, idx_f, 1)
+        ga.addWidget(QtWidgets.QCheckBox("10 - Filtre Seçenekleri Yazılsın"), 9, 0)
+        ga.setColumnStretch(0, 1)
         main_layout.addWidget(grp_ayar)
 
-        # Alt Butonlar
+        # 5. Alt Metal Bar
         bot_bar = QtWidgets.QHBoxLayout()
-        btn_vazgec = QtWidgets.QPushButton("Kapat [Esc]")
-        btn_vazgec.clicked.connect(self.reject)
+        bot_bar.setSpacing(6)
+        b_psec = zirve_metal_btn("Personel Seç (F3)", min_h=24)
+        b_xls = zirve_metal_btn("Excel'e Aktarım (F11)", min_h=24)
+        b_rgon = zirve_metal_btn("Bordro Rapor Gönder", text_color="#6D28D9", min_h=24)
+        b_goster = zirve_metal_btn("Göster (F12)", min_h=24)
+        b_goster.clicked.connect(self._goster_f12)
+        b_eposta = zirve_metal_btn("e-Posta Gönder", min_h=24)
+        b_ayar = zirve_metal_btn("⚙", min_h=24)
+        b_ayar.setFixedWidth(30)
+        b_vazgec = zirve_metal_btn("Vazgeç (Esc)", text_color="#8B0000", min_h=24)
+        b_vazgec.clicked.connect(self.reject)
 
-        btn_goster_f12 = QtWidgets.QPushButton("🖨️ Göster [F12]")
-        btn_goster_f12.setStyleSheet("background:#2563EB; color:white; font-weight:bold; padding:8px 18px; border-radius:4px; font-size:12px;")
-        btn_goster_f12.clicked.connect(self._goster_f12)
-
-        bot_bar.addStretch(1)
-        bot_bar.addWidget(btn_vazgec)
-        bot_bar.addWidget(btn_goster_f12)
+        for b in (b_psec, b_xls, b_rgon, b_goster, b_eposta):
+            bot_bar.addWidget(b, 1)
+        bot_bar.addWidget(b_ayar)
+        bot_bar.addWidget(b_vazgec, 1)
         main_layout.addLayout(bot_bar)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("F12"), self, activated=self._goster_f12)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, activated=self.reject)
 
     def _goster_f12(self) -> None:
         ay = self.cmb_donem.currentData()
-        yil = self.donem_yil
-        rapor_tipi = self.cmb_rapor_tipi.currentData()
+        yil = int(self.ed_cal_yil.text().strip() or self.donem_yil)
+        rapor_tipi = "ICMAL"
+        for rb, code in getattr(self, "rapor_radios", []):
+            if rb.isChecked():
+                rapor_tipi = code
+                break
         ayni_sayfada = self.chk_ayni_sayfada.isChecked()
         firma = self.repo.get_firma(self.firma_id) or {}
         bordrolar = self.repo.list_bordrolar(self.firma_id, donem_ay=ay, donem_yil=yil)
@@ -6098,6 +6474,10 @@ class ZirveBordroYazdirDialog(QtWidgets.QDialog):
         """
         html = build_report_html(firma, "AYLIK PUANTAJ CETVELİ", f"Dönem: {ay:02d}/{yil}", govde)
         HtmlReportDialog("Aylık Puantaj Cetveli [F12]", html, f"puantaj_cetveli_{ay:02d}_{yil}.pdf", parent=self).exec_()
+
+
+ZirveBordroRaporDialog = ZirveBordroYazdirDialog
+
 
 class ZirveEIstenCikisDialog(QtWidgets.QDialog):
     """Zirve Masaüstü Bordro/Personel: e-İşten Çıkış ve Sigortalı İşten Ayrılış Bildirgesi.

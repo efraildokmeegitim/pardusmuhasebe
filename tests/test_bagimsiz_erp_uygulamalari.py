@@ -2377,6 +2377,21 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertEqual(pb2.ed_zp_adres.text(), "Kızılay Mah. Çankaya/Ankara")
         self.assertEqual(pb2.ed_zp_iban.text(), "TR330006100519786457841326")
         self.assertEqual(pb2.txt_zp_notlar.toPlainText(), "Zirve personel notu")
+
+        from zirvepardus.ui.bordro_beyanname import ZirveBordroHazirlaDialog, ZirveBordroRaporDialog
+
+        dlg_h = ZirveBordroHazirlaDialog(self.repo, self.firma_id, parent=pb2)
+        self.assertTrue(dlg_h.rb_tip_firma.isChecked())
+        self.assertTrue(dlg_h.rb_sekil_1.isChecked())
+        self.assertTrue(dlg_h.rb_tur_asil.isChecked())
+        self.assertTrue(dlg_h.chk_puantaj_tablo.isChecked())
+        dlg_h.close()
+
+        dlg_r = ZirveBordroRaporDialog(self.repo, self.firma_id, donem_ay=1, donem_yil=2026, parent=pb2)
+        self.assertTrue(dlg_r.rb_r_sec_firma.isChecked())
+        self.assertEqual(len(dlg_r.rapor_radios), 20)
+        self.assertTrue(dlg_r.rapor_radios[0][0].isChecked())
+        dlg_r.close()
         win_pb2.close()
 
 
