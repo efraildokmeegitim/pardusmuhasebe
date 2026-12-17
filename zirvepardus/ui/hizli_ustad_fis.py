@@ -189,9 +189,11 @@ class HizliFisWidget(QtWidgets.QWidget):
         fl.addWidget(self.spn_stopaj, 1, 6)
 
         fl.addWidget(QtWidgets.QLabel("Açıklama:"), 3, 0)
-        fl.addWidget(self.txt_aciklama, 3, 1, 1, 4)
+        fl.addWidget(self.txt_aciklama, 3, 1, 1, 6)
 
         btn_row = QtWidgets.QHBoxLayout()
+        btn_row.setSpacing(6)
+        btn_row.addStretch(1)
         self.btn_kuyruga_ekle = QtWidgets.QPushButton("➕ Kuyruğa Ekle")
         self.btn_kuyruga_ekle.setObjectName("PrimaryBtn")
         self.btn_kuyruga_ekle.clicked.connect(self.add_to_queue)
@@ -205,7 +207,7 @@ class HizliFisWidget(QtWidgets.QWidget):
         self.btn_gride_gonder = QtWidgets.QPushButton("➡️ Fiş Girişi Ekranına Aktar")
         self.btn_gride_gonder.clicked.connect(self.send_current_to_grid)
         btn_row.addWidget(self.btn_gride_gonder)
-        fl.addLayout(btn_row, 3, 5, 1, 2)
+        fl.addLayout(btn_row, 4, 0, 1, 7)
         root.addWidget(form_box)
 
         # 3. Alt Splitter: Kuyruk Listesi + Canlı Yevmiye Önizleme
@@ -254,9 +256,12 @@ class HizliFisWidget(QtWidgets.QWidget):
         self.tbl_onizleme.setHorizontalHeaderLabels(["Hesap Kodu", "Hesap Adı", "Borç (TL)", "Alacak (TL)"])
         self.tbl_onizleme.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
         self.tbl_onizleme.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
+        self.tbl_onizleme.setColumnWidth(0, 95)
+        self.tbl_onizleme.setColumnWidth(2, 100)
+        self.tbl_onizleme.setColumnWidth(3, 100)
         pl.addWidget(self.tbl_onizleme, 1)
         splitter.addWidget(p_widget)
-        splitter.setSizes([580, 420])
+        splitter.setSizes([560, 440])
         root.addWidget(splitter, 1)
 
     def eventFilter(self, obj: QtCore.QObject, event: QtCore.QEvent) -> bool:
@@ -519,7 +524,7 @@ class UstadFisWidget(QtWidgets.QWidget):
         root.addWidget(banner)
 
         # Üst Kontrol & Şablon Çubuğu
-        ctrl = QtWidgets.QGroupBox("Üstad Fiş Ayarları & Şablonlar")
+        ctrl = QtWidgets.QGroupBox("Üstad Fiş Ayarları / Şablonlar")
         cl = QtWidgets.QGridLayout(ctrl)
 
         self.cmb_sablon = QtWidgets.QComboBox()
@@ -579,6 +584,8 @@ class UstadFisWidget(QtWidgets.QWidget):
         )
         self.ustad_grid.setAlternatingRowColors(True)
         self.ustad_grid.horizontalHeader().setSectionResizeMode(10, QtWidgets.QHeaderView.Stretch)
+        self.ustad_grid.setColumnWidth(4, 115)
+        self.ustad_grid.setColumnWidth(5, 115)
         self.ustad_grid.itemChanged.connect(self._recalc_totals)
         root.addWidget(self.ustad_grid, 1)
 
@@ -608,7 +615,7 @@ class UstadFisWidget(QtWidgets.QWidget):
         btn_onizle.clicked.connect(self.preview_yevmiye)
         bot.addWidget(btn_onizle)
 
-        self.btn_muhasebelestir = QtWidgets.QPushButton("🚀 Üstad Fişleri Muhasebeleştir [F2]")
+        self.btn_muhasebelestir = QtWidgets.QPushButton("🚀 Fişleri Muhasebeleştir [F2]")
         self.btn_muhasebelestir.setObjectName("SuccessBtn")
         self.btn_muhasebelestir.clicked.connect(self.post_all)
         bot.addWidget(self.btn_muhasebelestir)

@@ -124,7 +124,7 @@ class SinavEgitimMerkeziDialog(QtWidgets.QDialog):
         layout.addLayout(btn_box)
 
         layout.addStretch(1)
-        self.tabs.addTab(page, "1. 🎓 Öğrenci Sınav Firması Aç")
+        self.tabs.addTab(page, "1. Öğrenci Sınav Firması Aç")
 
     def create_sinav_firmasi(self) -> None:
         ad = self.txt_ogrenci_ad.text().strip().upper()
@@ -216,7 +216,7 @@ class SinavEgitimMerkeziDialog(QtWidgets.QDialog):
         og_l.addWidget(self.txt_ogretmen_notu)
         layout.addWidget(ogretmen_grp)
 
-        self.tabs.addTab(page, "2. 📊 Sınav Değerlendirme & Puanlama Tutanağı")
+        self.tabs.addTab(page, "2. Sınav Değerlendirme / Puanlama Tutanağı")
 
     def refresh_degerlendirme(self) -> None:
         deg = self.repo.get_sinav_degerlendirme(self.firma_id)
@@ -388,7 +388,7 @@ class SinavEgitimMerkeziDialog(QtWidgets.QDialog):
         layout.addWidget(grp_c)
 
         layout.addStretch(1)
-        self.tabs.addTab(page, "3. 💾 Veri Güvenliği, Yedekleme ve Sıfırlama")
+        self.tabs.addTab(page, "3. Veri Güvenliği, Yedekleme ve Sıfırlama")
 
     def backup_database(self) -> None:
         firma = self.repo.get_firma(self.firma_id) or {"kisa_kod": "ZIRVE"}

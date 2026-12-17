@@ -36,8 +36,9 @@ class PosEntegrasyonDialog(QtWidgets.QDialog):
         self._check_status()
         self._apply_erp_styling()
         if self.profil_kodu == "KLASIK":
-            from zirvepardus.ui.zirve_classic_theme import apply_zirve_classic_to_widget
+            from zirvepardus.ui.zirve_classic_theme import ZIRVE_FORM_DIALOG_QSS, apply_zirve_classic_to_widget
 
+            self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
             apply_zirve_classic_to_widget(self)
 
     def _apply_erp_window_title(self) -> None:
@@ -75,6 +76,11 @@ class PosEntegrasyonDialog(QtWidgets.QDialog):
             self.lbl_erp_badge.setVisible(True)
         else:
             self.lbl_erp_badge.setVisible(False)
+            self.banner.setStyleSheet(
+                "QFrame { background: #E2E8F0; border: 1px solid #94A3B8; padding: 6px; }"
+            )
+            self._b_title.setStyleSheet("color: #0F172A; font-size: 13px; font-weight: bold;")
+            self._b_desc.setStyleSheet("color: #334155; font-size: 11px;")
 
     def _build_ui(self) -> None:
         vbox = QtWidgets.QVBoxLayout(self)
@@ -95,8 +101,9 @@ class PosEntegrasyonDialog(QtWidgets.QDialog):
 
         b_txt = QtWidgets.QVBoxLayout()
         h_title = QtWidgets.QHBoxLayout()
-        b_title = QtWidgets.QLabel("🛒 Pardus Hızlı Satış (TurkuazPOS) Entegrasyonu")
+        b_title = QtWidgets.QLabel("Pardus Hızlı Satış (TurkuazPOS) Entegrasyonu")
         b_title.setStyleSheet("color: white; font-size: 14px; font-weight: bold;")
+        self._b_title = b_title
         h_title.addWidget(b_title)
         self.lbl_erp_badge = QtWidgets.QLabel("")
         h_title.addWidget(self.lbl_erp_badge)
@@ -108,6 +115,7 @@ class PosEntegrasyonDialog(QtWidgets.QDialog):
         )
         b_desc.setWordWrap(True)
         b_desc.setStyleSheet("color: #E0E7FF; font-size: 11px;")
+        self._b_desc = b_desc
         b_txt.addWidget(b_desc)
         b_box.addLayout(b_txt, 1)
 
@@ -169,7 +177,7 @@ class PosEntegrasyonDialog(QtWidgets.QDialog):
         self.chk_otomatik_stok.setChecked(True)
         fl.addRow("", self.chk_otomatik_stok)
 
-        tabs.addTab(tab_genel, "Genel & Ağ Ayarları")
+        tabs.addTab(tab_genel, "Genel / Ağ Ayarları")
 
         # Sekme 2: Bekleyen Fişler & Senkronizasyon Geçmişi
         tab_gecmis = QtWidgets.QWidget()

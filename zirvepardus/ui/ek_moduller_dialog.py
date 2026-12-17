@@ -32,8 +32,9 @@ class DovizKurlariDialog(QtWidgets.QDialog):
         self._build_ui()
         self._load_kurlar()
         if self.profil_kodu == "KLASIK":
-            from zirvepardus.ui.zirve_classic_theme import apply_zirve_classic_to_widget
+            from zirvepardus.ui.zirve_classic_theme import ZIRVE_FORM_DIALOG_QSS, apply_zirve_classic_to_widget
 
+            self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
             apply_zirve_classic_to_widget(self, primary_table=self.tbl_kurlar)
 
     def _build_ui(self) -> None:
@@ -126,9 +127,10 @@ class BaBsDialog(QtWidgets.QDialog):
         self._build_ui()
         self._hesapla()
         if self.profil_kodu == "KLASIK":
-            from zirvepardus.ui.zirve_classic_theme import apply_zirve_classic_to_widget
+            from zirvepardus.ui.zirve_classic_theme import ZIRVE_FORM_DIALOG_QSS, apply_zirve_classic_to_widget
 
-            apply_zirve_classic_to_widget(self)
+            self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+            apply_zirve_classic_to_widget(self, primary_table=self.tbl_babs)
 
     def _build_ui(self) -> None:
         vbox = QtWidgets.QVBoxLayout(self)
@@ -172,9 +174,13 @@ class BaBsDialog(QtWidgets.QDialog):
         # Tablo
         self.tbl_babs = QtWidgets.QTableWidget(0, 5)
         self.tbl_babs.setHorizontalHeaderLabels([
-            "Vergi / TC No", "Cari Ünvan", "Belge Sayısı", "KDV Hariç Tutar (₺)", "Mutabakat Durumu"
+            "Vergi / TC No", "Cari Ünvan", "Belge Sayısı", "KDV Hariç Tutar (TL)", "Mutabakat Durumu"
         ])
-        self.tbl_babs.horizontalHeader().setStretchLastSection(True)
+        self.tbl_babs.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
+        self.tbl_babs.setColumnWidth(0, 120)
+        self.tbl_babs.setColumnWidth(2, 95)
+        self.tbl_babs.setColumnWidth(3, 155)
+        self.tbl_babs.setColumnWidth(4, 165)
         self.tbl_babs.setAlternatingRowColors(True)
         vbox.addWidget(self.tbl_babs, 1)
 

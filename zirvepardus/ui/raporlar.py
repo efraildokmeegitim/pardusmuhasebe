@@ -1999,6 +1999,7 @@ class ModulRaporlarWidget(QtWidgets.QWidget):
         splitter = QtWidgets.QSplitter(QtCore.Qt.Horizontal)
 
         left_box = QtWidgets.QGroupBox("Modül Raporları")
+        left_box.setMinimumWidth(260)
         left_vl = QtWidgets.QVBoxLayout(left_box)
         left_vl.setContentsMargins(6, 8, 6, 6)
         self.lst_raporlar = QtWidgets.QListWidget()
