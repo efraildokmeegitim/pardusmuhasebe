@@ -2542,6 +2542,24 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         gib = ZirveGibEBelgeWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win)
         self.assertEqual(gib.tabs.count(), 4)
         gib.close()
+
+        # FirmaBilgileriWidget -> Defter / Firma Modül Bilgileri (2. sekme)
+        from zirvepardus.ui.login_firma import FirmaBilgileriWidget
+
+        fb = FirmaBilgileriWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win)
+        self.assertEqual(fb.tabs.count(), 11)
+        self.assertEqual(len(fb._modul_checks), 27)
+        fb._modul_checks["e_defter"].setChecked(True)
+        fb.rb_muhsgk_ucaylik.setChecked(True)
+        fb.chk_muhsgk_vergi_3ay.setChecked(True)
+        fb.save()
+        fb.close()
+
+        fb2 = FirmaBilgileriWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win)
+        self.assertTrue(fb2._modul_checks["e_defter"].isChecked())
+        self.assertTrue(fb2.rb_muhsgk_ucaylik.isChecked())
+        self.assertTrue(fb2.chk_muhsgk_vergi_3ay.isChecked())
+        fb2.close()
         win.close()
 
 

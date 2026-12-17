@@ -1504,14 +1504,15 @@ class FirmaBilgileriWidget(QtWidgets.QWidget):
         # 9 Sekmeli Tam Zirve Finansman & Güncel Muhasebe Yapısı
         self.tabs = QtWidgets.QTabWidget()
         self.tabs.addTab(self._build_tab_genel_sicil(), "1. 🏢 Genel & İletişim")
-        self.tabs.addTab(self._build_tab_faaliyet_yetkili(), "2. 📋 Faaliyet, Sicil & Yetkili")
-        self.tabs.addTab(self._build_tab_subeler(), "3. 🏬 Şubeler")
-        self.tabs.addTab(self._build_tab_ortaklar(), "4. 👥 Ortaklar (%100)")
-        self.tabs.addTab(self._build_tab_donem_muhasebe(), "5. 📅 Mali Dönem, Devir & Aktarım")
-        self.tabs.addTab(self._build_tab_sgk_iskur(), "6. 👷 SGK, İşkur & Tehlike Sınıfı")
-        self.tabs.addTab(self._build_tab_ebelge_banka(), "7. 🌐 GİB, e-Belge & Banka")
-        self.tabs.addTab(self._build_tab_smmm_notlar(), "8. 💼 SMMM (Mali Müşavir) & Notlar")
-        self.tabs.addTab(self._build_tab_belgeler(), "9. 📁 Resmi Evrak, Mali Mühür & Arşiv")
+        self.tabs.addTab(self._build_tab_defter_modul_bilgileri(), "2. Defter / Modül Bilgileri")
+        self.tabs.addTab(self._build_tab_faaliyet_yetkili(), "3. 📋 Faaliyet, Sicil & Yetkili")
+        self.tabs.addTab(self._build_tab_subeler(), "4. 🏬 Şubeler")
+        self.tabs.addTab(self._build_tab_ortaklar(), "5. 👥 Ortaklar (%100)")
+        self.tabs.addTab(self._build_tab_donem_muhasebe(), "6. 📅 Mali Dönem, Devir & Aktarım")
+        self.tabs.addTab(self._build_tab_sgk_iskur(), "7. 👷 SGK, İşkur & Tehlike Sınıfı")
+        self.tabs.addTab(self._build_tab_ebelge_banka(), "8. 🌐 GİB, e-Belge & Banka")
+        self.tabs.addTab(self._build_tab_smmm_notlar(), "9. 💼 SMMM (Mali Müşavir) & Notlar")
+        self.tabs.addTab(self._build_tab_belgeler(), "10. 📁 Resmi Evrak, Mali Mühür & Arşiv")
         from zirvepardus.ui.raporlar import attach_raporlar_tab
         self.raporlar_tab = attach_raporlar_tab(self.tabs, self.repo, self.firma_id, "firma_bilgileri")
         vbox.addWidget(self.tabs, 1)
@@ -1519,15 +1520,16 @@ class FirmaBilgileriWidget(QtWidgets.QWidget):
             from zirvepardus.ui.zirve_classic_theme import apply_zirve_classic_to_widget
 
             for t_idx, t_ad in enumerate([
-                "1. Genel / İletişim",
-                "2. Faaliyet / Sicil",
-                "3. Şubeler",
-                "4. Ortaklar (%100)",
-                "5. Mali Dönem / Devir",
-                "6. SGK / İşkur",
-                "7. GİB / Banka",
-                "8. SMMM / Notlar",
-                "9. Resmi Evrak",
+                "1. Firma Bilgileri",
+                "2. Defter / Modül",
+                "3. Faaliyet / Sicil",
+                "4. Şubeler",
+                "5. Ortaklar",
+                "6. Mali Dönem",
+                "7. SGK / İşkur",
+                "8. GİB / Banka",
+                "9. SMMM",
+                "10. Evrak",
                 "Raporlar",
             ]):
                 if t_idx < self.tabs.count():
@@ -2022,18 +2024,118 @@ class FirmaBilgileriWidget(QtWidgets.QWidget):
         cols.addWidget(grp_donem, 1)
         cols.addWidget(grp_muh, 1)
         vl.addLayout(cols)
+        return w
 
-        grp_modul = QtWidgets.QGroupBox("Defter / Firma Modül Bilgileri — Firma İşaretlenen Sayfalarda Görünsün")
+    def _build_tab_defter_modul_bilgileri(self) -> QtWidgets.QWidget:
+        """Zirve Firma Bilgileri 2. Sekme: Defter / Firma Modül Bilgileri (F10)."""
+        w = QtWidgets.QWidget()
+        vl = QtWidgets.QVBoxLayout(w)
+        vl.setContentsMargins(8, 8, 8, 8)
+        vl.setSpacing(10)
+
+        # Üst Grup: Defter Beyanname Bilgileri
+        grp_bey = QtWidgets.QGroupBox("Defter Beyanname Bilgileri")
+        grp_bey.setStyleSheet(self._grp_css)
+        bh = QtWidgets.QHBoxLayout(grp_bey)
+        bh.setContentsMargins(10, 12, 10, 10)
+        bh.setSpacing(10)
+
+        left_info = QtWidgets.QVBoxLayout()
+        left_info.setSpacing(4)
+        self.lbl_modul_defter_turu = QtWidgets.QLabel("Defter Türü:    Genel Muhasebe")
+        self.lbl_modul_ikinci_sinif = QtWidgets.QLabel("Firma Defter Türü (2.Sınıf):  -")
+        lbl_not = QtWidgets.QLabel('Not: Defter Türü "Firma Bilgileri" sekmesinden seçilmektedir.')
+        lbl_not.setStyleSheet("color: #B91C1C; font-size: 11px;")
+        left_info.addWidget(self.lbl_modul_defter_turu)
+        left_info.addWidget(self.lbl_modul_ikinci_sinif)
+        left_info.addWidget(lbl_not)
+        left_info.addStretch(1)
+        bh.addLayout(left_info, 2)
+
+        def _make_period_box(title: str, with_vergi_3ay: bool = False):
+            gb = QtWidgets.QGroupBox(title)
+            gb.setStyleSheet(self._grp_css)
+            gl = QtWidgets.QVBoxLayout(gb)
+            gl.setContentsMargins(8, 12, 8, 8)
+            gl.setSpacing(4)
+            rb_ay = QtWidgets.QRadioButton("Aylık")
+            rb_uc = QtWidgets.QRadioButton("Üç Aylık")
+            rb_ay.setChecked(True)
+            gl.addWidget(rb_ay)
+            gl.addWidget(rb_uc)
+            chk = None
+            if with_vergi_3ay:
+                chk = QtWidgets.QCheckBox("Vergi 3 Aylık")
+                gl.addWidget(chk)
+            gl.addStretch(1)
+            return gb, rb_ay, rb_uc, chk
+
+        gb_k1, self.rb_kdv1_aylik, self.rb_kdv1_ucaylik, _ = _make_period_box("Kdv 1")
+        gb_k2, self.rb_kdv2_aylik, self.rb_kdv2_ucaylik, _ = _make_period_box("Kdv 2")
+        gb_tur, self.rb_turizm_aylik, self.rb_turizm_ucaylik, _ = _make_period_box("Turizm")
+        gb_muh, self.rb_muhsgk_aylik, self.rb_muhsgk_ucaylik, self.chk_muhsgk_vergi_3ay = _make_period_box("MuhSgk", with_vergi_3ay=True)
+        gb_pos, self.rb_poset_aylik, self.rb_poset_ucaylik, _ = _make_period_box("Poşet")
+        for gb in (gb_k1, gb_k2, gb_tur, gb_muh, gb_pos):
+            bh.addWidget(gb, 1)
+        vl.addWidget(grp_bey)
+
+        # Alt Grup: Firma İşaretlenen Sayfalarda Görünsün (4 Sütun x 27 Modül)
+        grp_modul = QtWidgets.QGroupBox("Firma İşaretlenen Sayfalarda Görünsün")
         grp_modul.setStyleSheet(self._grp_css)
-        fl_modul = QtWidgets.QHBoxLayout(grp_modul)
-        fl_modul.setContentsMargins(10, 10, 10, 8)
-        fl_modul.addWidget(self.chk_gorunsun_smm)
-        fl_modul.addWidget(self.chk_gorunsun_kira)
-        fl_modul.addWidget(self.chk_gorunsun_bordro)
-        fl_modul.addWidget(self.chk_gorunsun_demirbas)
-        fl_modul.addWidget(self.chk_gorunsun_beyanname)
-        fl_modul.addStretch(1)
-        vl.addWidget(grp_modul)
+        mg = QtWidgets.QGridLayout(grp_modul)
+        mg.setContentsMargins(12, 14, 12, 12)
+        mg.setHorizontalSpacing(24)
+        mg.setVerticalSpacing(8)
+
+        self._modul_checks: dict[str, QtWidgets.QCheckBox] = {}
+        cols_def = [
+            [
+                ("genel_muhasebe", "Genel Muhasebe", None),
+                ("isletme_defteri", "İşletme Defteri", None),
+                ("gecici_vergi", "Geçici Vergi", None),
+                ("kurumlar_mukellefi", "Kurumlar Vergisi Mükellefi", None),
+                ("gelir_mukellefi", "Gelir Vergisi Mükellefi", None),
+                ("defter_tasdik", "Defter Tasdik", None),
+                ("e_defter", "E - Defter", None),
+                ("basit_usul", "Basit Usul Gel.Ver. Mükellefi", None),
+                ("express_aktarim", "Firma Express Aktarım Listesinde Görünsün", None),
+            ],
+            [
+                ("muhtasar", "Muhtasar", None),
+                ("muhsgk2", "MuhSgk-2 Beyannamesi", None),
+                ("kdv1", "KDV - 1 Beyannamesi", None),
+                ("kdv2", "KDV - 2 Beyannamesi", None),
+                ("kdv4", "KDV - 4 Beyannamesi", None),
+                ("kdv_tahakkuk", "KDV Tahakkuku", None),
+            ],
+            [
+                ("b_formlari", "B Formları", None),
+                ("damga_vergisi", "Damga Vergisi", None),
+                ("poset_beyan", "Poşet Beyannamesi", None),
+                ("turizm_beyan", "Turizm Beyannamesi", None),
+            ],
+            [
+                ("e_beyan_paket", "E - Beyanname Paket", self.chk_gorunsun_beyanname),
+                ("beyanname_kontrol", "Beyanname Kontrol", None),
+                ("bordro_personel", "Bordro / Personel", self.chk_gorunsun_bordro),
+                ("kira_entegrasyon", "Kira Entegrasyonu", self.chk_gorunsun_kira),
+                ("smm", "Serbest Meslek Makbuzu", self.chk_gorunsun_smm),
+                ("demirbas", "Demirbaş Modülü", self.chk_gorunsun_demirbas),
+                ("musavir_stok", "Müşavir Stok Modülü", None),
+                ("ofis_otomasyonu", "Ofis Otomasyonu", None),
+            ],
+        ]
+        for c_idx, items in enumerate(cols_def):
+            for r_idx, (key, label, existing_chk) in enumerate(items):
+                if existing_chk is not None:
+                    existing_chk.setText(label)
+                    chk = existing_chk
+                else:
+                    chk = QtWidgets.QCheckBox(label)
+                self._modul_checks[key] = chk
+                mg.addWidget(chk, r_idx, c_idx)
+
+        vl.addWidget(grp_modul, 1)
         return w
 
     def _build_tab_sgk_iskur(self) -> QtWidgets.QWidget:
@@ -2354,6 +2456,68 @@ class FirmaBilgileriWidget(QtWidgets.QWidget):
         self.chk_gorunsun_bordro.setChecked(bool(f.get("gorunsun_bordro", 1)))
         self.chk_gorunsun_demirbas.setChecked(bool(f.get("gorunsun_demirbas", 1)))
         self.chk_gorunsun_beyanname.setChecked(bool(f.get("gorunsun_beyanname", 1)))
+
+        if hasattr(self, "lbl_modul_defter_turu"):
+            dt = str(f.get("defter_turu") or "BILANCO")
+            self.lbl_modul_defter_turu.setText(f"Defter Türü:    {DEFTER_ETIKET.get(dt, dt)}")
+            self.lbl_modul_ikinci_sinif.setText(
+                f"Firma Defter Türü (2.Sınıf):  {DEFTER_ETIKET.get(dt, '-') if dt != 'BILANCO' else '-'}"
+            )
+            self.repo.conn.execute("CREATE TABLE IF NOT EXISTS zirve_ui_kv (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+            _row = self.repo.conn.execute(
+                "SELECT value FROM zirve_ui_kv WHERE key = ?",
+                (f"zirve_firma_modul_secimleri_{self.firma_id}",),
+            ).fetchone()
+            raw_mod = _row["value"] if _row else ""
+            mod_data: dict[str, Any] = {}
+            if raw_mod:
+                try:
+                    mod_data = json.loads(raw_mod) or {}
+                except Exception:
+                    mod_data = {}
+            if mod_data:
+                for k, chk in self._modul_checks.items():
+                    if k in mod_data:
+                        chk.setChecked(bool(mod_data[k]))
+                self.rb_kdv1_ucaylik.setChecked(mod_data.get("_p_kdv1") == "3AY")
+                self.rb_kdv1_aylik.setChecked(mod_data.get("_p_kdv1") != "3AY")
+                self.rb_kdv2_ucaylik.setChecked(mod_data.get("_p_kdv2") == "3AY")
+                self.rb_kdv2_aylik.setChecked(mod_data.get("_p_kdv2") != "3AY")
+                self.rb_turizm_ucaylik.setChecked(mod_data.get("_p_turizm") == "3AY")
+                self.rb_turizm_aylik.setChecked(mod_data.get("_p_turizm") != "3AY")
+                self.rb_muhsgk_ucaylik.setChecked(mod_data.get("_p_muhsgk") == "3AY")
+                self.rb_muhsgk_aylik.setChecked(mod_data.get("_p_muhsgk") != "3AY")
+                self.chk_muhsgk_vergi_3ay.setChecked(bool(mod_data.get("_p_muhsgk_vergi_3ay", False)))
+                self.rb_poset_ucaylik.setChecked(mod_data.get("_p_poset") == "3AY")
+                self.rb_poset_aylik.setChecked(mod_data.get("_p_poset") != "3AY")
+            else:
+                is_bil = dt == "BILANCO"
+                defaults = {
+                    "genel_muhasebe": is_bil,
+                    "isletme_defteri": not is_bil,
+                    "gecici_vergi": True,
+                    "kurumlar_mukellefi": is_bil,
+                    "gelir_mukellefi": not is_bil,
+                    "defter_tasdik": True,
+                    "express_aktarim": True,
+                    "muhtasar": True,
+                    "kdv1": True,
+                    "kdv2": is_bil,
+                    "kdv_tahakkuk": True,
+                    "b_formlari": is_bil,
+                    "damga_vergisi": True,
+                    "poset_beyan": is_bil,
+                    "e_beyan_paket": bool(f.get("gorunsun_beyanname", 1)),
+                    "beyanname_kontrol": True,
+                    "bordro_personel": bool(f.get("gorunsun_bordro", 1)),
+                    "kira_entegrasyon": bool(f.get("gorunsun_kira", 1)),
+                    "smm": bool(f.get("gorunsun_smm", 1)),
+                    "demirbas": bool(f.get("gorunsun_demirbas", 1)),
+                    "musavir_stok": True,
+                    "ofis_otomasyonu": True,
+                }
+                for k, chk in self._modul_checks.items():
+                    chk.setChecked(bool(defaults.get(k, False)))
 
         self.txt_sgk.setText(f["sgk_sicil_no"] or "")
         self.txt_sgk_unite.setText(f.get("sgk_unite_kodu") or "")
@@ -2765,9 +2929,28 @@ class FirmaBilgileriWidget(QtWidgets.QWidget):
                     "notlar": self.txt_notlar.toPlainText(),
                 },
             )
+            if hasattr(self, "_modul_checks"):
+                mod_payload = {k: chk.isChecked() for k, chk in self._modul_checks.items()}
+                mod_payload.update(
+                    {
+                        "_p_kdv1": "3AY" if self.rb_kdv1_ucaylik.isChecked() else "AYLIK",
+                        "_p_kdv2": "3AY" if self.rb_kdv2_ucaylik.isChecked() else "AYLIK",
+                        "_p_turizm": "3AY" if self.rb_turizm_ucaylik.isChecked() else "AYLIK",
+                        "_p_muhsgk": "3AY" if self.rb_muhsgk_ucaylik.isChecked() else "AYLIK",
+                        "_p_muhsgk_vergi_3ay": self.chk_muhsgk_vergi_3ay.isChecked(),
+                        "_p_poset": "3AY" if self.rb_poset_ucaylik.isChecked() else "AYLIK",
+                    }
+                )
+                self.repo.conn.execute("CREATE TABLE IF NOT EXISTS zirve_ui_kv (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+                self.repo.conn.execute(
+                    "INSERT OR REPLACE INTO zirve_ui_kv (key, value) VALUES (?, ?)",
+                    (f"zirve_firma_modul_secimleri_{self.firma_id}", json.dumps(mod_payload, ensure_ascii=False)),
+                )
+                self.repo.conn.commit()
             self.load_data()
             self.firma_guncellendi.emit()
-            QtWidgets.QMessageBox.information(self, "Kaydedildi", "Firma bilgileri güncellendi [F2].")
+            if QtWidgets.QApplication.platformName() != "offscreen":
+                QtWidgets.QMessageBox.information(self, "Kaydedildi", "Firma bilgileri güncellendi [F2].")
         except Exception as exc:
             QtWidgets.QMessageBox.warning(self, "Hata", str(exc))
 
