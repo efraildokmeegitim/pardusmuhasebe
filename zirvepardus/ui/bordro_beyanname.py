@@ -74,6 +74,48 @@ class PersonelBordroWidget(QtWidgets.QWidget):
 
         self.tabs.currentChanged.connect(self._on_tab_changed)
 
+        from zirvepardus.ui.erp_adapter import get_active_erp_profile
+        if get_active_erp_profile(parent) == "KLASIK":
+            from zirvepardus.ui.zirve_classic_theme import apply_zirve_classic_to_widget, zirve_metal_btn
+
+            z_bor_top = QtWidgets.QGridLayout()
+            z_bor_top.setSpacing(4)
+            self.zb_yeni_per = zirve_metal_btn("Yeni Personel (F3)", min_h=24, primary_blue=True)
+            self.zb_kaydet_per = zirve_metal_btn("Personel Kaydet (F2)", min_h=24, primary_blue=True)
+            self.zb_bordro_hazirla = zirve_metal_btn("Bordro Hazırla (F9)", min_h=24)
+            self.zb_ayarlar = zirve_metal_btn("Ayarlar (F7)", min_h=24)
+            self.zb_bildirge = zirve_metal_btn("Bildirge / Raporlar (F6)", min_h=24)
+            self.zb_kapat = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
+
+            self.zb_ise_giris = zirve_metal_btn("e-İşe Giriş", min_h=23)
+            self.zb_isten_cikis = zirve_metal_btn("e-İşten Çıkış", min_h=23)
+            self.zb_izin_avans = zirve_metal_btn("İzin / Avans (F5)", min_h=23)
+            self.zb_icra_bes = zirve_metal_btn("İcra / Nafaka / BES", min_h=23)
+            self.zb_yazdir = zirve_metal_btn("Bordro Yazdır (F12)", min_h=23)
+            self.zb_fazla_mesai = zirve_metal_btn("Fazla Mesai", min_h=23)
+
+            self.zb_yeni_per.clicked.connect(self.new_personel_form)
+            self.zb_kaydet_per.clicked.connect(self.save_personel)
+            self.zb_bordro_hazirla.clicked.connect(self.open_bordro_hazirla_dialog)
+            self.zb_ayarlar.clicked.connect(self.open_bordro_ayarlar_dialog)
+            self.zb_bildirge.clicked.connect(self.open_bildirge_raporlar_dialog)
+            self.zb_kapat.clicked.connect(self.close_cb)
+            self.zb_ise_giris.clicked.connect(self.open_e_ise_giris_dialog)
+            self.zb_isten_cikis.clicked.connect(self.open_e_isten_cikis_dialog)
+            self.zb_izin_avans.clicked.connect(self.open_izin_odeme_avans_dialog)
+            self.zb_icra_bes.clicked.connect(self.open_icra_nafaka_bes_dialog)
+            self.zb_yazdir.clicked.connect(self.open_bordro_yazdir_dialog)
+            self.zb_fazla_mesai.clicked.connect(self.open_fazla_mesai_dialog)
+
+            r1 = [self.zb_yeni_per, self.zb_kaydet_per, self.zb_bordro_hazirla, self.zb_ayarlar, self.zb_bildirge, self.zb_kapat]
+            r2 = [self.zb_ise_giris, self.zb_isten_cikis, self.zb_izin_avans, self.zb_icra_bes, self.zb_yazdir, self.zb_fazla_mesai]
+            for c, b in enumerate(r1):
+                z_bor_top.addWidget(b, 0, c)
+            for c, b in enumerate(r2):
+                z_bor_top.addWidget(b, 1, c)
+            vbox.insertLayout(0, z_bor_top)
+            apply_zirve_classic_to_widget(self, primary_table=self.tbl_personeller)
+
         vbox.addWidget(
             FunctionKeyBar(
                 self,
@@ -7746,6 +7788,8 @@ class ZirveKiraEntegrasyonuWidget(QtWidgets.QWidget):
         rl.addStretch(1)
         vbox.addWidget(ribbon)
 
+        from zirvepardus.ui.erp_adapter import get_active_erp_profile
+
         # 2. Firma Tanıtıcı Adı ve Bilgi Şeridi
         info_bar = QtWidgets.QFrame()
         info_bar.setStyleSheet("background:#1E293B; border-radius:4px; padding:6px 12px;")
@@ -8624,6 +8668,42 @@ class ZirveSerbestMeslekMakbuzuWidget(QtWidgets.QWidget):
 
         rl.addStretch(1)
         vbox.addWidget(ribbon)
+
+        from zirvepardus.ui.erp_adapter import get_active_erp_profile
+        if get_active_erp_profile(parent) == "KLASIK":
+            from zirvepardus.ui.zirve_classic_theme import apply_zirve_classic_to_widget, zirve_metal_btn
+
+            ribbon.setVisible(False)
+            z_smm_top = QtWidgets.QGridLayout()
+            z_smm_top.setSpacing(4)
+            self.zb_smm_kaydet = zirve_metal_btn("Kaydet (F2)", min_h=24, primary_blue=True)
+            self.zb_smm_turmob = zirve_metal_btn("TÜRMOB Kart Ekstre", min_h=24)
+            self.zb_smm_yenile = zirve_metal_btn("Firma Bilgileri Yenile (F3)", min_h=24)
+            self.zb_smm_hazirla = zirve_metal_btn("Makbuz Hazırla (F5)", min_h=24)
+            self.zb_smm_rapor = zirve_metal_btn("Raporlar (F12)", min_h=24)
+            self.zb_smm_muhsgk = zirve_metal_btn("MuhSgk", min_h=24)
+            self.zb_smm_ayar = zirve_metal_btn("Makbuz Sayfa Ayarı (F7)", min_h=24)
+            self.zb_smm_fis = zirve_metal_btn("Muhasebe Fişi Oluştur (F11)", min_h=24)
+            self.zb_smm_kapat = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
+
+            self.zb_smm_kaydet.clicked.connect(self.save_current_firma_tanim)
+            self.zb_smm_turmob.clicked.connect(self.pull_firma_bilgileri)
+            self.zb_smm_yenile.clicked.connect(self.pull_firma_bilgileri)
+            self.zb_smm_hazirla.clicked.connect(self.makbuz_hazirla_diyalog)
+            self.zb_smm_rapor.clicked.connect(lambda: self.main_tabs.setCurrentIndex(2))
+            self.zb_smm_muhsgk.clicked.connect(self.open_muhsgk_gecis)
+            self.zb_smm_ayar.clicked.connect(self.open_muhasebelestirme_ayarlari_diyalog)
+            self.zb_smm_fis.clicked.connect(self.muhasebe_fisi_olustur_action)
+            self.zb_smm_kapat.clicked.connect(self.close_cb)
+
+            for c, b in enumerate([self.zb_smm_kaydet, self.zb_smm_turmob, self.zb_smm_yenile, self.zb_smm_hazirla, self.zb_smm_rapor]):
+                z_smm_top.addWidget(b, 0, c)
+            z_smm_top.addWidget(self.zb_smm_muhsgk, 1, 0)
+            z_smm_top.addWidget(self.zb_smm_ayar, 1, 1)
+            z_smm_top.addWidget(self.zb_smm_fis, 1, 2, 1, 2)
+            z_smm_top.addWidget(self.zb_smm_kapat, 1, 4)
+            vbox.insertLayout(0, z_smm_top)
+            apply_zirve_classic_to_widget(self)
 
         # 2. Ana Çalışma Sekmeleri: 1. Firma Listesi, 2. Genel Liste
         self.main_tabs = QtWidgets.QTabWidget()
@@ -9875,6 +9955,12 @@ class ZirveGelirVergisiBeyannamesiDialog(QtWidgets.QDialog):
         self.setWindowTitle(f"Pardus Masaüstü — Yıllık Gelir Vergisi Beyannamesi [0001 - YGV] ({self.yil})")
         self.resize(1080, 720)
 
+        from zirvepardus.ui.erp_adapter import get_active_erp_profile
+        if get_active_erp_profile(parent) == "KLASIK":
+            from zirvepardus.ui.zirve_classic_theme import ZIRVE_FORM_DIALOG_QSS
+
+            self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+
         vbox = QtWidgets.QVBoxLayout(self)
         vbox.setContentsMargins(10, 8, 10, 8)
         vbox.setSpacing(6)
@@ -10609,6 +10695,8 @@ class ZirveYeniEBeyanKdv1Dialog(QtWidgets.QDialog):
 
         rl.addStretch(1)
         vbox.addWidget(ribbon)
+
+        from zirvepardus.ui.erp_adapter import get_active_erp_profile
 
         # 3. Dönem Seçim Şeridi
         ctrl_bar = QtWidgets.QHBoxLayout()
@@ -13848,9 +13936,35 @@ class BeyannamelerModuleWidget(QtWidgets.QWidget):
 
         vbox.addLayout(top_bar)
 
+        from zirvepardus.ui.erp_adapter import get_active_erp_profile
+        if get_active_erp_profile(parent) == "KLASIK":
+            from zirvepardus.ui.zirve_classic_theme import apply_zirve_classic_to_widget, zirve_metal_btn
+
+            z_beyan_top = QtWidgets.QHBoxLayout()
+            z_beyan_top.setSpacing(5)
+            self.zb_kdv1 = zirve_metal_btn("KDV-1 Beyannamesi (1015A)", min_h=24)
+            self.zb_kdv2 = zirve_metal_btn("KDV-2 Beyannamesi (1015B)", min_h=24)
+            self.zb_ygv = zirve_metal_btn("Gelir Vergisi (1001A)", min_h=24)
+            self.zb_kv = zirve_metal_btn("Kurumlar Vergisi (1010)", min_h=24, primary_blue=True)
+            self.zb_gecici = zirve_metal_btn("Geçici Vergi (F5)", min_h=24)
+            self.zb_kapat = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
+
+            self.zb_kdv1.clicked.connect(self.open_zirve_kdv1_dialog)
+            self.zb_kdv2.clicked.connect(self.open_zirve_kdv2_dialog)
+            self.zb_ygv.clicked.connect(self.open_gelir_vergisi_dialog)
+            self.zb_kv.clicked.connect(self.open_zirve_kurumlar_dialog)
+            self.zb_gecici.clicked.connect(self.open_kurum_gecici_dialog)
+            self.zb_kapat.clicked.connect(self.close_cb)
+            for zb in (self.zb_kdv1, self.zb_kdv2, self.zb_ygv, self.zb_kv, self.zb_gecici, self.zb_kapat):
+                z_beyan_top.addWidget(zb, 1)
+            vbox.insertLayout(0, z_beyan_top)
+            apply_zirve_classic_to_widget(self)
+
         # 3. 7 Sekmeli Zirve Standartlarında Kapsamlı Beyanname Merkezi
         self.tabs = QtWidgets.QTabWidget()
         self.tabs.currentChanged.connect(self._on_tab_changed)
+
+        from zirvepardus.ui.erp_adapter import get_active_erp_profile
 
         self._build_kdv1_tab()
         self._build_muhsgk_tab()
@@ -14959,6 +15073,24 @@ class BeyannamelerModuleWidget(QtWidgets.QWidget):
         yil = self.spn_donem_yil.value() if hasattr(self, "spn_donem_yil") else date.today().year
         dlg = ZirveGelirVergisiBeyannamesiDialog(self.repo, self.firma_id, yil=yil, parent=self)
         dlg.exec_()
+        self.refresh_all()
+
+    def open_zirve_kdv1_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveKdvBeyannamesiDialog
+
+        ZirveKdvBeyannamesiDialog(self.repo, self.firma_id, parent=self).exec_()
+        self.refresh_all()
+
+    def open_zirve_kdv2_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveKdv2BeyannamesiDialog
+
+        ZirveKdv2BeyannamesiDialog(self.repo, self.firma_id, parent=self).exec_()
+        self.refresh_all()
+
+    def open_zirve_kurumlar_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveKurumlarVergisiBeyannamesiDialog
+
+        ZirveKurumlarVergisiBeyannamesiDialog(self.repo, self.firma_id, parent=self).exec_()
         self.refresh_all()
 
     def open_yeni_ebeyan_kdv1_dialog(self) -> None:

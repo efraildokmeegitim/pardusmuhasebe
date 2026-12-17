@@ -2283,6 +2283,67 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertTrue(hasattr(fm, "z_ilgili_cari"))
         win_fm.close()
 
+    def test_zirve_kurumlar_kdv2_serbest_ve_bordro_klasik(self) -> None:
+        from PyQt5 import QtWidgets
+        from zirvepardus.ui.bordro_beyanname import (
+            BeyannamelerModuleWidget,
+            PersonelBordroWidget,
+            ZirveSerbestMeslekMakbuzuWidget,
+        )
+        from zirvepardus.ui.zirve_finansman_dialogs import (
+            ZirveKdv2BeyannamesiDialog,
+            ZirveKurumlarVergisiBeyannamesiDialog,
+        )
+
+        QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+
+        # 1. ZirveKurumlarVergisiBeyannamesiDialog (1010)
+        d_kv = ZirveKurumlarVergisiBeyannamesiDialog(self.repo, self.firma_id)
+        self.assertEqual(d_kv.tabs.count(), 8)
+        d_kv.spn_ticari_kar.setValue(100000.0)
+        res_kv = d_kv.recalc_vergi()
+        self.assertAlmostEqual(res_kv["kv"], 25000.0, places=2)
+        d_kv.save_beyanname(show_msg=False)
+        xml_kv = d_kv.build_xml_content()
+        self.assertIn("KURUMLAR_1010", xml_kv)
+
+        d_kv2 = ZirveKurumlarVergisiBeyannamesiDialog(self.repo, self.firma_id)
+        self.assertAlmostEqual(d_kv2.spn_hesaplanan_kv.value(), 25000.0, places=2)
+
+        # 2. ZirveKdv2BeyannamesiDialog (1015B)
+        d_kdv2 = ZirveKdv2BeyannamesiDialog(self.repo, self.firma_id)
+        self.assertEqual(d_kdv2.tabs.count(), 6)
+        d_kdv2.add_kesinti_row("1234567890", "TEDARİKÇİ A.Ş.", 10000.0, 20.0, "9/10")
+        self.assertIn("1.800,00", d_kdv2.lbl_odenecek_kdv2.text())
+        d_kdv2.save_beyanname(show_msg=False)
+        self.assertIn("KDV2_1015B", d_kdv2.build_xml_content())
+
+        d_kdv2_b = ZirveKdv2BeyannamesiDialog(self.repo, self.firma_id)
+        self.assertEqual(d_kdv2_b.tbl_kesinti.rowCount(), 1)
+        self.assertIn("1.800,00", d_kdv2_b.lbl_odenecek_kdv2.text())
+
+        # 3. Klasik Zirve modül üst barları (Beyannameler, SMM, Personel/Bordro)
+        win_by = QtWidgets.QMainWindow()
+        win_by.arayuz_profili = "KLASIK"
+        bm = BeyannamelerModuleWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_by)
+        for attr in ("zb_kdv1", "zb_kdv2", "zb_ygv", "zb_kv", "zb_gecici", "zb_kapat"):
+            self.assertTrue(hasattr(bm, attr), f"Eksik Beyanname butonu: {attr}")
+        win_by.close()
+
+        win_smm = QtWidgets.QMainWindow()
+        win_smm.arayuz_profili = "KLASIK"
+        smm = ZirveSerbestMeslekMakbuzuWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_smm)
+        for attr in ("zb_smm_kaydet", "zb_smm_hazirla", "zb_smm_muhsgk", "zb_smm_fis"):
+            self.assertTrue(hasattr(smm, attr), f"Eksik SMM butonu: {attr}")
+        win_smm.close()
+
+        win_pb = QtWidgets.QMainWindow()
+        win_pb.arayuz_profili = "KLASIK"
+        pb = PersonelBordroWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_pb)
+        for attr in ("zb_yeni_per", "zb_kaydet_per", "zb_bordro_hazirla", "zb_ayarlar", "zb_bildirge", "zb_ise_giris", "zb_isten_cikis", "zb_yazdir"):
+            self.assertTrue(hasattr(pb, attr), f"Eksik Bordro butonu: {attr}")
+        win_pb.close()
+
 
 if __name__ == "__main__":
     unittest.main()
