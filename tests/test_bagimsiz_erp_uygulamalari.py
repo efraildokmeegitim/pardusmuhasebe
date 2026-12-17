@@ -2409,7 +2409,20 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
 
         dlg_p = ZirvePuantajBilgiGirisiDialog(self.repo, self.firma_id, donem_ay=11, donem_yil=2026, parent=pb2)
         self.assertEqual(dlg_p.tbl_puantaj_f4.columnCount(), 18)
+        self.assertEqual(dlg_p.tbl_ek_kesinti_f6.columnCount(), 6)
         self.assertGreaterEqual(dlg_p.tbl_puantaj_f4.rowCount(), 1)
+        dlg_p.tbl_pc_gun.item(0, 0).setText("R")
+        self.assertEqual(dlg_p.tbl_puantaj_f4.item(0, 6).text(), "1")
+        self.assertEqual(dlg_p.tbl_puantaj_f4.item(0, 12).text(), "29")
+        dlg_p.chk_tum_ek_evet.setChecked(True)
+        self.assertEqual(dlg_p.tbl_ek_odeme_f5.item(0, 5).text(), "E")
+        dlg_p._uygula_tum_subeye()
+        if dlg_p.tbl_puantaj_f4.rowCount() > 1:
+            self.assertEqual(dlg_p.tbl_puantaj_f4.item(1, 6).text(), "1")
+            self.assertEqual(dlg_p.tbl_puantaj_f4.item(1, 12).text(), "29")
+        dlg_p._kaydet_ve_hazirla_f2()
+        saved_b = self.repo.list_bordrolar(self.firma_id, donem_ay=11, donem_yil=2026)
+        self.assertGreaterEqual(len(saved_b), 1)
         dlg_p.close()
 
         dlg_e = ZirveBildirgeRaporlarDialog(self.repo, self.firma_id, parent=pb2)

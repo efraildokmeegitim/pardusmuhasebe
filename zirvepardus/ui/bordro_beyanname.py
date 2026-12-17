@@ -7357,12 +7357,13 @@ class ZirvePuantajBilgiGirisiDialog(QtWidgets.QDialog):
         self.firma_id = firma_id
         self.donem_ay = donem_ay
         self.donem_yil = donem_yil
+        self._syncing_ui = False
 
         from zirvepardus.ui.zirve_classic_theme import ZIRVE_CLASSIC_PAGE_CSS, zirve_metal_btn
 
         self.setStyleSheet(ZIRVE_CLASSIC_PAGE_CSS)
         self.setWindowTitle("Bordro - Puantaj Bilgi Girişi Sayfası")
-        self.resize(1120, 660)
+        self.resize(1240, 700)
 
         firma = self.repo.get_firma(self.firma_id) or {}
         aylar = [
@@ -7372,54 +7373,99 @@ class ZirvePuantajBilgiGirisiDialog(QtWidgets.QDialog):
         ay_ad = aylar[max(0, min(11, self.donem_ay - 1))]
 
         main_l = QtWidgets.QVBoxLayout(self)
-        main_l.setContentsMargins(8, 6, 8, 6)
-        main_l.setSpacing(5)
+        main_l.setContentsMargins(8, 5, 8, 5)
+        main_l.setSpacing(4)
 
-        # 1. Üst Bilgi Şeridi
-        hdr = QtWidgets.QGridLayout()
-        hdr.setHorizontalSpacing(10)
-        hdr.setVerticalSpacing(2)
-        hdr.addWidget(QtWidgets.QLabel("<b>Firma Tanıtıcı Adı :</b>"), 0, 0)
+        def _hline() -> QtWidgets.QFrame:
+            line = QtWidgets.QFrame()
+            line.setFrameShape(QtWidgets.QFrame.HLine)
+            line.setFrameShadow(QtWidgets.QFrame.Sunken)
+            return line
+
+        bordo_css = "color: #8B0000; font-weight: bold;"
+        navy_css = "color: #1E3A8A; font-weight: bold;"
+
+        # 1. Üst Bilgi Şeridi (frame_08.png)
+        hdr1 = QtWidgets.QHBoxLayout()
+        hdr1.addWidget(QtWidgets.QLabel("<b>Firma Tanıtıcı Adı :</b>"))
         lbl_fa = QtWidgets.QLabel(str(firma.get("kisa_kod") or firma.get("unvan") or ""))
-        lbl_fa.setStyleSheet("color: #1E3A8A; font-weight: bold;")
-        hdr.addWidget(lbl_fa, 0, 1, 1, 3)
-        hdr.addWidget(QtWidgets.QLabel("<b>Şube :</b>"), 0, 4)
+        lbl_fa.setStyleSheet(navy_css)
+        hdr1.addWidget(lbl_fa, 2)
+        hdr1.addWidget(QtWidgets.QLabel("<b>Şube :</b>"))
         lbl_sb = QtWidgets.QLabel("MERKEZ")
-        lbl_sb.setStyleSheet("color: #1E3A8A; font-weight: bold;")
-        hdr.addWidget(lbl_sb, 0, 5)
+        lbl_sb.setStyleSheet(navy_css)
+        hdr1.addWidget(lbl_sb, 2)
+        main_l.addLayout(hdr1)
+        main_l.addWidget(_hline())
 
-        hdr.addWidget(QtWidgets.QLabel("<b>Bordro Ayı - Yılı :</b>"), 1, 0)
+        hdr2 = QtWidgets.QHBoxLayout()
+        hdr2.addWidget(QtWidgets.QLabel("<b>Bordro Ayı - Yılı :</b>"))
         lbl_ay = QtWidgets.QLabel(f"{ay_ad} - {self.donem_yil}")
-        lbl_ay.setStyleSheet("color: #8B0000; font-weight: bold;")
-        hdr.addWidget(lbl_ay, 1, 1)
+        lbl_ay.setStyleSheet(bordo_css)
+        hdr2.addWidget(lbl_ay, 1)
+        main_l.addLayout(hdr2)
+        main_l.addWidget(_hline())
 
+        hdr_p = QtWidgets.QGridLayout()
+        hdr_p.setHorizontalSpacing(10)
+        hdr_p.setVerticalSpacing(2)
         self.lbl_p_ad = QtWidgets.QLabel("-")
-        self.lbl_p_ad.setStyleSheet("color: #8B0000; font-weight: bold;")
+        self.lbl_p_ad.setStyleSheet(bordo_css)
         self.lbl_p_sicil = QtWidgets.QLabel("-")
+        self.lbl_p_sicil.setStyleSheet(bordo_css)
         self.lbl_p_giris = QtWidgets.QLabel("-")
+        self.lbl_p_giris.setStyleSheet(bordo_css)
         self.lbl_p_cikis = QtWidgets.QLabel("")
+        self.lbl_p_cikis.setStyleSheet(bordo_css)
         self.lbl_p_ucret = QtWidgets.QLabel("0,00")
+        self.lbl_p_ucret.setStyleSheet(bordo_css)
+        self.lbl_p_cocuk = QtWidgets.QLabel("0")
+        self.lbl_p_cocuk.setStyleSheet(bordo_css)
         self.lbl_p_grup = QtWidgets.QLabel("NORMAL")
+        self.lbl_p_grup.setStyleSheet(bordo_css)
+        self.lbl_p_tahakkuk = QtWidgets.QLabel("NET")
+        self.lbl_p_tahakkuk.setStyleSheet(bordo_css)
+        self.lbl_p_ucret_sekli = QtWidgets.QLabel("AYLIK")
+        self.lbl_p_ucret_sekli.setStyleSheet(bordo_css)
 
-        hdr.addWidget(QtWidgets.QLabel("<b>Personelin Adı - Soyadı :</b>"), 2, 0)
-        hdr.addWidget(self.lbl_p_ad, 2, 1)
-        hdr.addWidget(QtWidgets.QLabel("<b>Sicil No :</b>"), 2, 2)
-        hdr.addWidget(self.lbl_p_sicil, 2, 3)
-        hdr.addWidget(QtWidgets.QLabel("<b>İşe Gir.Tarihi :</b>"), 2, 4)
-        hdr.addWidget(self.lbl_p_giris, 2, 5)
-        hdr.addWidget(QtWidgets.QLabel("<b>İşten Çık.Tarihi :</b>"), 2, 6)
-        hdr.addWidget(self.lbl_p_cikis, 2, 7)
-        hdr.addWidget(QtWidgets.QLabel("<b>Ücret :</b>"), 2, 8)
-        hdr.addWidget(self.lbl_p_ucret, 2, 9)
+        hdr_p.addWidget(QtWidgets.QLabel("<b>Personelin Adı - Soyadı :</b>"), 0, 0)
+        hdr_p.addWidget(self.lbl_p_ad, 0, 1)
+        hdr_p.addWidget(QtWidgets.QLabel("<b>Sicil No :</b>"), 0, 2)
+        hdr_p.addWidget(self.lbl_p_sicil, 0, 3)
+        hdr_p.addWidget(QtWidgets.QLabel("<b>İşe Gir.Tarihi :</b>"), 0, 4)
+        hdr_p.addWidget(self.lbl_p_giris, 0, 5)
+        hdr_p.addWidget(QtWidgets.QLabel("<b>İşten Çık.Tarihi :</b>"), 0, 6)
+        hdr_p.addWidget(self.lbl_p_cikis, 0, 7)
+        hdr_p.addWidget(QtWidgets.QLabel("<b>Ücret :</b>"), 0, 8)
+        hdr_p.addWidget(self.lbl_p_ucret, 0, 9)
 
-        hdr.addWidget(QtWidgets.QLabel("<b>Personel Değiştir (F1) :</b>"), 3, 0)
+        hdr_p.addWidget(QtWidgets.QLabel("<b>Çocuk Sayısı :</b>"), 1, 2)
+        hdr_p.addWidget(self.lbl_p_cocuk, 1, 3)
+        hdr_p.addWidget(QtWidgets.QLabel("<b>Personel Grubu :</b>"), 1, 4)
+        hdr_p.addWidget(self.lbl_p_grup, 1, 5)
+        hdr_p.addWidget(QtWidgets.QLabel("<b>Tahakkuk Şekli :</b>"), 1, 6)
+        hdr_p.addWidget(self.lbl_p_tahakkuk, 1, 7)
+        hdr_p.addWidget(QtWidgets.QLabel("<b>Ücret Şekli :</b>"), 1, 8)
+        hdr_p.addWidget(self.lbl_p_ucret_sekli, 1, 9)
+
+        hdr_p.addWidget(QtWidgets.QLabel("<b>Personel Değiştir (F1) :</b>"), 2, 0)
         self.cmb_p_deg = QtWidgets.QComboBox()
-        hdr.addWidget(self.cmb_p_deg, 3, 1, 1, 2)
+        hdr_p.addWidget(self.cmb_p_deg, 2, 1, 1, 3)
         lbl_pb = QtWidgets.QLabel("Puantaj Bilgileri (F4)")
         lbl_pb.setStyleSheet("color: #8B0000; font-weight: bold; font-size: 12px;")
-        hdr.addWidget(lbl_pb, 3, 4, 1, 2)
-        hdr.addWidget(QtWidgets.QCheckBox("Kısayolları Göster"), 3, 9)
-        main_l.addLayout(hdr)
+        hdr_p.addWidget(lbl_pb, 2, 4, 1, 3)
+        self.chk_kisayol_goster = QtWidgets.QCheckBox("Kısayolları Göster")
+        hdr_p.addWidget(self.chk_kisayol_goster, 2, 8, 1, 2)
+        main_l.addLayout(hdr_p)
+
+        self.lbl_kisayol_banner = QtWidgets.QLabel(
+            "F1: Personel Değiştir  |  F2: Bordro Hazırla  |  F3: Tüm Şubeye Uygula  |  F4: Puantaj Tablosu  |  "
+            "F5: Ek Ödeme  |  F6: Ek Kesinti  |  Alt+E: Tüm Ek Ödemeler Evet  |  Esc: Kapat"
+        )
+        self.lbl_kisayol_banner.setStyleSheet("background: #FEF9C3; border: 1px solid #CA8A04; padding: 2px 6px; font-size: 10px; color: #713F12;")
+        self.lbl_kisayol_banner.setVisible(False)
+        self.chk_kisayol_goster.toggled.connect(self.lbl_kisayol_banner.setVisible)
+        main_l.addWidget(self.lbl_kisayol_banner)
 
         # 2. Puantaj Bilgileri (F4) 18 Sütunlu Tablo
         cols = [
@@ -7427,30 +7473,44 @@ class ZirvePuantajBilgiGirisiDialog(QtWidgets.QDialog):
             "Sıhhi", "Ücretli", "Yıllık", "Ücretsiz", "Mazeretsiz", "Ücret Günü",
             "Prim Günü", "1.F.Mes.", "2.F.Mes.(Bayram Mes.)", "3.F.Mes.", "Eks.Çal.S.", "Eks.Gün.Ned.",
         ]
+        col_widths = [125, 28, 92, 44, 52, 56, 38, 46, 38, 52, 64, 66, 62, 50, 128, 50, 62, 72]
         self.tbl_puantaj_f4 = QtWidgets.QTableWidget(0, len(cols))
         self.tbl_puantaj_f4.setHorizontalHeaderLabels(cols)
         self.tbl_puantaj_f4.setAlternatingRowColors(True)
         self.tbl_puantaj_f4.verticalHeader().setVisible(False)
         self.tbl_puantaj_f4.verticalHeader().setDefaultSectionSize(20)
+        self.tbl_puantaj_f4.horizontalHeader().setFixedHeight(21)
         self.tbl_puantaj_f4.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
         self.tbl_puantaj_f4.horizontalHeader().setStretchLastSection(True)
+        self.tbl_puantaj_f4.setStyleSheet(
+            "QTableWidget { background: #FFFFFF; alternate-background-color: #FBFCE8; font-size: 10.5px; border: 1px solid #8E8E8E; } "
+            "QTableWidget::item:selected { background: #9BC4E2; color: #111111; font-weight: bold; } "
+            "QHeaderView::section { background: #E5E7EB; border: 1px solid #B0B0B0; font-size: 9.5px; padding: 1px 1px; }"
+        )
+        for ci, cw in enumerate(col_widths):
+            self.tbl_puantaj_f4.setColumnWidth(ci, cw)
 
-        personeller = self.repo.list_personeller(self.firma_id, sadece_aktif=True)
-        self.tbl_puantaj_f4.setRowCount(len(personeller))
-        for r_i, p in enumerate(personeller):
-            self.cmb_p_deg.addItem(str(p.get("ad_soyad") or ""), int(p["id"]))
+        self._personel_rows = self.repo.list_personeller(self.firma_id, sadece_aktif=True)
+        self._gun_map: dict[int, list[str]] = {}
+        self._ek_odeme_map: dict[int, list[list[str]]] = {}
+        self._ek_kesinti_map: dict[int, list[list[str]]] = {}
+
+        default_days = ["X" if d_i == 30 else ("T" if (d_i + 1) % 7 == 0 else "N") for d_i in range(31)]
+        self._syncing_ui = True
+        self.tbl_puantaj_f4.setRowCount(len(self._personel_rows))
+        for r_i, p in enumerate(self._personel_rows):
+            pid = int(p["id"])
+            self._gun_map[pid] = list(default_days)
+            self._ek_odeme_map[pid] = [["YOL", "", "", "", "", "H"], ["YEMEK", "", "", "", "", "H"]]
+            self._ek_kesinti_map[pid] = [["", "", "", "", "", ""], ["", "", "", "", "", ""]]
+            self.cmb_p_deg.addItem(str(p.get("ad_soyad") or ""), pid)
             vals = [str(p.get("ad_soyad") or ""), "E", "26", "", "", "4", "", "", "", "", "", "30", "30", "", "", "", "", ""]
             for c_i, v in enumerate(vals):
                 it = QtWidgets.QTableWidgetItem(v)
                 if c_i > 0:
                     it.setTextAlignment(QtCore.Qt.AlignCenter)
                 self.tbl_puantaj_f4.setItem(r_i, c_i, it)
-        if personeller:
-            p0 = personeller[0]
-            self.lbl_p_ad.setText(str(p0.get("ad_soyad") or ""))
-            self.lbl_p_sicil.setText(str(p0.get("sicil_no") or ""))
-            self.lbl_p_giris.setText(str(p0.get("ise_giris_tarihi") or ""))
-            self.lbl_p_ucret.setText(fmt_money(float(p0.get("brut_ucret") or 0.0)))
+        self._syncing_ui = False
         main_l.addWidget(self.tbl_puantaj_f4, 2)
 
         # 3. Puantaj Cetveli 1..31 Gün Şeridi
@@ -7459,17 +7519,25 @@ class ZirvePuantajBilgiGirisiDialog(QtWidgets.QDialog):
         l_f3.setStyleSheet("color: #8B0000; font-weight: bold; font-size: 10px;")
         pc_row.addWidget(l_f3)
         l_pc = QtWidgets.QLabel("Puantaj\ncetveli")
-        l_pc.setStyleSheet("color: #1E3A8A; font-weight: bold;")
+        l_pc.setStyleSheet(navy_css)
         pc_row.addWidget(l_pc)
         self.tbl_pc_gun = QtWidgets.QTableWidget(1, 31)
         self.tbl_pc_gun.setHorizontalHeaderLabels([str(i) for i in range(1, 32)])
         self.tbl_pc_gun.verticalHeader().setVisible(False)
+        self.tbl_pc_gun.verticalHeader().setDefaultSectionSize(19)
+        self.tbl_pc_gun.horizontalHeader().setFixedHeight(19)
         self.tbl_pc_gun.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
         self.tbl_pc_gun.setFixedHeight(40)
-        for d_i in range(31):
-            it = QtWidgets.QTableWidgetItem("X" if d_i == 30 else ("T" if (d_i + 1) % 7 == 0 else "N"))
+        self.tbl_pc_gun.setStyleSheet(
+            "QTableWidget { background: #FFFFFF; border: 1px solid #8E8E8E; font-weight: bold; font-size: 10.5px; } "
+            "QHeaderView::section { background: #E5E7EB; border: 1px solid #B0B0B0; font-size: 9.5px; padding: 0px; }"
+        )
+        self._syncing_ui = True
+        for d_i, kod_g in enumerate(default_days):
+            it = QtWidgets.QTableWidgetItem(kod_g)
             it.setTextAlignment(QtCore.Qt.AlignCenter)
             self.tbl_pc_gun.setItem(0, d_i, it)
+        self._syncing_ui = False
         pc_row.addWidget(self.tbl_pc_gun, 1)
         main_l.addLayout(pc_row)
 
@@ -7490,15 +7558,21 @@ class ZirvePuantajBilgiGirisiDialog(QtWidgets.QDialog):
         ek_o_row = QtWidgets.QHBoxLayout()
         l_f5 = QtWidgets.QVBoxLayout()
         lbl_f5 = QtWidgets.QLabel("Ek ödeme\nbilgileri (F5)")
-        lbl_f5.setStyleSheet("color: #8B0000; font-weight: bold;")
+        lbl_f5.setStyleSheet(bordo_css)
         l_f5.addWidget(lbl_f5)
-        l_f5.addWidget(QtWidgets.QCheckBox("Tüm ek ödeme kayıtları için\n\"Ödeme\" seçeneğini \"Evet\" yap\n(Alt + E)"))
+        self.chk_tum_ek_evet = QtWidgets.QCheckBox("Tüm ek ödeme kayıtları için\n\"Ödeme\" seçeneğini \"Evet\" yap\n(Alt + E)")
+        l_f5.addWidget(self.chk_tum_ek_evet)
         ek_o_row.addLayout(l_f5)
+
         self.tbl_ek_odeme_f5 = QtWidgets.QTableWidget(2, 6)
         self.tbl_ek_odeme_f5.setHorizontalHeaderLabels(["Ödeme Adı", "Tutar", "Değer", "*, /", "Çarpan", "Ödeme (E/H)"])
         self.tbl_ek_odeme_f5.verticalHeader().setVisible(False)
+        self.tbl_ek_odeme_f5.verticalHeader().setDefaultSectionSize(20)
+        self.tbl_ek_odeme_f5.horizontalHeader().setFixedHeight(20)
         self.tbl_ek_odeme_f5.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
-        self.tbl_ek_odeme_f5.setFixedHeight(80)
+        self.tbl_ek_odeme_f5.horizontalHeader().setSectionResizeMode(5, QtWidgets.QHeaderView.ResizeToContents)
+        self.tbl_ek_odeme_f5.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+        self.tbl_ek_odeme_f5.setFixedHeight(84)
         for r_o, od_ad in enumerate(["YOL", "YEMEK"]):
             self.tbl_ek_odeme_f5.setItem(r_o, 0, QtWidgets.QTableWidgetItem(od_ad))
             self.tbl_ek_odeme_f5.setItem(r_o, 5, QtWidgets.QTableWidgetItem("H"))
@@ -7508,24 +7582,29 @@ class ZirvePuantajBilgiGirisiDialog(QtWidgets.QDialog):
         ek_k_row = QtWidgets.QHBoxLayout()
         l_f6 = QtWidgets.QVBoxLayout()
         lbl_f6 = QtWidgets.QLabel("Ek kesinti\nbilgileri (F6)")
-        lbl_f6.setStyleSheet("color: #8B0000; font-weight: bold;")
+        lbl_f6.setStyleSheet(bordo_css)
         l_f6.addWidget(lbl_f6)
-        chk_icra = QtWidgets.QCheckBox("İCRA Takibi Otomatik\nYapılsın")
-        chk_icra.setChecked(True)
-        l_f6.addWidget(chk_icra)
+        self.chk_icra_oto = QtWidgets.QCheckBox("İCRA Takibi Otomatik\nYapılsın")
+        self.chk_icra_oto.setChecked(True)
+        l_f6.addWidget(self.chk_icra_oto)
         ek_k_row.addLayout(l_f6)
-        self.tbl_ek_kesinti_f6 = QtWidgets.QTableWidget(2, 5)
-        self.tbl_ek_kesinti_f6.setHorizontalHeaderLabels(["Kesinti Adı", "Tutar", "Değer", "*, /", "Çarpan"])
+
+        self.tbl_ek_kesinti_f6 = QtWidgets.QTableWidget(2, 6)
+        self.tbl_ek_kesinti_f6.setHorizontalHeaderLabels(["Kesinti Adı", "Tutar", "Değer", "*, /", "Çarpan", "Kesinti (E/H)"])
         self.tbl_ek_kesinti_f6.verticalHeader().setVisible(False)
+        self.tbl_ek_kesinti_f6.verticalHeader().setDefaultSectionSize(20)
+        self.tbl_ek_kesinti_f6.horizontalHeader().setFixedHeight(20)
         self.tbl_ek_kesinti_f6.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
-        self.tbl_ek_kesinti_f6.setFixedHeight(75)
+        self.tbl_ek_kesinti_f6.horizontalHeader().setSectionResizeMode(5, QtWidgets.QHeaderView.ResizeToContents)
+        self.tbl_ek_kesinti_f6.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+        self.tbl_ek_kesinti_f6.setFixedHeight(84)
         ek_k_row.addWidget(self.tbl_ek_kesinti_f6, 1)
         left_sub.addLayout(ek_k_row)
 
         btn_row = QtWidgets.QHBoxLayout()
         btn_row.setSpacing(12)
         b_bh = zirve_metal_btn("Bordro Hazırla (F2)", min_h=26)
-        b_bh.clicked.connect(self.accept)
+        b_bh.clicked.connect(self._kaydet_ve_hazirla_f2)
         b_kap = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=26)
         b_kap.clicked.connect(self.reject)
         btn_row.addWidget(b_bh, 1)
@@ -7533,73 +7612,376 @@ class ZirvePuantajBilgiGirisiDialog(QtWidgets.QDialog):
         left_sub.addLayout(btn_row)
         bot_split.addLayout(left_sub, 1)
 
-        # Sağ Seçenek Kutuları
-        right_sub = QtWidgets.QGridLayout()
-        right_sub.setSpacing(4)
+        # Sağ Seçenek Paneli (frame_08.png eksiksiz)
+        right_wrap = QtWidgets.QVBoxLayout()
+        right_wrap.setSpacing(3)
+        right_grid = QtWidgets.QGridLayout()
+        right_grid.setSpacing(3)
 
         g1 = QtWidgets.QGroupBox("Bordro hesaplamasında")
+        g1.setStyleSheet("QGroupBox::title { color: #8B0000; font-weight: bold; }")
         vg1 = QtWidgets.QVBoxLayout(g1)
-        rb_p = QtWidgets.QRadioButton("Prim gününü esas al")
-        rb_p.setChecked(True)
-        vg1.addWidget(rb_p)
-        vg1.addWidget(QtWidgets.QRadioButton("Çalışma gününü esas al"))
-        right_sub.addWidget(g1, 0, 0)
+        vg1.setContentsMargins(6, 6, 6, 4)
+        vg1.setSpacing(2)
+        self.rb_prim_esas = QtWidgets.QRadioButton("Prim gününü esas al")
+        self.rb_prim_esas.setStyleSheet(navy_css)
+        self.rb_prim_esas.setChecked(True)
+        self.rb_cal_esas = QtWidgets.QRadioButton("Çalışma gününü esas al")
+        self.rb_cal_esas.setStyleSheet(navy_css)
+        vg1.addWidget(self.rb_prim_esas)
+        vg1.addWidget(self.rb_cal_esas)
+        right_grid.addWidget(g1, 0, 0)
 
         g2 = QtWidgets.QGroupBox("Puantaj bilgileri")
+        g2.setStyleSheet("QGroupBox::title { color: #1E3A8A; font-weight: bold; }")
         vg2 = QtWidgets.QVBoxLayout(g2)
+        vg2.setContentsMargins(6, 6, 6, 4)
+        vg2.setSpacing(2)
         rb_oh = QtWidgets.QRadioButton("Otomatik hesaplansın")
+        rb_oh.setStyleSheet(navy_css)
         rb_oh.setChecked(True)
+        rb_kg = QtWidgets.QRadioButton("Kullanıcı tarafından girilsin")
+        rb_kg.setStyleSheet(navy_css)
         vg2.addWidget(rb_oh)
-        vg2.addWidget(QtWidgets.QRadioButton("Kullanıcı tarafından girilsin"))
-        right_sub.addWidget(g2, 0, 1)
+        vg2.addWidget(rb_kg)
+        right_grid.addWidget(g2, 0, 1)
 
         g3 = QtWidgets.QGroupBox("Bordro Türü")
+        g3.setStyleSheet("QGroupBox::title { color: #8B0000; font-weight: bold; }")
         vg3 = QtWidgets.QVBoxLayout(g3)
+        vg3.setContentsMargins(6, 6, 6, 4)
         cmb_bt = QtWidgets.QComboBox()
         cmb_bt.addItems(["Asıl (1)", "Ek (2)", "İptal (3)"])
         vg3.addWidget(cmb_bt)
-        right_sub.addWidget(g3, 0, 2)
+        right_grid.addWidget(g3, 0, 2)
 
         g4 = QtWidgets.QGroupBox("Dini / Ulusal Bayram tatil günleri için ücret / mesai ödemesi")
+        g4.setStyleSheet("QGroupBox::title { color: #1E3A8A; font-weight: bold; }")
         vg4 = QtWidgets.QVBoxLayout(g4)
+        vg4.setContentsMargins(6, 6, 6, 4)
+        vg4.setSpacing(1)
         rb_c1 = QtWidgets.QRadioButton("1 - Çalışılmadı")
+        rb_c1.setStyleSheet(navy_css)
         rb_c1.setChecked(True)
         vg4.addWidget(rb_c1)
-        vg4.addWidget(QtWidgets.QRadioButton("2 - Saatlik ücretinin %"))
-        vg4.addWidget(QtWidgets.QRadioButton("3 - Saatlik ücreti kadar"))
-        vg4.addWidget(QtWidgets.QRadioButton("4 - Saatlik ücretinin 1.5 katı"))
-        right_sub.addWidget(g4, 1, 0, 1, 2)
+        r_c2 = QtWidgets.QHBoxLayout()
+        rb_c2 = QtWidgets.QRadioButton("2 - Saatlik ücretinin %")
+        rb_c2.setStyleSheet(navy_css)
+        r_c2.addWidget(rb_c2)
+        ed_bay_yuzde = QtWidgets.QLineEdit()
+        ed_bay_yuzde.setFixedWidth(36)
+        r_c2.addWidget(ed_bay_yuzde)
+        r_c2.addWidget(QtWidgets.QLabel("kadar fazlası"))
+        vg4.addLayout(r_c2)
+        r_c3 = QtWidgets.QHBoxLayout()
+        rb_c3 = QtWidgets.QRadioButton("3 - Saatlik ücreti kadar")
+        rb_c3.setStyleSheet(navy_css)
+        r_c3.addWidget(rb_c3)
+        lbl_bnot = QtWidgets.QLabel("(Bayram mesai saati girilmelidir)")
+        lbl_bnot.setStyleSheet("color: #8B0000; font-size: 9.5px;")
+        r_c3.addWidget(lbl_bnot)
+        vg4.addLayout(r_c3)
+        rb_c4 = QtWidgets.QRadioButton("4 - Saatlik ücretinin 1.5 katı")
+        rb_c4.setStyleSheet(navy_css)
+        vg4.addWidget(rb_c4)
+        chk_smes = QtWidgets.QCheckBox("Sadece mesai saati girilmiş personele uygula (3 ve 4 için)")
+        chk_smes.setChecked(True)
+        chk_smes.setStyleSheet("font-size: 10px; color: #1E3A8A;")
+        vg4.addWidget(chk_smes)
+        right_grid.addWidget(g4, 1, 0, 1, 2)
 
+        col_r2 = QtWidgets.QVBoxLayout()
+        col_r2.setSpacing(2)
         g5 = QtWidgets.QGroupBox("Asg.Geç.İnd.")
+        g5.setStyleSheet("QGroupBox::title { color: #1E3A8A; font-weight: bold; }")
         vg5 = QtWidgets.QVBoxLayout(g5)
+        vg5.setContentsMargins(6, 6, 6, 4)
+        vg5.setSpacing(1)
         rb_au = QtWidgets.QRadioButton("Uygula")
+        rb_au.setStyleSheet(navy_css)
         rb_au.setChecked(True)
+        rb_aua = QtWidgets.QRadioButton("Uygulama")
+        rb_aua.setStyleSheet(navy_css)
         vg5.addWidget(rb_au)
-        vg5.addWidget(QtWidgets.QRadioButton("Uygulama"))
-        right_sub.addWidget(g5, 1, 2)
+        vg5.addWidget(rb_aua)
+        col_r2.addWidget(g5)
+        chk_6111 = QtWidgets.QCheckBox("6111 kontrolü otomatik yapılsın")
+        chk_6111.setChecked(True)
+        chk_6111.setStyleSheet("font-size: 10px; color: #1E3A8A;")
+        col_r2.addWidget(chk_6111)
+        chk_asg_uyar = QtWidgets.QCheckBox("Personelin Ücreti Asgari Ücretten Az İse Uyar")
+        chk_asg_uyar.setStyleSheet("font-size: 10px; color: #1E3A8A;")
+        col_r2.addWidget(chk_asg_uyar)
+        right_grid.addLayout(col_r2, 1, 2)
 
         g6 = QtWidgets.QGroupBox("Bordro hazırlama şekli")
+        g6.setStyleSheet("QGroupBox::title { color: #8B0000; font-weight: bold; }")
         vg6 = QtWidgets.QVBoxLayout(g6)
+        vg6.setContentsMargins(6, 6, 6, 4)
+        vg6.setSpacing(1)
         rb_ta = QtWidgets.QRadioButton("Tüm personelleri aynı anda hazırla")
+        rb_ta.setStyleSheet(navy_css)
         rb_ta.setChecked(True)
         vg6.addWidget(rb_ta)
         vg6.addWidget(QtWidgets.QRadioButton("Teker teker sırayla hazırla"))
-        right_sub.addWidget(g6, 2, 0)
+        right_grid.addWidget(g6, 2, 0)
 
         g7 = QtWidgets.QGroupBox("Bordro Tipi")
+        g7.setStyleSheet("QGroupBox::title { color: #8B0000; font-weight: bold; }")
         vg7 = QtWidgets.QVBoxLayout(g7)
+        vg7.setContentsMargins(6, 6, 6, 4)
+        vg7.setSpacing(1)
         rb_nb = QtWidgets.QRadioButton("Normal Bordro")
         rb_nb.setChecked(True)
         vg7.addWidget(rb_nb)
         vg7.addWidget(QtWidgets.QRadioButton("Fazla Mesai Bordrosu"))
         vg7.addWidget(QtWidgets.QRadioButton("Özel Ödeme Bordrosu"))
-        right_sub.addWidget(g7, 2, 1, 1, 2)
+        right_grid.addWidget(g7, 2, 1, 1, 2)
+        right_wrap.addLayout(right_grid)
 
-        bot_split.addLayout(right_sub, 1)
+        chk_saatlik = QtWidgets.QCheckBox("Saatlik ücret alan personeller için de prim gün kontrolü yapılsın")
+        chk_saatlik.setStyleSheet("font-size: 10px; color: #1E3A8A;")
+        chk_eksik_d = QtWidgets.QCheckBox("Eksik Çal.Saatini Sig.Mat ve Prim Gününden Düş. (Günlük Mes.Saati Katları Kadar)")
+        chk_eksik_d.setStyleSheet("font-size: 10px; color: #1E3A8A;")
+        right_wrap.addWidget(chk_saatlik)
+        right_wrap.addWidget(chk_eksik_d)
+
+        g8 = QtWidgets.QFrame()
+        g8.setFrameShape(QtWidgets.QFrame.StyledPanel)
+        vg8 = QtWidgets.QGridLayout(g8)
+        vg8.setContentsMargins(6, 3, 6, 3)
+        vg8.setVerticalSpacing(1)
+        vg8.addWidget(QtWidgets.QCheckBox("Sadece belirtilen şube için hazırla"), 0, 0)
+        vg8.addWidget(QtWidgets.QCheckBox("Firma ve şube bordroları hazırlarken sor"), 1, 0)
+        vg8.addWidget(QtWidgets.QCheckBox("Firma bordrosu varsa uyar"), 1, 1)
+        right_wrap.addWidget(g8)
+
+        bot_split.addLayout(right_wrap, 1)
         main_l.addLayout(bot_split)
 
-        QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, activated=self.accept)
+        # Sinyaller ve Kısayollar
+        self.tbl_puantaj_f4.currentCellChanged.connect(lambda r, _c, _pr, _pc: self._on_personel_row_changed(r))
+        self.cmb_p_deg.currentIndexChanged.connect(lambda idx: self._on_combo_personel_changed(idx))
+        self.tbl_pc_gun.cellChanged.connect(self._on_gun_cell_changed)
+        self.tbl_puantaj_f4.cellChanged.connect(self._on_puantaj_cell_changed)
+        self.tbl_ek_odeme_f5.cellChanged.connect(self._on_ek_odeme_cell_changed)
+        self.chk_tum_ek_evet.toggled.connect(self._toggle_tum_ek_odeme)
+
+        QtWidgets.QShortcut(QtGui.QKeySequence("F1"), self, activated=lambda: self.cmb_p_deg.setFocus())
+        QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, activated=self._kaydet_ve_hazirla_f2)
+        QtWidgets.QShortcut(QtGui.QKeySequence("F3"), self, activated=self._uygula_tum_subeye)
+        QtWidgets.QShortcut(QtGui.QKeySequence("F4"), self, activated=lambda: self.tbl_puantaj_f4.setFocus())
+        QtWidgets.QShortcut(QtGui.QKeySequence("F5"), self, activated=lambda: self.tbl_ek_odeme_f5.setFocus())
+        QtWidgets.QShortcut(QtGui.QKeySequence("F6"), self, activated=lambda: self.tbl_ek_kesinti_f6.setFocus())
+        QtWidgets.QShortcut(QtGui.QKeySequence("Alt+E"), self, activated=lambda: self.chk_tum_ek_evet.toggle())
         QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, activated=self.reject)
+
+        if self._personel_rows:
+            self.tbl_puantaj_f4.setCurrentCell(0, 0)
+            self._on_personel_row_changed(0)
+
+    def _current_pid(self) -> int | None:
+        r = self.tbl_puantaj_f4.currentRow()
+        if 0 <= r < len(self._personel_rows):
+            return int(self._personel_rows[r]["id"])
+        return None
+
+    def _on_combo_personel_changed(self, idx: int) -> None:
+        if self._syncing_ui or idx < 0 or idx >= self.tbl_puantaj_f4.rowCount():
+            return
+        self.tbl_puantaj_f4.setCurrentCell(idx, 0)
+
+    def _on_personel_row_changed(self, row: int) -> None:
+        if row < 0 or row >= len(self._personel_rows):
+            return
+        p = self._personel_rows[row]
+        pid = int(p["id"])
+        self._syncing_ui = True
+        self.cmb_p_deg.setCurrentIndex(row)
+        self.lbl_p_ad.setText(str(p.get("ad_soyad") or ""))
+        self.lbl_p_sicil.setText(str(p.get("sicil_no") or ""))
+        self.lbl_p_giris.setText(str(p.get("ise_giris_tarihi") or ""))
+        self.lbl_p_cikis.setText(str(p.get("isten_cikis_tarihi") or ""))
+        self.lbl_p_ucret.setText(fmt_money(float(p.get("brut_ucret") or 0.0)))
+        self.lbl_p_cocuk.setText(str(p.get("cocuk_sayisi") or 0))
+        self.lbl_p_grup.setText(str(p.get("personel_grubu") or "NORMAL"))
+        self.lbl_p_tahakkuk.setText(str(p.get("tahakkuk_sekli") or "NET"))
+        self.lbl_p_ucret_sekli.setText(str(p.get("ucret_tipi") or "AYLIK"))
+
+        days = self._gun_map.get(pid, ["N"] * 30 + ["X"])
+        for d_i, kod in enumerate(days[:31]):
+            it = self.tbl_pc_gun.item(0, d_i)
+            if it:
+                it.setText(kod)
+
+        ek_o = self._ek_odeme_map.get(pid, [])
+        for r_o, row_vals in enumerate(ek_o):
+            for c_o, v in enumerate(row_vals):
+                it = self.tbl_ek_odeme_f5.item(r_o, c_o)
+                if it is None:
+                    it = QtWidgets.QTableWidgetItem(v)
+                    self.tbl_ek_odeme_f5.setItem(r_o, c_o, it)
+                else:
+                    it.setText(v)
+        self._syncing_ui = False
+
+    def _on_gun_cell_changed(self, _row: int, col: int) -> None:
+        if self._syncing_ui:
+            return
+        r = self.tbl_puantaj_f4.currentRow()
+        pid = self._current_pid()
+        if pid is None or r < 0:
+            return
+        it = self.tbl_pc_gun.item(0, col)
+        kod = (it.text() if it else "N").strip().upper()[:1] or "N"
+        self._syncing_ui = True
+        if it:
+            it.setText(kod)
+        days = self._gun_map.setdefault(pid, ["N"] * 30 + ["X"])
+        if 0 <= col < 31:
+            days[col] = kod
+
+        cnt_n = sum(1 for k in days if k == "N")
+        cnt_b = sum(1 for k in days if k == "B")
+        cnt_d = sum(1 for k in days if k == "D")
+        cnt_t = sum(1 for k in days if k == "T")
+        cnt_r = sum(1 for k in days if k == "R")
+        cnt_u = sum(1 for k in days if k == "Ü")
+        cnt_y = sum(1 for k in days if k == "Y")
+        cnt_z = sum(1 for k in days if k == "Z")
+        cnt_m = sum(1 for k in days if k == "M")
+        ucret_gun = cnt_n + cnt_b + cnt_d + cnt_t + cnt_u + cnt_y
+        prim_gun = min(30, ucret_gun)
+
+        col_vals = {
+            2: str(cnt_n) if cnt_n else "",
+            3: str(cnt_b) if cnt_b else "",
+            4: str(cnt_d) if cnt_d else "",
+            5: str(cnt_t) if cnt_t else "",
+            6: str(cnt_r) if cnt_r else "",
+            7: str(cnt_u) if cnt_u else "",
+            8: str(cnt_y) if cnt_y else "",
+            9: str(cnt_z) if cnt_z else "",
+            10: str(cnt_m) if cnt_m else "",
+            11: str(ucret_gun),
+            12: str(prim_gun),
+        }
+        for c_idx, val in col_vals.items():
+            cell = self.tbl_puantaj_f4.item(r, c_idx)
+            if cell is None:
+                cell = QtWidgets.QTableWidgetItem(val)
+                cell.setTextAlignment(QtCore.Qt.AlignCenter)
+                self.tbl_puantaj_f4.setItem(r, c_idx, cell)
+            else:
+                cell.setText(val)
+        self._syncing_ui = False
+
+    def _on_puantaj_cell_changed(self, row: int, col: int) -> None:
+        if self._syncing_ui or col not in range(2, 11):
+            return
+        self._syncing_ui = True
+        def _int_at(c: int) -> int:
+            it = self.tbl_puantaj_f4.item(row, c)
+            try:
+                return int(float((it.text() if it else "").strip() or "0"))
+            except ValueError:
+                return 0
+
+        ucret_gun = _int_at(2) + _int_at(3) + _int_at(4) + _int_at(5) + _int_at(7) + _int_at(8)
+        prim_gun = min(30, ucret_gun)
+        for c_idx, val in ((11, str(ucret_gun)), (12, str(prim_gun))):
+            it = self.tbl_puantaj_f4.item(row, c_idx)
+            if it:
+                it.setText(val)
+        self._syncing_ui = False
+
+    def _on_ek_odeme_cell_changed(self, row: int, col: int) -> None:
+        if self._syncing_ui:
+            return
+        pid = self._current_pid()
+        if pid is None or row < 0:
+            return
+        it = self.tbl_ek_odeme_f5.item(row, col)
+        ek_o = self._ek_odeme_map.setdefault(pid, [])
+        if row < len(ek_o) and 0 <= col < 6:
+            ek_o[row][col] = (it.text() if it else "").strip()
+
+    def _toggle_tum_ek_odeme(self, checked: bool) -> None:
+        val = "E" if checked else "H"
+        self._syncing_ui = True
+        for r_o in range(self.tbl_ek_odeme_f5.rowCount()):
+            it = self.tbl_ek_odeme_f5.item(r_o, 5)
+            if it is None:
+                it = QtWidgets.QTableWidgetItem(val)
+                self.tbl_ek_odeme_f5.setItem(r_o, 5, it)
+            else:
+                it.setText(val)
+        for ek_list in self._ek_odeme_map.values():
+            for row_vals in ek_list:
+                row_vals[5] = val
+        self._syncing_ui = False
+
+    def _uygula_tum_subeye(self) -> None:
+        src_r = self.tbl_puantaj_f4.currentRow()
+        src_pid = self._current_pid()
+        if src_r < 0 or src_pid is None:
+            return
+        src_days = list(self._gun_map.get(src_pid, ["N"] * 30 + ["X"]))
+        self._syncing_ui = True
+        for dst_r, p in enumerate(self._personel_rows):
+            dst_pid = int(p["id"])
+            self._gun_map[dst_pid] = list(src_days)
+            for c_idx in range(2, 18):
+                src_it = self.tbl_puantaj_f4.item(src_r, c_idx)
+                val = src_it.text() if src_it else ""
+                dst_it = self.tbl_puantaj_f4.item(dst_r, c_idx)
+                if dst_it is None:
+                    dst_it = QtWidgets.QTableWidgetItem(val)
+                    dst_it.setTextAlignment(QtCore.Qt.AlignCenter)
+                    self.tbl_puantaj_f4.setItem(dst_r, c_idx, dst_it)
+                else:
+                    dst_it.setText(val)
+        self._syncing_ui = False
+
+    def _kaydet_ve_hazirla_f2(self) -> None:
+        def _num(r: int, c: int, default: float = 0.0) -> float:
+            it = self.tbl_puantaj_f4.item(r, c)
+            try:
+                return float((it.text() if it else "").replace(",", ".").strip() or default)
+            except ValueError:
+                return default
+
+        for r_i, p in enumerate(self._personel_rows):
+            eh_it = self.tbl_puantaj_f4.item(r_i, 1)
+            if (eh_it.text() if eh_it else "E").strip().upper() != "E":
+                continue
+            pid = int(p["id"])
+            normal_gun = int(_num(r_i, 2, 26))
+            prim_gun = int(_num(r_i, 12, 30))
+            rapor_gun = int(_num(r_i, 6, 0))
+            izin_gun = int(_num(r_i, 7, 0) + _num(r_i, 8, 0))
+            ek_brut = 0.0
+            for row_vals in self._ek_odeme_map.get(pid, []):
+                if len(row_vals) >= 6 and row_vals[5].strip().upper() == "E":
+                    try:
+                        ek_brut += float((row_vals[1] or "0").replace(",", "."))
+                    except ValueError:
+                        pass
+            self.repo.hesapla_ve_kaydet_bordro(
+                firma_id=self.firma_id,
+                personel_id=pid,
+                donem_ay=int(self.donem_ay),
+                donem_yil=int(self.donem_yil),
+                prim_gun=prim_gun,
+                normal_gun=normal_gun,
+                hafta_tatili_gun=int(_num(r_i, 5, 4)),
+                resmi_tatil_gun=int(_num(r_i, 3, 0) + _num(r_i, 4, 0)),
+                izin_gun=izin_gun,
+                rapor_gun=rapor_gun,
+                ek_brut=ek_brut,
+                entegre_et=False,
+            )
+        self.accept()
 
 
 class ZirveBildirgeRaporlarDialog(QtWidgets.QDialog):
