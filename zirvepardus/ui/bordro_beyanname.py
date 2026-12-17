@@ -40,7 +40,9 @@ class PersonelBordroWidget(QtWidgets.QWidget):
         vbox.setSpacing(6)
 
         # 1. 4 Mini Bordro KPI Gösterge Kartı
-        kpi_row = QtWidgets.QHBoxLayout()
+        kpi_host = QtWidgets.QWidget()
+        kpi_row = QtWidgets.QHBoxLayout(kpi_host)
+        kpi_row.setContentsMargins(0, 0, 0, 0)
         kpi_row.setSpacing(8)
 
         self.kpi_personel = ZirveFinansMiniKpi("AKTİF PERSONEL SAYISI", "👥", "#F8FAFC", "#CBD5E1", "#1E293B")
@@ -57,7 +59,8 @@ class PersonelBordroWidget(QtWidgets.QWidget):
         kpi_row.addWidget(self.kpi_brut)
         kpi_row.addWidget(self.kpi_net)
         kpi_row.addWidget(self.kpi_maliyet)
-        vbox.addLayout(kpi_row)
+        vbox.addWidget(kpi_host)
+        self._kpi_host = kpi_host
 
         # 2. Dört Sekmeli Zirve Finansman Modül Mimarisi
         self.tabs = QtWidgets.QTabWidget()
@@ -74,64 +77,27 @@ class PersonelBordroWidget(QtWidgets.QWidget):
 
         self.tabs.currentChanged.connect(self._on_tab_changed)
 
+        fkey_bar = FunctionKeyBar(
+            self,
+            [
+                ("F2", "Kaydet / Hesapla", self.handle_f2),
+                ("F3", "Yeni Personel Kartı", self.new_personel_form),
+                ("F4", "Puantaj & Bordro", lambda: self.tabs.setCurrentIndex(1)),
+                ("F5", "Yenile", self.refresh_all),
+                ("F6", "Bildirge / Raporlar", self.open_bildirge_raporlar_dialog),
+                ("F8", "Resmi Döküm / Yazdır (PDF)", self.handle_f8),
+                ("F10", "Bordro Destek & SSS", self.open_sss_dialog),
+                ("Delete", "Personel / Bordro Sil", self.handle_delete),
+                ("Esc", "Modülü Kapat", self.close_cb),
+            ],
+        )
+        vbox.addWidget(fkey_bar)
+
         from zirvepardus.ui.erp_adapter import get_active_erp_profile
         if get_active_erp_profile(parent) == "KLASIK":
-            from zirvepardus.ui.zirve_classic_theme import apply_zirve_classic_to_widget, zirve_metal_btn
-
-            z_bor_top = QtWidgets.QGridLayout()
-            z_bor_top.setSpacing(4)
-            self.zb_yeni_per = zirve_metal_btn("Yeni Personel (F3)", min_h=24, primary_blue=True)
-            self.zb_kaydet_per = zirve_metal_btn("Personel Kaydet (F2)", min_h=24, primary_blue=True)
-            self.zb_bordro_hazirla = zirve_metal_btn("Bordro Hazırla (F9)", min_h=24)
-            self.zb_ayarlar = zirve_metal_btn("Ayarlar (F7)", min_h=24)
-            self.zb_bildirge = zirve_metal_btn("Bildirge / Raporlar (F6)", min_h=24)
-            self.zb_kapat = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
-
-            self.zb_ise_giris = zirve_metal_btn("e-İşe Giriş", min_h=23)
-            self.zb_isten_cikis = zirve_metal_btn("e-İşten Çıkış", min_h=23)
-            self.zb_izin_avans = zirve_metal_btn("İzin / Avans (F5)", min_h=23)
-            self.zb_icra_bes = zirve_metal_btn("İcra / Nafaka / BES", min_h=23)
-            self.zb_yazdir = zirve_metal_btn("Bordro Yazdır (F12)", min_h=23)
-            self.zb_fazla_mesai = zirve_metal_btn("Fazla Mesai", min_h=23)
-
-            self.zb_yeni_per.clicked.connect(self.new_personel_form)
-            self.zb_kaydet_per.clicked.connect(self.save_personel)
-            self.zb_bordro_hazirla.clicked.connect(self.open_bordro_hazirla_dialog)
-            self.zb_ayarlar.clicked.connect(self.open_bordro_ayarlar_dialog)
-            self.zb_bildirge.clicked.connect(self.open_bildirge_raporlar_dialog)
-            self.zb_kapat.clicked.connect(self.close_cb)
-            self.zb_ise_giris.clicked.connect(self.open_e_ise_giris_dialog)
-            self.zb_isten_cikis.clicked.connect(self.open_e_isten_cikis_dialog)
-            self.zb_izin_avans.clicked.connect(self.open_izin_odeme_avans_dialog)
-            self.zb_icra_bes.clicked.connect(self.open_icra_nafaka_bes_dialog)
-            self.zb_yazdir.clicked.connect(self.open_bordro_yazdir_dialog)
-            self.zb_fazla_mesai.clicked.connect(self.open_fazla_mesai_dialog)
-
-            r1 = [self.zb_yeni_per, self.zb_kaydet_per, self.zb_bordro_hazirla, self.zb_ayarlar, self.zb_bildirge, self.zb_kapat]
-            r2 = [self.zb_ise_giris, self.zb_isten_cikis, self.zb_izin_avans, self.zb_icra_bes, self.zb_yazdir, self.zb_fazla_mesai]
-            for c, b in enumerate(r1):
-                z_bor_top.addWidget(b, 0, c)
-            for c, b in enumerate(r2):
-                z_bor_top.addWidget(b, 1, c)
-            vbox.insertLayout(0, z_bor_top)
-            apply_zirve_classic_to_widget(self, primary_table=self.tbl_personeller)
-
-        vbox.addWidget(
-            FunctionKeyBar(
-                self,
-                [
-                    ("F2", "Kaydet / Hesapla", self.handle_f2),
-                    ("F3", "Yeni Personel Kartı", self.new_personel_form),
-                    ("F4", "Puantaj & Bordro", lambda: self.tabs.setCurrentIndex(1)),
-                    ("F5", "Yenile", self.refresh_all),
-                    ("F6", "Bildirge / Raporlar", self.open_bildirge_raporlar_dialog),
-                    ("F8", "Resmi Döküm / Yazdır (PDF)", self.handle_f8),
-                    ("F10", "Bordro Destek & SSS", self.open_sss_dialog),
-                    ("Delete", "Personel / Bordro Sil", self.handle_delete),
-                    ("Esc", "Modülü Kapat", self.close_cb),
-                ],
-            )
-        )
+            self._kpi_host.setVisible(False)
+            fkey_bar.setVisible(False)
+            self._build_zirve_classic_bordro_ui(vbox)
 
         from zirvepardus.ui.erp_adapter import attach_erp_strip
         attach_erp_strip(
@@ -1631,6 +1597,432 @@ class PersonelBordroWidget(QtWidgets.QWidget):
         self.refresh_pusula()
         self._update_tazminat_combobox()
         self.refresh_puantaj_cetveli()
+        if hasattr(self, "lst_zirve_personel"):
+            self._refresh_zirve_personel_list()
+
+    def _build_zirve_classic_bordro_ui(self, root_vbox: QtWidgets.QVBoxLayout) -> None:
+        from zirvepardus.ui.zirve_classic_theme import (
+            ZIRVE_CLASSIC_PAGE_CSS,
+            apply_zirve_classic_to_widget,
+            zirve_field_label,
+            zirve_metal_btn,
+        )
+
+        self.setStyleSheet(ZIRVE_CLASSIC_PAGE_CSS)
+        firma = self.repo.get_firma(self.firma_id) or {}
+
+        # 1. En Üst Satır: Çalışma Ayı | Firma Tanıtıcı Adı (F8) | www.sgk.gov.tr
+        hdr_row = QtWidgets.QHBoxLayout()
+        hdr_row.setSpacing(8)
+        hdr_row.addWidget(zirve_field_label("Çalışma Ayı :", "blue"))
+        self.cmb_zb_ay = QtWidgets.QComboBox()
+        aylar = [
+            "OCAK", "ŞUBAT", "MART", "NİSAN", "MAYIS", "HAZİRAN",
+            "TEMMUZ", "AĞUSTOS", "EYLÜL", "EKİM", "KASIM", "ARALIK",
+        ]
+        for idx, ay_ad in enumerate(aylar, 1):
+            self.cmb_zb_ay.addItem(ay_ad, idx)
+        self.cmb_zb_ay.setCurrentIndex(max(0, min(11, QtCore.QDate.currentDate().month() - 1)))
+        self.cmb_zb_ay.setFixedWidth(130)
+        self.cmb_zb_ay.currentIndexChanged.connect(lambda: self._refresh_zirve_personel_list())
+        hdr_row.addWidget(self.cmb_zb_ay)
+
+        hdr_row.addWidget(zirve_field_label("Firma Tanıtıcı Adı (F8) :", "blue"))
+        self.ed_zb_firma = QtWidgets.QLineEdit(str(firma.get("kisa_kod") or firma.get("unvan") or ""))
+        self.ed_zb_firma.setReadOnly(True)
+        hdr_row.addWidget(self.ed_zb_firma, 1)
+
+        lbl_sgk_url = QtWidgets.QLabel('<a href="https://www.sgk.gov.tr">www.sgk.gov.tr</a>')
+        lbl_sgk_url.setStyleSheet("color: #1D4ED8; font-weight: bold; text-decoration: underline;")
+        hdr_row.addWidget(lbl_sgk_url)
+
+        # 2. 2 Satırlı 6 Sütunlu Klasik Zirve Metal Bar
+        top_grid = QtWidgets.QGridLayout()
+        top_grid.setSpacing(3)
+        self.zb_yeni_per = zirve_metal_btn("Yeni Personel F3", min_h=30)
+        self.zb_silinen = zirve_metal_btn("Silinen Personeller", min_h=22)
+        self.zb_kopyala = zirve_metal_btn("Personel Kopyala", min_h=22)
+        self.zb_bordro_hazirla = zirve_metal_btn("Bordro Hazırla F9", min_h=22)
+        self.zb_bildirge = zirve_metal_btn("Bildirgeler / Raporlar F6", min_h=22)
+        self.zb_ayarlar = zirve_metal_btn("Ayarlar F7", min_h=22)
+
+        self.zb_kaydet_per = zirve_metal_btn("Personel Kaydet F2", min_h=22)
+        self.zb_sil = zirve_metal_btn("Personel Sil !", text_color="#8B0000", min_h=22)
+        self.zb_toplu_cikis = zirve_metal_btn("Toplu İşten Çıkış", min_h=22)
+        self.zb_yazdir = zirve_metal_btn("Bordro Yazdır F12", min_h=22)
+        self.zb_toplu_ucret = zirve_metal_btn("Toplu Ücret Değiştir", min_h=22)
+        self.zb_kapat = zirve_metal_btn("Kapat Esc", text_color="#8B0000", min_h=22)
+
+        self.zb_yeni_per.clicked.connect(self._new_zirve_personel_form)
+        self.zb_kopyala.clicked.connect(self.open_personel_kopyala_dialog)
+        self.zb_bordro_hazirla.clicked.connect(self.open_bordro_hazirla_dialog)
+        self.zb_bildirge.clicked.connect(self.open_bildirge_raporlar_dialog)
+        self.zb_ayarlar.clicked.connect(self.open_bordro_ayarlar_dialog)
+        self.zb_kaydet_per.clicked.connect(self._save_zirve_personel)
+        self.zb_sil.clicked.connect(self.handle_delete)
+        self.zb_toplu_cikis.clicked.connect(self.open_toplu_isten_cikis_dialog)
+        self.zb_yazdir.clicked.connect(self.open_bordro_yazdir_dialog)
+        self.zb_toplu_ucret.clicked.connect(self.open_toplu_ucret_dialog)
+        self.zb_kapat.clicked.connect(self.close_cb)
+
+        top_grid.addWidget(self.zb_yeni_per, 0, 0, 2, 1)
+        top_grid.addWidget(self.zb_silinen, 0, 1)
+        top_grid.addWidget(self.zb_kopyala, 0, 2)
+        top_grid.addWidget(self.zb_bordro_hazirla, 0, 3)
+        top_grid.addWidget(self.zb_bildirge, 0, 4)
+        top_grid.addWidget(self.zb_ayarlar, 0, 5)
+
+        top_grid.addWidget(self.zb_kaydet_per, 1, 1)
+        top_grid.addWidget(self.zb_sil, 1, 2)
+        top_grid.addWidget(self.zb_toplu_cikis, 1, 3)
+        top_grid.addWidget(self.zb_yazdir, 1, 4)
+        top_grid.addWidget(self.zb_toplu_ucret, 1, 5)
+        # Kapat sağ altta veya 6. sütunda ayrı konumda:
+        top_grid.addWidget(self.zb_kapat, 0, 6)
+
+        # 3. Orta 4 Bölmeli İkonik Zirve Şeridi
+        mid_row = QtWidgets.QHBoxLayout()
+        mid_row.setSpacing(6)
+
+        # Sol Bölme: Firma Unvanı + SGK No + 3 Alt Buton
+        left_box = QtWidgets.QVBoxLayout()
+        left_box.setSpacing(4)
+        lbl_fu = QtWidgets.QLabel(f"Firma Unvanı :  {firma.get('unvan', '')}")
+        lbl_fu.setStyleSheet("color: #8B0000; font-weight: bold;")
+        left_box.addWidget(lbl_fu)
+
+        sgk_line = QtWidgets.QHBoxLayout()
+        self.chk_zb_genel = QtWidgets.QCheckBox("Genel Liste")
+        sgk_line.addWidget(self.chk_zb_genel)
+        sgk_line.addWidget(QtWidgets.QLabel("SGK No"))
+        self.ed_zb_sgk_no = QtWidgets.QLineEdit(str(firma.get("sgk_sicil_no") or "1 1111 11 11 1111111 111 11 11 111"))
+        self.ed_zb_sgk_no.setStyleSheet("background-color: #FF8A80; color: #111111; font-weight: bold; border: 1px solid #8E8E8E;")
+        sgk_line.addWidget(self.ed_zb_sgk_no, 1)
+        left_box.addLayout(sgk_line)
+        left_box.addStretch(1)
+
+        left_btns = QtWidgets.QHBoxLayout()
+        left_btns.setSpacing(4)
+        self.zb_sayfa_gec = zirve_metal_btn("Bordro Sayfasına Geç (F10)", min_h=24)
+        self.zb_sayfa_gec.clicked.connect(self._toggle_zirve_bordro_sayfa)
+        b_tesvik = zirve_metal_btn("SGK Teşvikleri", min_h=24)
+        b_tesvik.clicked.connect(self.open_toplu_kanun_dialog)
+        b_uyg = zirve_metal_btn("Uygunluk Kontrolleri", min_h=24)
+        b_uyg.clicked.connect(self.open_bildirge_raporlar_dialog)
+        left_btns.addWidget(self.zb_sayfa_gec)
+        left_btns.addWidget(b_tesvik)
+        left_btns.addWidget(b_uyg)
+        left_box.addLayout(left_btns)
+        mid_row.addLayout(left_box, 3)
+
+        # Orta-Sol Bölme: (<AY> Ayı Personel Listesi)
+        per_list_box = QtWidgets.QVBoxLayout()
+        per_list_box.setSpacing(2)
+        per_hdr = QtWidgets.QHBoxLayout()
+        self.lbl_zb_ay_list = QtWidgets.QLabel("(OCAK Ayı Personel Listesi)")
+        self.lbl_zb_ay_list.setStyleSheet("color: #8B0000; font-weight: bold;")
+        self.lbl_zb_per_count = QtWidgets.QLabel("(Toplam : 0 Personel)")
+        self.lbl_zb_per_count.setStyleSheet("font-weight: bold; color: #111111;")
+        per_hdr.addWidget(self.lbl_zb_ay_list)
+        per_hdr.addStretch(1)
+        per_hdr.addWidget(self.lbl_zb_per_count)
+        per_list_box.addLayout(per_hdr)
+
+        self.lst_zirve_personel = QtWidgets.QListWidget()
+        self.lst_zirve_personel.setFixedHeight(145)
+        self.lst_zirve_personel.setStyleSheet(
+            "QListWidget { background: #FFFFFF; border: 1px solid #8E8E8E; font-weight: bold; } "
+            "QListWidget::item:selected { background: #C69C7B; color: #111111; }"
+        )
+        self.lst_zirve_personel.currentRowChanged.connect(self._on_zirve_personel_selected)
+        per_list_box.addWidget(self.lst_zirve_personel)
+        mid_row.addLayout(per_list_box, 2)
+
+        # Orta-Sağ Bölme: Şube Kodu | Puantaj No | Firma Şube Listesi
+        sube_box = QtWidgets.QVBoxLayout()
+        sube_box.setSpacing(3)
+        sp_row = QtWidgets.QHBoxLayout()
+        sp_row.addWidget(QtWidgets.QLabel("Şube Kodu"))
+        ed_sk = QtWidgets.QLineEdit("1")
+        ed_sk.setFixedWidth(36)
+        sp_row.addWidget(ed_sk)
+        sp_row.addWidget(QtWidgets.QLabel("Puantaj No"))
+        ed_pn = QtWidgets.QLineEdit("1")
+        ed_pn.setFixedWidth(36)
+        sp_row.addWidget(ed_pn)
+        sube_box.addLayout(sp_row)
+        lbl_fsl = QtWidgets.QLabel("Firma Şube Listesi")
+        lbl_fsl.setAlignment(QtCore.Qt.AlignCenter)
+        lbl_fsl.setStyleSheet("font-weight: bold;")
+        sube_box.addWidget(lbl_fsl)
+        lst_sube = QtWidgets.QListWidget()
+        lst_sube.setFixedHeight(112)
+        lst_sube.setStyleSheet("QListWidget { background: #FFFFF0; border: 1px solid #8E8E8E; } QListWidget::item:selected { background: #0078D7; color: #FFFFFF; }")
+        lst_sube.addItem("1 - MERKEZ")
+        lst_sube.setCurrentRow(0)
+        sube_box.addWidget(lst_sube)
+        mid_row.addLayout(sube_box, 1)
+
+        # Sağ Bölme: 2 Sütunlu Dikey Zirve Metal Sidebar (raporlu_4.png)
+        side_grid = QtWidgets.QGridLayout()
+        side_grid.setSpacing(2)
+        b_sgk_k = zirve_metal_btn("SGK Kontrol F4", min_h=20)
+        b_eski_iz = zirve_metal_btn("Eski İzin List.", min_h=20)
+        b_izin_cet = zirve_metal_btn("İzin Cetveli", text_color="#6D28D9", min_h=20)
+        b_f_sgk = zirve_metal_btn("Firma SGK Bilgilerine Geç", min_h=20)
+        b_aile = zirve_metal_btn("Personel Aile Bilgileri", min_h=20)
+        b_para = zirve_metal_btn("Personel Ara", min_h=20)
+        b_bgir = zirve_metal_btn("Bilgi Girişi", min_h=20)
+        self.zb_fazla_mesai = zirve_metal_btn("Fazla Mesai Kayıtları", min_h=20)
+        self.zb_izin_avans = zirve_metal_btn("İzin, Ödeme, Avans, Kısa Ç.", min_h=20)
+        b_5746 = zirve_metal_btn("5746 Takip", min_h=20)
+        b_asg = zirve_metal_btn("Asgari İşçilik", min_h=20)
+        b_muhsgk = zirve_metal_btn("MuhSgk B.", min_h=20)
+        b_maas_xls = zirve_metal_btn("Maaş Excel", text_color="#6D28D9", min_h=20)
+        b_esgk = zirve_metal_btn("E-SGK Uygulamaları", text_color="#1E3A8A", min_h=20)
+        self.zb_icra_bes = zirve_metal_btn("İcra - Nafaka - BES", min_h=20)
+        b_ebil = zirve_metal_btn("e - Bildirge", text_color="#1E3A8A", min_h=20)
+        b_excp = zirve_metal_btn("Exc Pers. Aktar", min_h=20)
+
+        self.zb_fazla_mesai.clicked.connect(self.open_fazla_mesai_dialog)
+        self.zb_izin_avans.clicked.connect(self.open_izin_odeme_avans_dialog)
+        b_5746.clicked.connect(self.open_5746_takip_dialog)
+        self.zb_icra_bes.clicked.connect(self.open_icra_nafaka_bes_dialog)
+        b_sgk_k.clicked.connect(self.open_bildirge_raporlar_dialog)
+        b_izin_cet.clicked.connect(self.open_izin_odeme_avans_dialog)
+        b_esgk.clicked.connect(self.open_e_ise_giris_dialog)
+        b_ebil.clicked.connect(self.open_bildirge_raporlar_dialog)
+
+        side_grid.addWidget(b_sgk_k, 0, 0, 1, 2)
+        side_grid.addWidget(b_eski_iz, 1, 0)
+        side_grid.addWidget(b_izin_cet, 1, 1)
+        side_grid.addWidget(b_f_sgk, 2, 0, 1, 2)
+        side_grid.addWidget(b_aile, 3, 0, 1, 2)
+        side_grid.addWidget(b_para, 4, 0)
+        side_grid.addWidget(b_bgir, 4, 1)
+        side_grid.addWidget(self.zb_fazla_mesai, 5, 0, 1, 2)
+        side_grid.addWidget(self.zb_izin_avans, 6, 0, 1, 2)
+        side_grid.addWidget(b_5746, 7, 0)
+        side_grid.addWidget(b_asg, 7, 1)
+        side_grid.addWidget(b_muhsgk, 8, 0)
+        side_grid.addWidget(b_maas_xls, 8, 1)
+        side_grid.addWidget(b_esgk, 9, 0, 1, 2)
+        side_grid.addWidget(self.zb_icra_bes, 10, 0, 1, 2)
+        side_grid.addWidget(b_ebil, 11, 0)
+        side_grid.addWidget(b_excp, 11, 1)
+        mid_row.addLayout(side_grid, 2)
+
+        # 4. Alt Yarı: QStackedWidget (Sayfa 0: Personel Bilgileri 7 Sekme, Sayfa 1: Bordro Sayfası)
+        self._zirve_bordro_stack = QtWidgets.QStackedWidget()
+
+        per_page = QtWidgets.QWidget()
+        pp_v = QtWidgets.QVBoxLayout(per_page)
+        pp_v.setContentsMargins(0, 2, 0, 0)
+        pp_v.setSpacing(4)
+
+        lbl_pb = QtWidgets.QLabel("Personel Bilgileri")
+        lbl_pb.setAlignment(QtCore.Qt.AlignCenter)
+        lbl_pb.setStyleSheet("font-weight: bold; font-size: 12px; color: #111111;")
+        pp_v.addWidget(lbl_pb)
+
+        self.zirve_per_tabs = QtWidgets.QTabWidget()
+        self.zirve_per_tabs.setUsesScrollButtons(False)
+
+        # Sekme 1: Sicil Bilgileri (F10)
+        t_sicil = QtWidgets.QWidget()
+        sg = QtWidgets.QGridLayout(t_sicil)
+        sg.setContentsMargins(8, 8, 8, 6)
+        sg.setHorizontalSpacing(10)
+        sg.setVerticalSpacing(4)
+
+        self.ed_zp_ad = QtWidgets.QLineEdit()
+        self.ed_zp_soyad = QtWidgets.QLineEdit()
+        self.ed_zp_tc = QtWidgets.QLineEdit()
+        self.cmb_zp_cinsiyet = QtWidgets.QComboBox()
+        self.cmb_zp_cinsiyet.addItems(["ERKEK", "KADIN"])
+        self.ed_zp_sgk_sicil = QtWidgets.QLineEdit()
+        self.ed_zp_giris = QtWidgets.QLineEdit(QtCore.QDate.currentDate().toString("dd.MM.yyyy"))
+        self.ed_zp_cikis = QtWidgets.QLineEdit()
+
+        self.zb_ise_giris = zirve_metal_btn("e işe giriş", min_h=20)
+        self.zb_isten_cikis = zirve_metal_btn("e işten çıkış", min_h=20)
+        self.zb_ise_giris.clicked.connect(self.open_e_ise_giris_dialog)
+        self.zb_isten_cikis.clicked.connect(self.open_e_isten_cikis_dialog)
+
+        self.spn_zp_ucret = QtWidgets.QDoubleSpinBox()
+        self.spn_zp_ucret.setRange(0.0, 99_999_999.0)
+        self.spn_zp_ucret.setDecimals(2)
+        self.spn_zp_ucret.setGroupSeparatorShown(True)
+        self.spn_zp_ucret.setValue(26005.50)
+
+        self.cmb_zp_ucret_sekli = QtWidgets.QComboBox()
+        self.cmb_zp_ucret_sekli.addItems(["AYLIK", "GÜNLÜK", "SAATLİK"])
+        self.cmb_zp_tahakkuk = QtWidgets.QComboBox()
+        self.cmb_zp_tahakkuk.addItems(["NET", "BRÜT"])
+
+        sg.addWidget(zirve_field_label("* Adı :", "red"), 0, 0)
+        sg.addWidget(self.ed_zp_ad, 0, 1)
+        sg.addWidget(zirve_metal_btn("Ara/Kopyala", min_h=20), 0, 2)
+
+        sg.addWidget(zirve_field_label("* Soyadı :", "red"), 1, 0)
+        sg.addWidget(self.ed_zp_soyad, 1, 1)
+        sg.addWidget(QtWidgets.QCheckBox("Nakil Sicil Bilgileri"), 1, 2)
+
+        sg.addWidget(QtWidgets.QLabel("T.C. Kimlik No :"), 2, 0)
+        sg.addWidget(self.ed_zp_tc, 2, 1)
+        w_tc_r = QtWidgets.QHBoxLayout()
+        w_tc_r.addWidget(zirve_metal_btn("Bilgi Sorgula", text_color="#6D28D9", min_h=20))
+        w_tc_r.addWidget(QtWidgets.QLabel("Cinsiyeti"))
+        w_tc_r.addWidget(self.cmb_zp_cinsiyet)
+        sg.addLayout(w_tc_r, 2, 2)
+
+        sg.addWidget(QtWidgets.QLabel("Sigorta Sicil No :"), 3, 0)
+        sg.addWidget(self.ed_zp_sgk_sicil, 3, 1)
+
+        sg.addWidget(zirve_field_label("* İşe Giriş Tarihi :", "red"), 4, 0)
+        sg.addWidget(self.ed_zp_giris, 4, 1)
+        w_ig = QtWidgets.QHBoxLayout()
+        w_ig.addWidget(self.zb_ise_giris)
+        w_ig.addWidget(zirve_metal_btn("Toplu Giriş (xml)", min_h=20))
+        sg.addLayout(w_ig, 4, 2)
+
+        sg.addWidget(QtWidgets.QLabel("İşten Çıkış Tarihi :"), 5, 0)
+        sg.addWidget(self.ed_zp_cikis, 5, 1)
+        w_ic = QtWidgets.QHBoxLayout()
+        w_ic.addWidget(self.zb_isten_cikis)
+        w_ic.addWidget(zirve_metal_btn("Toplu Çıkış (xml)", min_h=20))
+        sg.addLayout(w_ic, 5, 2)
+
+        sg.addWidget(QtWidgets.QLabel("Ücret :"), 6, 0)
+        sg.addWidget(self.spn_zp_ucret, 6, 1)
+        w_uc = QtWidgets.QHBoxLayout()
+        w_uc.addWidget(self.cmb_zp_ucret_sekli)
+        w_uc.addWidget(self.cmb_zp_tahakkuk)
+        sg.addLayout(w_uc, 6, 2)
+
+        # Sağ Blok: Kanun, Durum, Meslek Kodu, Sözleşme Türü
+        self.cmb_zp_kanun = QtWidgets.QComboBox()
+        self.cmb_zp_kanun.addItems([
+            "05510 (Yeni SGK ya göre İşveren Payından 5 Puanlık İndirimi Olanlar)",
+            "06111 (İlave İstihdam Teşviki)",
+            "05746 (Ar-Ge ve Tasarım Teşviki)",
+            "00000 (Kanunsuz / Normal)",
+        ])
+        self.cmb_zp_durum = QtWidgets.QComboBox()
+        self.cmb_zp_durum.addItems(["1 - Normal", "2 - Emekli (SGDP)", "3 - Çırak / Stajyer"])
+        self.cmb_zp_sozlesme = QtWidgets.QComboBox()
+        self.cmb_zp_sozlesme.addItems(["2 - Belirsiz Süreli", "1 - Belirli Süreli"])
+        self.chk_zp_asgari_istisna_yok = QtWidgets.QCheckBox("Asgari Ücret İstisnası Uygulanmasın")
+
+        sg.addWidget(zirve_field_label("Tabi Olduğu Kanun :", "blue"), 0, 3)
+        sg.addWidget(self.cmb_zp_kanun, 0, 4, 1, 2)
+        sg.addWidget(QtWidgets.QLabel("Personel Durumu :"), 1, 3)
+        sg.addWidget(self.cmb_zp_durum, 1, 4)
+        b_tkanun = zirve_metal_btn("Toplu Kanun No Değiştir", min_h=20)
+        b_tkanun.clicked.connect(self.open_toplu_kanun_dialog)
+        sg.addWidget(b_tkanun, 1, 5)
+        sg.addWidget(QtWidgets.QLabel("Sözleşme Türü :"), 2, 3)
+        sg.addWidget(self.cmb_zp_sozlesme, 2, 4, 1, 2)
+        sg.addWidget(zirve_field_label("6322 Gelir Ver. İstisnası :", "purple"), 3, 3)
+        sg.addWidget(QtWidgets.QLineEdit(), 3, 4, 1, 2)
+        sg.addWidget(zirve_field_label("7103 Gelir Ver. İstisnası :", "purple"), 4, 3)
+        sg.addWidget(QtWidgets.QLineEdit(), 4, 4, 1, 2)
+        sg.addWidget(self.chk_zp_asgari_istisna_yok, 6, 4, 1, 2)
+        sg.setColumnStretch(1, 1)
+        sg.setColumnStretch(4, 1)
+
+        self.zirve_per_tabs.addTab(t_sicil, "Sicil Bilgileri (F10)")
+
+        for title_tab in (
+            "Kimlik ve Adres Bilgileri (F10)",
+            "Öğrenim/Banka/Diğer Bilgileri (F10)",
+            "Muhasebe (Hesap Kodu) Bilgileri (F10)",
+            "Otomatik BES / Özel Sigorta (F10)",
+            "Askerlik / Doğum Borçlanması (F10)",
+            "Notlar (F10)",
+        ):
+            tw = QtWidgets.QWidget()
+            tl = QtWidgets.QFormLayout(tw)
+            tl.addRow(f"{title_tab} :", QtWidgets.QLineEdit())
+            self.zirve_per_tabs.addTab(tw, title_tab)
+        self.zirve_per_tabs.tabBar().setTabTextColor(4, QtGui.QColor("#DC2626"))
+
+        pp_v.addWidget(self.zirve_per_tabs, 1)
+
+        lbl_foot = QtWidgets.QLabel(
+            "* --> Doldurulması zorunlu alanlar     F10 --> Personel bilgileri sayfaları arasında geçiş     PageDown --> Sonraki Personel     PageUp --> Önceki Personel"
+        )
+        lbl_foot.setStyleSheet("color: #8B0000; font-size: 10px; font-weight: bold;")
+        pp_v.addWidget(lbl_foot)
+
+        # Sayfa 0: Personel Bilgileri, Sayfa 1: Mevcut Bordro/Puantaj Sekmeleri
+        root_vbox.removeWidget(self.tabs)
+        self._zirve_bordro_stack.addWidget(per_page)
+        self._zirve_bordro_stack.addWidget(self.tabs)
+
+        root_vbox.insertLayout(0, hdr_row)
+        root_vbox.insertLayout(1, top_grid)
+        root_vbox.insertLayout(2, mid_row)
+        root_vbox.addWidget(self._zirve_bordro_stack, 1)
+        apply_zirve_classic_to_widget(self, primary_table=self.tbl_personeller)
+
+    def _toggle_zirve_bordro_sayfa(self) -> None:
+        if not hasattr(self, "_zirve_bordro_stack"):
+            return
+        nxt = 1 if self._zirve_bordro_stack.currentIndex() == 0 else 0
+        self._zirve_bordro_stack.setCurrentIndex(nxt)
+        if nxt == 1:
+            self.tabs.setCurrentIndex(1)
+            self.zb_sayfa_gec.setText("Personel Bilgilerine Geç (F10)")
+        else:
+            self.zb_sayfa_gec.setText("Bordro Sayfasına Geç (F10)")
+
+    def _refresh_zirve_personel_list(self) -> None:
+        if not hasattr(self, "lst_zirve_personel"):
+            return
+        ay_ad = self.cmb_zb_ay.currentText() if hasattr(self, "cmb_zb_ay") else "OCAK"
+        self.lbl_zb_ay_list.setText(f"({ay_ad} Ayı Personel Listesi)")
+        rows = self.repo.list_personeller(self.firma_id)
+        self.lbl_zb_per_count.setText(f"(Toplam : {len(rows)} Personel)")
+        self.lst_zirve_personel.blockSignals(True)
+        self.lst_zirve_personel.clear()
+        self._zirve_per_rows = rows
+        for p in rows:
+            self.lst_zirve_personel.addItem(str(p.get("ad_soyad") or ""))
+        self.lst_zirve_personel.blockSignals(False)
+        if rows:
+            self.lst_zirve_personel.setCurrentRow(0)
+            self._on_zirve_personel_selected(0)
+
+    def _on_zirve_personel_selected(self, row: int) -> None:
+        rows = getattr(self, "_zirve_per_rows", [])
+        if row < 0 or row >= len(rows):
+            return
+        p = rows[row]
+        self.secili_personel_id = int(p["id"])
+        parts = str(p.get("ad_soyad") or "").strip().rsplit(" ", 1)
+        self.ed_zp_ad.setText(parts[0] if parts else "")
+        self.ed_zp_soyad.setText(parts[1] if len(parts) > 1 else "")
+        self.ed_zp_tc.setText(str(p.get("tc_no") or ""))
+        self.spn_zp_ucret.setValue(float(p.get("brut_ucret") or 0.0))
+
+    def _new_zirve_personel_form(self) -> None:
+        self.new_personel_form()
+        if hasattr(self, "ed_zp_ad"):
+            self.ed_zp_ad.clear()
+            self.ed_zp_soyad.clear()
+            self.ed_zp_tc.clear()
+            self.ed_zp_ad.setFocus()
+
+    def _save_zirve_personel(self) -> None:
+        if hasattr(self, "ed_zp_ad"):
+            full_name = f"{self.ed_zp_ad.text().strip()} {self.ed_zp_soyad.text().strip()}".strip()
+            if full_name:
+                self.txt_ad.setText(full_name)
+            if self.ed_zp_tc.text().strip():
+                self.txt_tc.setText(self.ed_zp_tc.text().strip())
+            self.spn_brut.setValue(self.spn_zp_ucret.value())
+        self.save_personel()
 
     def refresh_kpi_cards(self) -> None:
         try:

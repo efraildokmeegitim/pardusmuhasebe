@@ -2340,8 +2340,14 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         win_pb = QtWidgets.QMainWindow()
         win_pb.arayuz_profili = "KLASIK"
         pb = PersonelBordroWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_pb)
-        for attr in ("zb_yeni_per", "zb_kaydet_per", "zb_bordro_hazirla", "zb_ayarlar", "zb_bildirge", "zb_ise_giris", "zb_isten_cikis", "zb_yazdir"):
-            self.assertTrue(hasattr(pb, attr), f"Eksik Bordro butonu: {attr}")
+        for attr in ("zb_yeni_per", "zb_kaydet_per", "zb_bordro_hazirla", "zb_ayarlar", "zb_bildirge", "zb_ise_giris", "zb_isten_cikis", "zb_yazdir", "zb_sayfa_gec", "lst_zirve_personel", "ed_zb_sgk_no", "zirve_per_tabs"):
+            self.assertTrue(hasattr(pb, attr), f"Eksik Bordro butonu/alanı: {attr}")
+        self.assertEqual(pb.zirve_per_tabs.count(), 7)
+        self.assertEqual(pb._zirve_bordro_stack.currentIndex(), 0)
+        pb.zb_sayfa_gec.click()
+        self.assertEqual(pb._zirve_bordro_stack.currentIndex(), 1)
+        pb.zb_sayfa_gec.click()
+        self.assertEqual(pb._zirve_bordro_stack.currentIndex(), 0)
         win_pb.close()
 
 
