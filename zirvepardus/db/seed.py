@@ -3,9 +3,55 @@
 from zirvepardus.db.repository import Repository
 
 
+def _ensure_ornek_personeller(repo: Repository, firma_id: int) -> None:
+    """01_YILDIZ firması için PER-003..PER-012 arası ek örnek personelleri idempotent olarak ekler."""
+    mevcut = {str(p.get("sicil_no") or "") for p in repo.list_personeller(firma_id)}
+    ek_personeller = [
+        ("PER-003", "33344455502", "AHMET KAYA", "Kıdemli Muhasebe Uzmanı", "2023-05-02", 42500.0, "EVLI", 2, "Finans / Muhasebe", "NORMAL", 1, 0, "05510", "", 1, "770.01"),
+        ("PER-004", "44455566604", "ZEYNEP ARSLAN", "İK Uzmanı", "2024-01-15", 38000.0, "BEKAR", 0, "İnsan Kaynakları", "NORMAL", 1, 0, "05510", "", 1, "770.01"),
+        ("PER-005", "55566677706", "MUSTAFA ÇELİK", "Yazılım Geliştirici", "2023-09-01", 55000.0, "EVLI", 1, "AR-GE / Bilgi İşlem", "NORMAL", 1, 0, "05746", "", 1, "750.01"),
+        ("PER-006", "66677788808", "FATMA ŞAHİN", "Müşteri Temsilcisi", "2025-02-10", 28500.0, "BEKAR", 0, "Pazarlama / Satış", "NORMAL", 1, 0, "05510", "", 1, "760.01"),
+        ("PER-007", "77788899910", "EMRE YILDIZ", "Teknik Destek Uzmanı", "2026-12-01", 31000.0, "BEKAR", 0, "Üretim", "NORMAL", 1, 0, "05510", "", 1, "730.01"),
+        ("PER-008", "88899900012", "ELİF ÖZTÜRK", "Yönetici Asistanı", "2024-08-19", 29500.0, "EVLI", 0, "Genel Yönetim", "NORMAL", 1, 0, "05510", "", 1, "770.01"),
+        ("PER-009", "99900011114", "HAKAN AYDIN", "Depo Sorumlusu", "2025-04-07", 26005.50, "EVLI", 2, "Üretim", "NORMAL", 1, 1, "05510", "", 1, "730.01"),
+        ("PER-010", "10101010116", "SEMA KOÇ", "Finansal Analist", "2023-11-13", 44000.0, "BEKAR", 0, "Finans / Muhasebe", "NORMAL", 1, 0, "05510", "", 1, "770.01"),
+        ("PER-011", "12121212118", "BURAK DEMİRCİ", "Saha Satış Uzmanı", "2024-04-01", 30000.0, "BEKAR", 0, "Pazarlama / Satış", "NORMAL", 1, 0, "05510", "2026-12-10", 0, "760.01"),
+        ("PER-012", "13131313120", "KEMAL ÖZKAN", "İdari İşler Danışmanı", "2022-07-04", 34000.0, "EVLI", 1, "Genel Yönetim", "EMEKLİ", 0, 0, "00000", "", 1, "770.01"),
+    ]
+    for (
+        sicil, tc, ad_soyad, gorev, giris, brut, medeni, cocuk, dep, statu, t5510, asgari, kanun, cikis, aktif, hesap
+    ) in ek_personeller:
+        if sicil in mevcut:
+            continue
+        pid = repo.upsert_personel(
+            firma_id,
+            sicil,
+            tc,
+            ad_soyad,
+            gorev,
+            giris,
+            brut,
+            medeni,
+            cocuk,
+            departman=dep,
+            sgk_statu=statu,
+            tesvik_5510=t5510,
+            asgari_ucretli=asgari,
+            kanun_no=kanun,
+            isten_cikis_tarihi=cikis,
+            gider_hesap_kodu=hesap,
+            aktif=aktif,
+        )
+        repo.hesapla_ve_kaydet_bordro(firma_id, pid, 1, 2026, 30, 0.0, entegre_et=False)
+
+
 def ensure_seed_data(repo: Repository) -> None:
     """Veritabanında hiç firma yoksa iki adet öğretici örnek firma oluşturur."""
-    if repo.list_firmalar():
+    firmalar = repo.list_firmalar()
+    if firmalar:
+        for f_row in firmalar:
+            if str(f_row.get("kisa_kod") or "") == "01_YILDIZ" and len(repo.list_personeller(int(f_row["id"]))) < 12:
+                _ensure_ornek_personeller(repo, int(f_row["id"]))
         return
 
     # 1. ÖRNEK FİRMA: 1. SINIF TACİR - BİLANÇO ESASI (ÖN MUHASEBE + GENEL MUHASEBE)
@@ -121,6 +167,7 @@ def ensure_seed_data(repo: Repository) -> None:
     )
     repo.hesapla_ve_kaydet_bordro(f1, p1, 1, 2026, 30, 0.0, entegre_et=True)
     repo.hesapla_ve_kaydet_bordro(f1, p2, 1, 2026, 30, 0.0, entegre_et=True)
+    _ensure_ornek_personeller(repo, f1)
 
     # Bekleyen örnek sipariş (öğrencinin tek tuşla faturalandırabilmesi için)
     repo.save_irsaliye_siparis(
