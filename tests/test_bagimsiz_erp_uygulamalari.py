@@ -2683,6 +2683,68 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertEqual(ed.tbl_yevmiye.rowCount(), 1)
         ed.close()
 
+    def test_zirve_ebelge_paketi_ve_fatura_entegrasyonu(self) -> None:
+        from PyQt5 import QtCore
+        from zirvepardus.ui.e_belge_paketi import ZirveEBelgePaketiDialog
+        from zirvepardus.ui.fatura_irsaliye import FaturaModuleWidget
+
+        c1 = self.repo.upsert_cari(self.firma_id, "120.88.001", "E-FATURA TEST MÜŞTERİ A.Ş.", "ALICI", vergi_no="1234567890")
+        s1 = self.repo.upsert_stok(self.firma_id, "STK-EF01", "BULUT LİSANS", "Adet", 20.0, 500.0, 1000.0)
+        self.repo.save_fatura(
+            firma_id=self.firma_id,
+            fatura_no="EFAT-2026-001",
+            fatura_turu="SATIS",
+            tarih="2026-04-15",
+            cari_id=c1,
+            kalemler=[
+                {
+                    "stok_id": s1,
+                    "stok_kodu": "STK-EF01",
+                    "stok_adi": "BULUT LİSANS",
+                    "miktar": 2.0,
+                    "birim": "Adet",
+                    "birim_fiyat": 1000.0,
+                    "kdv_orani": 20.0,
+                }
+            ],
+        )
+
+        # 1. ZirveEBelgePaketiDialog gönderim + ticari onay + GİB HTML
+        dlg = ZirveEBelgePaketiDialog(self.repo, self.firma_id, mod="EFATURA")
+        self.assertGreaterEqual(dlg.tbl_gonderilecek.rowCount(), 1)
+        self.assertEqual(dlg.gonder_secilenler(senaryo="TICARIFATURA"), 1)
+        self.assertGreaterEqual(dlg.tbl_onay_bekleyen.rowCount(), 1)
+        self.assertTrue(dlg.onayla_secili(True))
+        self.assertGreaterEqual(dlg.tbl_gonderilenler.rowCount(), 1)
+
+        gib_no = dlg.tbl_gonderilenler.item(0, 4).text()
+        self.assertTrue(gib_no.startswith("ZRV"))
+        self.assertEqual(len(gib_no), 16)
+
+        rec = dlg.tbl_gonderilenler.item(0, 0).data(QtCore.Qt.UserRole)
+        html = dlg.build_gib_belge_html(rec)
+        self.assertIn("ETTN", html)
+        self.assertIn("GİB", html)
+
+        # 2. Gelen e-Fatura sorgulama + alış faturasına aktarma
+        onceki_faturalar = len(self.repo.list_faturalar(self.firma_id))
+        self.assertGreaterEqual(dlg.gelen_faturalari_sorgula(), 2)
+        yeni_alis_id = dlg.gelen_faturayi_alisa_aktar()
+        self.assertIsNotNone(yeni_alis_id)
+        self.assertEqual(len(self.repo.list_faturalar(self.firma_id)), onceki_faturalar + 1)
+        dlg.close()
+
+        # 3. FaturaModuleWidget KLASIK profil -> 15 belge türü + e-Belge butonları
+        win = QtWidgets.QWidget()
+        win.arayuz_profili = "KLASIK"
+        fm = FaturaModuleWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win)
+        for attr in ("z_efatura", "z_earsiv", "z_egider", "z_emustahsil"):
+            self.assertTrue(hasattr(fm, attr), f"Eksik fatura e-Belge butonu: {attr}")
+        gercek_aksiyonlar = [a for a in fm.z_b1.menu().actions() if not a.isSeparator()]
+        self.assertGreaterEqual(len(gercek_aksiyonlar), 15)
+        fm.close()
+        win.close()
+
 
 if __name__ == "__main__":
     unittest.main()

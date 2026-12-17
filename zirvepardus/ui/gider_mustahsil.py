@@ -89,16 +89,20 @@ class GiderPusulasiModuleWidget(QtWidgets.QWidget):
             zb3 = zirve_metal_btn("Sil (Ctrl+Del)", min_h=24)
             zb_kart = zirve_metal_btn("Gider Kartı (F4)", min_h=24)
             zb_rap = zirve_metal_btn("Raporlar (F5)", min_h=24)
+            zb_egider = zirve_metal_btn("e-Gider Gönder", text_color="#A00000", min_h=24)
             zb1.clicked.connect(self.new_form)
             zb2.clicked.connect(self.print_selected)
             zb3.clicked.connect(self.delete_selected)
             zb_kart.clicked.connect(self.open_gider_karti_dialog)
             zb_rap.clicked.connect(self.open_gider_rapor_dialog)
+            zb_egider.clicked.connect(self._open_egider_paketi)
             self.zb_kart = zb_kart
             self.zb_rap = zb_rap
+            self.zb_egider_gonder = zb_egider
             z_bar.addWidget(zb1, 1)
             z_bar.addWidget(zb_kart, 1)
             z_bar.addWidget(zb_rap, 1)
+            z_bar.addWidget(zb_egider, 1)
             z_bar.addWidget(zb2, 1)
             z_bar.addWidget(zb3, 1)
             if self.close_cb:
@@ -417,6 +421,11 @@ class GiderPusulasiModuleWidget(QtWidgets.QWidget):
         dlg = ZirveGiderRaporDialog(self.repo, self.firma_id, parent=self)
         dlg.exec_()
 
+    def _open_egider_paketi(self) -> None:
+        from zirvepardus.ui.e_belge_paketi import ZirveEBelgePaketiDialog
+
+        ZirveEBelgePaketiDialog(self.repo, self.firma_id, mod="EGIDER", parent=self).exec_()
+
     def new_form(self) -> None:
         self.txt_pusula_no.setText(self.repo.next_gider_pusulasi_no(self.firma_id))
         self.date_tarih.setDate(QtCore.QDate.currentDate())
@@ -710,13 +719,17 @@ class MustahsilMakbuzuModuleWidget(QtWidgets.QWidget):
             header.setVisible(False)
             z_bar = QtWidgets.QHBoxLayout()
             z_bar.setSpacing(6)
-            zb1 = zirve_metal_btn("Yeni Gider / Pusula (F3)", min_h=24, primary_blue=True)
+            zb1 = zirve_metal_btn("Yeni Makbuz (F3)", min_h=24, primary_blue=True)
+            zb_emus = zirve_metal_btn("e-Müstahsil Gönder", text_color="#A00000", min_h=24)
             zb2 = zirve_metal_btn("Yazdır / Önizle (F12)", min_h=24)
             zb3 = zirve_metal_btn("Sil (Ctrl+Del)", min_h=24)
             zb1.clicked.connect(self.new_form)
+            zb_emus.clicked.connect(self._open_emustahsil_paketi)
             zb2.clicked.connect(self.print_selected)
             zb3.clicked.connect(self.delete_selected)
+            self.zb_emustahsil_gonder = zb_emus
             z_bar.addWidget(zb1, 1)
+            z_bar.addWidget(zb_emus, 1)
             z_bar.addWidget(zb2, 1)
             z_bar.addWidget(zb3, 1)
             if self.close_cb:
@@ -1373,3 +1386,8 @@ class MustahsilMakbuzuModuleWidget(QtWidgets.QWidget):
             self.refresh_table()
             self.new_form()
             self.veri_degisti.emit()
+
+    def _open_emustahsil_paketi(self) -> None:
+        from zirvepardus.ui.e_belge_paketi import ZirveEBelgePaketiDialog
+
+        ZirveEBelgePaketiDialog(self.repo, self.firma_id, mod="EMUSTAHSIL", parent=self).exec_()

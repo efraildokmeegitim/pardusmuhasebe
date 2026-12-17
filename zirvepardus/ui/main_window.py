@@ -1267,6 +1267,7 @@ class MainWindow(QtWidgets.QMainWindow):
         m_edonusum.addAction("📘 Defter-Beyan Sistemi (defterbeyan.gov.tr)", lambda: self.open_edonusum_simulator(3))
         m_edonusum.addAction("📑 GİB e-Defter ve Berat Portalı", lambda: self.open_edonusum_simulator(4))
         m_edonusum.addAction("📘 Zirve e-Defter Yönetim Merkezi", lambda: self.open_module("e_defter"))
+        m_edonusum.addAction("📄 Zirve e-Fatura / e-Arşiv / e-Belge Gönderim Paketi", self._open_ebelge_paketi_direct)
         m_edonusum.addAction("🧾 GİB e-Arşiv Fatura (5.000 / 30.000 TL)", lambda: self.open_edonusum_simulator(5))
 
         # Eğitim ve Güvenlik
@@ -1291,6 +1292,12 @@ class MainWindow(QtWidgets.QMainWindow):
         m_arac.addSeparator()
         m_arac.addAction("⌨️ Klavye Kısayolları Rehberi [Shift+F1]", self.open_shortcuts_dialog)
         m_arac.addAction("🚀 Güncelleme Notları (Ocak 2026)", self.open_guncelleme_dialog)
+
+    def _open_ebelge_paketi_direct(self) -> None:
+        from zirvepardus.ui.e_belge_paketi import ZirveEBelgePaketiDialog
+
+        fid = int(self.firma_id or self.repo.list_firmalar()[0]["id"])
+        ZirveEBelgePaketiDialog(self.repo, fid, mod="EFATURA", parent=self).exec_()
 
     def open_edonusum_simulator(self, portal_index: int = 0) -> None:
         """e-Dönüşüm ve Kamu Portalları Simülatörünü açar."""

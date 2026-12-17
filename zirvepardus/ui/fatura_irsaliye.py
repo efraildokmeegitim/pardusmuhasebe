@@ -338,9 +338,19 @@ class FaturaModuleWidget(QtWidgets.QWidget):
             yeni_menu.addAction("Satış İade Faturası (Ctrl+F2)", lambda: self.start_yeni_fatura("SATIS_IADE"))
             yeni_menu.addAction("Alış Faturası (Ctrl+F3)", lambda: self.start_yeni_fatura("ALIS"))
             yeni_menu.addAction("Alış İade Faturası (Ctrl+F4)", lambda: self.start_yeni_fatura("ALIS_IADE"))
+            yeni_menu.addAction("Gider Faturası (Ctrl+F5)", lambda: self.start_yeni_fatura("ALIS"))
+            yeni_menu.addAction("Perakende Satış Faturası (Ctrl+F6)", lambda: self.start_yeni_fatura("SATIS"))
+            yeni_menu.addAction("Perakende Satış İade Faturası (Ctrl+F7)", lambda: self.start_yeni_fatura("SATIS_IADE"))
             yeni_menu.addSeparator()
-            yeni_menu.addAction("Proforma Satış Faturası", lambda: self.start_yeni_fatura("SATIS"))
+            yeni_menu.addAction("Müstahsil Makbuzu", lambda: self.open_ebelge_paketi("EMUSTAHSIL"))
+            yeni_menu.addAction("Gider Pusulası", lambda: self.open_ebelge_paketi("EGIDER"))
+            yeni_menu.addAction("SMM Makbuzu", lambda: self.open_ebelge_paketi("ESMM"))
+            yeni_menu.addSeparator()
+            yeni_menu.addAction("İhraç Kayıtlı Satış Faturası", lambda: self.start_yeni_fatura("SATIS"))
+            yeni_menu.addAction("İhraç Kayıtlı Alış Faturası", lambda: self.start_yeni_fatura("ALIS"))
+            yeni_menu.addAction("Gider Pusulası (KDV'li)", lambda: self.open_ebelge_paketi("EGIDER"))
             yeni_menu.addAction("İhracat Faturası", lambda: self.start_yeni_fatura("SATIS"))
+            yeni_menu.addAction("Yolcu Beraber Fatura", lambda: self.start_yeni_fatura("SATIS"))
             yeni_menu.addSeparator()
             yeni_menu.addAction("Toplu Fatura Oluşturma", self.open_toplu_fatura_dialog)
             z_b1.setMenu(yeni_menu)
@@ -364,10 +374,23 @@ class FaturaModuleWidget(QtWidgets.QWidget):
                 top_zirve.addWidget(zb, 1, idx_b)
             self.z_vade = zirve_metal_btn("Vadesi Gelmiş Faturalar", text_color="#4C1D95", min_h=23)
             self.z_vade.clicked.connect(self.open_vadesi_gelmis_faturalar_dialog)
-            top_zirve.addWidget(self.z_vade, 2, 0, 1, 2)
-            self.z_ilgili_cari = zirve_metal_btn("İlgili Cari / Sevk Adresi", min_h=23)
+            top_zirve.addWidget(self.z_vade, 2, 0)
+            self.z_ilgili_cari = zirve_metal_btn("İlgili Cari / Sevk", min_h=23)
             self.z_ilgili_cari.clicked.connect(self.open_ilgili_cari_dialog)
-            top_zirve.addWidget(self.z_ilgili_cari, 2, 2, 1, 2)
+            top_zirve.addWidget(self.z_ilgili_cari, 2, 1)
+
+            self.z_efatura = zirve_metal_btn("e-Fatura", text_color="#A00000", min_h=23)
+            self.z_earsiv = zirve_metal_btn("e-Arşiv Fatura", text_color="#A00000", min_h=23)
+            self.z_egider = zirve_metal_btn("e-Gider", text_color="#A00000", min_h=23)
+            self.z_emustahsil = zirve_metal_btn("e-Müstahsil", text_color="#A00000", min_h=23)
+            self.z_efatura.clicked.connect(lambda: self.open_ebelge_paketi("EFATURA"))
+            self.z_earsiv.clicked.connect(lambda: self.open_ebelge_paketi("EARSIV"))
+            self.z_egider.clicked.connect(lambda: self.open_ebelge_paketi("EGIDER"))
+            self.z_emustahsil.clicked.connect(lambda: self.open_ebelge_paketi("EMUSTAHSIL"))
+            top_zirve.addWidget(self.z_efatura, 2, 2)
+            top_zirve.addWidget(self.z_earsiv, 2, 3)
+            top_zirve.addWidget(self.z_egider, 2, 4)
+            top_zirve.addWidget(self.z_emustahsil, 2, 5)
             vbox.addLayout(top_zirve)
 
         self.tabs = QtWidgets.QTabWidget()
@@ -465,6 +488,13 @@ class FaturaModuleWidget(QtWidgets.QWidget):
 
         dlg = ZirveVadesiGelmisFaturalarDialog(self.repo, self.firma_id, parent=self)
         dlg.exec_()
+
+    def open_ebelge_paketi(self, mod: str = "EFATURA") -> None:
+        from zirvepardus.ui.e_belge_paketi import ZirveEBelgePaketiDialog
+
+        dlg = ZirveEBelgePaketiDialog(self.repo, self.firma_id, mod=mod, parent=self)
+        dlg.exec_()
+        self.refresh_all()
 
     def open_ilgili_cari_dialog(self) -> None:
         from zirvepardus.ui.zirve_finansman_dialogs import ZirveIlgiliCariDialog
