@@ -2494,6 +2494,38 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
             self.assertTrue(hasattr(bm, attr), f"Eksik Beyanname özelliği: {attr}")
         win_by.close()
 
+    def test_zirve_on_ve_genel_muhasebe_klasik_moduller(self) -> None:
+        from PyQt5 import QtWidgets
+        from zirvepardus.ui.cek_senet import CekSenetModuleWidget
+        from zirvepardus.ui.demirbas import DemirbasModuleWidget
+        from zirvepardus.ui.finans_kasa_banka import GelirGiderWidget
+        from zirvepardus.ui.genel_muhasebe import GenelMuhasebeWidget
+
+        QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+        win = QtWidgets.QMainWindow()
+        win.arayuz_profili = "KLASIK"
+
+        dmb = DemirbasModuleWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win)
+        for attr in ("zb_yeni", "zb_kaydet", "zb_kapat", "ed_zk_kod", "tbl_degerleme_ozet"):
+            self.assertTrue(hasattr(dmb, attr), f"Eksik Demirbaş özelliği: {attr}")
+        dmb.close()
+
+        cs = CekSenetModuleWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win)
+        for attr in ("zb_cs_yazdir", "zb_bordro_yaz", "zb_raporlar"):
+            self.assertTrue(hasattr(cs, attr), f"Eksik Çek/Senet özelliği: {attr}")
+        cs.close()
+
+        gg = GelirGiderWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win)
+        for attr in ("zb_gg_yeni", "zb_gg_duzelt", "zb_gg_sil", "zb_gg_rapor", "zb_gg_kapat"):
+            self.assertTrue(hasattr(gg, attr), f"Eksik Gelir/Gider özelliği: {attr}")
+        gg.close()
+
+        gm = GenelMuhasebeWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win)
+        for attr in ("zb_hp", "zb_oto", "zb_kur", "zb_aylik", "zb_fis_isl"):
+            self.assertTrue(hasattr(gm, attr), f"Eksik Genel Muhasebe özelliği: {attr}")
+        gm.close()
+        win.close()
+
 
 if __name__ == "__main__":
     unittest.main()

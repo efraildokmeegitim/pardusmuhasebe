@@ -2764,6 +2764,7 @@ class GelirGiderWidget(QtWidgets.QWidget):
         self.cmb_odeme = QtWidgets.QComboBox()
         self.cmb_odeme.addItems(["KASA", "BANKA"])
         self.txt_muh = QtWidgets.QLineEdit("770.20")
+        self.txt_muh.setMinimumWidth(95)
         self.txt_muh.setClearButtonEnabled(True)
         self.cmb_kdv = QtWidgets.QComboBox()
         for o in KDV_ORANLARI:
@@ -2916,6 +2917,28 @@ class GelirGiderWidget(QtWidgets.QWidget):
             ],
             show_evrak_seri=True,
         )
+        from zirvepardus.ui.erp_adapter import get_active_erp_profile
+        if get_active_erp_profile(parent) == "KLASIK":
+            from zirvepardus.ui.zirve_classic_theme import apply_zirve_classic_to_widget, zirve_metal_btn
+
+            z_top = QtWidgets.QHBoxLayout()
+            z_top.setSpacing(6)
+            self.zb_gg_yeni = zirve_metal_btn("Yeni Gider / Gelir (F3)", min_h=24)
+            self.zb_gg_duzelt = zirve_metal_btn("Düzelt (F4)", min_h=24)
+            self.zb_gg_sil = zirve_metal_btn("Sil (Ctrl+Del)", min_h=24)
+            self.zb_gg_rapor = zirve_metal_btn("Raporlar (F5)", min_h=24)
+            self.zb_gg_kapat = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
+            self.zb_gg_yeni.clicked.connect(self.reset_form)
+            self.zb_gg_duzelt.clicked.connect(self.edit_selected_item)
+            self.zb_gg_sil.clicked.connect(self.delete_selected_item)
+            self.zb_gg_rapor.clicked.connect(
+                lambda: __import__("zirvepardus.ui.raporlar", fromlist=["ModulRaporlarDialog"]).ModulRaporlarDialog(self.repo, self.firma_id, "gelir_gider", self).exec_()
+            )
+            self.zb_gg_kapat.clicked.connect(self.close_cb)
+            for zb in (self.zb_gg_yeni, self.zb_gg_duzelt, self.zb_gg_sil, self.zb_gg_rapor, self.zb_gg_kapat):
+                z_top.addWidget(zb, 1)
+            vbox.insertLayout(0, z_top)
+            apply_zirve_classic_to_widget(self, primary_table=self.table)
         self.refresh_all()
 
     def _set_mode(self, mode: str) -> None:

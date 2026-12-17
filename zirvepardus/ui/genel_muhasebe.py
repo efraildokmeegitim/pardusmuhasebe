@@ -400,19 +400,42 @@ class GenelMuhasebeWidget(QtWidgets.QWidget):
         if get_active_erp_profile(parent) == "KLASIK":
             from zirvepardus.ui.zirve_classic_theme import apply_zirve_classic_to_widget, zirve_metal_btn
 
-            z_top = QtWidgets.QHBoxLayout()
-            z_top.setSpacing(6)
+            # Modern KPI kartlarını gizle (referansları koruyarak)
+            for kpi_w in (self.kpi_fisler, self.kpi_borc, self.kpi_alacak, self.kpi_kar):
+                kpi_w.setVisible(False)
+
+            # Sekme başlıklarındaki emojileri temizle
+            for t_idx, t_ad in enumerate([
+                "1. Fiş İşlemleri",
+                "2. Fiş Listesi [Ctrl+F]",
+                "3. Hesap Planı (TDHP)",
+                "4. Genel Mizan",
+                "5. Resmi Yevmiye",
+                "6. Mali Tablolar",
+                "Raporlar",
+                "Finansal Analiz",
+                "Hızlı Fiş",
+                "Üstad Fiş",
+                "7. Muavin Defteri",
+            ]):
+                if t_idx < self.tabs.count():
+                    self.tabs.setTabText(t_idx, t_ad)
+
+            # 2 Satır x 6 Sütun Düzenli Metal Buton Barı (kırpılmasız)
+            z_top = QtWidgets.QGridLayout()
+            z_top.setSpacing(4)
             zb_yeni = zirve_metal_btn("Yeni Fiş (F3)", min_h=24, primary_blue=True)
             zb_kay = zirve_metal_btn("Fiş Kaydet (F2)", min_h=24, primary_blue=True)
             zb_hp = zirve_metal_btn("Hesap Planı (F1)", min_h=24)
             zb_miz = zirve_metal_btn("Mizan (Alt+M)", min_h=24)
             zb_mua = zirve_metal_btn("Muavin (F4)", min_h=24)
+            zb_kap = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
+
             zb_aylik = zirve_metal_btn("Aylık Özet (F5)", min_h=24)
             zb_oto = zirve_metal_btn("Otomatik / Dönem Sonu (Alt+İ)", min_h=24)
             zb_kur = zirve_metal_btn("Kur Gir", min_h=24)
             zb_fis_isl = zirve_metal_btn("Fiş İşlemleri (Ctrl+F)", min_h=24)
             zb_yev = zirve_metal_btn("Yevmiye / Yazdır (F8)", min_h=24)
-            zb_kap = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
 
             oto_menu = QtWidgets.QMenu(zb_oto)
             oto_menu.addAction("Mali Tablolar (Alt+B)", lambda: self.tabs.setCurrentIndex(4))
@@ -445,14 +468,19 @@ class GenelMuhasebeWidget(QtWidgets.QWidget):
             zb_kay.clicked.connect(self.handle_f2)
             zb_hp.clicked.connect(self.open_zirve_hesap_plani_dialog)
             zb_miz.clicked.connect(self.open_zirve_mizan_dialog)
-            zb_mua.clicked.connect(lambda: self.tabs.setCurrentIndex(9))
+            zb_mua.clicked.connect(lambda: self.tabs.setCurrentIndex(10))
             zb_aylik.clicked.connect(self.open_zirve_aylik_ozet_dialog)
             zb_kur.clicked.connect(self.open_zirve_kur_gir_dialog)
             zb_fis_isl.clicked.connect(self.open_zirve_fis_islemleri_dialog)
             zb_yev.clicked.connect(self.handle_f8)
             zb_kap.clicked.connect(self.close_cb)
-            for zb in (zb_yeni, zb_kay, zb_hp, zb_miz, zb_mua, zb_aylik, zb_oto, zb_kur, zb_fis_isl, zb_yev, zb_kap):
-                z_top.addWidget(zb, 1)
+            for c_i, zb in enumerate((zb_yeni, zb_kay, zb_hp, zb_miz, zb_mua, zb_kap)):
+                z_top.addWidget(zb, 0, c_i)
+            z_top.addWidget(zb_aylik, 1, 0)
+            z_top.addWidget(zb_oto, 1, 1, 1, 2)
+            z_top.addWidget(zb_kur, 1, 3)
+            z_top.addWidget(zb_fis_isl, 1, 4)
+            z_top.addWidget(zb_yev, 1, 5)
             vbox.insertLayout(0, z_top)
 
             z_bot = QtWidgets.QHBoxLayout()

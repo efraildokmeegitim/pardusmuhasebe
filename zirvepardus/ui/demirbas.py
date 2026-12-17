@@ -611,9 +611,10 @@ class DemirbasModuleWidget(QtWidgets.QWidget):
         vbox.setSpacing(6)
 
         # 1. Üst Kurumsal Buton Şeridi (Toolbar)
-        vbox.addWidget(self._build_toolbar())
+        self._toolbar = self._build_toolbar()
+        vbox.addWidget(self._toolbar)
 
-        # 2. Tam Genişlik Demirbaş Listesi + Ayrı Açılır Kart Penceresi
+        # 2. Demirbaş Listesi + Klasik Zirve Master-Detail Splitter
         left_panel = QtWidgets.QGroupBox("Demirbaş Listesi")
         left_l = QtWidgets.QVBoxLayout(left_panel)
         left_l.setContentsMargins(6, 10, 6, 6)
@@ -640,8 +641,16 @@ class DemirbasModuleWidget(QtWidgets.QWidget):
         self.table.setAlternatingRowColors(True)
         self.table.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
         self.table.horizontalHeader().setSectionResizeMode(2, QtWidgets.QHeaderView.Stretch)
-        self.table.setColumnWidth(0, 32)
-        self.table.setColumnWidth(1, 95)
+        self.table.setColumnWidth(0, 34)
+        self.table.setColumnWidth(1, 110)
+        self.table.setColumnWidth(3, 88)
+        self.table.setColumnWidth(4, 92)
+        self.table.setColumnWidth(5, 105)
+        self.table.setColumnWidth(6, 56)
+        self.table.setColumnWidth(7, 74)
+        self.table.setColumnWidth(8, 92)
+        self.table.setColumnWidth(9, 130)
+        self.table.setColumnWidth(10, 72)
         self.table.verticalHeader().setVisible(False)
         self.table.horizontalHeader().setStyleSheet(
             "QHeaderView::section { background: #2E4D7B; color: #FFFFFF; font-weight: bold; border: none; border-right: 1px solid #4A6A98; padding: 5px 6px; }"
@@ -652,7 +661,156 @@ class DemirbasModuleWidget(QtWidgets.QWidget):
         self.table.doubleClicked.connect(self.open_inspect_dmb_dialog)
         left_l.addWidget(self.table, 1)
 
-        vbox.addWidget(left_panel, 1)
+        from zirvepardus.ui.erp_adapter import get_active_erp_profile
+        is_klasik = get_active_erp_profile(parent) == "KLASIK"
+        if is_klasik:
+            from zirvepardus.ui.zirve_classic_theme import (
+                ZIRVE_BLUE_GRID_CSS,
+                apply_zirve_classic_to_widget,
+                zirve_field_label,
+                zirve_metal_btn,
+            )
+
+            self._toolbar.setVisible(False)
+            firma_obj = self.repo.get_firma(self.firma_id) or {}
+
+            # 3 Satırlı Klasik Zirve Metal Buton Barı (yt_moduller/demirbas/f2.png)
+            z_grid = QtWidgets.QGridLayout()
+            z_grid.setSpacing(4)
+            self.zb_yeni = zirve_metal_btn("Yeni Demirbaş F3", min_h=24)
+            self.zb_firma = zirve_metal_btn("Firma Değiştir F8", min_h=24)
+            self.ed_zb_firma = QtWidgets.QLineEdit(
+                f"{firma_obj.get('kisa_kod', '')} - {firma_obj.get('unvan', '')}".strip(" -")
+            )
+            self.ed_zb_firma.setReadOnly(True)
+
+            self.zb_firma_kopya = zirve_metal_btn("Firmalar Arası D. Kopyalama", min_h=24)
+            self.zb_kaydet = zirve_metal_btn("Kaydet Düzelt F2", text_color="#0F5132", min_h=24)
+            self.zb_alis_fis = zirve_metal_btn("Demirbaş Alış Muhasebe Fişi F11", min_h=24)
+            self.zb_rapor = zirve_metal_btn("Raporlar F12", min_h=24)
+            self.zb_kanuni = zirve_metal_btn("Kanuni Oranların Girişi F5", min_h=24)
+
+            self.zb_kopyala = zirve_metal_btn("Demirbaş Kopyalama F4", min_h=24)
+            self.zb_satis_fis = zirve_metal_btn("Demirbaş Satış Muhasebe Fişi F9", min_h=24)
+            self.zb_enflasyon = zirve_metal_btn("Enflasyon Uyarlaması F7", min_h=24)
+            self.zb_zimmet = zirve_metal_btn("Zimmet Bilgileri F6", min_h=24)
+            self.zb_kapat = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
+
+            self.zb_yeni.clicked.connect(self.open_new_dmb_dialog)
+            self.zb_kaydet.clicked.connect(self.save_dmb)
+            self.zb_alis_fis.clicked.connect(self.open_alis_fisi)
+            self.zb_rapor.clicked.connect(self.open_raporlar_dialog)
+            self.zb_kopyala.clicked.connect(self.copy_dmb_dialog)
+            self.zb_satis_fis.clicked.connect(self.open_satis_fisi)
+            self.zb_enflasyon.clicked.connect(self.open_enflasyon_uyarlamasi)
+            self.zb_kapat.clicked.connect(self.close_cb or (lambda: None))
+
+            z_grid.addWidget(self.zb_yeni, 0, 0)
+            z_grid.addWidget(self.zb_firma, 0, 1)
+            z_grid.addWidget(self.ed_zb_firma, 0, 2, 1, 3)
+
+            for c, b in enumerate([self.zb_firma_kopya, self.zb_kaydet, self.zb_alis_fis, self.zb_rapor, self.zb_kanuni]):
+                z_grid.addWidget(b, 1, c)
+            for c, b in enumerate([self.zb_kopyala, self.zb_satis_fis, self.zb_enflasyon, self.zb_zimmet, self.zb_kapat]):
+                z_grid.addWidget(b, 2, c)
+            vbox.insertLayout(0, z_grid)
+
+            # Sol Panel Altına Yıllık Değerleme Tablosu
+            deg_hdr = QtWidgets.QHBoxLayout()
+            deg_hdr.addWidget(zirve_field_label("Değerleme (Evet/Hayır/Enflasyon)", "blue"))
+            deg_hdr.addStretch(1)
+            deg_hdr.addWidget(zirve_metal_btn("Değiştir (Ctrl + F1)", min_h=20))
+            left_l.addLayout(deg_hdr)
+
+            self.tbl_degerleme_ozet = QtWidgets.QTableWidget(5, 3)
+            self.tbl_degerleme_ozet.setHorizontalHeaderLabels(["Hesap Yılı", "Yen.Değerleme (E/H/Enf.(F))", "Amort.Oranı(%)"])
+            self.tbl_degerleme_ozet.setStyleSheet(ZIRVE_BLUE_GRID_CSS)
+            self.tbl_degerleme_ozet.verticalHeader().setVisible(False)
+            self.tbl_degerleme_ozet.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
+            self.tbl_degerleme_ozet.setMaximumHeight(135)
+            cur_yr = QtCore.QDate.currentDate().year()
+            for r_i, yil_val in enumerate(range(cur_yr - 4, cur_yr + 1)):
+                self.tbl_degerleme_ozet.setItem(r_i, 0, QtWidgets.QTableWidgetItem(str(yil_val)))
+                self.tbl_degerleme_ozet.setItem(r_i, 1, QtWidgets.QTableWidgetItem("HAYIR"))
+                self.tbl_degerleme_ozet.setItem(r_i, 2, QtWidgets.QTableWidgetItem("20,00"))
+            left_l.addWidget(self.tbl_degerleme_ozet)
+
+            # Sağ Panel: Demirbaş Kart Bilgileri (F10) / Enflasyon Düzeltmesi Bilgileri (F10)
+            right_tabs = QtWidgets.QTabWidget()
+            right_tabs.setUsesScrollButtons(False)
+
+            t_kart = QtWidgets.QWidget()
+            kl = QtWidgets.QGridLayout(t_kart)
+            kl.setContentsMargins(10, 10, 10, 10)
+            kl.setSpacing(6)
+
+            self.ed_zk_kod = QtWidgets.QLineEdit()
+            self.ed_zk_ad = QtWidgets.QLineEdit()
+            self.ed_zk_alis = QtWidgets.QLineEdit()
+            self.ed_zk_fatura = QtWidgets.QLineEdit()
+            self.ed_zk_tutar = QtWidgets.QLineEdit()
+            self.ed_zk_oran = QtWidgets.QLineEdit()
+            self.ed_zk_omur = QtWidgets.QLineEdit()
+            self.ed_zk_tip = QtWidgets.QLineEdit()
+            self.ed_zk_hesap = QtWidgets.QLineEdit()
+            self.ed_zk_birikmis = QtWidgets.QLineEdit()
+            self.ed_zk_gider = QtWidgets.QLineEdit()
+            for ed in (
+                self.ed_zk_kod, self.ed_zk_ad, self.ed_zk_alis, self.ed_zk_fatura,
+                self.ed_zk_tutar, self.ed_zk_oran, self.ed_zk_omur, self.ed_zk_tip,
+                self.ed_zk_hesap, self.ed_zk_birikmis, self.ed_zk_gider,
+            ):
+                ed.setReadOnly(True)
+
+            btn_7338 = zirve_metal_btn("7338 - Geçici 32.Md", text_color="#7E22CE", min_h=22)
+            btn_7326 = zirve_metal_btn("7326 Sayılı Kanun Yeniden Değerleme", text_color="#7E22CE", min_h=22)
+            btn_7338.clicked.connect(lambda: self.open_yeniden_degerleme("7338_GECICI_32"))
+            btn_7326.clicked.connect(lambda: self.open_yeniden_degerleme("7326"))
+
+            kl.addWidget(zirve_field_label("Demirbaş Kodu :", "black"), 0, 0)
+            kl.addWidget(self.ed_zk_kod, 0, 1)
+            kl.addWidget(btn_7338, 0, 2, 1, 2)
+            kl.addWidget(btn_7326, 0, 4, 1, 2)
+
+            kl.addWidget(zirve_field_label("Açıklama :", "black"), 1, 0)
+            kl.addWidget(self.ed_zk_ad, 1, 1, 1, 5)
+
+            kl.addWidget(zirve_field_label("Alış Tarihi :", "black"), 2, 0)
+            kl.addWidget(self.ed_zk_alis, 2, 1)
+            kl.addWidget(zirve_field_label("Fatura No :", "black"), 2, 2)
+            kl.addWidget(self.ed_zk_fatura, 2, 3)
+            kl.addWidget(zirve_field_label("Tutarı :", "black"), 2, 4)
+            kl.addWidget(self.ed_zk_tutar, 2, 5)
+
+            kl.addWidget(zirve_field_label("Amortisman Oranı % (F1) :", "black"), 3, 0)
+            kl.addWidget(self.ed_zk_oran, 3, 1)
+            kl.addWidget(zirve_field_label("Faydalı Ömür (F1) :", "black"), 3, 2)
+            kl.addWidget(self.ed_zk_omur, 3, 3)
+            kl.addWidget(zirve_field_label("Amortisman Tipi :", "black"), 3, 4)
+            kl.addWidget(self.ed_zk_tip, 3, 5)
+
+            kl.addWidget(zirve_field_label("Demirbaş Hesap Kodu (F1):", "blue"), 4, 0, 1, 2)
+            kl.addWidget(zirve_field_label("Birikmiş Amortisman Hesap Kodu (F1):", "blue"), 4, 2, 1, 2)
+            kl.addWidget(zirve_field_label("Döneme Ait Amortisman Hesap Kodu (F1):", "blue"), 4, 4, 1, 2)
+            kl.addWidget(self.ed_zk_hesap, 5, 0, 1, 2)
+            kl.addWidget(self.ed_zk_birikmis, 5, 2, 1, 2)
+            kl.addWidget(self.ed_zk_gider, 5, 4, 1, 2)
+            kl.setRowStretch(6, 1)
+            right_tabs.addTab(t_kart, "Demirbaş Kart Bilgileri (F10)")
+
+            t_enf = QtWidgets.QWidget()
+            el = QtWidgets.QVBoxLayout(t_enf)
+            el.addWidget(QtWidgets.QLabel("Enflasyon düzeltmesi (VUK Mük. 298/A) katsayı ve düzeltilmiş değer detayları Enflasyon Uyarlaması (F7) ile hesaplanır."))
+            el.addStretch(1)
+            right_tabs.addTab(t_enf, "Enflasyon Düzeltmesi Bilgileri (F10)")
+
+            splitter = QtWidgets.QSplitter(QtCore.Qt.Horizontal)
+            splitter.addWidget(left_panel)
+            splitter.addWidget(right_tabs)
+            splitter.setSizes([660, 540])
+            vbox.addWidget(splitter, 1)
+        else:
+            vbox.addWidget(left_panel, 1)
 
         self.card_group = self._build_card_form()
         self._dmb_dlg = DemirbasKartDialog(self.card_group, self.save_dmb, self)
@@ -694,6 +852,8 @@ class DemirbasModuleWidget(QtWidgets.QWidget):
 
             apply_zirve_classic_to_widget(self, primary_table=getattr(self, "table", None))
         self.refresh_all()
+        if self.table.rowCount() > 0:
+            self.table.selectRow(0)
 
     def _filter_dmb_table(self, text: str) -> None:
         q = text.strip().lower()
@@ -1045,6 +1205,18 @@ class DemirbasModuleWidget(QtWidgets.QWidget):
         self.txt_aktif_kod.setText(dmb.get("aktif_hesap_kodu", "255.01"))
         self.txt_birikmis_kod.setText(dmb.get("birikmis_amort_kodu", "257.01"))
         self.txt_gider_kod.setText(dmb.get("gider_hesap_kodu", "770.50"))
+        if hasattr(self, "ed_zk_kod"):
+            self.ed_zk_kod.setText(str(dmb.get("kod", "")))
+            self.ed_zk_ad.setText(str(dmb.get("ad", "")))
+            self.ed_zk_alis.setText(str(dmb.get("alis_tarihi", "")))
+            self.ed_zk_fatura.setText(str(dmb.get("fatura_no", "")))
+            self.ed_zk_tutar.setText(f"{float(dmb.get('alis_bedeli') or 0.0):,.2f}")
+            self.ed_zk_oran.setText(f"{float(dmb.get('amortisman_orani') or 0.0):.2f}")
+            self.ed_zk_omur.setText(str(dmb.get("faydali_omur_yil", 5)))
+            self.ed_zk_tip.setText(str(dmb.get("amortisman_yontemi", "NORMAL")))
+            self.ed_zk_hesap.setText(str(dmb.get("aktif_hesap_kodu", "255.01")))
+            self.ed_zk_birikmis.setText(str(dmb.get("birikmis_amort_kodu", "257.01")))
+            self.ed_zk_gider.setText(str(dmb.get("gider_hesap_kodu", "770.50")))
         self.txt_alinan_cari.setText(dmb.get("alinan_cari_kod", "320.01"))
         self.txt_alis_kdv.setText(dmb.get("alis_kdv_hesap_kodu", "191.20"))
 

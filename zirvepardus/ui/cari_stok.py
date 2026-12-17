@@ -3246,6 +3246,22 @@ class StokModuleWidget(QtWidgets.QWidget):
         if get_active_erp_profile(parent) == "KLASIK":
             from zirvepardus.ui.zirve_classic_theme import apply_zirve_classic_to_widget, zirve_metal_btn
 
+            # Modern KPI kartlarını gizle (referansları koruyarak)
+            for kpi_w in (self.kpi_kart_sayisi, self.kpi_envanter, self.kpi_kritik, self.kpi_hareket):
+                kpi_w.setVisible(False)
+
+            # Sekme başlıklarındaki emojileri temizle
+            for t_idx, t_ad in enumerate([
+                "1. Stok Kartları ve Envanter Listesi",
+                "2. Stok Hareket Ekstresi ve Depo Fişleri",
+                "3. Maliyet ve Kâr Analizi",
+                "4. Depolar Arası Transfer Fişleri",
+                "5. Stok (Depo) Sayım Fişleri",
+                "Raporlar",
+            ]):
+                if t_idx < self.tabs.count():
+                    self.tabs.setTabText(t_idx, t_ad)
+
             z_top = QtWidgets.QHBoxLayout()
             z_top.setSpacing(6)
             self.zb_yeni = zirve_metal_btn("Yeni Stok Kartı (F3)", min_h=24, primary_blue=True)
@@ -3279,6 +3295,19 @@ class StokModuleWidget(QtWidgets.QWidget):
             ):
                 z_top.addWidget(zb, 1)
             vbox.insertLayout(0, z_top)
+
+            z_bot = QtWidgets.QHBoxLayout()
+            z_bot.setSpacing(10)
+            self.zb_ekstre_yaz = zirve_metal_btn("Ekstre Yazdır (Alt+Y)", text_color="#8B0000", min_h=23)
+            self.zb_env_yaz = zirve_metal_btn("Envanter Yazdır (F12)", text_color="#8B0000", min_h=23)
+            self.zb_bot_rapor = zirve_metal_btn("Raporlar (F5)", text_color="#8B0000", min_h=23)
+            self.zb_ekstre_yaz.clicked.connect(self.handle_f8)
+            self.zb_env_yaz.clicked.connect(self.print_envanter)
+            self.zb_bot_rapor.clicked.connect(lambda: self.tabs.setCurrentIndex(self.tabs.count() - 1))
+            for zb in (self.zb_ekstre_yaz, self.zb_env_yaz, self.zb_bot_rapor):
+                z_bot.addWidget(zb, 1)
+            vbox.addLayout(z_bot)
+
             apply_zirve_classic_to_widget(self, primary_table=self.tbl_stok)
 
         self.tabs.currentChanged.connect(self._on_tab_changed)
@@ -3461,10 +3490,15 @@ class StokModuleWidget(QtWidgets.QWidget):
         self.tbl_stok.verticalHeader().setVisible(False)
         self.tbl_stok.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Interactive)
         self.tbl_stok.setColumnWidth(0, 95)
-        self.tbl_stok.setColumnWidth(1, 240)
+        self.tbl_stok.setColumnWidth(1, 220)
         self.tbl_stok.setColumnWidth(2, 110)
         self.tbl_stok.setColumnWidth(3, 65)
-        self.tbl_stok.setColumnWidth(4, 55)
+        self.tbl_stok.setColumnWidth(4, 58)
+        self.tbl_stok.setColumnWidth(5, 110)
+        self.tbl_stok.setColumnWidth(6, 120)
+        self.tbl_stok.setColumnWidth(7, 100)
+        self.tbl_stok.setColumnWidth(8, 138)
+        self.tbl_stok.setColumnWidth(9, 105)
         self.tbl_stok.itemSelectionChanged.connect(self._on_stok_selected)
         self.tbl_stok.doubleClicked.connect(self.open_inspect_stok_dialog)
         self.tbl_stok.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)

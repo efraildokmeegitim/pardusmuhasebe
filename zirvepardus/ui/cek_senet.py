@@ -106,6 +106,20 @@ class CekSenetModuleWidget(QtWidgets.QWidget):
         if get_active_erp_profile(parent) == "KLASIK":
             from zirvepardus.ui.zirve_classic_theme import apply_zirve_classic_to_widget, zirve_metal_btn
 
+            # Modern KPI kartlarını gizle (referansları koruyarak)
+            for kpi_d in (self.lbl_kpi_cek, self.lbl_kpi_senet, self.lbl_kpi_tahsil, self.lbl_kpi_ciro):
+                kpi_d["widget"].setVisible(False)
+
+            # Sekme başlıklarındaki emojileri temizle
+            for t_idx, t_ad in enumerate([
+                "1. Çek / Senet Bordroları",
+                "2. Yeni Bordro Girişi (Çoklu Çek/Senet)",
+                "3. Bireysel Çek / Senet Portföyü",
+                "Raporlar",
+            ]):
+                if t_idx < self.tabs.count():
+                    self.tabs.setTabText(t_idx, t_ad)
+
             z_grid = QtWidgets.QGridLayout()
             z_grid.setHorizontalSpacing(8)
             z_grid.setVerticalSpacing(4)
@@ -132,6 +146,20 @@ class CekSenetModuleWidget(QtWidgets.QWidget):
             for c_i, b in enumerate((b_bul, b_inc, b_duz, b_sil)):
                 z_grid.addWidget(b, 1, c_i)
             vbox.insertLayout(0, z_grid)
+
+            # En alt 3'lü klasik Zirve kırmızı buton şeridi (yt_moduller/ceksenet/f1.png)
+            z_bot = QtWidgets.QHBoxLayout()
+            z_bot.setSpacing(12)
+            self.zb_cs_yazdir = zirve_metal_btn("Çek / Senet Yazdır (F12)", text_color="#8B0000", min_h=24)
+            self.zb_bordro_yaz = zirve_metal_btn("Bordro Yaz (Alt+Y)", text_color="#8B0000", min_h=24)
+            self.zb_raporlar = zirve_metal_btn("Raporlar (F5)", text_color="#8B0000", min_h=24)
+            self.zb_cs_yazdir.clicked.connect(self.print_selected_bordro)
+            self.zb_bordro_yaz.clicked.connect(self.print_selected_bordro)
+            self.zb_raporlar.clicked.connect(lambda: self.tabs.setCurrentIndex(3))
+            for zb in (self.zb_cs_yazdir, self.zb_bordro_yaz, self.zb_raporlar):
+                z_bot.addWidget(zb, 1)
+            vbox.addLayout(z_bot)
+
             apply_zirve_classic_to_widget(self, primary_table=self.tbl_bordrolar)
 
         self.refresh_all()

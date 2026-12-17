@@ -382,6 +382,14 @@ class FaturaModuleWidget(QtWidgets.QWidget):
         if self._is_zirve_classic:
             self.tbl_kalemler.setStyleSheet(ZIRVE_SILVER_GRID_CSS)
             self.tbl_faturalar.setStyleSheet(ZIRVE_BLUE_GRID_CSS)
+            for t_idx, t_ad in enumerate([
+                "1. Yeni Fatura Girişi (e-Arşiv / e-Fatura)",
+                "2. Kesilen / Alınan Faturalar ve e-Belgeler",
+                "Taksit / Vade Takibi",
+                "Raporlar",
+            ]):
+                if t_idx < self.tabs.count():
+                    self.tabs.setTabText(t_idx, t_ad)
 
         self.lbl_matrah = self.lbl_matrah_toplam
         self.txt_no = self.txt_fatura_no
