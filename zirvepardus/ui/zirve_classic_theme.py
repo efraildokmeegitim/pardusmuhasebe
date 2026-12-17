@@ -25,10 +25,33 @@ QLineEdit:focus, QComboBox:focus, QDateEdit:focus {
     border: 1px solid #2B547E;
     background-color: #FFFFF0;
 }
-QCheckBox {
+QCheckBox, QRadioButton {
     background: transparent;
     color: #111111;
     font-weight: normal;
+    spacing: 5px;
+}
+QCheckBox::indicator {
+    width: 13px;
+    height: 13px;
+    border: 1px solid #666666;
+    background-color: #FFFFFF;
+}
+QCheckBox::indicator:checked {
+    background-color: #1E3A8A;
+    border: 1px solid #1E3A8A;
+}
+QRadioButton::indicator {
+    width: 13px;
+    height: 13px;
+    border-radius: 7px;
+    border: 1px solid #666666;
+    background-color: #FFFFFF;
+}
+QRadioButton::indicator:checked {
+    background-color: #1E3A8A;
+    border: 2px solid #FFFFFF;
+    outline: 1px solid #1E3A8A;
 }
 QTabWidget::pane {
     border: 1px solid #8E8E8E;
@@ -177,6 +200,34 @@ QTabWidget::pane {
     border: 1px solid #C0C0C0;
     background-color: #F0F0F0;
 }
+QCheckBox, QRadioButton {
+    background: transparent;
+    color: #111111;
+    font-weight: normal;
+    spacing: 5px;
+}
+QCheckBox::indicator {
+    width: 13px;
+    height: 13px;
+    border: 1px solid #666666;
+    background-color: #FFFFFF;
+}
+QCheckBox::indicator:checked {
+    background-color: #1E3A8A;
+    border: 1px solid #1E3A8A;
+}
+QRadioButton::indicator {
+    width: 13px;
+    height: 13px;
+    border-radius: 7px;
+    border: 1px solid #666666;
+    background-color: #FFFFFF;
+}
+QRadioButton::indicator:checked {
+    background-color: #1E3A8A;
+    border: 2px solid #FFFFFF;
+    outline: 1px solid #1E3A8A;
+}
 QTabBar::tab {
     background-color: #E2E2E2;
     color: #111111;
@@ -219,6 +270,7 @@ def zirve_field_label(text: str, tone: str = "black") -> QtWidgets.QLabel:
         "blue": "#000080",
         "maroon": "#8B0000",
         "red": "#CC0000",
+        "purple": "#6D28D9",
     }
     lbl = QtWidgets.QLabel(text)
     lbl.setAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)

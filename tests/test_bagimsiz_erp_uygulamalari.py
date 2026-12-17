@@ -2348,7 +2348,36 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertEqual(pb._zirve_bordro_stack.currentIndex(), 1)
         pb.zb_sayfa_gec.click()
         self.assertEqual(pb._zirve_bordro_stack.currentIndex(), 0)
+        pb._new_zirve_personel_form()
+        pb.ed_zp_ad.setText("AYŞE")
+        pb.ed_zp_soyad.setText("KAYA")
+        pb.ed_zp_tc.setText("12345678901")
+        pb.spn_zp_ucret.setValue(42500.0)
+        pb.ed_zp_sgk_sicil.setText("SGK-9988")
+        pb.ed_zp_adres.setText("Kızılay Mah. Çankaya/Ankara")
+        pb.ed_zp_iban.setText("TR330006100519786457841326")
+        pb.txt_zp_notlar.setPlainText("Zirve personel notu")
+        pb._save_zirve_personel()
         win_pb.close()
+
+        win_pb2 = QtWidgets.QMainWindow()
+        win_pb2.arayuz_profili = "KLASIK"
+        pb2 = PersonelBordroWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win_pb2)
+        self.assertGreaterEqual(pb2.lst_zirve_personel.count(), 1)
+        found = False
+        for i in range(pb2.lst_zirve_personel.count()):
+            if "AYŞE KAYA" in pb2.lst_zirve_personel.item(i).text():
+                pb2.lst_zirve_personel.setCurrentRow(i)
+                found = True
+                break
+        self.assertTrue(found, "Kaydedilen Zirve personeli listede bulunamadı")
+        self.assertEqual(pb2.ed_zp_tc.text(), "12345678901")
+        self.assertAlmostEqual(pb2.spn_zp_ucret.value(), 42500.0, places=2)
+        self.assertEqual(pb2.ed_zp_sgk_sicil.text(), "SGK-9988")
+        self.assertEqual(pb2.ed_zp_adres.text(), "Kızılay Mah. Çankaya/Ankara")
+        self.assertEqual(pb2.ed_zp_iban.text(), "TR330006100519786457841326")
+        self.assertEqual(pb2.txt_zp_notlar.toPlainText(), "Zirve personel notu")
+        win_pb2.close()
 
 
 if __name__ == "__main__":
