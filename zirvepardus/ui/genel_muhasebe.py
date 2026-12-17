@@ -483,19 +483,50 @@ class GenelMuhasebeWidget(QtWidgets.QWidget):
             z_top.addWidget(zb_yev, 1, 5)
             vbox.insertLayout(0, z_top)
 
+            # Klasik Zirve Hesap Özeti & KDV Ayırma Şeridi (ustat_02.png)
+            z_info = QtWidgets.QFrame()
+            z_info.setStyleSheet("background:#E2E8F0; border:1px solid #94A3B8; border-radius:2px;")
+            zil = QtWidgets.QHBoxLayout(z_info)
+            zil.setContentsMargins(8, 3, 8, 3)
+            zil.setSpacing(10)
+
+            self.lbl_z_ana_hesap = QtWidgets.QLabel("Ana Hesap : —")
+            self.lbl_z_ana_hesap.setStyleSheet("font-weight:bold; color:#A00000;")
+            self.lbl_z_hesap_ismi = QtWidgets.QLabel("Hesap İsmi : —")
+            self.lbl_z_hesap_ismi.setStyleSheet("font-weight:bold; color:#A00000;")
+            self.lbl_z_hesap_bakiye = QtWidgets.QLabel("Hesap Bakiyesi = 0,00 (B)  |  0,00 (A)")
+            self.lbl_z_hesap_bakiye.setStyleSheet("font-weight:bold; color:#0F2942;")
+            zil.addWidget(self.lbl_z_ana_hesap)
+            zil.addWidget(self.lbl_z_hesap_ismi, 1)
+            zil.addWidget(self.lbl_z_hesap_bakiye)
+
+            zil.addWidget(QtWidgets.QLabel("KDV Ayırma:"))
+            self.rb_z_kdv_dahil = QtWidgets.QRadioButton("Dahil")
+            self.rb_z_kdv_haric = QtWidgets.QRadioButton("Hariç")
+            self.rb_z_kdv_haric.setChecked(True)
+            zil.addWidget(self.rb_z_kdv_dahil)
+            zil.addWidget(self.rb_z_kdv_haric)
+            vbox.addWidget(z_info)
+
             z_bot = QtWidgets.QHBoxLayout()
             z_bot.setSpacing(6)
             self.zb_bosalt = zirve_metal_btn("Ekranı Boşalt (Alt+E)", min_h=23)
             self.zb_kopyala = zirve_metal_btn("Fiş Düzelt / Kopyala (Alt+Z)", min_h=23)
             self.zb_kdv1 = zirve_metal_btn("KDV-1 Beyannamesi (Alt+K)", text_color="#8B0000", min_h=23)
             self.zb_hizli_fis = zirve_metal_btn("Hızlı Fiş (F12)", text_color="#0F5132", min_h=23)
+            self.zb_ustat_fis = zirve_metal_btn("Üstat Fiş F6", min_h=23, primary_blue=True)
             self.zb_bosalt.clicked.connect(self.handle_f3)
             self.zb_kopyala.clicked.connect(self.open_zirve_fis_islemleri_dialog)
             self.zb_kdv1.clicked.connect(self.open_zirve_kdv_beyannamesi_dialog)
             self.zb_hizli_fis.clicked.connect(self.open_zirve_hizli_fis_dialog)
-            for zb in (self.zb_bosalt, self.zb_kopyala, self.zb_kdv1, self.zb_hizli_fis):
+            self.zb_ustat_fis.clicked.connect(self.open_zirve_ustat_fis_dialog)
+            for zb in (self.zb_bosalt, self.zb_kopyala, self.zb_kdv1, self.zb_hizli_fis, self.zb_ustat_fis):
                 z_bot.addWidget(zb, 1)
             vbox.addLayout(z_bot)
+
+            self.fis_grid.currentCellChanged.connect(self._update_classic_hesap_info)
+            sc_u = QtWidgets.QShortcut(QtGui.QKeySequence("Ctrl+U"), self, activated=self.open_zirve_ustat_fis_dialog)
+            sc_u.setContext(QtCore.Qt.WidgetWithChildrenShortcut)
 
             apply_zirve_classic_to_widget(self, primary_table=getattr(self, "tbl_mizan", None))
 
@@ -1641,6 +1672,44 @@ class GenelMuhasebeWidget(QtWidgets.QWidget):
         if dlg.exec_() == QtWidgets.QDialog.Accepted and dlg.saved_fis_id:
             self.refresh_all()
             self.veri_degisti.emit()
+
+    def open_zirve_ustat_fis_dialog(self) -> None:
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveUstatFisDialog
+
+        dlg = ZirveUstatFisDialog(self.repo, self.firma_id, parent=self)
+        if dlg.exec_() == QtWidgets.QDialog.Accepted:
+            if dlg.transferred_rows:
+                self._load_satirlar_into_fis_grid(
+                    dlg.transferred_rows,
+                    "MAHSUP",
+                    dlg.evrak_tarihi_iso,
+                    dlg.fis_aciklama,
+                )
+            if dlg.saved_fis_id:
+                self.refresh_all()
+                self.veri_degisti.emit()
+
+    def _update_classic_hesap_info(self, row: int, _col: int, _pr: int, _pc: int) -> None:
+        if not hasattr(self, "lbl_z_ana_hesap") or row < 0:
+            return
+        it_kod = self.fis_grid.item(row, 0)
+        kod = it_kod.text().strip() if it_kod else ""
+        if not kod:
+            self.lbl_z_ana_hesap.setText("Ana Hesap : —")
+            self.lbl_z_hesap_ismi.setText("Hesap İsmi : —")
+            self.lbl_z_hesap_bakiye.setText("Hesap Bakiyesi = 0,00 (B)  |  0,00 (A)")
+            return
+        ana = kod.split(".")[0] if "." in kod else kod[:3]
+        h = self.repo.get_hesap(self.firma_id, kod) or {}
+        ad = str(h.get("ad") or "")
+        borc = float(h.get("borc_toplam") or 0.0)
+        alacak = float(h.get("alacak_toplam") or 0.0)
+        fark = round(borc - alacak, 2)
+        b_txt = fmt_money(fark) if fark > 0 else "0,00"
+        a_txt = fmt_money(abs(fark)) if fark < 0 else "0,00"
+        self.lbl_z_ana_hesap.setText(f"Ana Hesap : {ana}")
+        self.lbl_z_hesap_ismi.setText(f"Hesap İsmi : {ad or kod}")
+        self.lbl_z_hesap_bakiye.setText(f"Hesap Bakiyesi = {b_txt} (B)  |  {a_txt} (A)")
 
     def _on_tab_changed(self, _idx: int) -> None:
         self.refresh_all()

@@ -2562,6 +2562,70 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         fb2.close()
         win.close()
 
+    def test_zirve_ustat_fis_ve_hesap_bilgi_girisi(self) -> None:
+        from zirvepardus.ui.genel_muhasebe import GenelMuhasebeWidget
+        from zirvepardus.ui.zirve_finansman_dialogs import (
+            ZirveHesapBilgiGirisiDialog,
+            ZirveHesapPlaniDialog,
+            ZirveUstatFisDialog,
+        )
+
+        # 1. ZirveUstatFisDialog -> Binek Araçlar %70/%30 KKEG formül hesaplaması
+        uf = ZirveUstatFisDialog(self.repo, self.firma_id)
+        self.assertGreaterEqual(uf.lst_tanimlar.count(), 5)
+        self.assertEqual(uf.tbl_formula.rowCount(), 7)
+        uf.tbl_formula.item(0, 4).setText("10000")
+        uf.recalculate_formulas()
+
+        beklenen = [10000.0, 5833.40, 1166.60, 2500.0, 500.0, 3000.0, 3000.0]
+        for idx, exp in enumerate(beklenen):
+            self.assertAlmostEqual(
+                uf._parse_tr_num(uf.tbl_formula.item(idx, 4).text()),
+                exp,
+                places=2,
+                msg=f"Satır A{idx + 1} tutarı hatalı",
+            )
+        self.assertIn("DENGEDE", uf.lbl_denge.text())
+
+        fis_id = uf.save_to_voucher()
+        self.assertIsNotNone(fis_id)
+        self.assertEqual(uf.saved_fis_id, fis_id)
+        fis = self.repo.get_muhasebe_fisi(int(fis_id))
+        self.assertIsNotNone(fis)
+        self.assertEqual(len(fis["satirlar"]), 7)
+        uf.close()
+
+        # 2. ZirveHesapBilgiGirisiDialog & ZirveHesapPlaniDialog
+        hb = ZirveHesapBilgiGirisiDialog(self.repo, self.firma_id, "100.01", "MERKEZ TL KASASI")
+        hb.cmb_kdv.setCurrentText("20")
+        hb.ed_kdv_hesap.setText("191.20")
+        hb.chk_babs.setChecked(True)
+        hb.chk_kur_farki.setChecked(True)
+        hb.save_bilgi()
+        hb.close()
+
+        hb2 = ZirveHesapBilgiGirisiDialog(self.repo, self.firma_id, "100.01")
+        self.assertEqual(hb2.cmb_kdv.currentText(), "20")
+        self.assertEqual(hb2.ed_kdv_hesap.text(), "191.20")
+        self.assertTrue(hb2.chk_babs.isChecked())
+        self.assertTrue(hb2.chk_kur_farki.isChecked())
+        hb2.close()
+
+        hp = ZirveHesapPlaniDialog(self.repo, self.firma_id)
+        self.assertIn("Hesap Sayısı =", hp.lbl_hesap_sayisi.text())
+        self.assertTrue(hasattr(hp, "btn_bilgi_girisi"))
+        hp.close()
+
+        # 3. GenelMuhasebeWidget KLASIK profil -> Üstat Fiş F6 ve alt bilgi şeridi
+        win = QtWidgets.QWidget()
+        win.arayuz_profili = "KLASIK"
+        gm = GenelMuhasebeWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win)
+        self.assertTrue(hasattr(gm, "zb_ustat_fis"))
+        self.assertTrue(hasattr(gm, "lbl_z_ana_hesap"))
+        self.assertTrue(hasattr(gm, "rb_z_kdv_dahil"))
+        gm.close()
+        win.close()
+
 
 if __name__ == "__main__":
     unittest.main()
