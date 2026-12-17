@@ -2169,9 +2169,24 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertGreaterEqual(res["indirilecek_kdv"], 200.0)
         saved = dlg_kdv.save_beyanname(show_msg=False)
         self.assertEqual(saved["donem_ay"], 12)
+        self.assertGreaterEqual(dlg_kdv.lst_hazir_donemler.count(), 1)
+        dlg_kdv._toggle_kdv_kontrol_panel()
+        self.assertFalse(dlg_kdv.w_kdv_kontrol_panel.isHidden())
+        self.assertEqual(dlg_kdv.tbl_kdv_mizan.columnCount(), 7)
+        dlg_kdv._pos_kontrol()
+        self.assertTrue(bool(dlg_kdv.ed_pos_kredi_karti.text()))
         xml_txt = dlg_kdv.build_xml_content()
         self.assertIn("<beyanname", xml_txt)
         self.assertIn("<matrah>", xml_txt)
+
+        from zirvepardus.ui.zirve_finansman_dialogs import ZirveKdvKodTablosuDialog
+
+        dlg_kt = ZirveKdvKodTablosuDialog(self.repo, self.firma_id, parent=dlg_kdv)
+        self.assertEqual(dlg_kt.tbl_kod_matrah.columnCount(), 7)
+        self.assertEqual(dlg_kt.tbl_kod_ind.columnCount(), 6)
+        dlg_kt._save_data(show_msg=False)
+        dlg_kt.close()
+        dlg_kdv.close()
 
         # 3. IsletmeDefteriWidget üst bar butonları
         win_i = QtWidgets.QMainWindow()
