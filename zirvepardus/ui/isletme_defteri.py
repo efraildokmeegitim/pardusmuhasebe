@@ -1330,6 +1330,19 @@ class IsletmeDefteriWidget(QtWidgets.QWidget):
             for zb in (zb_kay, zb_ekl, zb_sil, zb_kdv, zb_ozet, zb_rap, self.zb_excel, self.zb_kdv_beyan, zb_kap):
                 z_top.addWidget(zb, 1)
             vbox.insertLayout(0, z_top)
+
+            z_bot = QtWidgets.QHBoxLayout()
+            z_bot.setSpacing(8)
+            self.zb_kdv_ozet = zirve_metal_btn("KDV Özeti (Alt+Ö)", min_h=23)
+            self.zb_kdv_gec = zirve_metal_btn("KDV Sayfasına Geç (Alt+K)", text_color="#8B0000", min_h=23)
+            self.zb_muh_gec = zirve_metal_btn("Muhtasar Sayfasına Geç (Alt+U)", text_color="#8B0000", min_h=23)
+            self.zb_kdv_ozet.clicked.connect(lambda: self.tabs.setCurrentIndex(3))
+            self.zb_kdv_gec.clicked.connect(self.open_kdv_beyannamesi_dialog)
+            self.zb_muh_gec.clicked.connect(lambda: self.tabs.setCurrentIndex(2))
+            for zb in (self.zb_kdv_ozet, self.zb_kdv_gec, self.zb_muh_gec):
+                z_bot.addWidget(zb, 1)
+            vbox.addLayout(z_bot)
+
             apply_zirve_classic_to_widget(self)
 
         # Alt Fonksiyon Tuşları Şeridi
@@ -1785,7 +1798,7 @@ class IsletmeDefteriWidget(QtWidgets.QWidget):
         )
         vl.addWidget(self.lbl_yy_karsilastirma)
 
-        self.tabs.addTab(page, "⚖️ Gelir & Gider Yan Yana")
+        self.tabs.addTab(page, "Gelir / Gider Yan Yana")
         self.refresh_yanyana()
 
     @staticmethod

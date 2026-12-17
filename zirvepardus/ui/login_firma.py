@@ -1518,6 +1518,20 @@ class FirmaBilgileriWidget(QtWidgets.QWidget):
         if getattr(self, "_is_zirve_classic", False):
             from zirvepardus.ui.zirve_classic_theme import apply_zirve_classic_to_widget
 
+            for t_idx, t_ad in enumerate([
+                "1. Genel / İletişim",
+                "2. Faaliyet / Sicil",
+                "3. Şubeler",
+                "4. Ortaklar (%100)",
+                "5. Mali Dönem / Devir",
+                "6. SGK / İşkur",
+                "7. GİB / Banka",
+                "8. SMMM / Notlar",
+                "9. Resmi Evrak",
+                "Raporlar",
+            ]):
+                if t_idx < self.tabs.count():
+                    self.tabs.setTabText(t_idx, t_ad)
             apply_zirve_classic_to_widget(self)
 
         vbox.addWidget(
@@ -1707,7 +1721,7 @@ class FirmaBilgileriWidget(QtWidgets.QWidget):
         cols.setContentsMargins(8, 8, 8, 8)
         cols.setSpacing(10)
 
-        grp_kimlik = QtWidgets.QGroupBox("Firma Kimlik & Vergi Sicil Bilgileri")
+        grp_kimlik = QtWidgets.QGroupBox("Firma Kimlik / Vergi Sicil Bilgileri")
         grp_kimlik.setStyleSheet(self._grp_css)
         fl1 = QtWidgets.QFormLayout(grp_kimlik)
         fl1.setSpacing(6)

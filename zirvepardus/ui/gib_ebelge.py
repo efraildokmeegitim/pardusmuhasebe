@@ -448,6 +448,9 @@ class ZirveGibEBelgeWidget(QtWidgets.QWidget):
             "fis_turu": "Mahsup Fişi",
         }
 
+        from zirvepardus.ui.erp_adapter import get_active_erp_profile
+        self._is_klasik = get_active_erp_profile(parent) == "KLASIK"
+
         vbox = QtWidgets.QVBoxLayout(self)
         vbox.setContentsMargins(6, 6, 6, 6)
         vbox.setSpacing(6)
@@ -461,9 +464,14 @@ class ZirveGibEBelgeWidget(QtWidgets.QWidget):
         self.tab_raporlar = self._build_raporlar_tab()
         self.tab_hatalar = self._build_hatalar_tab()
 
-        self.tabs.addTab(self.tab_kaydedilen, "📥 Kaydedilen Belgeler (İndirilen e-Faturalar)")
-        self.tabs.addTab(self.tab_raporlar, "📊 Günlük Raporlar (Entegratör Listesi)")
-        self.tabs.addTab(self.tab_hatalar, "⚠️ Hata Alınan Belgeler")
+        if self._is_klasik:
+            self.tabs.addTab(self.tab_kaydedilen, "Kaydedilen Belgeler (İndirilen e-Faturalar)")
+            self.tabs.addTab(self.tab_raporlar, "Günlük Raporlar (Entegratör Listesi)")
+            self.tabs.addTab(self.tab_hatalar, "Hata Alınan Belgeler")
+        else:
+            self.tabs.addTab(self.tab_kaydedilen, "📥 Kaydedilen Belgeler (İndirilen e-Faturalar)")
+            self.tabs.addTab(self.tab_raporlar, "📊 Günlük Raporlar (Entegratör Listesi)")
+            self.tabs.addTab(self.tab_hatalar, "⚠️ Hata Alınan Belgeler")
         from zirvepardus.ui.raporlar import attach_raporlar_tab
         self.raporlar_tab = attach_raporlar_tab(self.tabs, self.repo, self.firma_id, "gib_ebelge")
         vbox.addWidget(self.tabs, 1)
@@ -473,11 +481,10 @@ class ZirveGibEBelgeWidget(QtWidgets.QWidget):
         self.status_lbl.setStyleSheet("font-size: 11px; color: #475569; padding: 2px 6px; background: #F1F5F9; border-radius: 3px;")
         vbox.addWidget(self.status_lbl)
 
-        from zirvepardus.ui.erp_adapter import get_active_erp_profile
-        if get_active_erp_profile(parent) == "KLASIK":
+        if self._is_klasik:
             from zirvepardus.ui.zirve_classic_theme import apply_zirve_classic_to_widget
 
-            apply_zirve_classic_to_widget(self)
+            apply_zirve_classic_to_widget(self, primary_table=self.tbl_kaydedilen)
 
         self.refresh_all()
 
@@ -486,6 +493,59 @@ class ZirveGibEBelgeWidget(QtWidgets.QWidget):
     # ------------------------------------------------------------------
     def _build_toolbar(self) -> QtWidgets.QFrame:
         tb = QtWidgets.QFrame()
+        if getattr(self, "_is_klasik", False):
+            from zirvepardus.ui.zirve_classic_theme import zirve_field_label, zirve_metal_btn
+
+            grid = QtWidgets.QGridLayout(tb)
+            grid.setContentsMargins(2, 2, 2, 2)
+            grid.setSpacing(4)
+
+            self.cmb_ay = QtWidgets.QComboBox()
+            self.cmb_ay.addItems(["Tümü", "01 - Ocak", "02 - Şubat", "03 - Mart", "04 - Nisan", "05 - Mayıs", "06 - Haziran", "07 - Temmuz", "08 - Ağustos", "09 - Eylül", "10 - Ekim", "11 - Kasım", "12 - Aralık"])
+            self.cmb_ay.setCurrentIndex(1)
+            self.cmb_ay.currentIndexChanged.connect(self.refresh_all)
+
+            self.cmb_yon = QtWidgets.QComboBox()
+            self.cmb_yon.addItems(["Tümü", "GELEN (Alış)", "GIDEN (Satış)"])
+            self.cmb_yon.currentIndexChanged.connect(self.refresh_all)
+
+            self.btn_indir = zirve_metal_btn("Faturaları İndir (F3)", min_h=24, primary_blue=True)
+            self.btn_indir.clicked.connect(self.faturalari_indir)
+
+            btn_muh_title = "Muhasebeleştir (F7)" if self.is_bilanco else "Gelir Gider Kaydı (F7)"
+            self.btn_muhasebelestir = zirve_metal_btn(btn_muh_title, text_color="#0F5132", min_h=24)
+            self.btn_muhasebelestir.clicked.connect(self.muhasebelestir_secili)
+
+            self.btn_ayarlar = zirve_metal_btn("Entegrasyon Ayarları", min_h=24)
+            self.btn_ayarlar.clicked.connect(self.open_entegrasyon_ayarlari)
+
+            self.btn_smmm = zirve_metal_btn("SMMM Bilgileri (F10)", min_h=24)
+            self.btn_smmm.clicked.connect(self.open_smmm_dialog)
+
+            self.btn_ebeyan = zirve_metal_btn("e-Beyanname Şifresi (F8)", min_h=24)
+            self.btn_ebeyan.clicked.connect(self.open_smmm_dialog)
+
+            btn_close = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
+            if self.close_cb:
+                btn_close.clicked.connect(self.close_cb)
+
+            hb_flt = QtWidgets.QHBoxLayout()
+            hb_flt.setSpacing(6)
+            hb_flt.addWidget(zirve_field_label("Dönem Ayı:", "blue"))
+            hb_flt.addWidget(self.cmb_ay)
+            hb_flt.addWidget(zirve_field_label("Yön:", "blue"))
+            hb_flt.addWidget(self.cmb_yon)
+            hb_flt.addStretch(1)
+
+            grid.addLayout(hb_flt, 0, 0, 1, 2)
+            grid.addWidget(self.btn_indir, 0, 2)
+            grid.addWidget(self.btn_muhasebelestir, 0, 3)
+            grid.addWidget(self.btn_ayarlar, 0, 4)
+            grid.addWidget(self.btn_smmm, 1, 0, 1, 2)
+            grid.addWidget(self.btn_ebeyan, 1, 2, 1, 2)
+            grid.addWidget(btn_close, 1, 4)
+            return tb
+
         tb.setStyleSheet("background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 6px; padding: 4px;")
         layout = QtWidgets.QHBoxLayout(tb)
         layout.setContentsMargins(6, 4, 6, 4)
@@ -569,7 +629,10 @@ class ZirveGibEBelgeWidget(QtWidgets.QWidget):
         self.tbl_kaydedilen.setAlternatingRowColors(True)
         self.tbl_kaydedilen.verticalHeader().setVisible(False)
         self.tbl_kaydedilen.horizontalHeader().setStyleSheet(zirve_hdr_css)
-        self.tbl_kaydedilen.horizontalHeader().setStretchLastSection(True)
+        self.tbl_kaydedilen.horizontalHeader().setStretchLastSection(False)
+        self.tbl_kaydedilen.horizontalHeader().setSectionResizeMode(5, QtWidgets.QHeaderView.Stretch)
+        for c_i, c_w in ((0, 36), (1, 64), (2, 125), (3, 88), (4, 98), (6, 90), (7, 60), (8, 85), (9, 98), (10, 88), (11, 130)):
+            self.tbl_kaydedilen.setColumnWidth(c_i, c_w)
         self.tbl_kaydedilen.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
         self.tbl_kaydedilen.customContextMenuRequested.connect(self._show_kaydedilen_context_menu)
         self.tbl_kaydedilen.cellDoubleClicked.connect(self._on_kaydedilen_double_clicked)

@@ -846,42 +846,65 @@ class TicariAyarlarWidget(QtWidgets.QWidget):
         self.firma_id = firma_id
         self.close_cb = close_cb
 
+        from zirvepardus.ui.erp_adapter import get_active_erp_profile
+        from zirvepardus.ui.zirve_classic_theme import ZIRVE_CLASSIC_PAGE_CSS, zirve_metal_btn
+
+        self._is_klasik = get_active_erp_profile(parent) == "KLASIK"
+        if self._is_klasik:
+            self.setStyleSheet(ZIRVE_CLASSIC_PAGE_CSS)
+
         vbox = QtWidgets.QVBoxLayout(self)
-        vbox.setContentsMargins(14, 12, 14, 12)
-        vbox.setSpacing(10)
+        vbox.setContentsMargins(10, 8, 10, 8)
+        vbox.setSpacing(8)
 
         # Üst Araç Çubuğu
-        top_bar = QtWidgets.QFrame()
-        top_bar.setStyleSheet("background: #0F2942; border-radius: 4px; padding: 6px;")
-        thl = QtWidgets.QHBoxLayout(top_bar)
-        thl.setContentsMargins(12, 6, 12, 6)
+        if self._is_klasik:
+            z_top = QtWidgets.QHBoxLayout()
+            z_top.setSpacing(5)
+            self.zb_yetki = zirve_metal_btn("Kullanıcı Yetkileri (F5)", min_h=24, primary_blue=True)
+            self.zb_depo = zirve_metal_btn("Şube / Depo Yönetimi", min_h=24)
+            self.zb_satici = zirve_metal_btn("Satıcı / Plasiyer", min_h=24)
+            self.zb_seri = zirve_metal_btn("Seri No / Lot Takibi", min_h=24)
+            self.zb_pos = zirve_metal_btn("Hızlı Satış (POS)", min_h=24)
+            self.zb_kapat = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=24)
 
-        lbl_head = QtWidgets.QLabel("⚙️ TİCARİ AYARLAR VE SİSTEM YÖNETİMİ")
-        lbl_head.setStyleSheet("color: #FFFFFF; font-size: 13px; font-weight: bold;")
-        thl.addWidget(lbl_head)
-        thl.addStretch(1)
+            self.zb_yetki.clicked.connect(self.open_yetkiler_dialog)
+            self.zb_kapat.clicked.connect(self.close_cb)
+            for zb in (self.zb_yetki, self.zb_depo, self.zb_satici, self.zb_seri, self.zb_pos, self.zb_kapat):
+                z_top.addWidget(zb, 1)
+            vbox.addLayout(z_top)
+        else:
+            top_bar = QtWidgets.QFrame()
+            top_bar.setStyleSheet("background: #0F2942; border-radius: 4px; padding: 6px;")
+            thl = QtWidgets.QHBoxLayout(top_bar)
+            thl.setContentsMargins(12, 6, 12, 6)
 
-        btn_yetkiler = QtWidgets.QPushButton("Yetkiler (F5)")
-        btn_yetkiler.setStyleSheet("""
-            QPushButton {
-                background: #E09F3E;
-                color: #0F2942;
-                font-weight: bold;
-                padding: 6px 16px;
-                border-radius: 3px;
-                font-size: 11px;
-            }
-            QPushButton:hover { background: #F59E0B; }
-        """)
-        btn_yetkiler.clicked.connect(self.open_yetkiler_dialog)
-        thl.addWidget(btn_yetkiler)
+            lbl_head = QtWidgets.QLabel("⚙️ TİCARİ AYARLAR VE SİSTEM YÖNETİMİ")
+            lbl_head.setStyleSheet("color: #FFFFFF; font-size: 13px; font-weight: bold;")
+            thl.addWidget(lbl_head)
+            thl.addStretch(1)
 
-        btn_kapat = QtWidgets.QPushButton("Kapat [Esc]")
-        btn_kapat.setStyleSheet("padding: 6px 12px; font-size: 11px;")
-        btn_kapat.clicked.connect(self.close_cb)
-        thl.addWidget(btn_kapat)
+            btn_yetkiler = QtWidgets.QPushButton("Yetkiler (F5)")
+            btn_yetkiler.setStyleSheet("""
+                QPushButton {
+                    background: #E09F3E;
+                    color: #0F2942;
+                    font-weight: bold;
+                    padding: 6px 16px;
+                    border-radius: 3px;
+                    font-size: 11px;
+                }
+                QPushButton:hover { background: #F59E0B; }
+            """)
+            btn_yetkiler.clicked.connect(self.open_yetkiler_dialog)
+            thl.addWidget(btn_yetkiler)
 
-        vbox.addWidget(top_bar)
+            btn_kapat = QtWidgets.QPushButton("Kapat [Esc]")
+            btn_kapat.setStyleSheet("padding: 6px 12px; font-size: 11px;")
+            btn_kapat.clicked.connect(self.close_cb)
+            thl.addWidget(btn_kapat)
+
+            vbox.addWidget(top_bar)
 
         # Ana Gövde: Kart Gridleri
         grid = QtWidgets.QGridLayout()
@@ -959,6 +982,12 @@ class TicariAyarlarWidget(QtWidgets.QWidget):
         )
         grid.addWidget(card_pos, 2, 0, 1, 2)
 
+        if self._is_klasik:
+            self.zb_depo.clicked.connect(_open_depolar)
+            self.zb_satici.clicked.connect(_open_saticilar)
+            self.zb_seri.clicked.connect(_open_serino)
+            self.zb_pos.clicked.connect(_open_pos_entegrasyon)
+
         vbox.addLayout(grid)
         vbox.addStretch(1)
 
@@ -968,6 +997,26 @@ class TicariAyarlarWidget(QtWidgets.QWidget):
     def _build_action_card(
         self, title: str, desc: str, btn_text: str, cb: Callable[[], None], header_color: str = "#1E293B"
     ) -> QtWidgets.QFrame:
+        if getattr(self, "_is_klasik", False):
+            from zirvepardus.ui.zirve_classic_theme import zirve_metal_btn
+
+            clean_title = title
+            for em in ("🔑 ", "🏢 ", "👔 ", "🏷️ ", "🛒 "):
+                clean_title = clean_title.replace(em, "")
+            f = QtWidgets.QGroupBox(clean_title)
+            vb = QtWidgets.QVBoxLayout(f)
+            vb.setContentsMargins(10, 12, 10, 10)
+            vb.setSpacing(8)
+            lbl_d = QtWidgets.QLabel(desc)
+            lbl_d.setStyleSheet("color: #334155; font-size: 11px;")
+            lbl_d.setWordWrap(True)
+            vb.addWidget(lbl_d)
+            vb.addStretch(1)
+            btn = zirve_metal_btn(btn_text, min_h=24, primary_blue=(header_color == "#1E3A8A"))
+            btn.clicked.connect(cb)
+            vb.addWidget(btn)
+            return f
+
         f = QtWidgets.QFrame()
         f.setStyleSheet("""
             QFrame {

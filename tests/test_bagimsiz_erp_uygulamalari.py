@@ -2524,6 +2524,24 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         for attr in ("zb_hp", "zb_oto", "zb_kur", "zb_aylik", "zb_fis_isl"):
             self.assertTrue(hasattr(gm, attr), f"Eksik Genel Muhasebe özelliği: {attr}")
         gm.close()
+
+        from zirvepardus.ui.gib_ebelge import ZirveGibEBelgeWidget
+        from zirvepardus.ui.isletme_defteri import IsletmeDefteriWidget
+        from zirvepardus.ui.ticari_ayarlar import TicariAyarlarWidget
+
+        ta = TicariAyarlarWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win)
+        for attr in ("zb_yetki", "zb_depo", "zb_satici", "zb_seri", "zb_pos", "zb_kapat"):
+            self.assertTrue(hasattr(ta, attr), f"Eksik Ticari Ayarlar özelliği: {attr}")
+        ta.close()
+
+        isl = IsletmeDefteriWidget(self.repo, self.firma_id, close_callback=lambda: None, parent=win)
+        for attr in ("zb_kdv_ozet", "zb_kdv_gec", "zb_muh_gec"):
+            self.assertTrue(hasattr(isl, attr), f"Eksik İşletme Defteri özelliği: {attr}")
+        isl.close()
+
+        gib = ZirveGibEBelgeWidget(self.repo, self.firma_id, close_cb=lambda: None, parent=win)
+        self.assertEqual(gib.tabs.count(), 4)
+        gib.close()
         win.close()
 
 

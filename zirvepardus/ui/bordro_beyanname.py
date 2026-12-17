@@ -10848,12 +10848,33 @@ class ZirveSerbestMeslekMakbuzuWidget(QtWidgets.QWidget):
 
         # 2. Ana Çalışma Sekmeleri: 1. Firma Listesi, 2. Genel Liste
         self.main_tabs = QtWidgets.QTabWidget()
-        self.main_tabs.addTab(self._build_tab_firma_listesi(), "🏢 Firma Listesi")
-        self.main_tabs.addTab(self._build_tab_genel_liste(), "📋 Genel Liste (Tüm Makbuzlar)")
+        if get_active_erp_profile(parent) == "KLASIK":
+            self.main_tabs.addTab(self._build_tab_firma_listesi(), "Firma Listesi")
+            self.main_tabs.addTab(self._build_tab_genel_liste(), "Genel Liste (Tüm Makbuzlar)")
+        else:
+            self.main_tabs.addTab(self._build_tab_firma_listesi(), "🏢 Firma Listesi")
+            self.main_tabs.addTab(self._build_tab_genel_liste(), "📋 Genel Liste (Tüm Makbuzlar)")
         from zirvepardus.ui.raporlar import attach_raporlar_tab
         self.raporlar_tab = attach_raporlar_tab(self.main_tabs, self.repo, self.firma_id, "smm")
         self.main_tabs.currentChanged.connect(self._on_main_tab_changed)
         vbox.addWidget(self.main_tabs, 1)
+
+        if get_active_erp_profile(parent) == "KLASIK":
+            from zirvepardus.ui.zirve_classic_theme import zirve_metal_btn
+
+            z_smm_bot = QtWidgets.QHBoxLayout()
+            z_smm_bot.setSpacing(6)
+            self.zb_smm_sil = zirve_metal_btn("Makbuz Sil (Ctrl+Del)", text_color="#8B0000", min_h=23)
+            self.zb_smm_duzelt = zirve_metal_btn("Makbuz Düzelt (F9)", min_h=23)
+            self.zb_smm_yazdir = zirve_metal_btn("Makbuz Yazdır (Ctrl+F12)", min_h=23)
+            self.zb_smm_fis_bot = zirve_metal_btn("Muhasebe Fişi Oluştur (F11)", min_h=23)
+            self.zb_smm_sil.clicked.connect(self.makbuz_sil_action)
+            self.zb_smm_duzelt.clicked.connect(self.makbuz_duzelt_action)
+            self.zb_smm_yazdir.clicked.connect(self.print_smm_raporu)
+            self.zb_smm_fis_bot.clicked.connect(self.muhasebe_fisi_olustur_action)
+            for zb in (self.zb_smm_sil, self.zb_smm_duzelt, self.zb_smm_yazdir, self.zb_smm_fis_bot):
+                z_smm_bot.addWidget(zb, 1)
+            vbox.addLayout(z_smm_bot)
 
         # 3. Kısayol Tuş Çubuğu
         vbox.addWidget(

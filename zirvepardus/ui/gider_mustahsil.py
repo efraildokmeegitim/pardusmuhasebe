@@ -258,6 +258,7 @@ class GiderPusulasiModuleWidget(QtWidgets.QWidget):
 
         fl.addStretch(1)
         splitter.addWidget(form_frame)
+        splitter.setSizes([430, 790])
 
         # SAĞ: Geçmiş Düzenlenen Pusulalar Tablosu
         list_frame = QtWidgets.QFrame()
@@ -831,8 +832,8 @@ class MustahsilMakbuzuModuleWidget(QtWidgets.QWidget):
         self.spn_fiyat.valueChanged.connect(self._recalculate)
         gl.addWidget(self.spn_fiyat, 6, 1)
 
-        gl.addWidget(QtWidgets.QLabel("Borsa Tescilli:"), 6, 2)
-        self.chk_borsa = QtWidgets.QCheckBox("Ticaret Borsası Tescilli")
+        gl.addWidget(QtWidgets.QLabel("Borsa Tescili:"), 6, 2)
+        self.chk_borsa = QtWidgets.QCheckBox("Borsa Tescilli")
         self.chk_borsa.setChecked(True)
         self.chk_borsa.toggled.connect(self._on_borsa_toggled)
         gl.addWidget(self.chk_borsa, 6, 3)
@@ -914,6 +915,7 @@ class MustahsilMakbuzuModuleWidget(QtWidgets.QWidget):
 
         fl.addStretch(1)
         splitter.addWidget(form_frame)
+        splitter.setSizes([430, 790])
 
         # SAĞ: Geçmiş Makbuzlar Tablosu
         list_frame = QtWidgets.QFrame()
