@@ -2444,6 +2444,17 @@ class BagimsizErpUygulamalariTests(unittest.TestCase):
         self.assertEqual(dlg_e.lst_raporlar.count(), 6)
         self.assertGreaterEqual(len(dlg_e._evrak_radios), 38)
         dlg_e.close()
+
+        from zirvepardus.ui.bordro_beyanname import ZirveGelirVergisiBeyannamesiDialog
+
+        dlg_ygv = ZirveGelirVergisiBeyannamesiDialog(self.repo, self.firma_id, yil=2026, parent=pb2)
+        self.assertEqual(dlg_ygv.tabs.count(), 6)
+        self.assertEqual(dlg_ygv.tbl_ticari_kazanc.columnCount(), 8)
+        dlg_ygv.btn_vg_ind_hesapla.click()
+        html_ygv = dlg_ygv._generate_report_html()
+        self.assertIn("YILLIK GELİR VERGİSİ BEYANNAMESİ", html_ygv)
+        self.assertIn("GELİR VERGİSİ SAFİ MATRAHI", html_ygv)
+        dlg_ygv.close()
         win_pb2.close()
 
 

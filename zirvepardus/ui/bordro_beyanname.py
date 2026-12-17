@@ -12096,81 +12096,106 @@ class ZirveGelirVergisiBeyannamesiDialog(QtWidgets.QDialog):
         self.setWindowTitle(f"Pardus Masaüstü — Yıllık Gelir Vergisi Beyannamesi [0001 - YGV] ({self.yil})")
         self.resize(1080, 720)
 
-        from zirvepardus.ui.erp_adapter import get_active_erp_profile
-        if get_active_erp_profile(parent) == "KLASIK":
-            from zirvepardus.ui.zirve_classic_theme import ZIRVE_FORM_DIALOG_QSS
+        from zirvepardus.ui.zirve_classic_theme import ZIRVE_BLUE_GRID_CSS, ZIRVE_FORM_DIALOG_QSS, zirve_metal_btn
 
-            self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+        self.setWindowTitle(
+            f"Gelir Vergisi Beyannamesi --- Çalışma Yılı : {self.yil} --- Firma Tanıtıcı Adı : {self.firma.get('kisa_kod', '')}"
+        )
+        self.resize(1240, 720)
+        self.setStyleSheet(ZIRVE_FORM_DIALOG_QSS)
+        self._blue_grid_css = ZIRVE_BLUE_GRID_CSS
 
         vbox = QtWidgets.QVBoxLayout(self)
-        vbox.setContentsMargins(10, 8, 10, 8)
-        vbox.setSpacing(6)
+        vbox.setContentsMargins(8, 6, 8, 6)
+        vbox.setSpacing(4)
 
-        # Üst Başlık Şeridi
-        hdr = QtWidgets.QFrame()
-        hdr.setStyleSheet("background:#1E293B; border-radius:5px; padding:6px 10px; color:white;")
-        hl = QtWidgets.QHBoxLayout(hdr)
-        hl.setContentsMargins(4, 2, 4, 2)
-
-        lbl_icon = QtWidgets.QLabel("👤")
-        lbl_icon.setStyleSheet("font-size:24px;")
-        hl.addWidget(lbl_icon)
-
-        tv = QtWidgets.QVBoxLayout()
-        t1 = QtWidgets.QLabel(f"YILLIK GELİR VERGİSİ BEYANNAMESİ (0001) — {self.firma.get('unvan', '')}")
-        t1.setStyleSheet("font-size:13px; font-weight:bold; color:#FFFFFF;")
-        t2 = QtWidgets.QLabel("G.V.K. Md. 85-92 / Ticari, Zirai, Serbest Meslek ve Diğer Kazançlar Yıllık Bildirimi")
-        t2.setStyleSheet("font-size:10.5px; color:#94A3B8;")
-        tv.addWidget(t1)
-        tv.addWidget(t2)
-        hl.addLayout(tv, 1)
-
-        self.lbl_tahakkuk_ozet = QtWidgets.QLabel("Hesaplanıyor...")
-        self.lbl_tahakkuk_ozet.setStyleSheet(
-            "background:#0F766E; color:#FFFFFF; font-weight:bold; padding:5px 12px; border-radius:4px; font-size:12px;"
-        )
-        hl.addWidget(self.lbl_tahakkuk_ozet)
-        vbox.addWidget(hdr)
-
-        # Araç Çubuğu (Yıl Seçimi, Yenile, XML, Fiş Kes, Yazdır)
-        tool_bar = QtWidgets.QHBoxLayout()
-        tool_bar.setSpacing(8)
-
-        tool_bar.addWidget(QtWidgets.QLabel("Beyanname Yılı:"))
+        # Uyumluluk için gizli spn_yil & lbl_tahakkuk_ozet
         self.spn_yil = QtWidgets.QSpinBox()
         self.spn_yil.setRange(2020, 2040)
         self.spn_yil.setValue(self.yil)
-        self.spn_yil.valueChanged.connect(self.refresh_all)
-        tool_bar.addWidget(self.spn_yil)
+        self.spn_yil.hide()
+        self.lbl_tahakkuk_ozet = QtWidgets.QLabel("Hesaplanıyor...")
+        self.lbl_tahakkuk_ozet.hide()
 
-        btn_yenile = QtWidgets.QPushButton("🔄 [F5] Beyanname Hazırla / Yenile")
-        btn_yenile.setStyleSheet("font-weight:bold; padding:4px 10px;")
-        btn_yenile.clicked.connect(self.refresh_all)
-        tool_bar.addWidget(btn_yenile)
+        # Üst Metal Bar (full_15.png)
+        top_wrap = QtWidgets.QHBoxLayout()
+        top_wrap.setSpacing(6)
 
-        tool_bar.addSpacing(10)
+        bar_grid = QtWidgets.QGridLayout()
+        bar_grid.setSpacing(3)
+        b_kaydet = zirve_metal_btn("Kaydet (F2)", min_h=22)
+        b_sil = zirve_metal_btn("Sil (Ctrl+Del)", min_h=22)
+        b_muavin = zirve_metal_btn("Muavin (F4)", min_h=22)
+        b_mizan = zirve_metal_btn("Mizan (Alt+M)", min_h=22)
+        b_xml = zirve_metal_btn("XML Dosya Oluştur (F11)", min_h=22)
+        b_kapat = zirve_metal_btn("Kapat (Esc)", text_color="#8B0000", min_h=22)
 
-        btn_tahakkuk = QtWidgets.QPushButton("⚡ [F2] GV Tahakkuk Fişini Kes (691/371/360)")
-        btn_tahakkuk.setStyleSheet("background:#EFF6FF; color:#1E40AF; font-weight:bold; border:1px solid #93C5FD; padding:4px 10px; border-radius:3px;")
-        btn_tahakkuk.clicked.connect(self.post_tahakkuk_voucher)
-        tool_bar.addWidget(btn_tahakkuk)
+        b_hazirla = zirve_metal_btn("Beyanname Hazırla / Yenile (F6)", min_h=22)
+        b_hazirla.setStyleSheet(
+            "QPushButton { background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 #EFF6FF, stop:1 #BFDBFE); "
+            "border: 1px solid #60A5FA; border-radius: 2px; font-weight: bold; color: #111827; padding: 2px 8px; min-height: 22px; }"
+        )
+        b_gecici = zirve_metal_btn("Geçici Vergi (F5)", min_h=22)
+        b_xml_sil = zirve_metal_btn("XML Dosya Sil", min_h=22)
 
-        btn_xml = QtWidgets.QPushButton("💾 [F7] GİB BDP XML İndir")
-        btn_xml.setStyleSheet("background:#ECFDF5; color:#065F46; font-weight:bold; border:1px solid #A7F3D0; padding:4px 10px; border-radius:3px;")
-        btn_xml.clicked.connect(self.export_xml)
-        tool_bar.addWidget(btn_xml)
+        b_kaydet.clicked.connect(self.post_tahakkuk_voucher)
+        b_xml.clicked.connect(self.export_xml)
+        b_kapat.clicked.connect(self.reject)
+        b_hazirla.clicked.connect(self.refresh_all)
 
-        tool_bar.addStretch(1)
+        for c_i, b_w in enumerate((b_kaydet, b_sil, b_muavin, b_mizan, b_xml, b_kapat)):
+            bar_grid.addWidget(b_w, 0, c_i)
+            bar_grid.setColumnStretch(c_i, 1)
+        bar_grid.addWidget(b_hazirla, 1, 0, 1, 2)
+        bar_grid.addWidget(b_gecici, 1, 2, 1, 2)
+        bar_grid.addWidget(b_xml_sil, 1, 4, 1, 1)
+        top_wrap.addLayout(bar_grid, 1)
 
-        btn_print = QtWidgets.QPushButton("🖨️ [F8] Beyanname Yazdır / PDF")
-        btn_print.setObjectName("PrimaryBtn")
-        btn_print.clicked.connect(self.print_beyanname)
-        tool_bar.addWidget(btn_print)
+        r_col = QtWidgets.QVBoxLayout()
+        r_col.setSpacing(2)
+        b_sms = zirve_metal_btn("SMS", min_h=16)
+        b_pdf_b = zirve_metal_btn("PDF Bey.", min_h=16)
+        b_pdf_t = zirve_metal_btn("PDF Tah.", min_h=16)
+        b_pdf_b.clicked.connect(self.print_beyanname)
+        for rb in (b_sms, b_pdf_b, b_pdf_t):
+            rb.setFixedWidth(74)
+            r_col.addWidget(rb)
+        top_wrap.addLayout(r_col)
+        vbox.addLayout(top_wrap)
 
-        vbox.addLayout(tool_bar)
+        # Beyanname Yılı | Firma Arama (F8)
+        flt_row = QtWidgets.QHBoxLayout()
+        flt_row.setSpacing(10)
+        flt_row.addWidget(QtWidgets.QLabel("<b>Beyanname Yılı</b>"))
+        self.cmb_yil = QtWidgets.QComboBox()
+        for y_val in range(2020, 2031):
+            self.cmb_yil.addItem(str(y_val), y_val)
+        idx_y = self.cmb_yil.findData(self.yil)
+        if idx_y >= 0:
+            self.cmb_yil.setCurrentIndex(idx_y)
+        self.cmb_yil.setFixedWidth(100)
+        self.cmb_yil.currentIndexChanged.connect(self._on_cmb_yil_changed)
+        flt_row.addWidget(self.cmb_yil)
+
+        flt_row.addSpacing(24)
+        flt_row.addWidget(QtWidgets.QLabel("<b>Firma Arama (F8)</b>"))
+        self.cmb_firma_arama = QtWidgets.QComboBox()
+        firmalar = self.repo.list_firmalar() if hasattr(self.repo, "list_firmalar") else []
+        for f_r in firmalar:
+            self.cmb_firma_arama.addItem(str(f_r.get("kisa_kod") or f_r.get("unvan") or ""), f_r.get("id"))
+        if self.cmb_firma_arama.count() == 0:
+            self.cmb_firma_arama.addItem(str(self.firma.get("kisa_kod") or self.firma.get("unvan") or ""), self.firma_id)
+        else:
+            idx_fa = self.cmb_firma_arama.findData(self.firma_id)
+            if idx_fa >= 0:
+                self.cmb_firma_arama.setCurrentIndex(idx_fa)
+        self.cmb_firma_arama.setStyleSheet("color: #000080; font-weight: bold;")
+        flt_row.addWidget(self.cmb_firma_arama, 1)
+        vbox.addLayout(flt_row)
 
         # 6 Sekmeli Resmi Zirve Masaüstü Mimarisi
         self.tabs = QtWidgets.QTabWidget()
+        self.tabs.setUsesScrollButtons(False)
         self._build_tab_genel_bilgiler()
         self._build_tab_kazanc_bildirim_detayi()
         self._build_tab_gelir_bildirimi()
@@ -12180,295 +12205,529 @@ class ZirveGelirVergisiBeyannamesiDialog(QtWidgets.QDialog):
 
         vbox.addWidget(self.tabs, 1)
 
-        # Alt Bilgi Notu
-        lbl_dipnot = QtWidgets.QLabel(
-            "💡 <b>Zirve Masaüstü İpucu:</b> Beyaz renkli kutulara manuel veri girilebilir ve hesaplamalar otomatik güncellenir. Gri renkli alanlar formül ve muhasebe dökümüdür."
-        )
-        lbl_dipnot.setStyleSheet("font-size:10px; color:#475569; padding:2px;")
-        vbox.addWidget(lbl_dipnot)
+        QtWidgets.QShortcut(QtGui.QKeySequence("F2"), self, activated=self.post_tahakkuk_voucher)
+        QtWidgets.QShortcut(QtGui.QKeySequence("F6"), self, activated=self.refresh_all)
+        QtWidgets.QShortcut(QtGui.QKeySequence("F10"), self, activated=lambda: self.tabs.setCurrentIndex((self.tabs.currentIndex() + 1) % self.tabs.count()))
+        QtWidgets.QShortcut(QtGui.QKeySequence("F11"), self, activated=self.export_xml)
+        QtWidgets.QShortcut(QtGui.QKeySequence("Escape"), self, activated=self.reject)
 
         self.refresh_all()
 
+    def _on_cmb_yil_changed(self) -> None:
+        y = int(self.cmb_yil.currentData() or self.yil)
+        self.spn_yil.blockSignals(True)
+        self.spn_yil.setValue(y)
+        self.spn_yil.blockSignals(False)
+        self.refresh_all()
+
     # ------------------------------------------------------------------
-    # 1. SEKME: GENEL BİLGİLER
+    # 1. SEKME: GENEL BİLGİLER (full_15.png)
     # ------------------------------------------------------------------
     def _build_tab_genel_bilgiler(self) -> None:
         page = QtWidgets.QWidget()
         layout = QtWidgets.QVBoxLayout(page)
-        layout.setContentsMargins(10, 10, 10, 10)
+        layout.setContentsMargins(16, 10, 16, 10)
+        layout.setSpacing(10)
 
-        grp_idari = QtWidgets.QGroupBox("İdari Bilgiler ve Vergi Dairesi")
+        hdr_r = QtWidgets.QHBoxLayout()
+        hdr_r.addStretch(1)
+        lbl_t = QtWidgets.QLabel("YILLIK GELİR VERGİSİ BEYANNAMESİ")
+        lbl_t.setStyleSheet("color: #1E3A8A; font-weight: bold; font-size: 16px;")
+        hdr_r.addWidget(lbl_t)
+        hdr_r.addStretch(1)
+        lbl_k = QtWidgets.QLabel("1001A")
+        lbl_k.setStyleSheet("color: #1E3A8A; font-weight: bold; font-size: 18px;")
+        hdr_r.addWidget(lbl_k)
+        layout.addLayout(hdr_r)
+
+        grp_idari = QtWidgets.QGroupBox("İdari Bilgiler")
+        grp_idari.setFixedWidth(380)
         fl = QtWidgets.QFormLayout(grp_idari)
-        fl.setSpacing(8)
-
+        fl.setSpacing(6)
         self.txt_gb_vd = QtWidgets.QLineEdit()
-        self.txt_gb_vd.setStyleSheet("background:white;")
-        fl.addRow("Vergi Dairesi Adı:", self.txt_gb_vd)
-
+        self.ed_gb_donem_bas = QtWidgets.QLineEdit(f"01.01.{self.yil}")
+        self.ed_gb_donem_bit = QtWidgets.QLineEdit(f"31.12.{self.yil}")
         self.txt_gb_donem = QtWidgets.QLineEdit()
-        self.txt_gb_donem.setReadOnly(True)
-        self.txt_gb_donem.setStyleSheet("background:#F1F5F9; color:#334155;")
-        fl.addRow("Vergilendirme Dönemi:", self.txt_gb_donem)
-
+        self.txt_gb_donem.hide()
+        cmb_dt = QtWidgets.QComboBox()
+        cmb_dt.addItems(["Yıllık", "Kıst Dönem"])
+        fl.addRow("Vergi Dairesi Kodu", self.txt_gb_vd)
+        fl.addRow("Gelir Vergisi Dönemi", self.ed_gb_donem_bas)
+        fl.addRow("", self.ed_gb_donem_bit)
+        fl.addRow("Dönem Tipi", cmb_dt)
         layout.addWidget(grp_idari)
 
-        grp_mukellef = QtWidgets.QGroupBox("Mükellefin Kimlik ve Faaliyet Bilgileri")
-        fl2 = QtWidgets.QFormLayout(grp_mukellef)
-        fl2.setSpacing(8)
-
+        grp_mukellef = QtWidgets.QGroupBox("Mükellefin")
+        grp_mukellef.setMaximumWidth(760)
+        gl2 = QtWidgets.QGridLayout(grp_mukellef)
+        gl2.setSpacing(6)
         self.txt_gb_vkn = QtWidgets.QLineEdit()
-        self.txt_gb_vkn.setStyleSheet("background:white;")
-        fl2.addRow("T.C. Kimlik / Vergi No:", self.txt_gb_vkn)
-
+        self.ed_gb_tckn = QtWidgets.QLineEdit()
         self.txt_gb_unvan = QtWidgets.QLineEdit()
-        self.txt_gb_unvan.setStyleSheet("background:white;")
-        fl2.addRow("Adı Soyadı / Ticari Unvanı:", self.txt_gb_unvan)
-
+        self.ed_gb_adi_devam = QtWidgets.QLineEdit(str(self.firma.get("unvan", "")))
         self.txt_gb_faaliyet = QtWidgets.QLineEdit()
-        self.txt_gb_faaliyet.setStyleSheet("background:white;")
-        fl2.addRow("Ana Faaliyet Kodu (NACE):", self.txt_gb_faaliyet)
-
+        self.txt_gb_faaliyet.hide()
         self.txt_gb_adres = QtWidgets.QLineEdit()
-        self.txt_gb_adres.setStyleSheet("background:white;")
-        fl2.addRow("İkametgâh / İş Yeri Adresi:", self.txt_gb_adres)
+        self.txt_gb_adres.hide()
+        self.ed_gb_tic_sicil = QtWidgets.QLineEdit("")
+        self.ed_gb_eposta = QtWidgets.QLineEdit("info@zirvepardus.local")
+        self.ed_gb_tel1 = QtWidgets.QLineEdit("312")
+        self.ed_gb_tel1.setFixedWidth(56)
+        self.ed_gb_tel2 = QtWidgets.QLineEdit("4440000")
 
+        gl2.addWidget(QtWidgets.QLabel("Vergi Kimlik Numarası\n(T.C. Kimlik No)"), 0, 0)
+        gl2.addWidget(self.ed_gb_tckn, 0, 1)
+        gl2.addWidget(QtWidgets.QLabel("Vergi Kimlik Numarası"), 0, 2)
+        gl2.addWidget(self.txt_gb_vkn, 0, 3)
+        gl2.addWidget(QtWidgets.QLabel("Soyadı (Unvanı)"), 1, 0)
+        gl2.addWidget(self.txt_gb_unvan, 1, 1, 1, 3)
+        gl2.addWidget(QtWidgets.QLabel("Adı (Unvanın Devamı)"), 2, 0)
+        gl2.addWidget(self.ed_gb_adi_devam, 2, 1, 1, 3)
+        gl2.addWidget(QtWidgets.QLabel("Ticaret Sicil No"), 3, 0)
+        gl2.addWidget(self.ed_gb_tic_sicil, 3, 1, 1, 3)
+        gl2.addWidget(QtWidgets.QLabel("E-Posta Adresi"), 4, 0)
+        gl2.addWidget(self.ed_gb_eposta, 4, 1, 1, 3)
+        gl2.addWidget(QtWidgets.QLabel("İrtibat Telefon No"), 5, 0)
+        th = QtWidgets.QHBoxLayout()
+        th.addWidget(self.ed_gb_tel1)
+        th.addWidget(self.ed_gb_tel2)
+        th.addStretch(1)
+        gl2.addLayout(th, 5, 1, 1, 3)
         layout.addWidget(grp_mukellef)
         layout.addStretch(1)
 
-        self.tabs.addTab(page, "1. 🏢 Genel Bilgiler")
+        self.tabs.addTab(page, "Genel Bilgiler (F10)")
 
     # ------------------------------------------------------------------
-    # 2. SEKME: KAZANÇ BİLDİRİM DETAYI
+    # 2. SEKME: KAZANÇ BİLDİRİM DETAYI (full_18.png)
     # ------------------------------------------------------------------
     def _build_tab_kazanc_bildirim_detayi(self) -> None:
         page = QtWidgets.QWidget()
         layout = QtWidgets.QVBoxLayout(page)
-        layout.setContentsMargins(10, 10, 10, 10)
+        layout.setContentsMargins(8, 6, 8, 6)
+        layout.setSpacing(6)
 
-        grp = QtWidgets.QGroupBox("Ticari / Zirai / Serbest Meslek Kazanç Bildirim Tablosu")
-        v = QtWidgets.QVBoxLayout(grp)
+        sub_tabs = QtWidgets.QGridLayout()
+        sub_tabs.setSpacing(2)
+        k_labels = [
+            "Gayrimenkul Sermaye İratlarına İlişkin Bildirim",
+            "Menkul Sermaye İratlarına İlişkin Bildirim",
+            "Diğer Kazanç ve İratlara İlişkin Bildirim",
+            "Mahsup Edilemeyen Geçmiş Yıl Zararları",
+            "Ticari Kazançlara İlişkin Bildirim",
+            "İstisna Edilen Kazançlara İlişkin Bildirim",
+            "Zirai Kazançlara İlişkin Bildirim",
+            "Serbest Meslek Kazançlarına İlişkin Bildirim",
+            "Ücretlere İlişkin Bildirim",
+        ]
+        for idx_k, klbl in enumerate(k_labels):
+            lb = QtWidgets.QLabel(klbl)
+            lb.setAlignment(QtCore.Qt.AlignCenter)
+            if idx_k == 4:
+                lb.setStyleSheet("background: #4ADE80; color: #111827; font-weight: bold; padding: 3px 6px; border: 1px solid #16A34A; font-size: 10px;")
+            else:
+                lb.setStyleSheet("background: #F3F4F6; color: #111827; padding: 3px 6px; border: 1px solid #D1D5DB; font-size: 10px;")
+            sub_tabs.addWidget(lb, idx_k // 5 if idx_k < 4 else 1, idx_k % 5 if idx_k < 4 else idx_k - 4)
+        layout.addLayout(sub_tabs)
 
+        lbl_tk_hdr = QtWidgets.QLabel("TİCARİ KAZANÇLARA İLİŞKİN BİLDİRİM")
+        lbl_tk_hdr.setAlignment(QtCore.Qt.AlignCenter)
+        lbl_tk_hdr.setStyleSheet("font-weight: bold; font-size: 12px; color: #111827; border-bottom: 1px solid #9CA3AF; padding: 2px;")
+        layout.addWidget(lbl_tk_hdr)
+
+        self.tbl_ticari_kazanc = QtWidgets.QTableWidget(4, 8)
+        self.tbl_ticari_kazanc.setHorizontalHeaderLabels([
+            "TC / Vergi Kimlik Numarası", "Teşebbüs veya Ortaklığın Unvanı", "Faaliyet Konusu",
+            "Pay Oranı", "Kar", "Zarar", "Kesilen Gelir Vergisi", "Araç İse Plaka No",
+        ])
+        self.tbl_ticari_kazanc.setStyleSheet(self._blue_grid_css)
+        self.tbl_ticari_kazanc.verticalHeader().setVisible(False)
+        self.tbl_ticari_kazanc.verticalHeader().setDefaultSectionSize(22)
+        self.tbl_ticari_kazanc.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
+        self.tbl_ticari_kazanc.setFixedHeight(128)
+        layout.addWidget(self.tbl_ticari_kazanc)
+
+        sum_g = QtWidgets.QGridLayout()
+        sum_g.setSpacing(4)
+        self.ed_tk_bagkur = QtWidgets.QLineEdit("")
+        self.ed_tk_yatirim = QtWidgets.QLineEdit("")
+        self.ed_tk_ind_top = QtWidgets.QLineEdit("0,00")
+        self.ed_tk_beyan_top = QtWidgets.QLineEdit("0,00")
+        for ed_tk in (self.ed_tk_bagkur, self.ed_tk_yatirim, self.ed_tk_ind_top, self.ed_tk_beyan_top):
+            ed_tk.setAlignment(QtCore.Qt.AlignRight)
+            ed_tk.setFixedWidth(180)
+        sum_g.addWidget(QtWidgets.QLabel("Bağ Kur Primi"), 0, 0)
+        sum_g.addWidget(self.ed_tk_bagkur, 0, 1)
+        sum_g.addWidget(QtWidgets.QLabel("Yatırım İndirimi İstisnası"), 1, 0)
+        sum_g.addWidget(self.ed_tk_yatirim, 1, 1)
+        sum_g.addWidget(QtWidgets.QLabel("İndirimler Toplamı"), 2, 2)
+        sum_g.addWidget(self.ed_tk_ind_top, 2, 3)
+        sum_g.addWidget(QtWidgets.QLabel("Beyan Edilen Ticari Kazançlar Toplamı"), 3, 2)
+        sum_g.addWidget(self.ed_tk_beyan_top, 3, 3)
+        sum_g.setColumnStretch(4, 1)
+        layout.addLayout(sum_g)
+
+        # Uyumluluk için gizli tbl_kazanc
         self.tbl_kazanc = QtWidgets.QTableWidget(6, 2)
-        self.tbl_kazanc.setHorizontalHeaderLabels(["Kazanç Bildirim Kalemi (GVK Md. 37-41)", "Tutar (TL)"])
-        self.tbl_kazanc.horizontalHeader().setSectionResizeMode(0, QtWidgets.QHeaderView.Stretch)
-        self.tbl_kazanc.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.ResizeToContents)
-        self.tbl_kazanc.verticalHeader().setVisible(False)
-        self.tbl_kazanc.setAlternatingRowColors(True)
-        v.addWidget(self.tbl_kazanc)
+        self.tbl_kazanc.hide()
+        layout.addStretch(1)
 
-        layout.addWidget(grp)
-        self.tabs.addTab(page, "2. 📊 Kazanç Bildirim Detayı")
+        self.tabs.addTab(page, "Kazanç Bildirim Detayı (F10)")
 
     # ------------------------------------------------------------------
-    # 3. SEKME: GELİR BİLDİRİMİ
+    # 3. SEKME: GELİR BİLDİRİMİ (full_19.png)
     # ------------------------------------------------------------------
     def _build_tab_gelir_bildirimi(self) -> None:
         page = QtWidgets.QWidget()
         layout = QtWidgets.QVBoxLayout(page)
-        layout.setContentsMargins(10, 10, 10, 10)
+        layout.setContentsMargins(10, 6, 10, 6)
+        layout.setSpacing(5)
 
-        grp = QtWidgets.QGroupBox("Gelir Unsurları, Şahsi İndirimler (GVK Md. 89) ve Safi Matrah")
-        fl = QtWidgets.QFormLayout(grp)
-        fl.setSpacing(6)
+        lbl_gb_hdr = QtWidgets.QLabel("GELİR BİLDİRİMİ")
+        lbl_gb_hdr.setAlignment(QtCore.Qt.AlignCenter)
+        lbl_gb_hdr.setStyleSheet("font-weight: bold; font-size: 12px; border-bottom: 1px solid #9CA3AF;")
+        layout.addWidget(lbl_gb_hdr)
 
+        g_uns = QtWidgets.QGridLayout()
+        g_uns.setHorizontalSpacing(10)
+        g_uns.setVerticalSpacing(2)
+        g_uns.addWidget(QtWidgets.QLabel("GELİR UNSURLARI"), 0, 0)
+        g_uns.addWidget(QtWidgets.QLabel("ZARAR"), 0, 1)
+        g_uns.addWidget(QtWidgets.QLabel("KAR"), 0, 2)
+
+        self.ed_gb_zarar_ticari = QtWidgets.QLineEdit("0,00")
+        self.ed_gb_kar_ticari = QtWidgets.QLineEdit("0,00")
+        self.ed_gb_toplam_zarar = QtWidgets.QLineEdit("0,00")
+        self.ed_gb_toplam_kar = QtWidgets.QLineEdit("0,00")
+        self.ed_gb_net_kar = QtWidgets.QLineEdit("0,00")
+
+        unsurlar = [
+            ("Ticari Kazançlar", self.ed_gb_zarar_ticari, self.ed_gb_kar_ticari),
+            ("Zirai Kazançlar", QtWidgets.QLineEdit("0,00"), QtWidgets.QLineEdit("0,00")),
+            ("Serbest Meslek Kazançları", QtWidgets.QLineEdit("0,00"), QtWidgets.QLineEdit("0,00")),
+            ("Ücretler", None, QtWidgets.QLineEdit("0,00")),
+            ("Gayrimenkul Sermaye İratları", QtWidgets.QLineEdit("0,00"), QtWidgets.QLineEdit("0,00")),
+            ("Menkul Sermaye İratları", QtWidgets.QLineEdit(""), QtWidgets.QLineEdit("0,00")),
+            ("Diğer Kazanç ve İratlar", None, QtWidgets.QLineEdit("0,00")),
+            ("TOPLAM", self.ed_gb_toplam_zarar, self.ed_gb_toplam_kar),
+            ("ZARAR", QtWidgets.QLineEdit(""), None),
+            ("KAR", None, self.ed_gb_net_kar),
+        ]
+        for r_i, (u_ad, w_z, w_k) in enumerate(unsurlar, 1):
+            g_uns.addWidget(QtWidgets.QLabel(u_ad), r_i, 0)
+            if w_z is not None:
+                w_z.setAlignment(QtCore.Qt.AlignRight)
+                w_z.setFixedWidth(210)
+                g_uns.addWidget(w_z, r_i, 1)
+            if w_k is not None:
+                w_k.setAlignment(QtCore.Qt.AlignRight)
+                w_k.setFixedWidth(210)
+                g_uns.addWidget(w_k, r_i, 2)
+        g_uns.setColumnStretch(0, 1)
+        layout.addLayout(g_uns)
+
+        lbl_ind = QtWidgets.QLabel("BEYAN EDİLECEK GELİRLERDEN İNDİRİM")
+        lbl_ind.setAlignment(QtCore.Qt.AlignCenter)
+        lbl_ind.setStyleSheet("font-weight: bold; font-size: 11.5px; border-bottom: 1px solid #9CA3AF; margin-top: 4px;")
+        layout.addWidget(lbl_ind)
+
+        self.tbl_gb_indirim = QtWidgets.QTableWidget(2, 3)
+        self.tbl_gb_indirim.setHorizontalHeaderLabels(["İndirim Türü", "Açıklama", "İndirim Tutarı"])
+        self.tbl_gb_indirim.setStyleSheet(self._blue_grid_css)
+        self.tbl_gb_indirim.verticalHeader().setVisible(False)
+        self.tbl_gb_indirim.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
+        self.tbl_gb_indirim.setFixedHeight(85)
+        layout.addWidget(self.tbl_gb_indirim)
+
+        bot_g = QtWidgets.QGridLayout()
+        bot_g.setVerticalSpacing(2)
+        self.ed_gb_mahsup_ind = QtWidgets.QLineEdit("0,00")
+        self.ed_gb_kalan_matrah = QtWidgets.QLineEdit("0,00")
+        self.ed_gb_arge_devir = QtWidgets.QLineEdit("")
+        for edb in (self.ed_gb_mahsup_ind, self.ed_gb_kalan_matrah, self.ed_gb_arge_devir):
+            edb.setAlignment(QtCore.Qt.AlignRight)
+            edb.setFixedWidth(210)
+        bot_g.addWidget(QtWidgets.QLabel("Mahsup Edilecek İndirimler ve Geçmiş Yıl Zararları Toplamı"), 0, 0)
+        bot_g.addWidget(self.ed_gb_mahsup_ind, 0, 1)
+        bot_g.addWidget(QtWidgets.QLabel("Mahsup Sonrası Kalan Tutar"), 1, 0)
+        bot_g.addWidget(self.ed_gb_kalan_matrah, 1, 1)
+        bot_g.addWidget(QtWidgets.QLabel("5746 sayılı Kanuna Göre Gelecek Yıla Devreden AR-GE İndirimi"), 2, 0)
+        bot_g.addWidget(self.ed_gb_arge_devir, 2, 1)
+        bot_g.setColumnStretch(0, 1)
+        layout.addLayout(bot_g)
+
+        # Uyumluluk spinbox ve etiketleri (gizli)
         self.lbl_gb_ticari = QtWidgets.QLabel("0,00 TL")
-        self.lbl_gb_ticari.setStyleSheet("font-weight:bold; color:#1E3A8A;")
-        fl.addRow("Ticari Kazanç Tutarı (+):", self.lbl_gb_ticari)
-
-        self.spn_gb_kkeg = QtWidgets.QDoubleSpinBox()
-        self.spn_gb_kkeg.setRange(0.0, 999_999_999.0)
-        self.spn_gb_kkeg.setDecimals(2)
-        self.spn_gb_kkeg.setPrefix("₺ ")
-        self.spn_gb_kkeg.valueChanged.connect(self._recalc_all)
-        fl.addRow("(+) Kanunen Kabul Edilmeyen Giderler (KKEG):", self.spn_gb_kkeg)
-
-        self.spn_gb_bagkur = QtWidgets.QDoubleSpinBox()
-        self.spn_gb_bagkur.setRange(0.0, 999_999_999.0)
-        self.spn_gb_bagkur.setDecimals(2)
-        self.spn_gb_bagkur.setPrefix("₺ ")
-        self.spn_gb_bagkur.valueChanged.connect(self._recalc_all)
-        fl.addRow("(-) Ödenen Bağ-Kur / Sosyal Güvenlik Primleri:", self.spn_gb_bagkur)
-
-        self.spn_gb_hayat = QtWidgets.QDoubleSpinBox()
-        self.spn_gb_hayat.setRange(0.0, 999_999_999.0)
-        self.spn_gb_hayat.setDecimals(2)
-        self.spn_gb_hayat.setPrefix("₺ ")
-        self.spn_gb_hayat.valueChanged.connect(self._recalc_all)
-        fl.addRow("(-) Şahıs Hayat / Sağlık Sigorta Primleri (Beyan edilen gelirin %15'i):", self.spn_gb_hayat)
-
-        self.spn_gb_egitim = QtWidgets.QDoubleSpinBox()
-        self.spn_gb_egitim.setRange(0.0, 999_999_999.0)
-        self.spn_gb_egitim.setDecimals(2)
-        self.spn_gb_egitim.setPrefix("₺ ")
-        self.spn_gb_egitim.valueChanged.connect(self._recalc_all)
-        fl.addRow("(-) Eğitim ve Sağlık Harcamaları (Beyan edilen gelirin %10'u):", self.spn_gb_egitim)
-
-        self.spn_gb_bagis = QtWidgets.QDoubleSpinBox()
-        self.spn_gb_bagis.setRange(0.0, 999_999_999.0)
-        self.spn_gb_bagis.setDecimals(2)
-        self.spn_gb_bagis.setPrefix("₺ ")
-        self.spn_gb_bagis.valueChanged.connect(self._recalc_all)
-        fl.addRow("(-) Bağış ve Yardımlar (GVK Md. 89/2):", self.spn_gb_bagis)
-
-        self.spn_gb_zarar = QtWidgets.QDoubleSpinBox()
-        self.spn_gb_zarar.setRange(0.0, 999_999_999.0)
-        self.spn_gb_zarar.setDecimals(2)
-        self.spn_gb_zarar.setPrefix("₺ ")
-        self.spn_gb_zarar.valueChanged.connect(self._recalc_all)
-        fl.addRow("(-) Geçmiş Yıllar Mali Zararları:", self.spn_gb_zarar)
-
         self.lbl_gb_matrah = QtWidgets.QLabel("0,00 TL")
-        self.lbl_gb_matrah.setStyleSheet(
-            "font-size:13px; font-weight:bold; color:#065F46; background:#ECFDF5; border:1px solid #A7F3D0; padding:6px; border-radius:4px;"
-        )
-        fl.addRow("SAFİ GELİR VERGİSİ MATRAHI:", self.lbl_gb_matrah)
+        self.spn_gb_kkeg = QtWidgets.QDoubleSpinBox()
+        self.spn_gb_bagkur = QtWidgets.QDoubleSpinBox()
+        self.spn_gb_hayat = QtWidgets.QDoubleSpinBox()
+        self.spn_gb_egitim = QtWidgets.QDoubleSpinBox()
+        self.spn_gb_bagis = QtWidgets.QDoubleSpinBox()
+        self.spn_gb_zarar = QtWidgets.QDoubleSpinBox()
+        for w_hid in (
+            self.lbl_gb_ticari, self.lbl_gb_matrah,
+            self.spn_gb_kkeg, self.spn_gb_bagkur, self.spn_gb_hayat,
+            self.spn_gb_egitim, self.spn_gb_bagis, self.spn_gb_zarar,
+        ):
+            if isinstance(w_hid, QtWidgets.QDoubleSpinBox):
+                w_hid.setRange(0.0, 999_999_999.0)
+                w_hid.valueChanged.connect(self._recalc_all)
+            w_hid.hide()
 
-        layout.addWidget(grp)
-        layout.addStretch(1)
-
-        self.tabs.addTab(page, "3. 📝 Gelir Bildirimi")
+        self.tabs.addTab(page, "Gelir Bildirimi (F10)")
 
     # ------------------------------------------------------------------
-    # 4. SEKME: VERGİ BİLDİRİMİ
+    # 4. SEKME: VERGİ BİLDİRİMİ (full_20.png)
     # ------------------------------------------------------------------
     def _build_tab_vergi_bildirimi(self) -> None:
+        from zirvepardus.ui.zirve_classic_theme import zirve_metal_btn
+
         page = QtWidgets.QWidget()
         layout = QtWidgets.QVBoxLayout(page)
-        layout.setContentsMargins(10, 10, 10, 10)
+        layout.setContentsMargins(10, 6, 10, 6)
+        layout.setSpacing(4)
 
-        grp = QtWidgets.QGroupBox("Gelir Vergisi Hesaplama, Mahsuplar ve Taksit Dağılımı (GVK Md. 103)")
-        fl = QtWidgets.QFormLayout(grp)
-        fl.setSpacing(6)
+        lbl_vb_hdr = QtWidgets.QLabel("VERGİ BİLDİRİMİ")
+        lbl_vb_hdr.setAlignment(QtCore.Qt.AlignCenter)
+        lbl_vb_hdr.setStyleSheet("font-weight: bold; font-size: 12px; border-bottom: 1px solid #9CA3AF;")
+        layout.addWidget(lbl_vb_hdr)
 
-        self.lbl_vb_matrah = QtWidgets.QLabel("0,00 TL")
-        self.lbl_vb_matrah.setStyleSheet("font-weight:bold;")
-        fl.addRow("Gelir Vergisi Matrahı:", self.lbl_vb_matrah)
+        vg = QtWidgets.QGridLayout()
+        vg.setHorizontalSpacing(8)
+        vg.setVerticalSpacing(3)
 
-        self.lbl_vb_hesaplanan = QtWidgets.QLabel("0,00 TL")
-        self.lbl_vb_hesaplanan.setStyleSheet("font-size:12px; font-weight:bold; color:#1E40AF;")
-        fl.addRow("Hesaplanan Gelir Vergisi (Dilimli):", self.lbl_vb_hesaplanan)
+        self.ed_vb_matrah = QtWidgets.QLineEdit("0,00")
+        self.ed_vb_hesaplanan_gv = QtWidgets.QLineEdit("0,00")
+        self.ed_vb_vergi_ind_5 = QtWidgets.QLineEdit("")
+        self.ed_vb_mahsup_top = QtWidgets.QLineEdit("0,00")
+        self.ed_vb_odenecek_gv = QtWidgets.QLineEdit("0,00")
+        self.ed_vb_ind_sonrasi = QtWidgets.QLineEdit("0,00")
+        self.ed_vb_iade_gv = QtWidgets.QLineEdit("")
+        self.ed_vb_damga = QtWidgets.QLineEdit("0,00")
 
-        self.spn_vb_gecici = QtWidgets.QDoubleSpinBox()
-        self.spn_vb_gecici.setRange(0.0, 999_999_999.0)
-        self.spn_vb_gecici.setDecimals(2)
-        self.spn_vb_gecici.setPrefix("₺ ")
-        self.spn_vb_gecici.valueChanged.connect(self._recalc_all)
-        fl.addRow("(-) Yıl İçinde Peşin Ödenen Geçici Vergi (193/371):", self.spn_vb_gecici)
+        self.btn_vg_ind_hesapla = zirve_metal_btn("Hesapla", min_h=19)
+        self.btn_vg_ind_hesapla.setFixedWidth(68)
+        self.btn_vg_ind_sil = zirve_metal_btn("Sil", min_h=19)
+        self.btn_vg_ind_sil.setFixedWidth(48)
+        self.btn_vg_ind_hesapla.clicked.connect(self._calc_uyumlu_vergi_indirimi)
+        self.btn_vg_ind_sil.clicked.connect(self._clear_uyumlu_vergi_indirimi)
 
-        self.spn_vb_tevkifat = QtWidgets.QDoubleSpinBox()
-        self.spn_vb_tevkifat.setRange(0.0, 999_999_999.0)
-        self.spn_vb_tevkifat.setDecimals(2)
-        self.spn_vb_tevkifat.setPrefix("₺ ")
-        self.spn_vb_tevkifat.valueChanged.connect(self._recalc_all)
-        fl.addRow("(-) Kesinti Yoluyla Ödenen Vergiler (Stopaj):", self.spn_vb_tevkifat)
-
-        self.lbl_vb_odenecek = QtWidgets.QLabel("0,00 TL")
-        self.lbl_vb_odenecek.setStyleSheet("font-size:13px; font-weight:bold; color:#B91C1C;")
-        fl.addRow("Ödenmesi Gereken Gelir Vergisi:", self.lbl_vb_odenecek)
-
-        self.lbl_vb_iade = QtWidgets.QLabel("0,00 TL")
-        self.lbl_vb_iade.setStyleSheet("font-size:12px; font-weight:bold; color:#047857;")
-        fl.addRow("İadesi Gereken Gelir Vergisi:", self.lbl_vb_iade)
-
-        self.lbl_vb_damga = QtWidgets.QLabel("486,20 TL")
-        self.lbl_vb_damga.setStyleSheet("font-weight:bold;")
-        fl.addRow("Ödenmesi Gereken Damga Vergisi:", self.lbl_vb_damga)
-
-        self.lbl_vb_toplam_tahakkuk = QtWidgets.QLabel("0,00 TL")
-        self.lbl_vb_toplam_tahakkuk.setStyleSheet(
-            "font-size:14px; font-weight:bold; color:#0F172A; background:#FEF3C7; border:1px solid #FCD34D; padding:6px; border-radius:4px;"
-        )
-        fl.addRow("TOPLAM TAHAKKUK EDEN ÖDEME:", self.lbl_vb_toplam_tahakkuk)
-
-        # 2 Taksit Dağılımı
-        self.lbl_vb_taksitler = QtWidgets.QLabel("1. Taksit (Mart): 0,00 TL | 2. Taksit (Temmuz): 0,00 TL")
-        self.lbl_vb_taksitler.setStyleSheet("color:#475569; font-weight:bold; margin-top:4px;")
-        fl.addRow("Yasal Taksit Dağılımı:", self.lbl_vb_taksitler)
-
-        layout.addWidget(grp)
+        rows_vb = [
+            ("Vergiye Tabi Gelir (Matrah)", self.ed_vb_matrah, False, True),
+            ("KVK'nın 32/A Mad. Kapsamında Hesaplanan İndirimli Gelir Vergisi", QtWidgets.QLineEdit(""), False, False),
+            ("KVK'nın 32/A Mad. Kapsamı Dışında Hesaplanan Gelir Vergisi", QtWidgets.QLineEdit(""), False, False),
+            ("Hesaplanan Gelir Vergisi", self.ed_vb_hesaplanan_gv, False, False),
+            ("Hesaplanan Vergi İnd. Tutarı (G.V.K.Mük.121)(Hesaplanan Gelir Vergisi*%5)", self.ed_vb_vergi_ind_5, False, False),
+            ("Yabancı Ülkelerde Ödenen Vergiler", QtWidgets.QLineEdit(""), False, False),
+            ("Kesinti Yoluyla Ödenen Vergiler", QtWidgets.QLineEdit(""), False, False),
+            ("Geçici Vergiler", QtWidgets.QLineEdit(""), False, False),
+            ("Asgari Ücret İstisnası (GVK 23/18 Madde Kapsamında)", QtWidgets.QLineEdit(""), False, False),
+            ("Mahsup Edilecek Vergiler Toplamı", self.ed_vb_mahsup_top, False, False),
+            ("Ödenmesi Gereken Gelir Vergisi", self.ed_vb_odenecek_gv, True, False),
+            ("Vergi İndiriminin Mahsubundan Sonra Kalan Tutar", self.ed_vb_ind_sonrasi, False, False),
+            ("İadesi Gereken Gelir Vergisi ve/veya Geçici Vergi", self.ed_vb_iade_gv, False, False),
+            ("Kalan Vergi İndirimi Tutar", QtWidgets.QLineEdit("0,00"), False, False),
+            ("Ödenmesi Gereken Damga Vergisi", self.ed_vb_damga, True, False),
+        ]
+        for r_i, (r_lbl, w_ed, is_bold, is_gray) in enumerate(rows_vb):
+            lb = QtWidgets.QLabel(f"<b>{r_lbl}</b>" if is_bold else r_lbl)
+            vg.addWidget(lb, r_i, 0)
+            w_ed.setAlignment(QtCore.Qt.AlignRight)
+            w_ed.setFixedWidth(210)
+            if is_gray:
+                w_ed.setStyleSheet("background: #D1D5DB; font-weight: bold;")
+            vg.addWidget(w_ed, r_i, 1)
+            if w_ed is self.ed_vb_vergi_ind_5:
+                hb_ind = QtWidgets.QHBoxLayout()
+                hb_ind.setSpacing(3)
+                hb_ind.addWidget(self.btn_vg_ind_hesapla)
+                hb_ind.addWidget(self.btn_vg_ind_sil)
+                vg.addLayout(hb_ind, r_i, 2)
+        vg.setColumnStretch(0, 1)
+        layout.addLayout(vg)
         layout.addStretch(1)
 
-        self.tabs.addTab(page, "4. 💰 Vergi Bildirimi")
+        # Uyumluluk widgetları (gizli)
+        self.lbl_vb_matrah = QtWidgets.QLabel("0,00 TL")
+        self.lbl_vb_hesaplanan = QtWidgets.QLabel("0,00 TL")
+        self.spn_vb_gecici = QtWidgets.QDoubleSpinBox()
+        self.spn_vb_tevkifat = QtWidgets.QDoubleSpinBox()
+        self.lbl_vb_odenecek = QtWidgets.QLabel("0,00 TL")
+        self.lbl_vb_iade = QtWidgets.QLabel("0,00 TL")
+        self.lbl_vb_damga = QtWidgets.QLabel("486,20 TL")
+        self.lbl_vb_toplam_tahakkuk = QtWidgets.QLabel("0,00 TL")
+        self.lbl_vb_taksitler = QtWidgets.QLabel("")
+        for w_hid in (
+            self.lbl_vb_matrah, self.lbl_vb_hesaplanan, self.spn_vb_gecici, self.spn_vb_tevkifat,
+            self.lbl_vb_odenecek, self.lbl_vb_iade, self.lbl_vb_damga, self.lbl_vb_toplam_tahakkuk, self.lbl_vb_taksitler,
+        ):
+            if isinstance(w_hid, QtWidgets.QDoubleSpinBox):
+                w_hid.setRange(0.0, 999_999_999.0)
+                w_hid.valueChanged.connect(self._recalc_all)
+            w_hid.hide()
+
+        self.tabs.addTab(page, "Vergi Bildirimi (F10)")
+
+    def _calc_uyumlu_vergi_indirimi(self) -> None:
+        gv = float((self.last_detay or {}).get("vergi_bildirimi", {}).get("hesaplanan_gelir_vergisi") or 0.0)
+        ind5 = round(gv * 0.05, 2)
+        odenecek = max(0.0, float((self.last_detay or {}).get("vergi_bildirimi", {}).get("odenecek_gelir_vergisi") or gv) - ind5)
+        self.ed_vb_vergi_ind_5.setText(fmt_money(ind5))
+        self.ed_vb_ind_sonrasi.setText(fmt_money(odenecek))
+        self.ed_vb_odenecek_gv.setText(fmt_money(odenecek))
+
+    def _clear_uyumlu_vergi_indirimi(self) -> None:
+        odenecek = float((self.last_detay or {}).get("vergi_bildirimi", {}).get("odenecek_gelir_vergisi") or 0.0)
+        self.ed_vb_vergi_ind_5.setText("")
+        self.ed_vb_ind_sonrasi.setText(fmt_money(odenecek))
+        self.ed_vb_odenecek_gv.setText(fmt_money(odenecek))
 
     # ------------------------------------------------------------------
-    # 5. SEKME: DÜZENLEME BİLGİLERİ
+    # 5. SEKME: DÜZENLEME BİLGİLERİ (full_21.png)
     # ------------------------------------------------------------------
     def _build_tab_duzenleme_bilgileri(self) -> None:
         page = QtWidgets.QWidget()
         layout = QtWidgets.QVBoxLayout(page)
-        layout.setContentsMargins(10, 10, 10, 10)
+        layout.setContentsMargins(16, 8, 16, 8)
+        layout.setSpacing(8)
 
-        grp_duz = QtWidgets.QGroupBox("Beyannameyi Düzenleyen Bilgileri")
-        fl1 = QtWidgets.QFormLayout(grp_duz)
-        fl1.setSpacing(6)
+        sub_r = QtWidgets.QHBoxLayout()
+        l_db1 = QtWidgets.QLabel("Beyannameyi Düzenleyen Bilgileri")
+        l_db1.setStyleSheet("background: #4ADE80; color: #111827; font-weight: bold; padding: 3px 8px; border: 1px solid #16A34A;")
+        l_db2 = QtWidgets.QLabel("Beyannameyi Gönderen / YMM Bilgileri")
+        l_db2.setStyleSheet("background: #F3F4F6; color: #111827; padding: 3px 8px; border: 1px solid #D1D5DB;")
+        sub_r.addWidget(l_db1)
+        sub_r.addWidget(l_db2)
+        sub_r.addStretch(1)
+        layout.addLayout(sub_r)
 
-        self.txt_db_sifat = QtWidgets.QLineEdit("MÜKELLEF / KANUNİ TEMSİLCİ")
-        fl1.addRow("Hangi Sıfatla Verildiği:", self.txt_db_sifat)
-
-        self.txt_db_ad = QtWidgets.QLineEdit()
-        fl1.addRow("Adı Soyadı / Unvanı:", self.txt_db_ad)
+        grp_sifat = QtWidgets.QGroupBox("Beyannamenin Hangi Sıfatla Verildiği")
+        grp_sifat.setMaximumWidth(760)
+        sg = QtWidgets.QGridLayout(grp_sifat)
+        sg.setSpacing(5)
+        chk1 = QtWidgets.QCheckBox("Mükellef")
+        chk1.setChecked(True)
+        chk2 = QtWidgets.QCheckBox("Mirasçı")
+        chk3 = QtWidgets.QCheckBox("Kanuni Temsilci")
+        sh = QtWidgets.QHBoxLayout()
+        sh.addWidget(chk1)
+        sh.addWidget(chk2)
+        sh.addWidget(chk3)
+        sh.addStretch(1)
+        sg.addLayout(sh, 0, 0, 1, 3)
 
         self.txt_db_vkn = QtWidgets.QLineEdit()
-        fl1.addRow("T.C. Kimlik / Vergi No:", self.txt_db_vkn)
+        self.txt_db_ad = QtWidgets.QLineEdit()
+        self.txt_db_sifat = QtWidgets.QLineEdit("MÜKELLEF")
+        self.txt_db_sifat.hide()
+        sg.addWidget(QtWidgets.QLabel("Vergi Kimlik Numarası\n(T.C. Kimlik No)"), 1, 0)
+        sg.addWidget(self.txt_db_vkn, 1, 1)
+        sg.addWidget(QtWidgets.QLabel("Soyadı (Unvanı)"), 2, 0)
+        sg.addWidget(self.txt_db_ad, 2, 1, 1, 2)
+        sg.addWidget(QtWidgets.QLabel("E-Posta Adresi"), 3, 0)
+        sg.addWidget(QtWidgets.QLineEdit("info@zirvepardus.local"), 3, 1, 1, 2)
+        layout.addWidget(grp_sifat)
 
-        layout.addWidget(grp_duz)
-
-        grp_ymm = QtWidgets.QGroupBox("Beyannameyi Gönderen / SMMM - YMM Bilgileri")
-        fl2 = QtWidgets.QFormLayout(grp_ymm)
-        fl2.setSpacing(6)
-
+        grp_duz = QtWidgets.QGroupBox("Beyannameyi Düzenleyen Mükellef / SM / SMMM")
+        grp_duz.setMaximumWidth(760)
+        dl2 = QtWidgets.QFormLayout(grp_duz)
         self.txt_db_ymm = QtWidgets.QLineEdit("SMMM MUSTAFA YILMAZ (Oda Sicil: 06/12345)")
-        fl2.addRow("Meslek Mensubu Adı:", self.txt_db_ymm)
-
         self.txt_db_sozlesme = QtWidgets.QLineEdit("2026/SMMM-001 (01.01.2026)")
-        fl2.addRow("Hizmet Sözleşmesi No ve Tarihi:", self.txt_db_sozlesme)
-
-        layout.addWidget(grp_ymm)
+        dl2.addRow("Soyadı (Unvanı) / Meslek Mensubu:", self.txt_db_ymm)
+        dl2.addRow("Hizmet Sözleşmesi No ve Tarihi:", self.txt_db_sozlesme)
+        layout.addWidget(grp_duz)
         layout.addStretch(1)
 
-        self.tabs.addTab(page, "5. ✍️ Düzenleme Bilgileri")
+        self.tabs.addTab(page, "Düzenleme Bilgileri (F10)")
 
     # ------------------------------------------------------------------
-    # 6. SEKME: EKLER (BİLANÇO, GELİR TABLOSU, İŞ YERİ)
+    # 6. SEKME: EKLER (full_23.png)
     # ------------------------------------------------------------------
     def _build_tab_ekler(self) -> None:
+        from zirvepardus.ui.zirve_classic_theme import zirve_metal_btn
+
         page = QtWidgets.QWidget()
         layout = QtWidgets.QVBoxLayout(page)
-        layout.setContentsMargins(10, 10, 10, 10)
+        layout.setContentsMargins(8, 6, 8, 6)
+        layout.setSpacing(6)
 
-        grp_mali = QtWidgets.QGroupBox("Mali Tablolar Özeti (Bilanço & Gelir Tablosu Dipnotları)")
-        fl = QtWidgets.QFormLayout(grp_mali)
-        fl.setSpacing(6)
+        ek_grid = QtWidgets.QGridLayout()
+        ek_grid.setSpacing(2)
+        ek_labels = [
+            "Bilanço", "Gelir Tablosu", "Hesap Özeti", "Kesinti Yoluyla Ödenen Vergilere İlişkin Liste",
+            "Ticari Kardan Mali Kara", "Yabancı Ülkede Ödenen Vergiler", "Ortaklar",
+            "İşyeri Bilgileri", "İndirim Türü Detayları", "Serbest Bölgeler Elde Edilen Kazançlar",
+            "Teknoloji Geliştirme Bölgelerinde Elde Edilen Kazançlar", "Ar-Ge Tasarım Bilgileri",
+            "Teknogirişim Sermaye Desteği", "İndirimli Gelir Vergisi",
+        ]
+        for i_e, elbl in enumerate(ek_labels):
+            lb = QtWidgets.QLabel(elbl)
+            lb.setAlignment(QtCore.Qt.AlignCenter)
+            if elbl == "İşyeri Bilgileri":
+                lb.setStyleSheet("background: #FFFFFF; color: #111827; font-weight: bold; padding: 3px 6px; border: 2px solid #DC2626; font-size: 10px;")
+            else:
+                lb.setStyleSheet("background: #F3F4F6; color: #111827; padding: 3px 6px; border: 1px solid #D1D5DB; font-size: 10px;")
+            ek_grid.addWidget(lb, i_e // 7, i_e % 7)
+        layout.addLayout(ek_grid)
 
-        self.lbl_ek_aktif = QtWidgets.QLabel("0,00 TL")
-        fl.addRow("Bilanço Aktif Toplamı:", self.lbl_ek_aktif)
+        lbl_iy = QtWidgets.QLabel("İşyeri Bilgileri")
+        lbl_iy.setAlignment(QtCore.Qt.AlignCenter)
+        lbl_iy.setStyleSheet("font-weight: bold; font-size: 12px; border-bottom: 1px solid #9CA3AF;")
+        layout.addWidget(lbl_iy)
 
-        self.lbl_ek_pasif = QtWidgets.QLabel("0,00 TL")
-        fl.addRow("Bilanço Pasif Toplamı:", self.lbl_ek_pasif)
+        iy_top = QtWidgets.QHBoxLayout()
+        c_col = QtWidgets.QVBoxLayout()
+        c1 = QtWidgets.QCheckBox("Sabit İşyerinde Faaliyet Yürütmekteyim")
+        c1.setChecked(True)
+        c_col.addWidget(c1)
+        c_col.addWidget(QtWidgets.QCheckBox("Ticari Plakalı Araçla Faaliyet Yürütmekteyim"))
+        c_col.addWidget(QtWidgets.QCheckBox("Sabit İşyeri Olmadan Faaliyet Yürütmekteyim"))
+        iy_top.addLayout(c_col)
 
-        self.lbl_ek_kar = QtWidgets.QLabel("0,00 TL")
-        self.lbl_ek_kar.setStyleSheet("font-weight:bold; color:#1E3A8A;")
-        fl.addRow("Dönem Net Kârı / (Zararı):", self.lbl_ek_kar)
+        grp_mk = QtWidgets.QGroupBox()
+        vmk = QtWidgets.QVBoxLayout(grp_mk)
+        rb_ms = QtWidgets.QRadioButton("Mülk Sahibi")
+        rb_ms.setChecked(True)
+        vmk.addWidget(rb_ms)
+        vmk.addWidget(QtWidgets.QRadioButton("Kiracı"))
+        iy_top.addWidget(grp_mk)
 
-        layout.addWidget(grp_mali)
+        iy_top.addStretch(1)
+        iy_top.addWidget(QtWidgets.QLabel("Gayrimenkul Kodu"))
+        ed_gk = QtWidgets.QLineEdit()
+        ed_gk.setFixedWidth(70)
+        iy_top.addWidget(ed_gk)
+        b_oto = zirve_metal_btn("Otomatik Doldur", min_h=22)
+        b_oto.setFixedWidth(135)
+        iy_top.addWidget(b_oto)
+        layout.addLayout(iy_top)
 
-        grp_isyeri = QtWidgets.QGroupBox("İş Yeri ve Şube Bilgileri")
-        v = QtWidgets.QVBoxLayout(grp_isyeri)
+        lbl_iya = QtWidgets.QLabel("İşyeri Bilgileri Ayrıntı")
+        lbl_iya.setAlignment(QtCore.Qt.AlignCenter)
+        lbl_iya.setStyleSheet("font-weight: bold; font-size: 12px; border-bottom: 1px solid #9CA3AF;")
+        layout.addWidget(lbl_iya)
 
-        self.tbl_isyeri = QtWidgets.QTableWidget(1, 4)
-        self.tbl_isyeri.setHorizontalHeaderLabels(["İş Yeri Türü", "Adres", "Mülkiyet Durumu", "Kira Bedeli (Yıllık)"])
-        self.tbl_isyeri.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
+        self.tbl_isyeri = QtWidgets.QTableWidget(1, 6)
+        self.tbl_isyeri.setHorizontalHeaderLabels([
+            "Mülk Sahibi TC. Kimlik Numarası", "Mülk Sahibi Vergi Kimlik Numarası",
+            "Adı", "Soyad", "Kiralanan İşyeri Adresi (Ticari Araç İse Plaka No)", "Yılına İsabet Eden Toplam Tutarı",
+        ])
+        self.tbl_isyeri.setStyleSheet(self._blue_grid_css)
+        self.tbl_isyeri.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
         self.tbl_isyeri.verticalHeader().setVisible(False)
-        self.tbl_isyeri.setItem(0, 0, QtWidgets.QTableWidgetItem("MERKEZ İŞYERİ"))
-        self.tbl_isyeri.setItem(0, 1, QtWidgets.QTableWidgetItem(f"{self.firma.get('adres', '')}"))
-        self.tbl_isyeri.setItem(0, 2, QtWidgets.QTableWidgetItem("Kira"))
-        self.tbl_isyeri.setItem(0, 3, QtWidgets.QTableWidgetItem("120.000,00 TL"))
-        v.addWidget(self.tbl_isyeri)
+        self.tbl_isyeri.setItem(0, 4, QtWidgets.QTableWidgetItem(f"{self.firma.get('adres', '')}"))
+        self.tbl_isyeri.setItem(0, 5, QtWidgets.QTableWidgetItem("120.000,00"))
+        layout.addWidget(self.tbl_isyeri, 1)
 
-        layout.addWidget(grp_isyeri)
-        layout.addStretch(1)
+        # Uyumluluk etiketleri (gizli)
+        self.lbl_ek_aktif = QtWidgets.QLabel("0,00 TL")
+        self.lbl_ek_pasif = QtWidgets.QLabel("0,00 TL")
+        self.lbl_ek_kar = QtWidgets.QLabel("0,00 TL")
+        for wh in (self.lbl_ek_aktif, self.lbl_ek_pasif, self.lbl_ek_kar):
+            wh.hide()
 
-        self.tabs.addTab(page, "6. 📎 Ekler (Mali Tablolar & İş Yeri)")
+        self.tabs.addTab(page, "Ekler (F10)")
 
     # ------------------------------------------------------------------
     # HESAPLAMA VE VERİ DOLDURMA
@@ -12565,6 +12824,56 @@ class ZirveGelirVergisiBeyannamesiDialog(QtWidgets.QDialog):
         self.lbl_tahakkuk_ozet.setText(
             f"Matrah: {fmt_money(vb['matrah'])} TL | Ödenecek GV: {fmt_money(vb['odenecek_gelir_vergisi'])} TL | Toplam: {fmt_money(vb['toplam_tahakkuk'])} TL"
         )
+        self._sync_classic_fields(detay)
+
+    def _sync_classic_fields(self, detay: dict[str, Any]) -> None:
+        gb = detay["genel_bilgiler"]
+        kb = detay["kazanc_bildirim_detayi"]
+        gl = detay["gelir_bildirimi"]
+        vb = detay["vergi_bildirimi"]
+        yil = detay["yil"]
+        if hasattr(self, "ed_gb_donem_bas"):
+            self.ed_gb_donem_bas.setText(f"01.01.{yil}")
+            self.ed_gb_donem_bit.setText(f"31.12.{yil}")
+        if hasattr(self, "ed_gb_tckn"):
+            self.ed_gb_tckn.setText(str(gb.get("vkn_tckn") or ""))
+        if hasattr(self, "tbl_ticari_kazanc"):
+            safi = float(kb.get("safi_ticari_kazanc") or 0.0)
+            row0 = [
+                str(gb.get("vkn_tckn") or ""),
+                str(gb.get("unvan") or ""),
+                str(gb.get("faaliyet_kodu") or "620101"),
+                "100",
+                fmt_money(max(0.0, safi)),
+                fmt_money(max(0.0, -safi)),
+                "0,00",
+                "",
+            ]
+            for c_i, val in enumerate(row0):
+                it = QtWidgets.QTableWidgetItem(val)
+                if c_i >= 3:
+                    it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.tbl_ticari_kazanc.setItem(0, c_i, it)
+            self.tbl_ticari_kazanc.setItem(3, 2, QtWidgets.QTableWidgetItem("Toplam"))
+            for c_i, val in ((4, fmt_money(max(0.0, safi))), (5, fmt_money(max(0.0, -safi))), (6, "0,00")):
+                it = QtWidgets.QTableWidgetItem(val)
+                it.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                self.tbl_ticari_kazanc.setItem(3, c_i, it)
+            self.ed_tk_beyan_top.setText(fmt_money(max(0.0, safi)))
+        if hasattr(self, "ed_gb_kar_ticari"):
+            safi_g = float(gl.get("safi_kazanc") or 0.0)
+            matrah_g = float(gl.get("matrah") or 0.0)
+            self.ed_gb_kar_ticari.setText(fmt_money(max(0.0, safi_g)))
+            self.ed_gb_zarar_ticari.setText(fmt_money(max(0.0, -safi_g)))
+            self.ed_gb_toplam_kar.setText(fmt_money(max(0.0, safi_g)))
+            self.ed_gb_net_kar.setText(fmt_money(max(0.0, safi_g)))
+            self.ed_gb_kalan_matrah.setText(fmt_money(matrah_g))
+        if hasattr(self, "ed_vb_matrah"):
+            self.ed_vb_matrah.setText(fmt_money(vb.get("matrah") or 0.0))
+            self.ed_vb_hesaplanan_gv.setText(fmt_money(vb.get("hesaplanan_gelir_vergisi") or 0.0))
+            self.ed_vb_odenecek_gv.setText(fmt_money(vb.get("odenecek_gelir_vergisi") or 0.0))
+            self.ed_vb_ind_sonrasi.setText(fmt_money(vb.get("odenecek_gelir_vergisi") or 0.0))
+            self.ed_vb_damga.setText(fmt_money(vb.get("damga_vergisi") or 0.0))
 
     def _recalc_all(self) -> None:
         yil = self.spn_yil.value()
@@ -12608,6 +12917,7 @@ class ZirveGelirVergisiBeyannamesiDialog(QtWidgets.QDialog):
         self.lbl_tahakkuk_ozet.setText(
             f"Matrah: {fmt_money(vb['matrah'])} TL | Ödenecek GV: {fmt_money(vb['odenecek_gelir_vergisi'])} TL | Toplam: {fmt_money(vb['toplam_tahakkuk'])} TL"
         )
+        self._sync_classic_fields(detay)
 
     def post_tahakkuk_voucher(self) -> None:
         yil = self.spn_yil.value()
